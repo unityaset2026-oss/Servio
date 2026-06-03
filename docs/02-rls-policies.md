@@ -318,9 +318,24 @@ CREATE POLICY "Users can read own notifications" ON public.notifications
 CREATE POLICY "Users can update own notifications" ON public.notifications
   FOR UPDATE USING (profile_id = auth.uid());
 
--- Sistem (Edge Function) bildirim oluşturabilir
-CREATE POLICY "System can insert notifications" ON public.notifications
-  FOR INSERT WITH CHECK (true);
+```
+
+> Bildirim insert işlemleri client'a açık değildir. Edge Function service role ile RLS'i bypass ederek sistem bildirimi oluşturur.
+
+## 13. payments, payout, refund, media
+
+```sql
+ALTER TABLE public.provider_sub_merchants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payout_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.refund_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.media_files ENABLE ROW LEVEL SECURITY;
+
+-- Provider kendi alt işletme kaydını, admin tüm kayıtları okuyabilir/yönetebilir.
+-- Transaction kayıtlarını müşteri, hizmet veren ve admin okuyabilir.
+-- Payout/refund kayıtları ilgili taraflar ve admin tarafından okunabilir.
+-- Ödeme, transfer, refund ve bildirim insert/update işlemleri Edge Function service role ile yapılır.
+-- R2 medya metadata kayıtlarında kullanıcı kendi dosyalarını yönetir, admin tümünü görebilir/silebilir.
 ```
 
 ---
