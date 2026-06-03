@@ -9,3 +9,12 @@ enum JobStatus {
   completed,
   cancelled,
 }
+
+extension JobStatusX on JobStatus {
+  String get value {
+    return switch (this) {
+      JobStatus.inProgress => 'in_progress',
+      _ => name,
+    };
+  }
+}
