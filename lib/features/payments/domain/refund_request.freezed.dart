@@ -23,12 +23,15 @@ RefundRequest _$RefundRequestFromJson(Map<String, dynamic> json) {
 mixin _$RefundRequest {
   String get id => throw _privateConstructorUsedError;
   String get transactionId => throw _privateConstructorUsedError;
+  String get jobId => throw _privateConstructorUsedError;
   String get requestedBy => throw _privateConstructorUsedError;
   String get reason => throw _privateConstructorUsedError;
+  double get amount => throw _privateConstructorUsedError;
   RefundStatus get status => throw _privateConstructorUsedError;
   String? get adminNote => throw _privateConstructorUsedError;
-  DateTime? get requestedAt => throw _privateConstructorUsedError;
+  String? get iyzicoRefundId => throw _privateConstructorUsedError;
   DateTime? get processedAt => throw _privateConstructorUsedError;
+  DateTime? get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this RefundRequest to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -50,12 +53,15 @@ abstract class $RefundRequestCopyWith<$Res> {
   $Res call({
     String id,
     String transactionId,
+    String jobId,
     String requestedBy,
     String reason,
+    double amount,
     RefundStatus status,
     String? adminNote,
-    DateTime? requestedAt,
+    String? iyzicoRefundId,
     DateTime? processedAt,
+    DateTime? createdAt,
   });
 }
 
@@ -76,12 +82,15 @@ class _$RefundRequestCopyWithImpl<$Res, $Val extends RefundRequest>
   $Res call({
     Object? id = null,
     Object? transactionId = null,
+    Object? jobId = null,
     Object? requestedBy = null,
     Object? reason = null,
+    Object? amount = null,
     Object? status = null,
     Object? adminNote = freezed,
-    Object? requestedAt = freezed,
+    Object? iyzicoRefundId = freezed,
     Object? processedAt = freezed,
+    Object? createdAt = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -93,6 +102,10 @@ class _$RefundRequestCopyWithImpl<$Res, $Val extends RefundRequest>
                 ? _value.transactionId
                 : transactionId // ignore: cast_nullable_to_non_nullable
                       as String,
+            jobId: null == jobId
+                ? _value.jobId
+                : jobId // ignore: cast_nullable_to_non_nullable
+                      as String,
             requestedBy: null == requestedBy
                 ? _value.requestedBy
                 : requestedBy // ignore: cast_nullable_to_non_nullable
@@ -101,6 +114,10 @@ class _$RefundRequestCopyWithImpl<$Res, $Val extends RefundRequest>
                 ? _value.reason
                 : reason // ignore: cast_nullable_to_non_nullable
                       as String,
+            amount: null == amount
+                ? _value.amount
+                : amount // ignore: cast_nullable_to_non_nullable
+                      as double,
             status: null == status
                 ? _value.status
                 : status // ignore: cast_nullable_to_non_nullable
@@ -109,13 +126,17 @@ class _$RefundRequestCopyWithImpl<$Res, $Val extends RefundRequest>
                 ? _value.adminNote
                 : adminNote // ignore: cast_nullable_to_non_nullable
                       as String?,
-            requestedAt: freezed == requestedAt
-                ? _value.requestedAt
-                : requestedAt // ignore: cast_nullable_to_non_nullable
-                      as DateTime?,
+            iyzicoRefundId: freezed == iyzicoRefundId
+                ? _value.iyzicoRefundId
+                : iyzicoRefundId // ignore: cast_nullable_to_non_nullable
+                      as String?,
             processedAt: freezed == processedAt
                 ? _value.processedAt
                 : processedAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            createdAt: freezed == createdAt
+                ? _value.createdAt
+                : createdAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
           )
           as $Val,
@@ -135,12 +156,15 @@ abstract class _$$RefundRequestImplCopyWith<$Res>
   $Res call({
     String id,
     String transactionId,
+    String jobId,
     String requestedBy,
     String reason,
+    double amount,
     RefundStatus status,
     String? adminNote,
-    DateTime? requestedAt,
+    String? iyzicoRefundId,
     DateTime? processedAt,
+    DateTime? createdAt,
   });
 }
 
@@ -160,12 +184,15 @@ class __$$RefundRequestImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? transactionId = null,
+    Object? jobId = null,
     Object? requestedBy = null,
     Object? reason = null,
+    Object? amount = null,
     Object? status = null,
     Object? adminNote = freezed,
-    Object? requestedAt = freezed,
+    Object? iyzicoRefundId = freezed,
     Object? processedAt = freezed,
+    Object? createdAt = freezed,
   }) {
     return _then(
       _$RefundRequestImpl(
@@ -177,6 +204,10 @@ class __$$RefundRequestImplCopyWithImpl<$Res>
             ? _value.transactionId
             : transactionId // ignore: cast_nullable_to_non_nullable
                   as String,
+        jobId: null == jobId
+            ? _value.jobId
+            : jobId // ignore: cast_nullable_to_non_nullable
+                  as String,
         requestedBy: null == requestedBy
             ? _value.requestedBy
             : requestedBy // ignore: cast_nullable_to_non_nullable
@@ -185,6 +216,10 @@ class __$$RefundRequestImplCopyWithImpl<$Res>
             ? _value.reason
             : reason // ignore: cast_nullable_to_non_nullable
                   as String,
+        amount: null == amount
+            ? _value.amount
+            : amount // ignore: cast_nullable_to_non_nullable
+                  as double,
         status: null == status
             ? _value.status
             : status // ignore: cast_nullable_to_non_nullable
@@ -193,13 +228,17 @@ class __$$RefundRequestImplCopyWithImpl<$Res>
             ? _value.adminNote
             : adminNote // ignore: cast_nullable_to_non_nullable
                   as String?,
-        requestedAt: freezed == requestedAt
-            ? _value.requestedAt
-            : requestedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
+        iyzicoRefundId: freezed == iyzicoRefundId
+            ? _value.iyzicoRefundId
+            : iyzicoRefundId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         processedAt: freezed == processedAt
             ? _value.processedAt
             : processedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        createdAt: freezed == createdAt
+            ? _value.createdAt
+            : createdAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
       ),
     );
@@ -213,12 +252,15 @@ class _$RefundRequestImpl implements _RefundRequest {
   const _$RefundRequestImpl({
     required this.id,
     required this.transactionId,
+    required this.jobId,
     required this.requestedBy,
     required this.reason,
-    this.status = RefundStatus.requested,
+    required this.amount,
+    this.status = RefundStatus.pending,
     this.adminNote,
-    this.requestedAt,
+    this.iyzicoRefundId,
     this.processedAt,
+    this.createdAt,
   });
 
   factory _$RefundRequestImpl.fromJson(Map<String, dynamic> json) =>
@@ -229,22 +271,28 @@ class _$RefundRequestImpl implements _RefundRequest {
   @override
   final String transactionId;
   @override
+  final String jobId;
+  @override
   final String requestedBy;
   @override
   final String reason;
+  @override
+  final double amount;
   @override
   @JsonKey()
   final RefundStatus status;
   @override
   final String? adminNote;
   @override
-  final DateTime? requestedAt;
+  final String? iyzicoRefundId;
   @override
   final DateTime? processedAt;
+  @override
+  final DateTime? createdAt;
 
   @override
   String toString() {
-    return 'RefundRequest(id: $id, transactionId: $transactionId, requestedBy: $requestedBy, reason: $reason, status: $status, adminNote: $adminNote, requestedAt: $requestedAt, processedAt: $processedAt)';
+    return 'RefundRequest(id: $id, transactionId: $transactionId, jobId: $jobId, requestedBy: $requestedBy, reason: $reason, amount: $amount, status: $status, adminNote: $adminNote, iyzicoRefundId: $iyzicoRefundId, processedAt: $processedAt, createdAt: $createdAt)';
   }
 
   @override
@@ -255,16 +303,20 @@ class _$RefundRequestImpl implements _RefundRequest {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.transactionId, transactionId) ||
                 other.transactionId == transactionId) &&
+            (identical(other.jobId, jobId) || other.jobId == jobId) &&
             (identical(other.requestedBy, requestedBy) ||
                 other.requestedBy == requestedBy) &&
             (identical(other.reason, reason) || other.reason == reason) &&
+            (identical(other.amount, amount) || other.amount == amount) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.adminNote, adminNote) ||
                 other.adminNote == adminNote) &&
-            (identical(other.requestedAt, requestedAt) ||
-                other.requestedAt == requestedAt) &&
+            (identical(other.iyzicoRefundId, iyzicoRefundId) ||
+                other.iyzicoRefundId == iyzicoRefundId) &&
             (identical(other.processedAt, processedAt) ||
-                other.processedAt == processedAt));
+                other.processedAt == processedAt) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -273,12 +325,15 @@ class _$RefundRequestImpl implements _RefundRequest {
     runtimeType,
     id,
     transactionId,
+    jobId,
     requestedBy,
     reason,
+    amount,
     status,
     adminNote,
-    requestedAt,
+    iyzicoRefundId,
     processedAt,
+    createdAt,
   );
 
   /// Create a copy of RefundRequest
@@ -299,12 +354,15 @@ abstract class _RefundRequest implements RefundRequest {
   const factory _RefundRequest({
     required final String id,
     required final String transactionId,
+    required final String jobId,
     required final String requestedBy,
     required final String reason,
+    required final double amount,
     final RefundStatus status,
     final String? adminNote,
-    final DateTime? requestedAt,
+    final String? iyzicoRefundId,
     final DateTime? processedAt,
+    final DateTime? createdAt,
   }) = _$RefundRequestImpl;
 
   factory _RefundRequest.fromJson(Map<String, dynamic> json) =
@@ -315,17 +373,23 @@ abstract class _RefundRequest implements RefundRequest {
   @override
   String get transactionId;
   @override
+  String get jobId;
+  @override
   String get requestedBy;
   @override
   String get reason;
+  @override
+  double get amount;
   @override
   RefundStatus get status;
   @override
   String? get adminNote;
   @override
-  DateTime? get requestedAt;
+  String? get iyzicoRefundId;
   @override
   DateTime? get processedAt;
+  @override
+  DateTime? get createdAt;
 
   /// Create a copy of RefundRequest
   /// with the given fields replaced by the non-null parameter values.

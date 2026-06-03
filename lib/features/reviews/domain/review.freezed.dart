@@ -27,7 +27,6 @@ mixin _$Review {
   String get providerId => throw _privateConstructorUsedError;
   int get rating => throw _privateConstructorUsedError;
   String? get comment => throw _privateConstructorUsedError;
-  bool get isVisible => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this Review to a JSON map.
@@ -51,7 +50,6 @@ abstract class $ReviewCopyWith<$Res> {
     String providerId,
     int rating,
     String? comment,
-    bool isVisible,
     DateTime? createdAt,
   });
 }
@@ -77,7 +75,6 @@ class _$ReviewCopyWithImpl<$Res, $Val extends Review>
     Object? providerId = null,
     Object? rating = null,
     Object? comment = freezed,
-    Object? isVisible = null,
     Object? createdAt = freezed,
   }) {
     return _then(
@@ -106,10 +103,6 @@ class _$ReviewCopyWithImpl<$Res, $Val extends Review>
                 ? _value.comment
                 : comment // ignore: cast_nullable_to_non_nullable
                       as String?,
-            isVisible: null == isVisible
-                ? _value.isVisible
-                : isVisible // ignore: cast_nullable_to_non_nullable
-                      as bool,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -135,7 +128,6 @@ abstract class _$$ReviewImplCopyWith<$Res> implements $ReviewCopyWith<$Res> {
     String providerId,
     int rating,
     String? comment,
-    bool isVisible,
     DateTime? createdAt,
   });
 }
@@ -160,7 +152,6 @@ class __$$ReviewImplCopyWithImpl<$Res>
     Object? providerId = null,
     Object? rating = null,
     Object? comment = freezed,
-    Object? isVisible = null,
     Object? createdAt = freezed,
   }) {
     return _then(
@@ -189,10 +180,6 @@ class __$$ReviewImplCopyWithImpl<$Res>
             ? _value.comment
             : comment // ignore: cast_nullable_to_non_nullable
                   as String?,
-        isVisible: null == isVisible
-            ? _value.isVisible
-            : isVisible // ignore: cast_nullable_to_non_nullable
-                  as bool,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -213,7 +200,6 @@ class _$ReviewImpl implements _Review {
     required this.providerId,
     required this.rating,
     this.comment,
-    this.isVisible = false,
     this.createdAt,
   });
 
@@ -233,14 +219,11 @@ class _$ReviewImpl implements _Review {
   @override
   final String? comment;
   @override
-  @JsonKey()
-  final bool isVisible;
-  @override
   final DateTime? createdAt;
 
   @override
   String toString() {
-    return 'Review(id: $id, jobId: $jobId, reviewerId: $reviewerId, providerId: $providerId, rating: $rating, comment: $comment, isVisible: $isVisible, createdAt: $createdAt)';
+    return 'Review(id: $id, jobId: $jobId, reviewerId: $reviewerId, providerId: $providerId, rating: $rating, comment: $comment, createdAt: $createdAt)';
   }
 
   @override
@@ -256,8 +239,6 @@ class _$ReviewImpl implements _Review {
                 other.providerId == providerId) &&
             (identical(other.rating, rating) || other.rating == rating) &&
             (identical(other.comment, comment) || other.comment == comment) &&
-            (identical(other.isVisible, isVisible) ||
-                other.isVisible == isVisible) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
@@ -272,7 +253,6 @@ class _$ReviewImpl implements _Review {
     providerId,
     rating,
     comment,
-    isVisible,
     createdAt,
   );
 
@@ -298,7 +278,6 @@ abstract class _Review implements Review {
     required final String providerId,
     required final int rating,
     final String? comment,
-    final bool isVisible,
     final DateTime? createdAt,
   }) = _$ReviewImpl;
 
@@ -316,8 +295,6 @@ abstract class _Review implements Review {
   int get rating;
   @override
   String? get comment;
-  @override
-  bool get isVisible;
   @override
   DateTime? get createdAt;
 

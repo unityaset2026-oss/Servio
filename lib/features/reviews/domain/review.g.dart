@@ -13,7 +13,6 @@ _$ReviewImpl _$$ReviewImplFromJson(Map<String, dynamic> json) => _$ReviewImpl(
   providerId: json['provider_id'] as String,
   rating: (json['rating'] as num).toInt(),
   comment: json['comment'] as String?,
-  isVisible: json['is_visible'] as bool? ?? false,
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),
@@ -27,6 +26,5 @@ Map<String, dynamic> _$$ReviewImplToJson(_$ReviewImpl instance) =>
       'provider_id': instance.providerId,
       'rating': instance.rating,
       'comment': instance.comment,
-      'is_visible': instance.isVisible,
       'created_at': instance.createdAt?.toIso8601String(),
     };

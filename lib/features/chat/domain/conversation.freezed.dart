@@ -22,10 +22,10 @@ Conversation _$ConversationFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Conversation {
   String get id => throw _privateConstructorUsedError;
-  String get jobId => throw _privateConstructorUsedError;
+  String? get jobId => throw _privateConstructorUsedError;
   String get customerId => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
-  String? get lastMessage => throw _privateConstructorUsedError;
+  String? get lastMessageText => throw _privateConstructorUsedError;
   DateTime? get lastMessageAt => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
 
@@ -48,10 +48,10 @@ abstract class $ConversationCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    String jobId,
+    String? jobId,
     String customerId,
     String providerId,
-    String? lastMessage,
+    String? lastMessageText,
     DateTime? lastMessageAt,
     DateTime? createdAt,
   });
@@ -73,10 +73,10 @@ class _$ConversationCopyWithImpl<$Res, $Val extends Conversation>
   @override
   $Res call({
     Object? id = null,
-    Object? jobId = null,
+    Object? jobId = freezed,
     Object? customerId = null,
     Object? providerId = null,
-    Object? lastMessage = freezed,
+    Object? lastMessageText = freezed,
     Object? lastMessageAt = freezed,
     Object? createdAt = freezed,
   }) {
@@ -86,10 +86,10 @@ class _$ConversationCopyWithImpl<$Res, $Val extends Conversation>
                 ? _value.id
                 : id // ignore: cast_nullable_to_non_nullable
                       as String,
-            jobId: null == jobId
+            jobId: freezed == jobId
                 ? _value.jobId
                 : jobId // ignore: cast_nullable_to_non_nullable
-                      as String,
+                      as String?,
             customerId: null == customerId
                 ? _value.customerId
                 : customerId // ignore: cast_nullable_to_non_nullable
@@ -98,9 +98,9 @@ class _$ConversationCopyWithImpl<$Res, $Val extends Conversation>
                 ? _value.providerId
                 : providerId // ignore: cast_nullable_to_non_nullable
                       as String,
-            lastMessage: freezed == lastMessage
-                ? _value.lastMessage
-                : lastMessage // ignore: cast_nullable_to_non_nullable
+            lastMessageText: freezed == lastMessageText
+                ? _value.lastMessageText
+                : lastMessageText // ignore: cast_nullable_to_non_nullable
                       as String?,
             lastMessageAt: freezed == lastMessageAt
                 ? _value.lastMessageAt
@@ -127,10 +127,10 @@ abstract class _$$ConversationImplCopyWith<$Res>
   @useResult
   $Res call({
     String id,
-    String jobId,
+    String? jobId,
     String customerId,
     String providerId,
-    String? lastMessage,
+    String? lastMessageText,
     DateTime? lastMessageAt,
     DateTime? createdAt,
   });
@@ -151,10 +151,10 @@ class __$$ConversationImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = null,
-    Object? jobId = null,
+    Object? jobId = freezed,
     Object? customerId = null,
     Object? providerId = null,
-    Object? lastMessage = freezed,
+    Object? lastMessageText = freezed,
     Object? lastMessageAt = freezed,
     Object? createdAt = freezed,
   }) {
@@ -164,10 +164,10 @@ class __$$ConversationImplCopyWithImpl<$Res>
             ? _value.id
             : id // ignore: cast_nullable_to_non_nullable
                   as String,
-        jobId: null == jobId
+        jobId: freezed == jobId
             ? _value.jobId
             : jobId // ignore: cast_nullable_to_non_nullable
-                  as String,
+                  as String?,
         customerId: null == customerId
             ? _value.customerId
             : customerId // ignore: cast_nullable_to_non_nullable
@@ -176,9 +176,9 @@ class __$$ConversationImplCopyWithImpl<$Res>
             ? _value.providerId
             : providerId // ignore: cast_nullable_to_non_nullable
                   as String,
-        lastMessage: freezed == lastMessage
-            ? _value.lastMessage
-            : lastMessage // ignore: cast_nullable_to_non_nullable
+        lastMessageText: freezed == lastMessageText
+            ? _value.lastMessageText
+            : lastMessageText // ignore: cast_nullable_to_non_nullable
                   as String?,
         lastMessageAt: freezed == lastMessageAt
             ? _value.lastMessageAt
@@ -199,10 +199,10 @@ class __$$ConversationImplCopyWithImpl<$Res>
 class _$ConversationImpl implements _Conversation {
   const _$ConversationImpl({
     required this.id,
-    required this.jobId,
+    this.jobId,
     required this.customerId,
     required this.providerId,
-    this.lastMessage,
+    this.lastMessageText,
     this.lastMessageAt,
     this.createdAt,
   });
@@ -213,13 +213,13 @@ class _$ConversationImpl implements _Conversation {
   @override
   final String id;
   @override
-  final String jobId;
+  final String? jobId;
   @override
   final String customerId;
   @override
   final String providerId;
   @override
-  final String? lastMessage;
+  final String? lastMessageText;
   @override
   final DateTime? lastMessageAt;
   @override
@@ -227,7 +227,7 @@ class _$ConversationImpl implements _Conversation {
 
   @override
   String toString() {
-    return 'Conversation(id: $id, jobId: $jobId, customerId: $customerId, providerId: $providerId, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, createdAt: $createdAt)';
+    return 'Conversation(id: $id, jobId: $jobId, customerId: $customerId, providerId: $providerId, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, createdAt: $createdAt)';
   }
 
   @override
@@ -241,8 +241,8 @@ class _$ConversationImpl implements _Conversation {
                 other.customerId == customerId) &&
             (identical(other.providerId, providerId) ||
                 other.providerId == providerId) &&
-            (identical(other.lastMessage, lastMessage) ||
-                other.lastMessage == lastMessage) &&
+            (identical(other.lastMessageText, lastMessageText) ||
+                other.lastMessageText == lastMessageText) &&
             (identical(other.lastMessageAt, lastMessageAt) ||
                 other.lastMessageAt == lastMessageAt) &&
             (identical(other.createdAt, createdAt) ||
@@ -257,7 +257,7 @@ class _$ConversationImpl implements _Conversation {
     jobId,
     customerId,
     providerId,
-    lastMessage,
+    lastMessageText,
     lastMessageAt,
     createdAt,
   );
@@ -279,10 +279,10 @@ class _$ConversationImpl implements _Conversation {
 abstract class _Conversation implements Conversation {
   const factory _Conversation({
     required final String id,
-    required final String jobId,
+    final String? jobId,
     required final String customerId,
     required final String providerId,
-    final String? lastMessage,
+    final String? lastMessageText,
     final DateTime? lastMessageAt,
     final DateTime? createdAt,
   }) = _$ConversationImpl;
@@ -293,13 +293,13 @@ abstract class _Conversation implements Conversation {
   @override
   String get id;
   @override
-  String get jobId;
+  String? get jobId;
   @override
   String get customerId;
   @override
   String get providerId;
   @override
-  String? get lastMessage;
+  String? get lastMessageText;
   @override
   DateTime? get lastMessageAt;
   @override

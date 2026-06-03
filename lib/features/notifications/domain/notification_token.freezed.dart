@@ -26,7 +26,6 @@ mixin _$NotificationToken {
   String get fcmToken => throw _privateConstructorUsedError;
   String get platform => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
-  DateTime? get updatedAt => throw _privateConstructorUsedError;
 
   /// Serializes this NotificationToken to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -51,7 +50,6 @@ abstract class $NotificationTokenCopyWith<$Res> {
     String fcmToken,
     String platform,
     DateTime? createdAt,
-    DateTime? updatedAt,
   });
 }
 
@@ -75,7 +73,6 @@ class _$NotificationTokenCopyWithImpl<$Res, $Val extends NotificationToken>
     Object? fcmToken = null,
     Object? platform = null,
     Object? createdAt = freezed,
-    Object? updatedAt = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -99,10 +96,6 @@ class _$NotificationTokenCopyWithImpl<$Res, $Val extends NotificationToken>
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
-            updatedAt: freezed == updatedAt
-                ? _value.updatedAt
-                : updatedAt // ignore: cast_nullable_to_non_nullable
-                      as DateTime?,
           )
           as $Val,
     );
@@ -124,7 +117,6 @@ abstract class _$$NotificationTokenImplCopyWith<$Res>
     String fcmToken,
     String platform,
     DateTime? createdAt,
-    DateTime? updatedAt,
   });
 }
 
@@ -147,7 +139,6 @@ class __$$NotificationTokenImplCopyWithImpl<$Res>
     Object? fcmToken = null,
     Object? platform = null,
     Object? createdAt = freezed,
-    Object? updatedAt = freezed,
   }) {
     return _then(
       _$NotificationTokenImpl(
@@ -171,10 +162,6 @@ class __$$NotificationTokenImplCopyWithImpl<$Res>
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
-        updatedAt: freezed == updatedAt
-            ? _value.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
       ),
     );
   }
@@ -190,7 +177,6 @@ class _$NotificationTokenImpl implements _NotificationToken {
     required this.fcmToken,
     required this.platform,
     this.createdAt,
-    this.updatedAt,
   });
 
   factory _$NotificationTokenImpl.fromJson(Map<String, dynamic> json) =>
@@ -206,12 +192,10 @@ class _$NotificationTokenImpl implements _NotificationToken {
   final String platform;
   @override
   final DateTime? createdAt;
-  @override
-  final DateTime? updatedAt;
 
   @override
   String toString() {
-    return 'NotificationToken(id: $id, profileId: $profileId, fcmToken: $fcmToken, platform: $platform, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'NotificationToken(id: $id, profileId: $profileId, fcmToken: $fcmToken, platform: $platform, createdAt: $createdAt)';
   }
 
   @override
@@ -227,22 +211,13 @@ class _$NotificationTokenImpl implements _NotificationToken {
             (identical(other.platform, platform) ||
                 other.platform == platform) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.createdAt == createdAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    id,
-    profileId,
-    fcmToken,
-    platform,
-    createdAt,
-    updatedAt,
-  );
+  int get hashCode =>
+      Object.hash(runtimeType, id, profileId, fcmToken, platform, createdAt);
 
   /// Create a copy of NotificationToken
   /// with the given fields replaced by the non-null parameter values.
@@ -268,7 +243,6 @@ abstract class _NotificationToken implements NotificationToken {
     required final String fcmToken,
     required final String platform,
     final DateTime? createdAt,
-    final DateTime? updatedAt,
   }) = _$NotificationTokenImpl;
 
   factory _NotificationToken.fromJson(Map<String, dynamic> json) =
@@ -284,8 +258,6 @@ abstract class _NotificationToken implements NotificationToken {
   String get platform;
   @override
   DateTime? get createdAt;
-  @override
-  DateTime? get updatedAt;
 
   /// Create a copy of NotificationToken
   /// with the given fields replaced by the non-null parameter values.

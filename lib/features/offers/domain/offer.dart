@@ -14,7 +14,7 @@ class Offer with _$Offer {
     required String providerId,
     required double price,
     String? description,
-    int? estimatedDurationHours,
+    String? estimatedDuration,
     @Default(OfferStatus.pending) OfferStatus status,
     DateTime? createdAt,
     DateTime? updatedAt,

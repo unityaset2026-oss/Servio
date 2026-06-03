@@ -26,7 +26,7 @@ mixin _$Offer {
   String get providerId => throw _privateConstructorUsedError;
   double get price => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
-  int? get estimatedDurationHours => throw _privateConstructorUsedError;
+  String? get estimatedDuration => throw _privateConstructorUsedError;
   OfferStatus get status => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
@@ -51,7 +51,7 @@ abstract class $OfferCopyWith<$Res> {
     String providerId,
     double price,
     String? description,
-    int? estimatedDurationHours,
+    String? estimatedDuration,
     OfferStatus status,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -78,7 +78,7 @@ class _$OfferCopyWithImpl<$Res, $Val extends Offer>
     Object? providerId = null,
     Object? price = null,
     Object? description = freezed,
-    Object? estimatedDurationHours = freezed,
+    Object? estimatedDuration = freezed,
     Object? status = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
@@ -105,10 +105,10 @@ class _$OfferCopyWithImpl<$Res, $Val extends Offer>
                 ? _value.description
                 : description // ignore: cast_nullable_to_non_nullable
                       as String?,
-            estimatedDurationHours: freezed == estimatedDurationHours
-                ? _value.estimatedDurationHours
-                : estimatedDurationHours // ignore: cast_nullable_to_non_nullable
-                      as int?,
+            estimatedDuration: freezed == estimatedDuration
+                ? _value.estimatedDuration
+                : estimatedDuration // ignore: cast_nullable_to_non_nullable
+                      as String?,
             status: null == status
                 ? _value.status
                 : status // ignore: cast_nullable_to_non_nullable
@@ -141,7 +141,7 @@ abstract class _$$OfferImplCopyWith<$Res> implements $OfferCopyWith<$Res> {
     String providerId,
     double price,
     String? description,
-    int? estimatedDurationHours,
+    String? estimatedDuration,
     OfferStatus status,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -167,7 +167,7 @@ class __$$OfferImplCopyWithImpl<$Res>
     Object? providerId = null,
     Object? price = null,
     Object? description = freezed,
-    Object? estimatedDurationHours = freezed,
+    Object? estimatedDuration = freezed,
     Object? status = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
@@ -194,10 +194,10 @@ class __$$OfferImplCopyWithImpl<$Res>
             ? _value.description
             : description // ignore: cast_nullable_to_non_nullable
                   as String?,
-        estimatedDurationHours: freezed == estimatedDurationHours
-            ? _value.estimatedDurationHours
-            : estimatedDurationHours // ignore: cast_nullable_to_non_nullable
-                  as int?,
+        estimatedDuration: freezed == estimatedDuration
+            ? _value.estimatedDuration
+            : estimatedDuration // ignore: cast_nullable_to_non_nullable
+                  as String?,
         status: null == status
             ? _value.status
             : status // ignore: cast_nullable_to_non_nullable
@@ -225,7 +225,7 @@ class _$OfferImpl implements _Offer {
     required this.providerId,
     required this.price,
     this.description,
-    this.estimatedDurationHours,
+    this.estimatedDuration,
     this.status = OfferStatus.pending,
     this.createdAt,
     this.updatedAt,
@@ -245,7 +245,7 @@ class _$OfferImpl implements _Offer {
   @override
   final String? description;
   @override
-  final int? estimatedDurationHours;
+  final String? estimatedDuration;
   @override
   @JsonKey()
   final OfferStatus status;
@@ -256,7 +256,7 @@ class _$OfferImpl implements _Offer {
 
   @override
   String toString() {
-    return 'Offer(id: $id, jobId: $jobId, providerId: $providerId, price: $price, description: $description, estimatedDurationHours: $estimatedDurationHours, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Offer(id: $id, jobId: $jobId, providerId: $providerId, price: $price, description: $description, estimatedDuration: $estimatedDuration, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -271,8 +271,8 @@ class _$OfferImpl implements _Offer {
             (identical(other.price, price) || other.price == price) &&
             (identical(other.description, description) ||
                 other.description == description) &&
-            (identical(other.estimatedDurationHours, estimatedDurationHours) ||
-                other.estimatedDurationHours == estimatedDurationHours) &&
+            (identical(other.estimatedDuration, estimatedDuration) ||
+                other.estimatedDuration == estimatedDuration) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
@@ -289,7 +289,7 @@ class _$OfferImpl implements _Offer {
     providerId,
     price,
     description,
-    estimatedDurationHours,
+    estimatedDuration,
     status,
     createdAt,
     updatedAt,
@@ -316,7 +316,7 @@ abstract class _Offer implements Offer {
     required final String providerId,
     required final double price,
     final String? description,
-    final int? estimatedDurationHours,
+    final String? estimatedDuration,
     final OfferStatus status,
     final DateTime? createdAt,
     final DateTime? updatedAt,
@@ -335,7 +335,7 @@ abstract class _Offer implements Offer {
   @override
   String? get description;
   @override
-  int? get estimatedDurationHours;
+  String? get estimatedDuration;
   @override
   OfferStatus get status;
   @override

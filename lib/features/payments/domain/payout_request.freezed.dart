@@ -23,11 +23,13 @@ PayoutRequest _$PayoutRequestFromJson(Map<String, dynamic> json) {
 mixin _$PayoutRequest {
   String get id => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
+  String get transactionId => throw _privateConstructorUsedError;
   double get amount => throw _privateConstructorUsedError;
+  String get iban => throw _privateConstructorUsedError;
   PayoutStatus get status => throw _privateConstructorUsedError;
-  String? get adminNote => throw _privateConstructorUsedError;
-  DateTime? get requestedAt => throw _privateConstructorUsedError;
-  DateTime? get processedAt => throw _privateConstructorUsedError;
+  String? get iyzicoPayoutId => throw _privateConstructorUsedError;
+  DateTime? get completedAt => throw _privateConstructorUsedError;
+  DateTime? get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this PayoutRequest to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,11 +51,13 @@ abstract class $PayoutRequestCopyWith<$Res> {
   $Res call({
     String id,
     String providerId,
+    String transactionId,
     double amount,
+    String iban,
     PayoutStatus status,
-    String? adminNote,
-    DateTime? requestedAt,
-    DateTime? processedAt,
+    String? iyzicoPayoutId,
+    DateTime? completedAt,
+    DateTime? createdAt,
   });
 }
 
@@ -74,11 +78,13 @@ class _$PayoutRequestCopyWithImpl<$Res, $Val extends PayoutRequest>
   $Res call({
     Object? id = null,
     Object? providerId = null,
+    Object? transactionId = null,
     Object? amount = null,
+    Object? iban = null,
     Object? status = null,
-    Object? adminNote = freezed,
-    Object? requestedAt = freezed,
-    Object? processedAt = freezed,
+    Object? iyzicoPayoutId = freezed,
+    Object? completedAt = freezed,
+    Object? createdAt = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -90,25 +96,33 @@ class _$PayoutRequestCopyWithImpl<$Res, $Val extends PayoutRequest>
                 ? _value.providerId
                 : providerId // ignore: cast_nullable_to_non_nullable
                       as String,
+            transactionId: null == transactionId
+                ? _value.transactionId
+                : transactionId // ignore: cast_nullable_to_non_nullable
+                      as String,
             amount: null == amount
                 ? _value.amount
                 : amount // ignore: cast_nullable_to_non_nullable
                       as double,
+            iban: null == iban
+                ? _value.iban
+                : iban // ignore: cast_nullable_to_non_nullable
+                      as String,
             status: null == status
                 ? _value.status
                 : status // ignore: cast_nullable_to_non_nullable
                       as PayoutStatus,
-            adminNote: freezed == adminNote
-                ? _value.adminNote
-                : adminNote // ignore: cast_nullable_to_non_nullable
+            iyzicoPayoutId: freezed == iyzicoPayoutId
+                ? _value.iyzicoPayoutId
+                : iyzicoPayoutId // ignore: cast_nullable_to_non_nullable
                       as String?,
-            requestedAt: freezed == requestedAt
-                ? _value.requestedAt
-                : requestedAt // ignore: cast_nullable_to_non_nullable
+            completedAt: freezed == completedAt
+                ? _value.completedAt
+                : completedAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
-            processedAt: freezed == processedAt
-                ? _value.processedAt
-                : processedAt // ignore: cast_nullable_to_non_nullable
+            createdAt: freezed == createdAt
+                ? _value.createdAt
+                : createdAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
           )
           as $Val,
@@ -128,11 +142,13 @@ abstract class _$$PayoutRequestImplCopyWith<$Res>
   $Res call({
     String id,
     String providerId,
+    String transactionId,
     double amount,
+    String iban,
     PayoutStatus status,
-    String? adminNote,
-    DateTime? requestedAt,
-    DateTime? processedAt,
+    String? iyzicoPayoutId,
+    DateTime? completedAt,
+    DateTime? createdAt,
   });
 }
 
@@ -152,11 +168,13 @@ class __$$PayoutRequestImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? providerId = null,
+    Object? transactionId = null,
     Object? amount = null,
+    Object? iban = null,
     Object? status = null,
-    Object? adminNote = freezed,
-    Object? requestedAt = freezed,
-    Object? processedAt = freezed,
+    Object? iyzicoPayoutId = freezed,
+    Object? completedAt = freezed,
+    Object? createdAt = freezed,
   }) {
     return _then(
       _$PayoutRequestImpl(
@@ -168,25 +186,33 @@ class __$$PayoutRequestImplCopyWithImpl<$Res>
             ? _value.providerId
             : providerId // ignore: cast_nullable_to_non_nullable
                   as String,
+        transactionId: null == transactionId
+            ? _value.transactionId
+            : transactionId // ignore: cast_nullable_to_non_nullable
+                  as String,
         amount: null == amount
             ? _value.amount
             : amount // ignore: cast_nullable_to_non_nullable
                   as double,
+        iban: null == iban
+            ? _value.iban
+            : iban // ignore: cast_nullable_to_non_nullable
+                  as String,
         status: null == status
             ? _value.status
             : status // ignore: cast_nullable_to_non_nullable
                   as PayoutStatus,
-        adminNote: freezed == adminNote
-            ? _value.adminNote
-            : adminNote // ignore: cast_nullable_to_non_nullable
+        iyzicoPayoutId: freezed == iyzicoPayoutId
+            ? _value.iyzicoPayoutId
+            : iyzicoPayoutId // ignore: cast_nullable_to_non_nullable
                   as String?,
-        requestedAt: freezed == requestedAt
-            ? _value.requestedAt
-            : requestedAt // ignore: cast_nullable_to_non_nullable
+        completedAt: freezed == completedAt
+            ? _value.completedAt
+            : completedAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
-        processedAt: freezed == processedAt
-            ? _value.processedAt
-            : processedAt // ignore: cast_nullable_to_non_nullable
+        createdAt: freezed == createdAt
+            ? _value.createdAt
+            : createdAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
       ),
     );
@@ -200,11 +226,13 @@ class _$PayoutRequestImpl implements _PayoutRequest {
   const _$PayoutRequestImpl({
     required this.id,
     required this.providerId,
+    required this.transactionId,
     required this.amount,
+    required this.iban,
     this.status = PayoutStatus.pending,
-    this.adminNote,
-    this.requestedAt,
-    this.processedAt,
+    this.iyzicoPayoutId,
+    this.completedAt,
+    this.createdAt,
   });
 
   factory _$PayoutRequestImpl.fromJson(Map<String, dynamic> json) =>
@@ -215,20 +243,24 @@ class _$PayoutRequestImpl implements _PayoutRequest {
   @override
   final String providerId;
   @override
+  final String transactionId;
+  @override
   final double amount;
+  @override
+  final String iban;
   @override
   @JsonKey()
   final PayoutStatus status;
   @override
-  final String? adminNote;
+  final String? iyzicoPayoutId;
   @override
-  final DateTime? requestedAt;
+  final DateTime? completedAt;
   @override
-  final DateTime? processedAt;
+  final DateTime? createdAt;
 
   @override
   String toString() {
-    return 'PayoutRequest(id: $id, providerId: $providerId, amount: $amount, status: $status, adminNote: $adminNote, requestedAt: $requestedAt, processedAt: $processedAt)';
+    return 'PayoutRequest(id: $id, providerId: $providerId, transactionId: $transactionId, amount: $amount, iban: $iban, status: $status, iyzicoPayoutId: $iyzicoPayoutId, completedAt: $completedAt, createdAt: $createdAt)';
   }
 
   @override
@@ -239,14 +271,17 @@ class _$PayoutRequestImpl implements _PayoutRequest {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.providerId, providerId) ||
                 other.providerId == providerId) &&
+            (identical(other.transactionId, transactionId) ||
+                other.transactionId == transactionId) &&
             (identical(other.amount, amount) || other.amount == amount) &&
+            (identical(other.iban, iban) || other.iban == iban) &&
             (identical(other.status, status) || other.status == status) &&
-            (identical(other.adminNote, adminNote) ||
-                other.adminNote == adminNote) &&
-            (identical(other.requestedAt, requestedAt) ||
-                other.requestedAt == requestedAt) &&
-            (identical(other.processedAt, processedAt) ||
-                other.processedAt == processedAt));
+            (identical(other.iyzicoPayoutId, iyzicoPayoutId) ||
+                other.iyzicoPayoutId == iyzicoPayoutId) &&
+            (identical(other.completedAt, completedAt) ||
+                other.completedAt == completedAt) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -255,11 +290,13 @@ class _$PayoutRequestImpl implements _PayoutRequest {
     runtimeType,
     id,
     providerId,
+    transactionId,
     amount,
+    iban,
     status,
-    adminNote,
-    requestedAt,
-    processedAt,
+    iyzicoPayoutId,
+    completedAt,
+    createdAt,
   );
 
   /// Create a copy of PayoutRequest
@@ -280,11 +317,13 @@ abstract class _PayoutRequest implements PayoutRequest {
   const factory _PayoutRequest({
     required final String id,
     required final String providerId,
+    required final String transactionId,
     required final double amount,
+    required final String iban,
     final PayoutStatus status,
-    final String? adminNote,
-    final DateTime? requestedAt,
-    final DateTime? processedAt,
+    final String? iyzicoPayoutId,
+    final DateTime? completedAt,
+    final DateTime? createdAt,
   }) = _$PayoutRequestImpl;
 
   factory _PayoutRequest.fromJson(Map<String, dynamic> json) =
@@ -295,15 +334,19 @@ abstract class _PayoutRequest implements PayoutRequest {
   @override
   String get providerId;
   @override
+  String get transactionId;
+  @override
   double get amount;
+  @override
+  String get iban;
   @override
   PayoutStatus get status;
   @override
-  String? get adminNote;
+  String? get iyzicoPayoutId;
   @override
-  DateTime? get requestedAt;
+  DateTime? get completedAt;
   @override
-  DateTime? get processedAt;
+  DateTime? get createdAt;
 
   /// Create a copy of PayoutRequest
   /// with the given fields replaced by the non-null parameter values.

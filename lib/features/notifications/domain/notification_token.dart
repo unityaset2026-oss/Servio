@@ -12,7 +12,6 @@ class NotificationToken with _$NotificationToken {
     required String fcmToken,
     required String platform,
     DateTime? createdAt,
-    DateTime? updatedAt,
   }) = _NotificationToken;
 
   factory NotificationToken.fromJson(Map<String, dynamic> json) =>

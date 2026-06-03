@@ -11,11 +11,13 @@ class PayoutRequest with _$PayoutRequest {
   const factory PayoutRequest({
     required String id,
     required String providerId,
+    required String transactionId,
     required double amount,
+    required String iban,
     @Default(PayoutStatus.pending) PayoutStatus status,
-    String? adminNote,
-    DateTime? requestedAt,
-    DateTime? processedAt,
+    String? iyzicoPayoutId,
+    DateTime? completedAt,
+    DateTime? createdAt,
   }) = _PayoutRequest;
 
   factory PayoutRequest.fromJson(Map<String, dynamic> json) =>

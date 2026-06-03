@@ -12,7 +12,7 @@ _$OfferImpl _$$OfferImplFromJson(Map<String, dynamic> json) => _$OfferImpl(
   providerId: json['provider_id'] as String,
   price: (json['price'] as num).toDouble(),
   description: json['description'] as String?,
-  estimatedDurationHours: (json['estimated_duration_hours'] as num?)?.toInt(),
+  estimatedDuration: json['estimated_duration'] as String?,
   status:
       $enumDecodeNullable(_$OfferStatusEnumMap, json['status']) ??
       OfferStatus.pending,
@@ -31,7 +31,7 @@ Map<String, dynamic> _$$OfferImplToJson(_$OfferImpl instance) =>
       'provider_id': instance.providerId,
       'price': instance.price,
       'description': instance.description,
-      'estimated_duration_hours': instance.estimatedDurationHours,
+      'estimated_duration': instance.estimatedDuration,
       'status': _$OfferStatusEnumMap[instance.status]!,
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
@@ -41,5 +41,5 @@ const _$OfferStatusEnumMap = {
   OfferStatus.pending: 'pending',
   OfferStatus.accepted: 'accepted',
   OfferStatus.rejected: 'rejected',
-  OfferStatus.withdrawn: 'withdrawn',
+  OfferStatus.cancelled: 'cancelled',
 };

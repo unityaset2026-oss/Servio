@@ -11,12 +11,15 @@ class RefundRequest with _$RefundRequest {
   const factory RefundRequest({
     required String id,
     required String transactionId,
+    required String jobId,
     required String requestedBy,
     required String reason,
-    @Default(RefundStatus.requested) RefundStatus status,
+    required double amount,
+    @Default(RefundStatus.pending) RefundStatus status,
     String? adminNote,
-    DateTime? requestedAt,
+    String? iyzicoRefundId,
     DateTime? processedAt,
+    DateTime? createdAt,
   }) = _RefundRequest;
 
   factory RefundRequest.fromJson(Map<String, dynamic> json) =>

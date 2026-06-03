@@ -1,1 +1,1 @@
-enum PayoutStatus { pending, approved, paid, rejected }
+enum PayoutStatus { pending, processing, completed, failed }

@@ -9,10 +9,10 @@ part of 'conversation.dart';
 _$ConversationImpl _$$ConversationImplFromJson(Map<String, dynamic> json) =>
     _$ConversationImpl(
       id: json['id'] as String,
-      jobId: json['job_id'] as String,
+      jobId: json['job_id'] as String?,
       customerId: json['customer_id'] as String,
       providerId: json['provider_id'] as String,
-      lastMessage: json['last_message'] as String?,
+      lastMessageText: json['last_message_text'] as String?,
       lastMessageAt: json['last_message_at'] == null
           ? null
           : DateTime.parse(json['last_message_at'] as String),
@@ -27,7 +27,7 @@ Map<String, dynamic> _$$ConversationImplToJson(_$ConversationImpl instance) =>
       'job_id': instance.jobId,
       'customer_id': instance.customerId,
       'provider_id': instance.providerId,
-      'last_message': instance.lastMessage,
+      'last_message_text': instance.lastMessageText,
       'last_message_at': instance.lastMessageAt?.toIso8601String(),
       'created_at': instance.createdAt?.toIso8601String(),
     };

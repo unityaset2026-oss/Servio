@@ -8,10 +8,10 @@ class Conversation with _$Conversation {
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory Conversation({
     required String id,
-    required String jobId,
+    String? jobId,
     required String customerId,
     required String providerId,
-    String? lastMessage,
+    String? lastMessageText,
     DateTime? lastMessageAt,
     DateTime? createdAt,
   }) = _Conversation;

@@ -23,7 +23,6 @@ NotificationItem _$NotificationItemFromJson(Map<String, dynamic> json) {
 mixin _$NotificationItem {
   String get id => throw _privateConstructorUsedError;
   String get profileId => throw _privateConstructorUsedError;
-  NotificationType get type => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
   String get body => throw _privateConstructorUsedError;
   Map<String, dynamic>? get data => throw _privateConstructorUsedError;
@@ -50,7 +49,6 @@ abstract class $NotificationItemCopyWith<$Res> {
   $Res call({
     String id,
     String profileId,
-    NotificationType type,
     String title,
     String body,
     Map<String, dynamic>? data,
@@ -76,7 +74,6 @@ class _$NotificationItemCopyWithImpl<$Res, $Val extends NotificationItem>
   $Res call({
     Object? id = null,
     Object? profileId = null,
-    Object? type = null,
     Object? title = null,
     Object? body = null,
     Object? data = freezed,
@@ -93,10 +90,6 @@ class _$NotificationItemCopyWithImpl<$Res, $Val extends NotificationItem>
                 ? _value.profileId
                 : profileId // ignore: cast_nullable_to_non_nullable
                       as String,
-            type: null == type
-                ? _value.type
-                : type // ignore: cast_nullable_to_non_nullable
-                      as NotificationType,
             title: null == title
                 ? _value.title
                 : title // ignore: cast_nullable_to_non_nullable
@@ -135,7 +128,6 @@ abstract class _$$NotificationItemImplCopyWith<$Res>
   $Res call({
     String id,
     String profileId,
-    NotificationType type,
     String title,
     String body,
     Map<String, dynamic>? data,
@@ -160,7 +152,6 @@ class __$$NotificationItemImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? profileId = null,
-    Object? type = null,
     Object? title = null,
     Object? body = null,
     Object? data = freezed,
@@ -177,10 +168,6 @@ class __$$NotificationItemImplCopyWithImpl<$Res>
             ? _value.profileId
             : profileId // ignore: cast_nullable_to_non_nullable
                   as String,
-        type: null == type
-            ? _value.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as NotificationType,
         title: null == title
             ? _value.title
             : title // ignore: cast_nullable_to_non_nullable
@@ -213,7 +200,6 @@ class _$NotificationItemImpl implements _NotificationItem {
   const _$NotificationItemImpl({
     required this.id,
     required this.profileId,
-    required this.type,
     required this.title,
     required this.body,
     final Map<String, dynamic>? data,
@@ -228,8 +214,6 @@ class _$NotificationItemImpl implements _NotificationItem {
   final String id;
   @override
   final String profileId;
-  @override
-  final NotificationType type;
   @override
   final String title;
   @override
@@ -252,7 +236,7 @@ class _$NotificationItemImpl implements _NotificationItem {
 
   @override
   String toString() {
-    return 'NotificationItem(id: $id, profileId: $profileId, type: $type, title: $title, body: $body, data: $data, isRead: $isRead, createdAt: $createdAt)';
+    return 'NotificationItem(id: $id, profileId: $profileId, title: $title, body: $body, data: $data, isRead: $isRead, createdAt: $createdAt)';
   }
 
   @override
@@ -263,7 +247,6 @@ class _$NotificationItemImpl implements _NotificationItem {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.profileId, profileId) ||
                 other.profileId == profileId) &&
-            (identical(other.type, type) || other.type == type) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.body, body) || other.body == body) &&
             const DeepCollectionEquality().equals(other._data, _data) &&
@@ -278,7 +261,6 @@ class _$NotificationItemImpl implements _NotificationItem {
     runtimeType,
     id,
     profileId,
-    type,
     title,
     body,
     const DeepCollectionEquality().hash(_data),
@@ -307,7 +289,6 @@ abstract class _NotificationItem implements NotificationItem {
   const factory _NotificationItem({
     required final String id,
     required final String profileId,
-    required final NotificationType type,
     required final String title,
     required final String body,
     final Map<String, dynamic>? data,
@@ -322,8 +303,6 @@ abstract class _NotificationItem implements NotificationItem {
   String get id;
   @override
   String get profileId;
-  @override
-  NotificationType get type;
   @override
   String get title;
   @override

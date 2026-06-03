@@ -13,7 +13,6 @@ class Review with _$Review {
     required String providerId,
     required int rating,
     String? comment,
-    @Default(false) bool isVisible,
     DateTime? createdAt,
   }) = _Review;
 

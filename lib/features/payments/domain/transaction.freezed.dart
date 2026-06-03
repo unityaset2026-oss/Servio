@@ -27,13 +27,19 @@ mixin _$Transaction {
   String get customerId => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
   double get amount => throw _privateConstructorUsedError;
+  double get commissionRate => throw _privateConstructorUsedError;
   double get commissionAmount => throw _privateConstructorUsedError;
   double get providerAmount => throw _privateConstructorUsedError;
-  String? get iyzicoPaymentId => throw _privateConstructorUsedError;
-  String? get iyzicoConversationId => throw _privateConstructorUsedError;
-  TransactionStatus get status => throw _privateConstructorUsedError;
+  String? get paymentId => throw _privateConstructorUsedError;
+  String? get paymentTransactionId => throw _privateConstructorUsedError;
+  String? get subMerchantKey => throw _privateConstructorUsedError;
+  double? get subMerchantPrice => throw _privateConstructorUsedError;
+  double get subMerchantPayoutRate => throw _privateConstructorUsedError;
+  double? get subMerchantPayoutAmount => throw _privateConstructorUsedError;
+  TransactionStatus get paymentStatus => throw _privateConstructorUsedError;
   DateTime? get paidAt => throw _privateConstructorUsedError;
   DateTime? get transferredAt => throw _privateConstructorUsedError;
+  DateTime? get refundedAt => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -61,13 +67,19 @@ abstract class $TransactionCopyWith<$Res> {
     String customerId,
     String providerId,
     double amount,
+    double commissionRate,
     double commissionAmount,
     double providerAmount,
-    String? iyzicoPaymentId,
-    String? iyzicoConversationId,
-    TransactionStatus status,
+    String? paymentId,
+    String? paymentTransactionId,
+    String? subMerchantKey,
+    double? subMerchantPrice,
+    double subMerchantPayoutRate,
+    double? subMerchantPayoutAmount,
+    TransactionStatus paymentStatus,
     DateTime? paidAt,
     DateTime? transferredAt,
+    DateTime? refundedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -94,13 +106,19 @@ class _$TransactionCopyWithImpl<$Res, $Val extends Transaction>
     Object? customerId = null,
     Object? providerId = null,
     Object? amount = null,
+    Object? commissionRate = null,
     Object? commissionAmount = null,
     Object? providerAmount = null,
-    Object? iyzicoPaymentId = freezed,
-    Object? iyzicoConversationId = freezed,
-    Object? status = null,
+    Object? paymentId = freezed,
+    Object? paymentTransactionId = freezed,
+    Object? subMerchantKey = freezed,
+    Object? subMerchantPrice = freezed,
+    Object? subMerchantPayoutRate = null,
+    Object? subMerchantPayoutAmount = freezed,
+    Object? paymentStatus = null,
     Object? paidAt = freezed,
     Object? transferredAt = freezed,
+    Object? refundedAt = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -130,6 +148,10 @@ class _$TransactionCopyWithImpl<$Res, $Val extends Transaction>
                 ? _value.amount
                 : amount // ignore: cast_nullable_to_non_nullable
                       as double,
+            commissionRate: null == commissionRate
+                ? _value.commissionRate
+                : commissionRate // ignore: cast_nullable_to_non_nullable
+                      as double,
             commissionAmount: null == commissionAmount
                 ? _value.commissionAmount
                 : commissionAmount // ignore: cast_nullable_to_non_nullable
@@ -138,17 +160,33 @@ class _$TransactionCopyWithImpl<$Res, $Val extends Transaction>
                 ? _value.providerAmount
                 : providerAmount // ignore: cast_nullable_to_non_nullable
                       as double,
-            iyzicoPaymentId: freezed == iyzicoPaymentId
-                ? _value.iyzicoPaymentId
-                : iyzicoPaymentId // ignore: cast_nullable_to_non_nullable
+            paymentId: freezed == paymentId
+                ? _value.paymentId
+                : paymentId // ignore: cast_nullable_to_non_nullable
                       as String?,
-            iyzicoConversationId: freezed == iyzicoConversationId
-                ? _value.iyzicoConversationId
-                : iyzicoConversationId // ignore: cast_nullable_to_non_nullable
+            paymentTransactionId: freezed == paymentTransactionId
+                ? _value.paymentTransactionId
+                : paymentTransactionId // ignore: cast_nullable_to_non_nullable
                       as String?,
-            status: null == status
-                ? _value.status
-                : status // ignore: cast_nullable_to_non_nullable
+            subMerchantKey: freezed == subMerchantKey
+                ? _value.subMerchantKey
+                : subMerchantKey // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            subMerchantPrice: freezed == subMerchantPrice
+                ? _value.subMerchantPrice
+                : subMerchantPrice // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            subMerchantPayoutRate: null == subMerchantPayoutRate
+                ? _value.subMerchantPayoutRate
+                : subMerchantPayoutRate // ignore: cast_nullable_to_non_nullable
+                      as double,
+            subMerchantPayoutAmount: freezed == subMerchantPayoutAmount
+                ? _value.subMerchantPayoutAmount
+                : subMerchantPayoutAmount // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            paymentStatus: null == paymentStatus
+                ? _value.paymentStatus
+                : paymentStatus // ignore: cast_nullable_to_non_nullable
                       as TransactionStatus,
             paidAt: freezed == paidAt
                 ? _value.paidAt
@@ -157,6 +195,10 @@ class _$TransactionCopyWithImpl<$Res, $Val extends Transaction>
             transferredAt: freezed == transferredAt
                 ? _value.transferredAt
                 : transferredAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            refundedAt: freezed == refundedAt
+                ? _value.refundedAt
+                : refundedAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
@@ -188,13 +230,19 @@ abstract class _$$TransactionImplCopyWith<$Res>
     String customerId,
     String providerId,
     double amount,
+    double commissionRate,
     double commissionAmount,
     double providerAmount,
-    String? iyzicoPaymentId,
-    String? iyzicoConversationId,
-    TransactionStatus status,
+    String? paymentId,
+    String? paymentTransactionId,
+    String? subMerchantKey,
+    double? subMerchantPrice,
+    double subMerchantPayoutRate,
+    double? subMerchantPayoutAmount,
+    TransactionStatus paymentStatus,
     DateTime? paidAt,
     DateTime? transferredAt,
+    DateTime? refundedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -220,13 +268,19 @@ class __$$TransactionImplCopyWithImpl<$Res>
     Object? customerId = null,
     Object? providerId = null,
     Object? amount = null,
+    Object? commissionRate = null,
     Object? commissionAmount = null,
     Object? providerAmount = null,
-    Object? iyzicoPaymentId = freezed,
-    Object? iyzicoConversationId = freezed,
-    Object? status = null,
+    Object? paymentId = freezed,
+    Object? paymentTransactionId = freezed,
+    Object? subMerchantKey = freezed,
+    Object? subMerchantPrice = freezed,
+    Object? subMerchantPayoutRate = null,
+    Object? subMerchantPayoutAmount = freezed,
+    Object? paymentStatus = null,
     Object? paidAt = freezed,
     Object? transferredAt = freezed,
+    Object? refundedAt = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -256,6 +310,10 @@ class __$$TransactionImplCopyWithImpl<$Res>
             ? _value.amount
             : amount // ignore: cast_nullable_to_non_nullable
                   as double,
+        commissionRate: null == commissionRate
+            ? _value.commissionRate
+            : commissionRate // ignore: cast_nullable_to_non_nullable
+                  as double,
         commissionAmount: null == commissionAmount
             ? _value.commissionAmount
             : commissionAmount // ignore: cast_nullable_to_non_nullable
@@ -264,17 +322,33 @@ class __$$TransactionImplCopyWithImpl<$Res>
             ? _value.providerAmount
             : providerAmount // ignore: cast_nullable_to_non_nullable
                   as double,
-        iyzicoPaymentId: freezed == iyzicoPaymentId
-            ? _value.iyzicoPaymentId
-            : iyzicoPaymentId // ignore: cast_nullable_to_non_nullable
+        paymentId: freezed == paymentId
+            ? _value.paymentId
+            : paymentId // ignore: cast_nullable_to_non_nullable
                   as String?,
-        iyzicoConversationId: freezed == iyzicoConversationId
-            ? _value.iyzicoConversationId
-            : iyzicoConversationId // ignore: cast_nullable_to_non_nullable
+        paymentTransactionId: freezed == paymentTransactionId
+            ? _value.paymentTransactionId
+            : paymentTransactionId // ignore: cast_nullable_to_non_nullable
                   as String?,
-        status: null == status
-            ? _value.status
-            : status // ignore: cast_nullable_to_non_nullable
+        subMerchantKey: freezed == subMerchantKey
+            ? _value.subMerchantKey
+            : subMerchantKey // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        subMerchantPrice: freezed == subMerchantPrice
+            ? _value.subMerchantPrice
+            : subMerchantPrice // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        subMerchantPayoutRate: null == subMerchantPayoutRate
+            ? _value.subMerchantPayoutRate
+            : subMerchantPayoutRate // ignore: cast_nullable_to_non_nullable
+                  as double,
+        subMerchantPayoutAmount: freezed == subMerchantPayoutAmount
+            ? _value.subMerchantPayoutAmount
+            : subMerchantPayoutAmount // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        paymentStatus: null == paymentStatus
+            ? _value.paymentStatus
+            : paymentStatus // ignore: cast_nullable_to_non_nullable
                   as TransactionStatus,
         paidAt: freezed == paidAt
             ? _value.paidAt
@@ -283,6 +357,10 @@ class __$$TransactionImplCopyWithImpl<$Res>
         transferredAt: freezed == transferredAt
             ? _value.transferredAt
             : transferredAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        refundedAt: freezed == refundedAt
+            ? _value.refundedAt
+            : refundedAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
         createdAt: freezed == createdAt
             ? _value.createdAt
@@ -308,13 +386,19 @@ class _$TransactionImpl implements _Transaction {
     required this.customerId,
     required this.providerId,
     required this.amount,
+    this.commissionRate = 15,
     required this.commissionAmount,
     required this.providerAmount,
-    this.iyzicoPaymentId,
-    this.iyzicoConversationId,
-    this.status = TransactionStatus.pending,
+    this.paymentId,
+    this.paymentTransactionId,
+    this.subMerchantKey,
+    this.subMerchantPrice,
+    this.subMerchantPayoutRate = 85,
+    this.subMerchantPayoutAmount,
+    this.paymentStatus = TransactionStatus.pending,
     this.paidAt,
     this.transferredAt,
+    this.refundedAt,
     this.createdAt,
     this.updatedAt,
   });
@@ -335,20 +419,34 @@ class _$TransactionImpl implements _Transaction {
   @override
   final double amount;
   @override
+  @JsonKey()
+  final double commissionRate;
+  @override
   final double commissionAmount;
   @override
   final double providerAmount;
   @override
-  final String? iyzicoPaymentId;
+  final String? paymentId;
   @override
-  final String? iyzicoConversationId;
+  final String? paymentTransactionId;
+  @override
+  final String? subMerchantKey;
+  @override
+  final double? subMerchantPrice;
   @override
   @JsonKey()
-  final TransactionStatus status;
+  final double subMerchantPayoutRate;
+  @override
+  final double? subMerchantPayoutAmount;
+  @override
+  @JsonKey()
+  final TransactionStatus paymentStatus;
   @override
   final DateTime? paidAt;
   @override
   final DateTime? transferredAt;
+  @override
+  final DateTime? refundedAt;
   @override
   final DateTime? createdAt;
   @override
@@ -356,7 +454,7 @@ class _$TransactionImpl implements _Transaction {
 
   @override
   String toString() {
-    return 'Transaction(id: $id, jobId: $jobId, offerId: $offerId, customerId: $customerId, providerId: $providerId, amount: $amount, commissionAmount: $commissionAmount, providerAmount: $providerAmount, iyzicoPaymentId: $iyzicoPaymentId, iyzicoConversationId: $iyzicoConversationId, status: $status, paidAt: $paidAt, transferredAt: $transferredAt, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Transaction(id: $id, jobId: $jobId, offerId: $offerId, customerId: $customerId, providerId: $providerId, amount: $amount, commissionRate: $commissionRate, commissionAmount: $commissionAmount, providerAmount: $providerAmount, paymentId: $paymentId, paymentTransactionId: $paymentTransactionId, subMerchantKey: $subMerchantKey, subMerchantPrice: $subMerchantPrice, subMerchantPayoutRate: $subMerchantPayoutRate, subMerchantPayoutAmount: $subMerchantPayoutAmount, paymentStatus: $paymentStatus, paidAt: $paidAt, transferredAt: $transferredAt, refundedAt: $refundedAt, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -372,18 +470,34 @@ class _$TransactionImpl implements _Transaction {
             (identical(other.providerId, providerId) ||
                 other.providerId == providerId) &&
             (identical(other.amount, amount) || other.amount == amount) &&
+            (identical(other.commissionRate, commissionRate) ||
+                other.commissionRate == commissionRate) &&
             (identical(other.commissionAmount, commissionAmount) ||
                 other.commissionAmount == commissionAmount) &&
             (identical(other.providerAmount, providerAmount) ||
                 other.providerAmount == providerAmount) &&
-            (identical(other.iyzicoPaymentId, iyzicoPaymentId) ||
-                other.iyzicoPaymentId == iyzicoPaymentId) &&
-            (identical(other.iyzicoConversationId, iyzicoConversationId) ||
-                other.iyzicoConversationId == iyzicoConversationId) &&
-            (identical(other.status, status) || other.status == status) &&
+            (identical(other.paymentId, paymentId) ||
+                other.paymentId == paymentId) &&
+            (identical(other.paymentTransactionId, paymentTransactionId) ||
+                other.paymentTransactionId == paymentTransactionId) &&
+            (identical(other.subMerchantKey, subMerchantKey) ||
+                other.subMerchantKey == subMerchantKey) &&
+            (identical(other.subMerchantPrice, subMerchantPrice) ||
+                other.subMerchantPrice == subMerchantPrice) &&
+            (identical(other.subMerchantPayoutRate, subMerchantPayoutRate) ||
+                other.subMerchantPayoutRate == subMerchantPayoutRate) &&
+            (identical(
+                  other.subMerchantPayoutAmount,
+                  subMerchantPayoutAmount,
+                ) ||
+                other.subMerchantPayoutAmount == subMerchantPayoutAmount) &&
+            (identical(other.paymentStatus, paymentStatus) ||
+                other.paymentStatus == paymentStatus) &&
             (identical(other.paidAt, paidAt) || other.paidAt == paidAt) &&
             (identical(other.transferredAt, transferredAt) ||
                 other.transferredAt == transferredAt) &&
+            (identical(other.refundedAt, refundedAt) ||
+                other.refundedAt == refundedAt) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -392,7 +506,7 @@ class _$TransactionImpl implements _Transaction {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     jobId,
@@ -400,16 +514,22 @@ class _$TransactionImpl implements _Transaction {
     customerId,
     providerId,
     amount,
+    commissionRate,
     commissionAmount,
     providerAmount,
-    iyzicoPaymentId,
-    iyzicoConversationId,
-    status,
+    paymentId,
+    paymentTransactionId,
+    subMerchantKey,
+    subMerchantPrice,
+    subMerchantPayoutRate,
+    subMerchantPayoutAmount,
+    paymentStatus,
     paidAt,
     transferredAt,
+    refundedAt,
     createdAt,
     updatedAt,
-  );
+  ]);
 
   /// Create a copy of Transaction
   /// with the given fields replaced by the non-null parameter values.
@@ -433,13 +553,19 @@ abstract class _Transaction implements Transaction {
     required final String customerId,
     required final String providerId,
     required final double amount,
+    final double commissionRate,
     required final double commissionAmount,
     required final double providerAmount,
-    final String? iyzicoPaymentId,
-    final String? iyzicoConversationId,
-    final TransactionStatus status,
+    final String? paymentId,
+    final String? paymentTransactionId,
+    final String? subMerchantKey,
+    final double? subMerchantPrice,
+    final double subMerchantPayoutRate,
+    final double? subMerchantPayoutAmount,
+    final TransactionStatus paymentStatus,
     final DateTime? paidAt,
     final DateTime? transferredAt,
+    final DateTime? refundedAt,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$TransactionImpl;
@@ -460,19 +586,31 @@ abstract class _Transaction implements Transaction {
   @override
   double get amount;
   @override
+  double get commissionRate;
+  @override
   double get commissionAmount;
   @override
   double get providerAmount;
   @override
-  String? get iyzicoPaymentId;
+  String? get paymentId;
   @override
-  String? get iyzicoConversationId;
+  String? get paymentTransactionId;
   @override
-  TransactionStatus get status;
+  String? get subMerchantKey;
+  @override
+  double? get subMerchantPrice;
+  @override
+  double get subMerchantPayoutRate;
+  @override
+  double? get subMerchantPayoutAmount;
+  @override
+  TransactionStatus get paymentStatus;
   @override
   DateTime? get paidAt;
   @override
   DateTime? get transferredAt;
+  @override
+  DateTime? get refundedAt;
   @override
   DateTime? get createdAt;
   @override

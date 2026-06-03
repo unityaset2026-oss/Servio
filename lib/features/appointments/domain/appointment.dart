@@ -14,9 +14,10 @@ class Appointment with _$Appointment {
     required String offerId,
     required String customerId,
     required String providerId,
-    DateTime? scheduledAt,
+    required DateTime scheduledAt,
     @Default(AppointmentStatus.scheduled) AppointmentStatus status,
-    String? notes,
+    String? address,
+    String? note,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _Appointment;

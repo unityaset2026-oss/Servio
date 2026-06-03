@@ -10,33 +10,37 @@ _$PayoutRequestImpl _$$PayoutRequestImplFromJson(Map<String, dynamic> json) =>
     _$PayoutRequestImpl(
       id: json['id'] as String,
       providerId: json['provider_id'] as String,
+      transactionId: json['transaction_id'] as String,
       amount: (json['amount'] as num).toDouble(),
+      iban: json['iban'] as String,
       status:
           $enumDecodeNullable(_$PayoutStatusEnumMap, json['status']) ??
           PayoutStatus.pending,
-      adminNote: json['admin_note'] as String?,
-      requestedAt: json['requested_at'] == null
+      iyzicoPayoutId: json['iyzico_payout_id'] as String?,
+      completedAt: json['completed_at'] == null
           ? null
-          : DateTime.parse(json['requested_at'] as String),
-      processedAt: json['processed_at'] == null
+          : DateTime.parse(json['completed_at'] as String),
+      createdAt: json['created_at'] == null
           ? null
-          : DateTime.parse(json['processed_at'] as String),
+          : DateTime.parse(json['created_at'] as String),
     );
 
 Map<String, dynamic> _$$PayoutRequestImplToJson(_$PayoutRequestImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'provider_id': instance.providerId,
+      'transaction_id': instance.transactionId,
       'amount': instance.amount,
+      'iban': instance.iban,
       'status': _$PayoutStatusEnumMap[instance.status]!,
-      'admin_note': instance.adminNote,
-      'requested_at': instance.requestedAt?.toIso8601String(),
-      'processed_at': instance.processedAt?.toIso8601String(),
+      'iyzico_payout_id': instance.iyzicoPayoutId,
+      'completed_at': instance.completedAt?.toIso8601String(),
+      'created_at': instance.createdAt?.toIso8601String(),
     };
 
 const _$PayoutStatusEnumMap = {
   PayoutStatus.pending: 'pending',
-  PayoutStatus.approved: 'approved',
-  PayoutStatus.paid: 'paid',
-  PayoutStatus.rejected: 'rejected',
+  PayoutStatus.processing: 'processing',
+  PayoutStatus.completed: 'completed',
+  PayoutStatus.failed: 'failed',
 };

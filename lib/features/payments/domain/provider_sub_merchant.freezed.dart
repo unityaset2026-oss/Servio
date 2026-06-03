@@ -23,12 +23,19 @@ ProviderSubMerchant _$ProviderSubMerchantFromJson(Map<String, dynamic> json) {
 mixin _$ProviderSubMerchant {
   String get id => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
-  String? get iyzicoSubMerchantKey => throw _privateConstructorUsedError;
-  String get legalName => throw _privateConstructorUsedError;
+  String get subMerchantKey => throw _privateConstructorUsedError;
+  String get subMerchantStatus => throw _privateConstructorUsedError;
+  String get name => throw _privateConstructorUsedError;
+  String get email => throw _privateConstructorUsedError;
+  String get gsmNumber => throw _privateConstructorUsedError;
   String get iban => throw _privateConstructorUsedError;
-  String get identityNumber => throw _privateConstructorUsedError;
-  bool get isVerified => throw _privateConstructorUsedError;
-  String? get status => throw _privateConstructorUsedError;
+  String? get taxOffice => throw _privateConstructorUsedError;
+  String? get taxNumber => throw _privateConstructorUsedError;
+  String? get identityNumber => throw _privateConstructorUsedError;
+  String? get legalCompanyTitle => throw _privateConstructorUsedError;
+  String? get address => throw _privateConstructorUsedError;
+  String? get district => throw _privateConstructorUsedError;
+  String? get city => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -52,12 +59,19 @@ abstract class $ProviderSubMerchantCopyWith<$Res> {
   $Res call({
     String id,
     String providerId,
-    String? iyzicoSubMerchantKey,
-    String legalName,
+    String subMerchantKey,
+    String subMerchantStatus,
+    String name,
+    String email,
+    String gsmNumber,
     String iban,
-    String identityNumber,
-    bool isVerified,
-    String? status,
+    String? taxOffice,
+    String? taxNumber,
+    String? identityNumber,
+    String? legalCompanyTitle,
+    String? address,
+    String? district,
+    String? city,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -80,12 +94,19 @@ class _$ProviderSubMerchantCopyWithImpl<$Res, $Val extends ProviderSubMerchant>
   $Res call({
     Object? id = null,
     Object? providerId = null,
-    Object? iyzicoSubMerchantKey = freezed,
-    Object? legalName = null,
+    Object? subMerchantKey = null,
+    Object? subMerchantStatus = null,
+    Object? name = null,
+    Object? email = null,
+    Object? gsmNumber = null,
     Object? iban = null,
-    Object? identityNumber = null,
-    Object? isVerified = null,
-    Object? status = freezed,
+    Object? taxOffice = freezed,
+    Object? taxNumber = freezed,
+    Object? identityNumber = freezed,
+    Object? legalCompanyTitle = freezed,
+    Object? address = freezed,
+    Object? district = freezed,
+    Object? city = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -99,29 +120,57 @@ class _$ProviderSubMerchantCopyWithImpl<$Res, $Val extends ProviderSubMerchant>
                 ? _value.providerId
                 : providerId // ignore: cast_nullable_to_non_nullable
                       as String,
-            iyzicoSubMerchantKey: freezed == iyzicoSubMerchantKey
-                ? _value.iyzicoSubMerchantKey
-                : iyzicoSubMerchantKey // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            legalName: null == legalName
-                ? _value.legalName
-                : legalName // ignore: cast_nullable_to_non_nullable
+            subMerchantKey: null == subMerchantKey
+                ? _value.subMerchantKey
+                : subMerchantKey // ignore: cast_nullable_to_non_nullable
+                      as String,
+            subMerchantStatus: null == subMerchantStatus
+                ? _value.subMerchantStatus
+                : subMerchantStatus // ignore: cast_nullable_to_non_nullable
+                      as String,
+            name: null == name
+                ? _value.name
+                : name // ignore: cast_nullable_to_non_nullable
+                      as String,
+            email: null == email
+                ? _value.email
+                : email // ignore: cast_nullable_to_non_nullable
+                      as String,
+            gsmNumber: null == gsmNumber
+                ? _value.gsmNumber
+                : gsmNumber // ignore: cast_nullable_to_non_nullable
                       as String,
             iban: null == iban
                 ? _value.iban
                 : iban // ignore: cast_nullable_to_non_nullable
                       as String,
-            identityNumber: null == identityNumber
+            taxOffice: freezed == taxOffice
+                ? _value.taxOffice
+                : taxOffice // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taxNumber: freezed == taxNumber
+                ? _value.taxNumber
+                : taxNumber // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            identityNumber: freezed == identityNumber
                 ? _value.identityNumber
                 : identityNumber // ignore: cast_nullable_to_non_nullable
-                      as String,
-            isVerified: null == isVerified
-                ? _value.isVerified
-                : isVerified // ignore: cast_nullable_to_non_nullable
-                      as bool,
-            status: freezed == status
-                ? _value.status
-                : status // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            legalCompanyTitle: freezed == legalCompanyTitle
+                ? _value.legalCompanyTitle
+                : legalCompanyTitle // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            address: freezed == address
+                ? _value.address
+                : address // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            district: freezed == district
+                ? _value.district
+                : district // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            city: freezed == city
+                ? _value.city
+                : city // ignore: cast_nullable_to_non_nullable
                       as String?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
@@ -149,12 +198,19 @@ abstract class _$$ProviderSubMerchantImplCopyWith<$Res>
   $Res call({
     String id,
     String providerId,
-    String? iyzicoSubMerchantKey,
-    String legalName,
+    String subMerchantKey,
+    String subMerchantStatus,
+    String name,
+    String email,
+    String gsmNumber,
     String iban,
-    String identityNumber,
-    bool isVerified,
-    String? status,
+    String? taxOffice,
+    String? taxNumber,
+    String? identityNumber,
+    String? legalCompanyTitle,
+    String? address,
+    String? district,
+    String? city,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -176,12 +232,19 @@ class __$$ProviderSubMerchantImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? providerId = null,
-    Object? iyzicoSubMerchantKey = freezed,
-    Object? legalName = null,
+    Object? subMerchantKey = null,
+    Object? subMerchantStatus = null,
+    Object? name = null,
+    Object? email = null,
+    Object? gsmNumber = null,
     Object? iban = null,
-    Object? identityNumber = null,
-    Object? isVerified = null,
-    Object? status = freezed,
+    Object? taxOffice = freezed,
+    Object? taxNumber = freezed,
+    Object? identityNumber = freezed,
+    Object? legalCompanyTitle = freezed,
+    Object? address = freezed,
+    Object? district = freezed,
+    Object? city = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -195,29 +258,57 @@ class __$$ProviderSubMerchantImplCopyWithImpl<$Res>
             ? _value.providerId
             : providerId // ignore: cast_nullable_to_non_nullable
                   as String,
-        iyzicoSubMerchantKey: freezed == iyzicoSubMerchantKey
-            ? _value.iyzicoSubMerchantKey
-            : iyzicoSubMerchantKey // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        legalName: null == legalName
-            ? _value.legalName
-            : legalName // ignore: cast_nullable_to_non_nullable
+        subMerchantKey: null == subMerchantKey
+            ? _value.subMerchantKey
+            : subMerchantKey // ignore: cast_nullable_to_non_nullable
+                  as String,
+        subMerchantStatus: null == subMerchantStatus
+            ? _value.subMerchantStatus
+            : subMerchantStatus // ignore: cast_nullable_to_non_nullable
+                  as String,
+        name: null == name
+            ? _value.name
+            : name // ignore: cast_nullable_to_non_nullable
+                  as String,
+        email: null == email
+            ? _value.email
+            : email // ignore: cast_nullable_to_non_nullable
+                  as String,
+        gsmNumber: null == gsmNumber
+            ? _value.gsmNumber
+            : gsmNumber // ignore: cast_nullable_to_non_nullable
                   as String,
         iban: null == iban
             ? _value.iban
             : iban // ignore: cast_nullable_to_non_nullable
                   as String,
-        identityNumber: null == identityNumber
+        taxOffice: freezed == taxOffice
+            ? _value.taxOffice
+            : taxOffice // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taxNumber: freezed == taxNumber
+            ? _value.taxNumber
+            : taxNumber // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        identityNumber: freezed == identityNumber
             ? _value.identityNumber
             : identityNumber // ignore: cast_nullable_to_non_nullable
-                  as String,
-        isVerified: null == isVerified
-            ? _value.isVerified
-            : isVerified // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        status: freezed == status
-            ? _value.status
-            : status // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        legalCompanyTitle: freezed == legalCompanyTitle
+            ? _value.legalCompanyTitle
+            : legalCompanyTitle // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        address: freezed == address
+            ? _value.address
+            : address // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        district: freezed == district
+            ? _value.district
+            : district // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        city: freezed == city
+            ? _value.city
+            : city // ignore: cast_nullable_to_non_nullable
                   as String?,
         createdAt: freezed == createdAt
             ? _value.createdAt
@@ -239,12 +330,19 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
   const _$ProviderSubMerchantImpl({
     required this.id,
     required this.providerId,
-    this.iyzicoSubMerchantKey,
-    required this.legalName,
+    required this.subMerchantKey,
+    this.subMerchantStatus = 'pending',
+    required this.name,
+    required this.email,
+    required this.gsmNumber,
     required this.iban,
-    required this.identityNumber,
-    this.isVerified = false,
-    this.status,
+    this.taxOffice,
+    this.taxNumber,
+    this.identityNumber,
+    this.legalCompanyTitle,
+    this.address,
+    this.district,
+    this.city,
     this.createdAt,
     this.updatedAt,
   });
@@ -257,18 +355,32 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
   @override
   final String providerId;
   @override
-  final String? iyzicoSubMerchantKey;
+  final String subMerchantKey;
   @override
-  final String legalName;
+  @JsonKey()
+  final String subMerchantStatus;
+  @override
+  final String name;
+  @override
+  final String email;
+  @override
+  final String gsmNumber;
   @override
   final String iban;
   @override
-  final String identityNumber;
+  final String? taxOffice;
   @override
-  @JsonKey()
-  final bool isVerified;
+  final String? taxNumber;
   @override
-  final String? status;
+  final String? identityNumber;
+  @override
+  final String? legalCompanyTitle;
+  @override
+  final String? address;
+  @override
+  final String? district;
+  @override
+  final String? city;
   @override
   final DateTime? createdAt;
   @override
@@ -276,7 +388,7 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
 
   @override
   String toString() {
-    return 'ProviderSubMerchant(id: $id, providerId: $providerId, iyzicoSubMerchantKey: $iyzicoSubMerchantKey, legalName: $legalName, iban: $iban, identityNumber: $identityNumber, isVerified: $isVerified, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ProviderSubMerchant(id: $id, providerId: $providerId, subMerchantKey: $subMerchantKey, subMerchantStatus: $subMerchantStatus, name: $name, email: $email, gsmNumber: $gsmNumber, iban: $iban, taxOffice: $taxOffice, taxNumber: $taxNumber, identityNumber: $identityNumber, legalCompanyTitle: $legalCompanyTitle, address: $address, district: $district, city: $city, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -287,16 +399,27 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.providerId, providerId) ||
                 other.providerId == providerId) &&
-            (identical(other.iyzicoSubMerchantKey, iyzicoSubMerchantKey) ||
-                other.iyzicoSubMerchantKey == iyzicoSubMerchantKey) &&
-            (identical(other.legalName, legalName) ||
-                other.legalName == legalName) &&
+            (identical(other.subMerchantKey, subMerchantKey) ||
+                other.subMerchantKey == subMerchantKey) &&
+            (identical(other.subMerchantStatus, subMerchantStatus) ||
+                other.subMerchantStatus == subMerchantStatus) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.email, email) || other.email == email) &&
+            (identical(other.gsmNumber, gsmNumber) ||
+                other.gsmNumber == gsmNumber) &&
             (identical(other.iban, iban) || other.iban == iban) &&
+            (identical(other.taxOffice, taxOffice) ||
+                other.taxOffice == taxOffice) &&
+            (identical(other.taxNumber, taxNumber) ||
+                other.taxNumber == taxNumber) &&
             (identical(other.identityNumber, identityNumber) ||
                 other.identityNumber == identityNumber) &&
-            (identical(other.isVerified, isVerified) ||
-                other.isVerified == isVerified) &&
-            (identical(other.status, status) || other.status == status) &&
+            (identical(other.legalCompanyTitle, legalCompanyTitle) ||
+                other.legalCompanyTitle == legalCompanyTitle) &&
+            (identical(other.address, address) || other.address == address) &&
+            (identical(other.district, district) ||
+                other.district == district) &&
+            (identical(other.city, city) || other.city == city) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -309,12 +432,19 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
     runtimeType,
     id,
     providerId,
-    iyzicoSubMerchantKey,
-    legalName,
+    subMerchantKey,
+    subMerchantStatus,
+    name,
+    email,
+    gsmNumber,
     iban,
+    taxOffice,
+    taxNumber,
     identityNumber,
-    isVerified,
-    status,
+    legalCompanyTitle,
+    address,
+    district,
+    city,
     createdAt,
     updatedAt,
   );
@@ -340,12 +470,19 @@ abstract class _ProviderSubMerchant implements ProviderSubMerchant {
   const factory _ProviderSubMerchant({
     required final String id,
     required final String providerId,
-    final String? iyzicoSubMerchantKey,
-    required final String legalName,
+    required final String subMerchantKey,
+    final String subMerchantStatus,
+    required final String name,
+    required final String email,
+    required final String gsmNumber,
     required final String iban,
-    required final String identityNumber,
-    final bool isVerified,
-    final String? status,
+    final String? taxOffice,
+    final String? taxNumber,
+    final String? identityNumber,
+    final String? legalCompanyTitle,
+    final String? address,
+    final String? district,
+    final String? city,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$ProviderSubMerchantImpl;
@@ -358,17 +495,31 @@ abstract class _ProviderSubMerchant implements ProviderSubMerchant {
   @override
   String get providerId;
   @override
-  String? get iyzicoSubMerchantKey;
+  String get subMerchantKey;
   @override
-  String get legalName;
+  String get subMerchantStatus;
+  @override
+  String get name;
+  @override
+  String get email;
+  @override
+  String get gsmNumber;
   @override
   String get iban;
   @override
-  String get identityNumber;
+  String? get taxOffice;
   @override
-  bool get isVerified;
+  String? get taxNumber;
   @override
-  String? get status;
+  String? get identityNumber;
+  @override
+  String? get legalCompanyTitle;
+  @override
+  String? get address;
+  @override
+  String? get district;
+  @override
+  String? get city;
   @override
   DateTime? get createdAt;
   @override

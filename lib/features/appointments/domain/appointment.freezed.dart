@@ -26,9 +26,10 @@ mixin _$Appointment {
   String get offerId => throw _privateConstructorUsedError;
   String get customerId => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
-  DateTime? get scheduledAt => throw _privateConstructorUsedError;
+  DateTime get scheduledAt => throw _privateConstructorUsedError;
   AppointmentStatus get status => throw _privateConstructorUsedError;
-  String? get notes => throw _privateConstructorUsedError;
+  String? get address => throw _privateConstructorUsedError;
+  String? get note => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -55,9 +56,10 @@ abstract class $AppointmentCopyWith<$Res> {
     String offerId,
     String customerId,
     String providerId,
-    DateTime? scheduledAt,
+    DateTime scheduledAt,
     AppointmentStatus status,
-    String? notes,
+    String? address,
+    String? note,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -83,9 +85,10 @@ class _$AppointmentCopyWithImpl<$Res, $Val extends Appointment>
     Object? offerId = null,
     Object? customerId = null,
     Object? providerId = null,
-    Object? scheduledAt = freezed,
+    Object? scheduledAt = null,
     Object? status = null,
-    Object? notes = freezed,
+    Object? address = freezed,
+    Object? note = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -111,17 +114,21 @@ class _$AppointmentCopyWithImpl<$Res, $Val extends Appointment>
                 ? _value.providerId
                 : providerId // ignore: cast_nullable_to_non_nullable
                       as String,
-            scheduledAt: freezed == scheduledAt
+            scheduledAt: null == scheduledAt
                 ? _value.scheduledAt
                 : scheduledAt // ignore: cast_nullable_to_non_nullable
-                      as DateTime?,
+                      as DateTime,
             status: null == status
                 ? _value.status
                 : status // ignore: cast_nullable_to_non_nullable
                       as AppointmentStatus,
-            notes: freezed == notes
-                ? _value.notes
-                : notes // ignore: cast_nullable_to_non_nullable
+            address: freezed == address
+                ? _value.address
+                : address // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            note: freezed == note
+                ? _value.note
+                : note // ignore: cast_nullable_to_non_nullable
                       as String?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
@@ -152,9 +159,10 @@ abstract class _$$AppointmentImplCopyWith<$Res>
     String offerId,
     String customerId,
     String providerId,
-    DateTime? scheduledAt,
+    DateTime scheduledAt,
     AppointmentStatus status,
-    String? notes,
+    String? address,
+    String? note,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -179,9 +187,10 @@ class __$$AppointmentImplCopyWithImpl<$Res>
     Object? offerId = null,
     Object? customerId = null,
     Object? providerId = null,
-    Object? scheduledAt = freezed,
+    Object? scheduledAt = null,
     Object? status = null,
-    Object? notes = freezed,
+    Object? address = freezed,
+    Object? note = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -207,17 +216,21 @@ class __$$AppointmentImplCopyWithImpl<$Res>
             ? _value.providerId
             : providerId // ignore: cast_nullable_to_non_nullable
                   as String,
-        scheduledAt: freezed == scheduledAt
+        scheduledAt: null == scheduledAt
             ? _value.scheduledAt
             : scheduledAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
+                  as DateTime,
         status: null == status
             ? _value.status
             : status // ignore: cast_nullable_to_non_nullable
                   as AppointmentStatus,
-        notes: freezed == notes
-            ? _value.notes
-            : notes // ignore: cast_nullable_to_non_nullable
+        address: freezed == address
+            ? _value.address
+            : address // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        note: freezed == note
+            ? _value.note
+            : note // ignore: cast_nullable_to_non_nullable
                   as String?,
         createdAt: freezed == createdAt
             ? _value.createdAt
@@ -242,9 +255,10 @@ class _$AppointmentImpl implements _Appointment {
     required this.offerId,
     required this.customerId,
     required this.providerId,
-    this.scheduledAt,
+    required this.scheduledAt,
     this.status = AppointmentStatus.scheduled,
-    this.notes,
+    this.address,
+    this.note,
     this.createdAt,
     this.updatedAt,
   });
@@ -263,12 +277,14 @@ class _$AppointmentImpl implements _Appointment {
   @override
   final String providerId;
   @override
-  final DateTime? scheduledAt;
+  final DateTime scheduledAt;
   @override
   @JsonKey()
   final AppointmentStatus status;
   @override
-  final String? notes;
+  final String? address;
+  @override
+  final String? note;
   @override
   final DateTime? createdAt;
   @override
@@ -276,7 +292,7 @@ class _$AppointmentImpl implements _Appointment {
 
   @override
   String toString() {
-    return 'Appointment(id: $id, jobId: $jobId, offerId: $offerId, customerId: $customerId, providerId: $providerId, scheduledAt: $scheduledAt, status: $status, notes: $notes, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Appointment(id: $id, jobId: $jobId, offerId: $offerId, customerId: $customerId, providerId: $providerId, scheduledAt: $scheduledAt, status: $status, address: $address, note: $note, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -294,7 +310,8 @@ class _$AppointmentImpl implements _Appointment {
             (identical(other.scheduledAt, scheduledAt) ||
                 other.scheduledAt == scheduledAt) &&
             (identical(other.status, status) || other.status == status) &&
-            (identical(other.notes, notes) || other.notes == notes) &&
+            (identical(other.address, address) || other.address == address) &&
+            (identical(other.note, note) || other.note == note) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -312,7 +329,8 @@ class _$AppointmentImpl implements _Appointment {
     providerId,
     scheduledAt,
     status,
-    notes,
+    address,
+    note,
     createdAt,
     updatedAt,
   );
@@ -338,9 +356,10 @@ abstract class _Appointment implements Appointment {
     required final String offerId,
     required final String customerId,
     required final String providerId,
-    final DateTime? scheduledAt,
+    required final DateTime scheduledAt,
     final AppointmentStatus status,
-    final String? notes,
+    final String? address,
+    final String? note,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$AppointmentImpl;
@@ -359,11 +378,13 @@ abstract class _Appointment implements Appointment {
   @override
   String get providerId;
   @override
-  DateTime? get scheduledAt;
+  DateTime get scheduledAt;
   @override
   AppointmentStatus get status;
   @override
-  String? get notes;
+  String? get address;
+  @override
+  String? get note;
   @override
   DateTime? get createdAt;
   @override

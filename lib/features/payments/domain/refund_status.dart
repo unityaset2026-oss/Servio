@@ -1,1 +1,1 @@
-enum RefundStatus { requested, approved, rejected, refunded }
+enum RefundStatus { pending, approved, rejected, processed }
