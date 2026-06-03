@@ -1,0 +1,337 @@
+# Row Level Security (RLS) Politikaları
+
+## Genel Prensip
+
+Tüm tablolarda RLS aktif. Her kullanıcı sadece kendi verilerini veya rolüne uygun verileri görebilir.
+
+---
+
+## 1. profiles
+
+```sql
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+-- Herkes kendi profilini okuyabilir
+CREATE POLICY "Users can read own profile" ON public.profiles
+  FOR SELECT USING (auth.uid() = id);
+
+-- Herkes kendi profilini güncelleyebilir
+CREATE POLICY "Users can update own profile" ON public.profiles
+  FOR UPDATE USING (auth.uid() = id);
+
+-- Kayıt sırasında profil oluşturma (trigger ile)
+CREATE POLICY "Users can insert own profile" ON public.profiles
+  FOR INSERT WITH CHECK (auth.uid() = id);
+
+-- Hizmet veren profillerini herkes görebilir (arama için gerekli)
+CREATE POLICY "Anyone can view provider profiles" ON public.profiles
+  FOR SELECT USING (role = 'provider');
+
+-- Admin tüm profilleri görebilir
+CREATE POLICY "Admin can view all profiles" ON public.profiles
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+```
+
+## 2. categories
+
+```sql
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+
+-- Herkes kategorileri okuyabilir
+CREATE POLICY "Anyone can read categories" ON public.categories
+  FOR SELECT USING (true);
+
+-- Sadece admin yönetebilir
+CREATE POLICY "Admin can insert categories" ON public.categories
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+
+CREATE POLICY "Admin can update categories" ON public.categories
+  FOR UPDATE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+
+CREATE POLICY "Admin can delete categories" ON public.categories
+  FOR DELETE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+```
+
+## 3. provider_profiles
+
+```sql
+ALTER TABLE public.provider_profiles ENABLE ROW LEVEL SECURITY;
+
+-- Herkes hizmet veren profillerini okuyabilir
+CREATE POLICY "Anyone can read provider profiles" ON public.provider_profiles
+  FOR SELECT USING (true);
+
+-- Hizmet veren kendi profilini oluşturabilir
+CREATE POLICY "Provider can insert own profile" ON public.provider_profiles
+  FOR INSERT WITH CHECK (profile_id = auth.uid());
+
+-- Hizmet veren kendi profilini güncelleyebilir
+CREATE POLICY "Provider can update own profile" ON public.provider_profiles
+  FOR UPDATE USING (profile_id = auth.uid());
+
+-- Admin yönetebilir
+CREATE POLICY "Admin full access" ON public.provider_profiles
+  FOR ALL USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+```
+
+## 4. portfolio_items
+
+```sql
+ALTER TABLE public.portfolio_items ENABLE ROW LEVEL SECURITY;
+
+-- Herkes portfolyoları görebilir
+CREATE POLICY "Anyone can read portfolio" ON public.portfolio_items
+  FOR SELECT USING (true);
+
+-- Hizmet veren kendi portfolyosunu yönetebilir
+CREATE POLICY "Provider can insert own portfolio" ON public.portfolio_items
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+  );
+
+CREATE POLICY "Provider can update own portfolio" ON public.portfolio_items
+  FOR UPDATE USING (
+    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+  );
+
+CREATE POLICY "Provider can delete own portfolio" ON public.portfolio_items
+  FOR DELETE USING (
+    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+  );
+```
+
+## 5. jobs
+
+```sql
+ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
+
+-- Müşteri kendi taleplerini görebilir
+CREATE POLICY "Customer can read own jobs" ON public.jobs
+  FOR SELECT USING (customer_id = auth.uid());
+
+-- Hizmet verenler kendi kategorisindeki ve bölgesindeki açık talepleri görebilir
+CREATE POLICY "Providers can read relevant jobs" ON public.jobs
+  FOR SELECT USING (
+    EXISTS (
+      SELECT 1 FROM public.provider_profiles pp
+      WHERE pp.profile_id = auth.uid()
+      AND pp.category_id = jobs.category_id
+    )
+    AND status IN ('pending', 'offered')
+  );
+
+-- Müşteri talep oluşturabilir
+CREATE POLICY "Customer can insert jobs" ON public.jobs
+  FOR INSERT WITH CHECK (
+    customer_id = auth.uid()
+    AND EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'customer')
+  );
+
+-- Müşteri kendi talebini güncelleyebilir (sadece pending durumunda)
+CREATE POLICY "Customer can update own pending jobs" ON public.jobs
+  FOR UPDATE USING (customer_id = auth.uid() AND status = 'pending');
+
+-- Admin tüm talepleri görebilir
+CREATE POLICY "Admin can view all jobs" ON public.jobs
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+```
+
+## 6. offers
+
+```sql
+ALTER TABLE public.offers ENABLE ROW LEVEL SECURITY;
+
+-- Müşteri kendi talebine gelen teklifleri görebilir
+CREATE POLICY "Customer can read offers for own jobs" ON public.offers
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.jobs WHERE id = job_id AND customer_id = auth.uid())
+  );
+
+-- Hizmet veren kendi tekliflerini görebilir
+CREATE POLICY "Provider can read own offers" ON public.offers
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+  );
+
+-- Hizmet veren teklif verebilir
+CREATE POLICY "Provider can insert offers" ON public.offers
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+  );
+
+-- Müşteri kendi talebine gelen teklifin durumunu güncelleyebilir (accept/reject)
+CREATE POLICY "Customer can update offer status on own jobs" ON public.offers
+  FOR UPDATE USING (
+    EXISTS (SELECT 1 FROM public.jobs WHERE id = job_id AND customer_id = auth.uid())
+  );
+
+-- Admin
+CREATE POLICY "Admin can view all offers" ON public.offers
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+```
+
+## 7. appointments
+
+```sql
+ALTER TABLE public.appointments ENABLE ROW LEVEL SECURITY;
+
+-- Müşteri kendi randevularını görebilir
+CREATE POLICY "Customer can read own appointments" ON public.appointments
+  FOR SELECT USING (customer_id = auth.uid());
+
+-- Hizmet veren kendi randevularını görebilir
+CREATE POLICY "Provider can read own appointments" ON public.appointments
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+  );
+
+-- Her iki taraf randevu durumunu güncelleyebilir
+CREATE POLICY "Both parties can update appointment status" ON public.appointments
+  FOR UPDATE USING (customer_id = auth.uid() OR provider_id IN (
+    SELECT id FROM public.provider_profiles WHERE profile_id = auth.uid()
+  ));
+```
+
+## 8. conversations
+
+```sql
+ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
+
+-- Katılımcılar kendi konuşmalarını görebilir
+CREATE POLICY "Participants can read own conversations" ON public.conversations
+  FOR SELECT USING (customer_id = auth.uid() OR provider_id IN (
+    SELECT id FROM public.provider_profiles WHERE profile_id = auth.uid()
+  ));
+
+-- Teklif onaylandıktan sonra konuşma başlatılabilir
+CREATE POLICY "Participants can create conversations" ON public.conversations
+  FOR INSERT WITH CHECK (customer_id = auth.uid() OR provider_id IN (
+    SELECT id FROM public.provider_profiles WHERE profile_id = auth.uid()
+  ));
+```
+
+## 9. messages
+
+```sql
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+
+-- Konuşma katılımcıları mesajları görebilir
+CREATE POLICY "Participants can read messages" ON public.messages
+  FOR SELECT USING (
+    EXISTS (
+      SELECT 1 FROM public.conversations c
+      WHERE c.id = conversation_id
+      AND (c.customer_id = auth.uid() OR c.provider_id IN (
+        SELECT id FROM public.provider_profiles WHERE profile_id = auth.uid()
+      ))
+    )
+  );
+
+-- Konuşma katılımcıları mesaj gönderebilir
+CREATE POLICY "Participants can insert messages" ON public.messages
+  FOR INSERT WITH CHECK (
+    sender_id = auth.uid()
+    AND EXISTS (
+      SELECT 1 FROM public.conversations c
+      WHERE c.id = conversation_id
+      AND (c.customer_id = auth.uid() OR c.provider_id IN (
+        SELECT id FROM public.provider_profiles WHERE profile_id = auth.uid()
+      ))
+    )
+  );
+
+-- Mesaj sahibi mesajını güncelleyebilir (sadece is_read)
+CREATE POLICY "Sender can update own message read status" ON public.messages
+  FOR UPDATE USING (
+    EXISTS (
+      SELECT 1 FROM public.conversations c
+      WHERE c.id = conversation_id
+      AND (c.customer_id = auth.uid() OR c.provider_id IN (
+        SELECT id FROM public.provider_profiles WHERE profile_id = auth.uid()
+      ))
+    )
+  );
+```
+
+## 10. reviews
+
+```sql
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+
+-- Herkes değerlendirmeleri okuyabilir
+CREATE POLICY "Anyone can read reviews" ON public.reviews
+  FOR SELECT USING (true);
+
+-- Sadece işi yaptıran müşteri değerlendirme yazabilir
+CREATE POLICY "Customer can insert review for own completed job" ON public.reviews
+  FOR INSERT WITH CHECK (
+    reviewer_id = auth.uid()
+    AND EXISTS (
+      SELECT 1 FROM public.jobs
+      WHERE id = job_id
+      AND customer_id = auth.uid()
+      AND status = 'completed'
+    )
+  );
+
+-- Admin uygunsuz yorumları silebilir
+CREATE POLICY "Admin can delete reviews" ON public.reviews
+  FOR DELETE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+  );
+```
+
+## 11. notification_tokens
+
+```sql
+ALTER TABLE public.notification_tokens ENABLE ROW LEVEL SECURITY;
+
+-- Kullanıcı kendi token'larını yönetebilir
+CREATE POLICY "Users can manage own tokens" ON public.notification_tokens
+  FOR ALL USING (profile_id = auth.uid());
+```
+
+## 12. notifications
+
+```sql
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+
+-- Kullanıcı kendi bildirimlerini görebilir
+CREATE POLICY "Users can read own notifications" ON public.notifications
+  FOR SELECT USING (profile_id = auth.uid());
+
+-- Kullanıcı bildirimlerini okundu işaretleyebilir
+CREATE POLICY "Users can update own notifications" ON public.notifications
+  FOR UPDATE USING (profile_id = auth.uid());
+
+-- Sistem (Edge Function) bildirim oluşturabilir
+CREATE POLICY "System can insert notifications" ON public.notifications
+  FOR INSERT WITH CHECK (true);
+```
+
+---
+
+## RLS Test Senaryoları
+
+| # | Test | Beklenen Sonuç |
+|---|---|---|
+| 1 | Müşteri başkasının talebini güncellemeye çalışır | ❌ Reddedilir |
+| 2 | Hizmet veren başkasının teklifini görmeye çalışır | ❌ Göremez |
+| 3 | Müşteri kendi kategorisi dışındaki talepleri listeler | ❌ Listelenmez |
+| 4 | Katılımcı olmayan bir konuşmanın mesajlarını okumaya çalışır | ❌ Göremez |
+| 5 | Tamamlanmamış işe değerlendirme yazmaya çalışır | ❌ Reddedilir |
+| 6 | Müşteri sadece kendi talebine gelen teklifleri görebilir | ✅ Sadece kendi teklifleri |

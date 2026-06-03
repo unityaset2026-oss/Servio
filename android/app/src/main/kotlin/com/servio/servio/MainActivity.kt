@@ -1,0 +1,5 @@
+package com.servio.servio
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

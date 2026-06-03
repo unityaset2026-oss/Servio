@@ -1,0 +1,486 @@
+# Veritabanı Şeması (Supabase/PostgreSQL)
+
+## Tablo Listesi
+
+| # | Tablo | Açıklama |
+|---|---|---|
+| 1 | profiles | Kullanıcı profilleri |
+| 2 | categories | Hizmet kategorileri |
+| 3 | provider_profiles | Hizmet veren detayları |
+| 4 | portfolio_items | Hizmet veren portfolyo |
+| 5 | jobs | İş talepleri |
+| 6 | offers | Teklifler |
+| 7 | appointments | Randevular |
+| 8 | conversations | Mesajlaşma odaları |
+| 9 | messages | Mesajlar |
+| 10 | reviews | Değerlendirmeler |
+| 11 | notification_tokens | FCM token'ları |
+| 12 | notifications | Bildirimler |
+| 13 | provider_sub_merchants | İyzico alt işletme kayıtları |
+| 14 | transactions | Ödeme işlemleri |
+| 15 | payout_requests | Hizmet veren ödeme talepleri |
+| 16 | refund_requests | İade talepleri |
+
+---
+
+## Tam SQL Şeması
+
+```sql
+-- ============================================================
+-- 1. PROFILES (Kullanıcı Profilleri)
+-- auth.users tablosu ile 1:1 ilişkili
+-- ============================================================
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  phone TEXT UNIQUE NOT NULL,
+  full_name TEXT NOT NULL,
+  avatar_url TEXT,
+  role TEXT NOT NULL CHECK (role IN ('customer', 'provider', 'admin')) DEFAULT 'customer',
+  district TEXT,
+  city TEXT,
+  latitude DOUBLE PRECISION,
+  longitude DOUBLE PRECISION,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 2. CATEGORIES (Hizmet Kategorileri)
+-- İç içe kategori desteği (parent_id)
+-- ============================================================
+CREATE TABLE public.categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  icon TEXT,
+  parent_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 3. PROVIDER_PROFILES (Hizmet Veren Detayları)
+-- profiles tablosu ile 1:1 ilişkili
+-- ============================================================
+CREATE TABLE public.provider_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID UNIQUE NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  category_id UUID NOT NULL REFERENCES public.categories(id),
+  title TEXT NOT NULL,
+  description TEXT,
+  experience_years INT DEFAULT 0,
+  is_verified BOOLEAN DEFAULT false,
+  avg_rating NUMERIC(3,2) DEFAULT 0,
+  total_jobs INT DEFAULT 0,
+  total_reviews INT DEFAULT 0,
+  is_available BOOLEAN DEFAULT true,
+  working_districts TEXT[], -- Çalıştığı ilçeler dizisi
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 4. PORTFOLIO_ITEMS (Hizmet Veren Portfolyo)
+-- ============================================================
+CREATE TABLE public.portfolio_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
+  image_url TEXT NOT NULL,
+  title TEXT,
+  description TEXT,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 5. JOBS (İş Talepleri)
+-- ============================================================
+CREATE TABLE public.jobs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  customer_id UUID NOT NULL REFERENCES public.profiles(id),
+  category_id UUID NOT NULL REFERENCES public.categories(id),
+  title TEXT NOT NULL,
+  description TEXT,
+  image_urls TEXT[] DEFAULT '{}',
+  district TEXT,
+  city TEXT,
+  address TEXT,
+  latitude DOUBLE PRECISION,
+  longitude DOUBLE PRECISION,
+  status TEXT NOT NULL CHECK (status IN (
+    'pending',     -- Hizmet veren bekleniyor
+    'offered',     -- Teklif(ler) geldi
+    'accepted',    -- Teklif onaylandı, randevu oluştu
+    'in_progress', -- İş devam ediyor
+    'completed',   -- Tamamlandı
+    'cancelled'    -- İptal edildi
+  )) DEFAULT 'pending',
+  preferred_date DATE,
+  budget_min NUMERIC(10,2),
+  budget_max NUMERIC(10,2),
+  is_urgent BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Full-text search index for jobs
+CREATE INDEX idx_jobs_title_search ON public.jobs USING gin(to_tsvector('turkish', title || ' ' || COALESCE(description, '')));
+CREATE INDEX idx_jobs_status ON public.jobs(status);
+CREATE INDEX idx_jobs_category_id ON public.jobs(category_id);
+CREATE INDEX idx_jobs_customer_id ON public.jobs(customer_id);
+
+-- ============================================================
+-- 6. OFFERS (Teklifler)
+-- ============================================================
+CREATE TABLE public.offers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES public.jobs(id) ON DELETE CASCADE,
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id),
+  price NUMERIC(10,2) NOT NULL,
+  description TEXT,
+  estimated_duration TEXT, -- "2 saat", "1 gün" gibi
+  status TEXT NOT NULL CHECK (status IN (
+    'pending',
+    'accepted',
+    'rejected',
+    'cancelled'
+  )) DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_offers_job_id ON public.offers(job_id);
+CREATE INDEX idx_offers_provider_id ON public.offers(provider_id);
+
+-- ============================================================
+-- 7. APPOINTMENTS (Randevular)
+-- ============================================================
+CREATE TABLE public.appointments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES public.jobs(id),
+  offer_id UUID NOT NULL REFERENCES public.offers(id),
+  customer_id UUID NOT NULL REFERENCES public.profiles(id),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id),
+  scheduled_at TIMESTAMPTZ NOT NULL,
+  status TEXT NOT NULL CHECK (status IN (
+    'scheduled',
+    'in_progress',
+    'completed',
+    'cancelled'
+  )) DEFAULT 'scheduled',
+  address TEXT,
+  note TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_appointments_customer_id ON public.appointments(customer_id);
+CREATE INDEX idx_appointments_provider_id ON public.appointments(provider_id);
+CREATE INDEX idx_appointments_scheduled_at ON public.appointments(scheduled_at);
+
+-- ============================================================
+-- 8. CONVERSATIONS (Mesajlaşma Odaları)
+-- ============================================================
+CREATE TABLE public.conversations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID REFERENCES public.jobs(id) ON DELETE SET NULL,
+  customer_id UUID NOT NULL REFERENCES public.profiles(id),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id),
+  last_message_text TEXT,
+  last_message_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_conversations_customer_id ON public.conversations(customer_id);
+CREATE INDEX idx_conversations_provider_id ON public.conversations(provider_id);
+
+-- ============================================================
+-- 9. MESSAGES (Mesajlar)
+-- ============================================================
+CREATE TABLE public.messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id UUID NOT NULL REFERENCES public.conversations(id) ON DELETE CASCADE,
+  sender_id UUID NOT NULL REFERENCES public.profiles(id),
+  text TEXT,
+  image_url TEXT,
+  is_read BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_messages_conversation_id ON public.messages(conversation_id, created_at);
+
+-- ============================================================
+-- 10. REVIEWS (Değerlendirmeler)
+-- ============================================================
+CREATE TABLE public.reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES public.jobs(id),
+  reviewer_id UUID NOT NULL REFERENCES public.profiles(id),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id),
+  rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  comment TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_reviews_provider_id ON public.reviews(provider_id);
+
+-- ============================================================
+-- 11. NOTIFICATION_TOKENS (FCM Token'ları)
+-- ============================================================
+CREATE TABLE public.notification_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  fcm_token TEXT NOT NULL,
+  platform TEXT NOT NULL CHECK (platform IN ('ios', 'android')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(profile_id, fcm_token)
+);
+
+-- ============================================================
+-- 12. NOTIFICATIONS (Bildirimler)
+-- ============================================================
+CREATE TABLE public.notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  data JSONB DEFAULT '{}',
+  is_read BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_notifications_profile_id ON public.notifications(profile_id, created_at DESC);
+
+-- ============================================================
+-- 13. PROVIDER_SUB_MERCHANTS (İyzico Alt İşletme Kayıtları)
+-- ============================================================
+CREATE TABLE public.provider_sub_merchants (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id) UNIQUE,
+  sub_merchant_key TEXT UNIQUE NOT NULL,
+  sub_merchant_status TEXT CHECK (sub_merchant_status IN ('pending', 'active', 'suspended', 'rejected')) DEFAULT 'pending',
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  gsm_number TEXT NOT NULL,
+  iban TEXT NOT NULL,
+  tax_office TEXT,
+  tax_number TEXT,
+  identity_number TEXT,
+  legal_company_title TEXT,
+  address TEXT,
+  district TEXT,
+  city TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 14. TRANSACTIONS (Ödeme İşlemleri - İyzico)
+-- ============================================================
+CREATE TABLE public.transactions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES public.jobs(id),
+  offer_id UUID NOT NULL REFERENCES public.offers(id),
+  customer_id UUID NOT NULL REFERENCES public.profiles(id),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id),
+  amount NUMERIC(10,2) NOT NULL,
+  commission_rate NUMERIC(4,2) DEFAULT 15.00,
+  commission_amount NUMERIC(10,2) GENERATED ALWAYS AS (amount * commission_rate / 100) STORED,
+  provider_amount NUMERIC(10,2) GENERATED ALWAYS AS (amount * (100 - commission_rate) / 100) STORED,
+  payment_id TEXT UNIQUE,
+  payment_transaction_id TEXT UNIQUE,
+  sub_merchant_key TEXT,
+  sub_merchant_price NUMERIC(10,2),
+  sub_merchant_payout_rate NUMERIC(4,2) DEFAULT 85.00,
+  sub_merchant_payout_amount NUMERIC(10,2),
+  payment_status TEXT NOT NULL CHECK (payment_status IN ('pending', 'paid', 'transferred', 'refunded', 'partially_refunded', 'failed')) DEFAULT 'pending',
+  paid_at TIMESTAMPTZ,
+  transferred_at TIMESTAMPTZ,
+  refunded_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_transactions_job_id ON public.transactions(job_id);
+CREATE INDEX idx_transactions_customer_id ON public.transactions(customer_id);
+CREATE INDEX idx_transactions_payment_status ON public.transactions(payment_status);
+
+-- ============================================================
+-- 15. PAYOUT_REQUESTS (Hizmet Veren Ödeme Talepleri)
+-- ============================================================
+CREATE TABLE public.payout_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id),
+  transaction_id UUID NOT NULL REFERENCES public.transactions(id),
+  amount NUMERIC(10,2) NOT NULL,
+  iban TEXT NOT NULL,
+  status TEXT CHECK (status IN ('pending', 'processing', 'completed', 'failed')) DEFAULT 'pending',
+  iyzico_payout_id TEXT,
+  completed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 16. REFUND_REQUESTS (İade Talepleri)
+-- ============================================================
+CREATE TABLE public.refund_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  transaction_id UUID NOT NULL REFERENCES public.transactions(id),
+  job_id UUID NOT NULL REFERENCES public.jobs(id),
+  requested_by UUID NOT NULL REFERENCES public.profiles(id),
+  reason TEXT NOT NULL,
+  amount NUMERIC(10,2) NOT NULL,
+  status TEXT CHECK (status IN ('pending', 'approved', 'rejected', 'processed')) DEFAULT 'pending',
+  admin_note TEXT,
+  iyzico_refund_id TEXT,
+  processed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+```
+
+---
+
+## Trigger: `updated_at` Otomatik Güncelleme
+
+```sql
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Güncellenmesi gereken tablolar
+CREATE TRIGGER update_profiles_updated_at BEFORE UPDATE ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_provider_profiles_updated_at BEFORE UPDATE ON public.provider_profiles
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_jobs_updated_at BEFORE UPDATE ON public.jobs
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_offers_updated_at BEFORE UPDATE ON public.offers
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_appointments_updated_at BEFORE UPDATE ON public.appointments
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_transactions_updated_at BEFORE UPDATE ON public.transactions
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_provider_sub_merchants_updated_at BEFORE UPDATE ON public.provider_sub_merchants
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+```
+
+## Trigger: Randevu Oluşunca İş Durumu Güncelleme
+
+```sql
+CREATE OR REPLACE FUNCTION public.handle_appointment_created()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE public.jobs SET status = 'accepted' WHERE id = NEW.job_id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER on_appointment_created AFTER INSERT ON public.appointments
+  FOR EACH ROW EXECUTE FUNCTION public.handle_appointment_created();
+```
+
+## Trigger: İş Tamamlanınca Hizmet Veren İstatistik Güncelleme
+
+```sql
+CREATE OR REPLACE FUNCTION public.handle_job_completed()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.status = 'completed' AND OLD.status != 'completed' THEN
+    UPDATE public.provider_profiles
+    SET total_jobs = total_jobs + 1
+    WHERE id IN (
+      SELECT provider_id FROM public.offers
+      WHERE job_id = NEW.id AND status = 'accepted'
+    );
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER on_job_completed AFTER UPDATE ON public.jobs
+  FOR EACH ROW EXECUTE FUNCTION public.handle_job_completed();
+```
+
+## Trigger: Yeni Değerlendirme → Ortalama Puan Güncelleme
+
+```sql
+CREATE OR REPLACE FUNCTION public.update_provider_rating()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE public.provider_profiles
+  SET
+    avg_rating = (
+      SELECT ROUND(AVG(rating)::numeric, 2)
+      FROM public.reviews
+      WHERE provider_id = NEW.provider_id
+    ),
+    total_reviews = (
+      SELECT COUNT(*) FROM public.reviews
+      WHERE provider_id = NEW.provider_id
+    )
+  WHERE id = NEW.provider_id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER on_review_created AFTER INSERT ON public.reviews
+  FOR EACH ROW EXECUTE FUNCTION public.update_provider_rating();
+```
+
+## Seed Data: Kategoriler
+
+```sql
+INSERT INTO public.categories (name, slug, icon, sort_order) VALUES
+  ('Elektrik', 'elektrik', 'bolt', 1),
+  ('Su Tesisatı', 'su-tesisati', 'water_drop', 2),
+  ('Klima', 'klima', 'ac_unit', 3),
+  ('Kombi & Isıtma', 'kombi-isitma', 'fireplace', 4),
+  ('Boyacı', 'boyaci', 'format_paint', 5),
+  ('Mobilya & Montaj', 'mobilya-montaj', 'carpenter', 6),
+  ('Çilingir', 'cilingir', 'key', 7),
+  ('Camcı', 'camci', 'window', 8),
+  ('Tadilat', 'tadilat', 'construction', 9),
+  ('Bahçe', 'bahce', 'yard', 10),
+  ('Temizlik', 'temizlik', 'cleaning_services', 11),
+  ('Nakliye', 'nakliye', 'local_shipping', 12),
+  ('Elektronik Tamiri', 'elektronik-tamiri', 'devices', 13),
+  ('Beyaz Eşya', 'beyaz-esya', 'kitchen', 14),
+  ('Bilgisayar & IT', 'bilgisayar-it', 'computer', 15);
+```
+
+## Medya Storage (Cloudflare R2)
+
+```sql
+-- Dosyalar Supabase Storage'da değil Cloudflare R2'de tutulur.
+-- Supabase PostgreSQL tarafında sadece public/signed URL veya object key saklanır.
+-- R2 bucket/prefix planı:
+-- 1. avatars/       - Profil fotoğrafları
+-- 2. job-images/    - Talep fotoğrafları
+-- 3. portfolio/     - Portfolyo görselleri
+-- 4. chat-images/   - Sohbet görselleri
+-- 5. review-images/ - Değerlendirme görselleri
+```
+
+## Sıralama/İndeks Stratejisi
+
+| İndeks | Amaç |
+|---|---|
+| `idx_jobs_title_search` | Full-text arama (Türkçe) |
+| `idx_jobs_status` | Duruma göre filtreleme |
+| `idx_jobs_category_id` | Kategori bazlı listeleme |
+| `idx_offers_job_id` | Talebe gelen teklifleri listeleme |
+| `idx_appointments_scheduled_at` | Tarihe göre randevu sıralama |
+| `idx_messages_conversation_id` | Sohbet mesajlarını zaman sıralı getirme |
+| `idx_notifications_profile_id` | Kullanıcı bildirimlerini listeleme |
