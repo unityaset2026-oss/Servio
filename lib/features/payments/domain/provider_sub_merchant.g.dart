@@ -12,7 +12,12 @@ _$ProviderSubMerchantImpl _$$ProviderSubMerchantImplFromJson(
   id: json['id'] as String,
   providerId: json['provider_id'] as String,
   subMerchantKey: json['sub_merchant_key'] as String,
-  subMerchantStatus: json['sub_merchant_status'] as String? ?? 'pending',
+  subMerchantStatus:
+      $enumDecodeNullable(
+        _$SubMerchantStatusEnumMap,
+        json['sub_merchant_status'],
+      ) ??
+      SubMerchantStatus.pending,
   name: json['name'] as String,
   email: json['email'] as String,
   gsmNumber: json['gsm_number'] as String,
@@ -38,7 +43,8 @@ Map<String, dynamic> _$$ProviderSubMerchantImplToJson(
   'id': instance.id,
   'provider_id': instance.providerId,
   'sub_merchant_key': instance.subMerchantKey,
-  'sub_merchant_status': instance.subMerchantStatus,
+  'sub_merchant_status':
+      _$SubMerchantStatusEnumMap[instance.subMerchantStatus]!,
   'name': instance.name,
   'email': instance.email,
   'gsm_number': instance.gsmNumber,
@@ -52,4 +58,11 @@ Map<String, dynamic> _$$ProviderSubMerchantImplToJson(
   'city': instance.city,
   'created_at': instance.createdAt?.toIso8601String(),
   'updated_at': instance.updatedAt?.toIso8601String(),
+};
+
+const _$SubMerchantStatusEnumMap = {
+  SubMerchantStatus.pending: 'pending',
+  SubMerchantStatus.active: 'active',
+  SubMerchantStatus.suspended: 'suspended',
+  SubMerchantStatus.rejected: 'rejected',
 };

@@ -24,7 +24,7 @@ mixin _$NotificationToken {
   String get id => throw _privateConstructorUsedError;
   String get profileId => throw _privateConstructorUsedError;
   String get fcmToken => throw _privateConstructorUsedError;
-  String get platform => throw _privateConstructorUsedError;
+  NotificationPlatform get platform => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
 
   /// Serializes this NotificationToken to a JSON map.
@@ -48,7 +48,7 @@ abstract class $NotificationTokenCopyWith<$Res> {
     String id,
     String profileId,
     String fcmToken,
-    String platform,
+    NotificationPlatform platform,
     DateTime? createdAt,
   });
 }
@@ -91,7 +91,7 @@ class _$NotificationTokenCopyWithImpl<$Res, $Val extends NotificationToken>
             platform: null == platform
                 ? _value.platform
                 : platform // ignore: cast_nullable_to_non_nullable
-                      as String,
+                      as NotificationPlatform,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -115,7 +115,7 @@ abstract class _$$NotificationTokenImplCopyWith<$Res>
     String id,
     String profileId,
     String fcmToken,
-    String platform,
+    NotificationPlatform platform,
     DateTime? createdAt,
   });
 }
@@ -157,7 +157,7 @@ class __$$NotificationTokenImplCopyWithImpl<$Res>
         platform: null == platform
             ? _value.platform
             : platform // ignore: cast_nullable_to_non_nullable
-                  as String,
+                  as NotificationPlatform,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -189,7 +189,7 @@ class _$NotificationTokenImpl implements _NotificationToken {
   @override
   final String fcmToken;
   @override
-  final String platform;
+  final NotificationPlatform platform;
   @override
   final DateTime? createdAt;
 
@@ -241,7 +241,7 @@ abstract class _NotificationToken implements NotificationToken {
     required final String id,
     required final String profileId,
     required final String fcmToken,
-    required final String platform,
+    required final NotificationPlatform platform,
     final DateTime? createdAt,
   }) = _$NotificationTokenImpl;
 
@@ -255,7 +255,7 @@ abstract class _NotificationToken implements NotificationToken {
   @override
   String get fcmToken;
   @override
-  String get platform;
+  NotificationPlatform get platform;
   @override
   DateTime? get createdAt;
 

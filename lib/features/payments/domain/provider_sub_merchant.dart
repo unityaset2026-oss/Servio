@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'sub_merchant_status.dart';
+
 part 'provider_sub_merchant.freezed.dart';
 part 'provider_sub_merchant.g.dart';
 
@@ -10,7 +12,7 @@ class ProviderSubMerchant with _$ProviderSubMerchant {
     required String id,
     required String providerId,
     required String subMerchantKey,
-    @Default('pending') String subMerchantStatus,
+    @Default(SubMerchantStatus.pending) SubMerchantStatus subMerchantStatus,
     required String name,
     required String email,
     required String gsmNumber,

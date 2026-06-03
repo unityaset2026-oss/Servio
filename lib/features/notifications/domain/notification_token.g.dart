@@ -12,7 +12,7 @@ _$NotificationTokenImpl _$$NotificationTokenImplFromJson(
   id: json['id'] as String,
   profileId: json['profile_id'] as String,
   fcmToken: json['fcm_token'] as String,
-  platform: json['platform'] as String,
+  platform: $enumDecode(_$NotificationPlatformEnumMap, json['platform']),
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),
@@ -24,6 +24,11 @@ Map<String, dynamic> _$$NotificationTokenImplToJson(
   'id': instance.id,
   'profile_id': instance.profileId,
   'fcm_token': instance.fcmToken,
-  'platform': instance.platform,
+  'platform': _$NotificationPlatformEnumMap[instance.platform]!,
   'created_at': instance.createdAt?.toIso8601String(),
+};
+
+const _$NotificationPlatformEnumMap = {
+  NotificationPlatform.ios: 'ios',
+  NotificationPlatform.android: 'android',
 };

@@ -24,7 +24,7 @@ mixin _$ProviderSubMerchant {
   String get id => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
   String get subMerchantKey => throw _privateConstructorUsedError;
-  String get subMerchantStatus => throw _privateConstructorUsedError;
+  SubMerchantStatus get subMerchantStatus => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   String get gsmNumber => throw _privateConstructorUsedError;
@@ -60,7 +60,7 @@ abstract class $ProviderSubMerchantCopyWith<$Res> {
     String id,
     String providerId,
     String subMerchantKey,
-    String subMerchantStatus,
+    SubMerchantStatus subMerchantStatus,
     String name,
     String email,
     String gsmNumber,
@@ -127,7 +127,7 @@ class _$ProviderSubMerchantCopyWithImpl<$Res, $Val extends ProviderSubMerchant>
             subMerchantStatus: null == subMerchantStatus
                 ? _value.subMerchantStatus
                 : subMerchantStatus // ignore: cast_nullable_to_non_nullable
-                      as String,
+                      as SubMerchantStatus,
             name: null == name
                 ? _value.name
                 : name // ignore: cast_nullable_to_non_nullable
@@ -199,7 +199,7 @@ abstract class _$$ProviderSubMerchantImplCopyWith<$Res>
     String id,
     String providerId,
     String subMerchantKey,
-    String subMerchantStatus,
+    SubMerchantStatus subMerchantStatus,
     String name,
     String email,
     String gsmNumber,
@@ -265,7 +265,7 @@ class __$$ProviderSubMerchantImplCopyWithImpl<$Res>
         subMerchantStatus: null == subMerchantStatus
             ? _value.subMerchantStatus
             : subMerchantStatus // ignore: cast_nullable_to_non_nullable
-                  as String,
+                  as SubMerchantStatus,
         name: null == name
             ? _value.name
             : name // ignore: cast_nullable_to_non_nullable
@@ -331,7 +331,7 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
     required this.id,
     required this.providerId,
     required this.subMerchantKey,
-    this.subMerchantStatus = 'pending',
+    this.subMerchantStatus = SubMerchantStatus.pending,
     required this.name,
     required this.email,
     required this.gsmNumber,
@@ -358,7 +358,7 @@ class _$ProviderSubMerchantImpl implements _ProviderSubMerchant {
   final String subMerchantKey;
   @override
   @JsonKey()
-  final String subMerchantStatus;
+  final SubMerchantStatus subMerchantStatus;
   @override
   final String name;
   @override
@@ -471,7 +471,7 @@ abstract class _ProviderSubMerchant implements ProviderSubMerchant {
     required final String id,
     required final String providerId,
     required final String subMerchantKey,
-    final String subMerchantStatus,
+    final SubMerchantStatus subMerchantStatus,
     required final String name,
     required final String email,
     required final String gsmNumber,
@@ -497,7 +497,7 @@ abstract class _ProviderSubMerchant implements ProviderSubMerchant {
   @override
   String get subMerchantKey;
   @override
-  String get subMerchantStatus;
+  SubMerchantStatus get subMerchantStatus;
   @override
   String get name;
   @override

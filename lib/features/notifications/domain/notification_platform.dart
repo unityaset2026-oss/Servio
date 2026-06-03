@@ -1,0 +1,4 @@
+enum NotificationPlatform {
+  ios,
+  android,
+}

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'notification_platform.dart';
+
 part 'notification_token.freezed.dart';
 part 'notification_token.g.dart';
 
@@ -10,7 +12,7 @@ class NotificationToken with _$NotificationToken {
     required String id,
     required String profileId,
     required String fcmToken,
-    required String platform,
+    required NotificationPlatform platform,
     DateTime? createdAt,
   }) = _NotificationToken;
 
