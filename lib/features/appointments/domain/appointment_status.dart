@@ -7,3 +7,12 @@ enum AppointmentStatus {
   completed,
   cancelled,
 }
+
+extension AppointmentStatusX on AppointmentStatus {
+  String get value {
+    return switch (this) {
+      AppointmentStatus.inProgress => 'in_progress',
+      _ => name,
+    };
+  }
+}
