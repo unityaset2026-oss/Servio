@@ -20,6 +20,7 @@
 | 14 | transactions | Ödeme işlemleri |
 | 15 | payout_requests | Hizmet veren ödeme talepleri |
 | 16 | refund_requests | İade talepleri |
+| 17 | media_files | Cloudflare R2 medya metadata kayıtları |
 
 ---
 
@@ -338,6 +339,28 @@ CREATE TABLE public.refund_requests (
   processed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- ============================================================
+-- 17. MEDIA_FILES (Cloudflare R2 Medya Metadata)
+-- ============================================================
+CREATE TABLE public.media_files (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  entity_type TEXT NOT NULL CHECK (entity_type IN ('avatar', 'job', 'portfolio', 'chat', 'review')),
+  entity_id UUID NOT NULL,
+  object_key TEXT UNIQUE NOT NULL,
+  url TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes BIGINT NOT NULL CHECK (size_bytes > 0),
+  width INT,
+  height INT,
+  duration_seconds INT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_media_files_owner_id ON public.media_files(owner_id);
+CREATE INDEX idx_media_files_entity ON public.media_files(entity_type, entity_id);
+CREATE INDEX idx_media_files_created_at ON public.media_files(created_at DESC);
 ```
 
 ---
