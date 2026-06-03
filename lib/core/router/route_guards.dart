@@ -1,5 +1,1 @@
-enum RouteAccess {
-  public,
-  authenticated,
-  admin,
-}
+enum RouteAccess { public, authenticated, admin }

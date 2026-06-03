@@ -1,0 +1,70 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'job.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_$JobImpl _$$JobImplFromJson(Map<String, dynamic> json) => _$JobImpl(
+  id: json['id'] as String,
+  customerId: json['customer_id'] as String,
+  categoryId: json['category_id'] as String,
+  title: json['title'] as String,
+  description: json['description'] as String?,
+  imageUrls:
+      (json['image_urls'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
+  district: json['district'] as String?,
+  city: json['city'] as String?,
+  address: json['address'] as String?,
+  latitude: (json['latitude'] as num?)?.toDouble(),
+  longitude: (json['longitude'] as num?)?.toDouble(),
+  status:
+      $enumDecodeNullable(_$JobStatusEnumMap, json['status']) ??
+      JobStatus.pending,
+  preferredDate: json['preferred_date'] == null
+      ? null
+      : DateTime.parse(json['preferred_date'] as String),
+  budgetMin: (json['budget_min'] as num?)?.toDouble(),
+  budgetMax: (json['budget_max'] as num?)?.toDouble(),
+  isUrgent: json['is_urgent'] as bool? ?? false,
+  createdAt: json['created_at'] == null
+      ? null
+      : DateTime.parse(json['created_at'] as String),
+  updatedAt: json['updated_at'] == null
+      ? null
+      : DateTime.parse(json['updated_at'] as String),
+);
+
+Map<String, dynamic> _$$JobImplToJson(_$JobImpl instance) => <String, dynamic>{
+  'id': instance.id,
+  'customer_id': instance.customerId,
+  'category_id': instance.categoryId,
+  'title': instance.title,
+  'description': instance.description,
+  'image_urls': instance.imageUrls,
+  'district': instance.district,
+  'city': instance.city,
+  'address': instance.address,
+  'latitude': instance.latitude,
+  'longitude': instance.longitude,
+  'status': _$JobStatusEnumMap[instance.status]!,
+  'preferred_date': instance.preferredDate?.toIso8601String(),
+  'budget_min': instance.budgetMin,
+  'budget_max': instance.budgetMax,
+  'is_urgent': instance.isUrgent,
+  'created_at': instance.createdAt?.toIso8601String(),
+  'updated_at': instance.updatedAt?.toIso8601String(),
+};
+
+const _$JobStatusEnumMap = {
+  JobStatus.pending: 'pending',
+  JobStatus.offered: 'offered',
+  JobStatus.accepted: 'accepted',
+  JobStatus.inProgress: 'in_progress',
+  JobStatus.completed: 'completed',
+  JobStatus.cancelled: 'cancelled',
+};

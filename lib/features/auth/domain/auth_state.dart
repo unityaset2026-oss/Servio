@@ -1,15 +1,16 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'user_role.dart';
 
-class AuthState {
-  const AuthState({
-    required this.isAuthenticated,
-    this.userRole,
-  });
+part 'auth_state.freezed.dart';
 
-  const AuthState.guest()
-      : isAuthenticated = false,
-        userRole = null;
+@freezed
+class AuthState with _$AuthState {
+  const factory AuthState({
+    required bool isAuthenticated,
+    String? userId,
+    UserRole? userRole,
+  }) = _AuthState;
 
-  final bool isAuthenticated;
-  final UserRole? userRole;
+  factory AuthState.guest() => const AuthState(isAuthenticated: false);
 }
