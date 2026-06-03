@@ -1,0 +1,28 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../auth/domain/user_role.dart';
+
+part 'profile.freezed.dart';
+part 'profile.g.dart';
+
+@freezed
+class Profile with _$Profile {
+  @JsonSerializable(fieldRename: FieldRename.snake)
+  const factory Profile({
+    required String id,
+    required String phone,
+    required String fullName,
+    String? avatarUrl,
+    @Default(UserRole.customer) UserRole role,
+    String? district,
+    String? city,
+    double? latitude,
+    double? longitude,
+    @Default(true) bool isActive,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) = _Profile;
+
+  factory Profile.fromJson(Map<String, dynamic> json) =>
+      _$ProfileFromJson(json);
+}
