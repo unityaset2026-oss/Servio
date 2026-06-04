@@ -1,36 +1,102 @@
 import 'package:flutter/material.dart';
 
-class AuthTextField extends StatelessWidget {
+class AuthTextField extends StatefulWidget {
   const AuthTextField({
     required this.label,
     super.key,
+    this.controller,
     this.hintText,
     this.prefixIcon,
     this.keyboardType,
     this.obscureText = false,
     this.suffixIcon,
     this.maxLines = 1,
+    this.onChanged,
+    this.validator,
+    this.errorText,
+    this.autofocus = false,
+    this.focusNode,
+    this.textInputAction,
+    this.onSubmitted,
   });
 
   final String label;
+  final TextEditingController? controller;
   final String? hintText;
   final IconData? prefixIcon;
   final TextInputType? keyboardType;
   final bool obscureText;
   final Widget? suffixIcon;
   final int maxLines;
+  final ValueChanged<String>? onChanged;
+  final String? Function(String? value)? validator;
+  final String? errorText;
+  final bool autofocus;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  State<AuthTextField> createState() => AuthTextFieldState();
+}
+
+class AuthTextFieldState extends State<AuthTextField> {
+  late final TextEditingController _controller;
+  String? _errorText;
+
+  TextEditingController get controller => _controller;
+
+  void validate() {
+    if (widget.validator != null) {
+      setState(() => _errorText = widget.validator!(_controller.text));
+    }
+  }
+
+  void clearError() => setState(() => _errorText = null);
+
+  void clear() {
+    _controller.clear();
+    clearError();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.controller ?? TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    if (widget.controller == null) _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return TextField(
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      maxLines: obscureText ? 1 : maxLines,
+      controller: _controller,
+      autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
+      keyboardType: widget.keyboardType,
+      obscureText: widget.obscureText,
+      maxLines: widget.obscureText ? 1 : widget.maxLines,
+      textInputAction: widget.textInputAction,
+      onChanged: (value) {
+        if (_errorText != null) {
+          validate();
+        }
+        widget.onChanged?.call(value);
+      },
+      onSubmitted: (value) {
+        validate();
+        widget.onSubmitted?.call(value);
+      },
       decoration: InputDecoration(
-        labelText: label,
-        hintText: hintText,
-        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
-        suffixIcon: suffixIcon,
+        labelText: widget.label,
+        hintText: widget.hintText,
+        errorText: widget.errorText ?? _errorText,
+        prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
+        suffixIcon: widget.suffixIcon,
       ),
     );
   }

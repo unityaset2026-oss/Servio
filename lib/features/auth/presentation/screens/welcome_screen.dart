@@ -7,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../widgets/auth_hero_art.dart';
 import '../widgets/auth_shell.dart';
+import '../widgets/legal_links.dart';
 import '../widgets/servio_logo.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -56,28 +57,7 @@ class WelcomeScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           const _SocialButtons(),
           const SizedBox(height: AppSpacing.lg),
-          Text.rich(
-            TextSpan(
-              text: 'Devam ederek ',
-              children: [
-                TextSpan(
-                  text: 'KVKK Aydınlatma Metni',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-                const TextSpan(text: ' ve '),
-                TextSpan(
-                  text: 'Kullanıcı Sözleşmesi',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-                const TextSpan(text: '\'ni kabul etmiş olursunuz.'),
-              ],
-            ),
-            style: Theme.of(context).textTheme.labelMedium,
-          ),
+          const LegalLinks(),
         ],
       ),
     );

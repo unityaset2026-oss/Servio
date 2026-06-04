@@ -30,6 +30,8 @@ class AuthSegmentedTabs<T> extends StatelessWidget {
           return Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.sm),
+              splashColor: AppColors.surface.withValues(alpha: 0.18),
+              highlightColor: AppColors.surface.withValues(alpha: 0.08),
               onTap: () => onChanged(item.value),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),

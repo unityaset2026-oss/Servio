@@ -3,7 +3,6 @@ class RoutePaths {
 
   static const home = '/';
   static const splash = '/splash';
-  static const splashLight = '/splash-light';
   static const onboarding = '/onboarding';
   static const welcome = '/auth/welcome';
   static const login = '/auth/login';

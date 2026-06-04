@@ -29,11 +29,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
-        path: RoutePaths.splashLight,
-        name: 'splash-light',
-        builder: (context, state) => const SplashScreen(isLight: true),
-      ),
-      GoRoute(
         path: RoutePaths.onboarding,
         name: 'onboarding',
         builder: (context, state) => const OnboardingScreen(),

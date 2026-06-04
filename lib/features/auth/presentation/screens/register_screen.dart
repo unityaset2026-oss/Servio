@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validators/validators.dart';
+import '../widgets/auth_loading_button.dart';
+import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
-import '../widgets/auth_text_field.dart';
-import '../widgets/servio_logo.dart';
+import '../widgets/consent_tile.dart';
+import '../widgets/register_form_fields.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -16,12 +18,84 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  var _nameError = '';
+  var _phoneError = '';
+  var _emailError = '';
+  var _passwordError = '';
   var _acceptedKvkk = false;
   var _acceptedAgreement = false;
   var _acceptedMarketing = false;
   var _obscurePassword = true;
+  var _isLoading = false;
 
   bool get _canContinue => _acceptedKvkk && _acceptedAgreement;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  bool _validate() {
+    setState(() {
+      _nameError =
+          Validators.compose([Validators.required, Validators.minLength(3)])(
+            _nameController.text,
+          ) ??
+          '';
+      _phoneError =
+          Validators.compose([Validators.required, Validators.phone])(
+            _phoneController.text,
+          ) ??
+          '';
+      _emailError =
+          Validators.compose([Validators.required, Validators.email])(
+            _emailController.text,
+          ) ??
+          '';
+      _passwordError = _validatePassword(_passwordController.text) ?? '';
+    });
+    return [
+      _nameError,
+      _phoneError,
+      _emailError,
+      _passwordError,
+    ].every((error) => error.isEmpty);
+  }
+
+  String? _validatePassword(String value) {
+    if (value.isEmpty) return 'Şifre zorunludur';
+    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
+      return 'Şifre en az bir harf içermelidir';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Şifre en az bir rakam içermelidir';
+    }
+    return null;
+  }
+
+  Future<void> _handleSubmit() async {
+    if (!_validate()) return;
+
+    setState(() => _isLoading = true);
+
+    // TODO: Supabase auth entegrasyonu
+    await Future.delayed(const Duration(milliseconds: 800));
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    context.go(RoutePaths.otp);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,52 +103,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ServioLogo(fontSize: 28),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Hesap Oluştur',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Servio hesabınızı birkaç adımda oluşturun.',
-            style: Theme.of(context).textTheme.bodyLarge,
+          const AuthScreenHeader(
+            title: 'Hesap Oluştur',
+            subtitle: 'Servio hesabınızı birkaç adımda oluşturun.',
+            showLogo: true,
           ),
           const SizedBox(height: AppSpacing.lg),
-          const AuthTextField(
-            label: 'Ad Soyad',
-            prefixIcon: Icons.person_rounded,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const AuthTextField(
-            label: 'Telefon',
-            hintText: '5XX XXX XX XX',
-            prefixIcon: Icons.phone_rounded,
-            keyboardType: TextInputType.phone,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const AuthTextField(
-            label: 'E-posta',
-            hintText: 'ornek@servio.com',
-            prefixIcon: Icons.mail_rounded,
-            keyboardType: TextInputType.emailAddress,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AuthTextField(
-            label: 'Şifre',
-            hintText: 'En az 8 karakter',
-            prefixIcon: Icons.lock_rounded,
-            obscureText: _obscurePassword,
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_rounded
-                    : Icons.visibility_off_rounded,
-              ),
-              onPressed: () {
-                setState(() => _obscurePassword = !_obscurePassword);
-              },
-            ),
+          RegisterFormFields(
+            nameController: _nameController,
+            phoneController: _phoneController,
+            emailController: _emailController,
+            passwordController: _passwordController,
+            nameError: _nameError,
+            phoneError: _phoneError,
+            emailError: _emailError,
+            passwordError: _passwordError,
+            obscurePassword: _obscurePassword,
+            onClearNameError: () => setState(() => _nameError = ''),
+            onClearPhoneError: () => setState(() => _phoneError = ''),
+            onClearEmailError: () => setState(() => _emailError = ''),
+            onClearPasswordError: () => setState(() => _passwordError = ''),
+            onTogglePassword: () {
+              setState(() => _obscurePassword = !_obscurePassword);
+            },
+            onSubmit: _handleSubmit,
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
@@ -82,30 +134,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
             style: Theme.of(context).textTheme.labelMedium,
           ),
           const SizedBox(height: AppSpacing.lg),
-          _ConsentTile(
+          ConsentTile(
             value: _acceptedKvkk,
             text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
             isRequired: true,
             onChanged: (value) => setState(() => _acceptedKvkk = value),
           ),
-          _ConsentTile(
+          ConsentTile(
             value: _acceptedAgreement,
             text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
             isRequired: true,
             onChanged: (value) => setState(() => _acceptedAgreement = value),
           ),
-          _ConsentTile(
+          ConsentTile(
             value: _acceptedMarketing,
             text: 'Ticari elektronik ileti almak istiyorum',
             onChanged: (value) => setState(() => _acceptedMarketing = value),
           ),
           const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _canContinue ? () => context.go(RoutePaths.otp) : null,
-              child: const Text('Devam Et'),
-            ),
+          AuthLoadingButton(
+            label: 'Devam Et',
+            isLoading: _isLoading,
+            onPressed: _canContinue ? _handleSubmit : null,
           ),
           const SizedBox(height: AppSpacing.sm),
           Center(
@@ -115,35 +165,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ConsentTile extends StatelessWidget {
-  const _ConsentTile({
-    required this.value,
-    required this.text,
-    required this.onChanged,
-    this.isRequired = false,
-  });
-
-  final bool value;
-  final String text;
-  final bool isRequired;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return CheckboxListTile(
-      value: value,
-      onChanged: (value) => onChanged(value ?? false),
-      contentPadding: EdgeInsets.zero,
-      controlAffinity: ListTileControlAffinity.leading,
-      activeColor: AppColors.secondary,
-      title: Text(
-        isRequired ? '$text *' : text,
-        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }

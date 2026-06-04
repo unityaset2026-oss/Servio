@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,37 +9,44 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../widgets/servio_logo.dart';
 
-class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key, this.isLight = false});
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
 
-  final bool isLight;
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  Timer? _navigationTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _navigationTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) context.go(RoutePaths.onboarding);
+    });
+  }
+
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = isLight ? AppColors.background : AppColors.primary;
-    final foregroundColor = isLight ? AppColors.primary : AppColors.surface;
-
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.primary,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => context.go(
-                    isLight ? RoutePaths.splash : RoutePaths.splashLight,
-                  ),
-                  child: Text(isLight ? 'Koyu tema' : 'Açık tema'),
-                ),
-              ),
               const Spacer(),
-              _SplashMark(isLight: isLight),
+              const _SplashMark(),
               const SizedBox(height: AppSpacing.xl),
-              ServioLogo(
-                color: foregroundColor,
+              const ServioLogo(
+                color: AppColors.surface,
                 accentColor: AppColors.secondary,
                 fontSize: 42,
               ),
@@ -46,7 +55,7 @@ class SplashScreen extends StatelessWidget {
                 'Teknik servis ihtiyaçlarınız için güvenli pazaryeri',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: foregroundColor.withValues(alpha: 0.82),
+                  color: AppColors.surface.withValues(alpha: 0.82),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -62,7 +71,7 @@ class SplashScreen extends StatelessWidget {
               Text(
                 'v1.0',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: foregroundColor.withValues(alpha: 0.62),
+                  color: AppColors.surface.withValues(alpha: 0.62),
                 ),
               ),
             ],
@@ -74,9 +83,7 @@ class SplashScreen extends StatelessWidget {
 }
 
 class _SplashMark extends StatelessWidget {
-  const _SplashMark({required this.isLight});
-
-  final bool isLight;
+  const _SplashMark();
 
   @override
   Widget build(BuildContext context) {
@@ -84,15 +91,9 @@ class _SplashMark extends StatelessWidget {
       width: 148,
       height: 148,
       decoration: BoxDecoration(
-        color: isLight
-            ? AppColors.surface
-            : AppColors.surface.withValues(alpha: 0.08),
+        color: AppColors.surface.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: isLight
-              ? AppColors.divider
-              : AppColors.surface.withValues(alpha: 0.16),
-        ),
+        border: Border.all(color: AppColors.surface.withValues(alpha: 0.16)),
       ),
       child: Stack(
         alignment: Alignment.center,

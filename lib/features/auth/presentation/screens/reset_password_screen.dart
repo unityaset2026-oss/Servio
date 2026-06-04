@@ -3,10 +3,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
+import '../widgets/password_strength_card.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -16,10 +17,97 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
   var _obscurePassword = true;
+  var _isLoading = false;
+  var _passwordError = '';
+  var _confirmError = '';
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(() => setState(() {}));
+  }
+
+  double _passwordStrength(String value) {
+    if (value.isEmpty) return 0;
+    var score = 0.0;
+    if (value.length >= 8) score += 0.33;
+    if (RegExp(r'[a-zA-Z]').hasMatch(value) &&
+        RegExp(r'[0-9]').hasMatch(value)) {
+      score += 0.33;
+    }
+    if (value.length >= 12) score += 0.34;
+    return score.clamp(0.0, 1.0);
+  }
+
+  String _strengthLabel(double strength) {
+    if (strength <= 0.33) return 'Zayıf';
+    if (strength <= 0.66) return 'Orta';
+    return 'Güçlü';
+  }
+
+  Color _strengthColor(double strength) {
+    if (strength <= 0.33) return AppColors.error;
+    if (strength <= 0.66) return AppColors.warning;
+    return AppColors.tertiary;
+  }
+
+  bool _validate() {
+    final password = _passwordController.text;
+    final confirm = _confirmController.text;
+
+    setState(() {
+      _passwordError = _validatePassword(password) ?? '';
+      _confirmError = password == confirm ? '' : 'Şifreler eşleşmiyor';
+    });
+    return _passwordError.isEmpty && _confirmError.isEmpty;
+  }
+
+  String? _validatePassword(String value) {
+    if (value.isEmpty) return 'Şifre zorunludur';
+    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
+      return 'Şifre en az bir harf içermelidir';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Şifre en az bir rakam içermelidir';
+    }
+    return null;
+  }
+
+  Future<void> _handleSubmit() async {
+    if (!_validate()) return;
+
+    setState(() => _isLoading = true);
+
+    // TODO: Supabase auth entegrasyonu
+    await Future.delayed(const Duration(milliseconds: 800));
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Şifreniz başarıyla güncellendi'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    context.go(RoutePaths.login);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final strength = _passwordStrength(_passwordController.text);
+
     return AuthShell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,6 +126,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             label: 'Yeni şifre',
             prefixIcon: Icons.lock_rounded,
             obscureText: _obscurePassword,
+            controller: _passwordController,
+            textInputAction: TextInputAction.next,
+            errorText: _passwordError.isEmpty ? null : _passwordError,
+            onChanged: (_) => setState(() => _passwordError = ''),
             suffixIcon: IconButton(
               icon: Icon(
                 _obscurePassword
@@ -54,57 +146,23 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             label: 'Yeni şifre tekrar',
             prefixIcon: Icons.lock_reset_rounded,
             obscureText: _obscurePassword,
+            controller: _confirmController,
+            textInputAction: TextInputAction.done,
+            errorText: _confirmError.isEmpty ? null : _confirmError,
+            onChanged: (_) => setState(() => _confirmError = ''),
+            onSubmitted: (_) => _handleSubmit(),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const _PasswordStrength(),
+          PasswordStrengthCard(
+            strength: strength,
+            label: _strengthLabel(strength),
+            color: _strengthColor(strength),
+          ),
           const SizedBox(height: AppSpacing.xl),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => context.go(RoutePaths.login),
-              child: const Text('Şifreyi Güncelle'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PasswordStrength extends StatelessWidget {
-  const _PasswordStrength();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Şifre gücü: Orta',
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: LinearProgressIndicator(
-              value: 0.66,
-              minHeight: 8,
-              backgroundColor: AppColors.surfaceVariant,
-              color: AppColors.warning,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'En az 8 karakter, bir harf ve bir rakam içermelidir.',
-            style: Theme.of(context).textTheme.bodyMedium,
+          AuthLoadingButton(
+            label: 'Şifreyi Güncelle',
+            isLoading: _isLoading,
+            onPressed: _handleSubmit,
           ),
         ],
       ),
