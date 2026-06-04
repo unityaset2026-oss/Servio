@@ -18,6 +18,10 @@ class AuthHeroArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final circleSize = (screenHeight * 0.13).clamp(96.0, 130.0);
+    final iconSize = circleSize * 0.46;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -29,13 +33,13 @@ class AuthHeroArt extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 112,
-            height: 112,
+            width: circleSize,
+            height: circleSize,
             decoration: BoxDecoration(
               color: accentColor.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: accentColor, size: 52),
+            child: Icon(icon, color: accentColor, size: iconSize),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(

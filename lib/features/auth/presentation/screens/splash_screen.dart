@@ -35,46 +35,53 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+
     return Scaffold(
       backgroundColor: AppColors.primary,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              const Spacer(),
-              const _SplashMark(),
-              const SizedBox(height: AppSpacing.xl),
-              const ServioLogo(
-                color: AppColors.surface,
-                accentColor: AppColors.secondary,
-                fontSize: 42,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 448),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                children: [
+                  const Spacer(flex: 5),
+                  _SplashMark(screenHeight: screenHeight),
+                  const Spacer(flex: 1),
+                  const ServioLogo(
+                    color: AppColors.surface,
+                    accentColor: AppColors.secondary,
+                    fontSize: 42,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Teknik servis ihtiyaçlarınız için güvenli pazaryeri',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: AppColors.surface.withValues(alpha: 0.82),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(flex: 4),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => context.go(RoutePaths.onboarding),
+                      child: const Text('Başla'),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'v1.0',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: AppColors.surface.withValues(alpha: 0.62),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Teknik servis ihtiyaçlarınız için güvenli pazaryeri',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AppColors.surface.withValues(alpha: 0.82),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => context.go(RoutePaths.onboarding),
-                  child: const Text('Başla'),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'v1.0',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.surface.withValues(alpha: 0.62),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -83,13 +90,20 @@ class _SplashScreenState extends State<SplashScreen> {
 }
 
 class _SplashMark extends StatelessWidget {
-  const _SplashMark();
+  const _SplashMark({required this.screenHeight});
+
+  final double screenHeight;
 
   @override
   Widget build(BuildContext context) {
+    final size = (screenHeight * 0.18).clamp(120.0, 180.0);
+    final innerSize = size * 0.53;
+    final iconSize = size * 0.73;
+    final smallIconSize = size * 0.26;
+
     return Container(
-      width: 148,
-      height: 148,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: AppColors.surface.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -101,19 +115,19 @@ class _SplashMark extends StatelessWidget {
           Icon(
             Icons.location_on_rounded,
             color: AppColors.secondary.withValues(alpha: 0.18),
-            size: 108,
+            size: iconSize,
           ),
           Container(
-            width: 78,
-            height: 78,
+            width: innerSize,
+            height: innerSize,
             decoration: const BoxDecoration(
               color: AppColors.secondary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.handyman_rounded,
               color: AppColors.surface,
-              size: 38,
+              size: smallIconSize,
             ),
           ),
         ],

@@ -40,46 +40,60 @@ class OtpCodeFields extends StatelessWidget {
           )
         : null;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(controllers.length, (index) {
-        return SizedBox(
-          width: 48,
-          child: Focus(
-            onKeyEvent: (_, event) {
-              if (event is KeyDownEvent &&
-                  event.logicalKey == LogicalKeyboardKey.backspace &&
-                  controllers[index].text.isEmpty) {
-                onBackspaceOnEmpty(index);
-              }
-              return KeyEventResult.ignored;
-            },
-            child: TextField(
-              controller: controllers[index],
-              focusNode: focusNodes[index],
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              maxLength: 1,
-              maxLengthEnforcement: MaxLengthEnforcement.none,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: Theme.of(context).textTheme.titleLarge,
-              decoration: InputDecoration(
-                counterText: '',
-                border: errorBorder,
-                enabledBorder: errorBorder,
-                focusedBorder: errorBorder,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth;
+        final gapCount = controllers.length - 1;
+        final gap = 8.0;
+        final totalGap = gap * gapCount;
+        final boxWidth = ((availableWidth - totalGap) / controllers.length)
+            .clamp(40.0, 56.0);
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(controllers.length, (index) {
+            return Padding(
+              padding: EdgeInsets.only(right: index < gapCount ? gap : 0),
+              child: SizedBox(
+                width: boxWidth,
+                child: Focus(
+                  onKeyEvent: (_, event) {
+                    if (event is KeyDownEvent &&
+                        event.logicalKey == LogicalKeyboardKey.backspace &&
+                        controllers[index].text.isEmpty) {
+                      onBackspaceOnEmpty(index);
+                    }
+                    return KeyEventResult.ignored;
+                  },
+                  child: TextField(
+                    controller: controllers[index],
+                    focusNode: focusNodes[index],
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    maxLength: 1,
+                    maxLengthEnforcement: MaxLengthEnforcement.none,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    style: Theme.of(context).textTheme.titleLarge,
+                    decoration: InputDecoration(
+                      counterText: '',
+                      border: errorBorder,
+                      enabledBorder: errorBorder,
+                      focusedBorder: errorBorder,
+                    ),
+                    onChanged: (value) {
+                      if (value.length > 1) {
+                        _handlePaste(value);
+                        return;
+                      }
+                      onChanged(index, value);
+                    },
+                  ),
+                ),
               ),
-              onChanged: (value) {
-                if (value.length > 1) {
-                  _handlePaste(value);
-                  return;
-                }
-                onChanged(index, value);
-              },
-            ),
-          ),
+            );
+          }),
         );
-      }),
+      },
     );
   }
 }
