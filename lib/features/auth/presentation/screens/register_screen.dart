@@ -7,8 +7,9 @@ import '../../../../core/validators/validators.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
+import '../widgets/auth_text_field.dart';
 import '../widgets/consent_tile.dart';
-import '../widgets/register_form_fields.dart';
+import '../widgets/phone_formatter.dart';
 import '../widgets/social_auth_buttons.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -47,10 +48,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _validate() {
     setState(() {
       _nameError =
-          Validators.compose([
-            Validators.required,
-            Validators.minLength(3),
-          ])(_nameController.text) ??
+          Validators.compose([Validators.required, Validators.minLength(3)])(
+            _nameController.text,
+          ) ??
           '';
       _phoneError =
           Validators.compose([Validators.required, Validators.phone])(
@@ -69,7 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _phoneError,
       _emailError,
       _passwordError,
-    ].every((error) => error.isEmpty);
+    ].every((e) => e.isEmpty);
   }
 
   String? _validatePassword(String value) {
@@ -111,50 +111,97 @@ class _RegisterScreenState extends State<RegisterScreen> {
             title: 'Hesap Oluştur',
             subtitle: 'Servio hesabınızı oluşturun.',
           ),
+          const SizedBox(height: AppSpacing.xl),
+          AuthTextField(
+            label: 'Ad Soyad',
+            prefixIcon: Icons.person_rounded,
+            controller: _nameController,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            validator: Validators.compose([
+              Validators.required,
+              Validators.minLength(3),
+            ]),
+            errorText: _nameError.isEmpty ? null : _nameError,
+            onChanged: (_) => setState(() => _nameError = ''),
+          ),
           const SizedBox(height: AppSpacing.md),
-          RegisterFormFields(
-            nameController: _nameController,
-            phoneController: _phoneController,
-            emailController: _emailController,
-            passwordController: _passwordController,
-            nameError: _nameError,
-            phoneError: _phoneError,
-            emailError: _emailError,
-            passwordError: _passwordError,
-            obscurePassword: _obscurePassword,
-            onClearNameError: () => setState(() => _nameError = ''),
-            onClearPhoneError: () => setState(() => _phoneError = ''),
-            onClearEmailError: () => setState(() => _emailError = ''),
-            onClearPasswordError: () =>
-                setState(() => _passwordError = ''),
-            onTogglePassword: () {
-              setState(() => _obscurePassword = !_obscurePassword);
-            },
-            onSubmit: _handleSubmit,
+          AuthTextField(
+            label: 'Telefon',
+            hintText: '5XX XXX XX XX',
+            prefixIcon: Icons.phone_rounded,
+            keyboardType: TextInputType.phone,
+            controller: _phoneController,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [PhoneFormatter()],
+            validator: Validators.compose([
+              Validators.required,
+              Validators.phone,
+            ]),
+            errorText: _phoneError.isEmpty ? null : _phoneError,
+            onChanged: (_) => setState(() => _phoneError = ''),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AuthTextField(
+            label: 'E-posta',
+            hintText: 'ornek@servio.com',
+            prefixIcon: Icons.mail_rounded,
+            keyboardType: TextInputType.emailAddress,
+            controller: _emailController,
+            textInputAction: TextInputAction.next,
+            validator: Validators.compose([
+              Validators.required,
+              Validators.email,
+            ]),
+            errorText: _emailError.isEmpty ? null : _emailError,
+            onChanged: (_) => setState(() => _emailError = ''),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AuthTextField(
+            label: 'Şifre',
+            hintText: 'En az 8 karakter',
+            prefixIcon: Icons.lock_rounded,
+            obscureText: _obscurePassword,
+            controller: _passwordController,
+            textInputAction: TextInputAction.done,
+            validator: Validators.required,
+            errorText: _passwordError.isEmpty ? null : _passwordError,
+            onChanged: (_) => setState(() => _passwordError = ''),
+            onSubmitted: (_) => _handleSubmit(),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_rounded
+                    : Icons.visibility_off_rounded,
+              ),
+              onPressed: () {
+                setState(() => _obscurePassword = !_obscurePassword);
+              },
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           ConsentTile(
             value: _acceptedKvkk,
             text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
             isRequired: true,
-            onChanged: (value) => setState(() => _acceptedKvkk = value),
+            onChanged: (v) => setState(() => _acceptedKvkk = v),
           ),
           ConsentTile(
             value: _acceptedAgreement,
             text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
             isRequired: true,
-            onChanged: (value) =>
-                setState(() => _acceptedAgreement = value),
+            onChanged: (v) => setState(() => _acceptedAgreement = v),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           AuthLoadingButton(
             label: 'Devam Et',
             isLoading: _isLoading,
             onPressed: _canContinue ? _handleSubmit : null,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.lg),
           const SocialAuthButtons(),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           Center(
             child: TextButton(
               onPressed: () => context.go(RoutePaths.login),
