@@ -1,8 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/supabase_config.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../data/auth_repository.dart';
+import '../../data/not_configured_auth_repository.dart';
+import '../../data/supabase_auth_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return AuthRepository(ref.watch(supabaseClientProvider));
+  if (!SupabaseConfig.hasCredentials) {
+    return const NotConfiguredAuthRepository();
+  }
+  return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
 });
