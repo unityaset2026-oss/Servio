@@ -45,6 +45,55 @@ void main() {
 
       controller.dispose();
     });
+
+    test('tracks selected role', () {
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: const AuthResult.failure(AuthFailure.notConfigured()),
+        ),
+      );
+
+      controller.selectRole(UserRole.provider);
+
+      expect(controller.state.selectedRole, UserRole.provider);
+
+      controller.dispose();
+    });
+
+    test('clears session when sign out succeeds', () async {
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: AuthResult.success(_session()),
+          initialSession: _session(),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final success = await controller.signOut();
+
+      expect(success, isTrue);
+      expect(controller.state.session, isNull);
+      expect(controller.state.isSigningOut, isFalse);
+
+      controller.dispose();
+    });
+
+    test('stores failure when sign out fails', () async {
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: AuthResult.success(_session()),
+          signOutResult: const AuthResult.failure(AuthFailure.network()),
+        ),
+      );
+
+      final success = await controller.signOut();
+
+      expect(success, isFalse);
+      expect(controller.state.failure?.type, AuthFailureType.network);
+      expect(controller.state.isSigningOut, isFalse);
+
+      controller.dispose();
+    });
   });
 }
 
@@ -60,12 +109,22 @@ AuthSession _session() {
 }
 
 class _FakeAuthRepository implements AuthRepository {
-  const _FakeAuthRepository({required this.signInResult});
+  const _FakeAuthRepository({
+    required this.signInResult,
+    this.signOutResult = const AuthResult.success(null),
+    this.initialSession,
+  });
 
   final AuthResult<AuthSession> signInResult;
+  final AuthResult<void> signOutResult;
+  final AuthSession? initialSession;
 
   @override
-  Stream<AuthSession?> authStateChanges() => const Stream.empty();
+  Stream<AuthSession?> authStateChanges() {
+    final session = initialSession;
+    if (session == null) return const Stream.empty();
+    return Stream.value(session);
+  }
 
   @override
   Future<AuthResult<AuthSession>> signInWithEmail({
@@ -118,5 +177,7 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() async {}
+  Future<AuthResult<void>> signOut() async {
+    return signOutResult;
+  }
 }

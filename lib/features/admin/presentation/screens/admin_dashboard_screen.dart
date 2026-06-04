@@ -7,7 +7,7 @@ class AdminDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Servio Admin')),
-      body: const Center(child: Text('Admin panel iskeleti hazir')),
+      body: const Center(child: Text('Admin panel iskeleti hazır')),
     );
   }
 }

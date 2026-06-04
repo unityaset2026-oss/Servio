@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
+import 'route_guards.dart';
+import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/presentation/controllers/auth_providers.dart';
+import '../../features/auth/presentation/controllers/onboarding_controller.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
@@ -13,15 +17,26 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
+import '../../features/catalog/presentation/screens/provider_home_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _RouterRefreshNotifier(ref);
+  ref.onDispose(refreshNotifier.dispose);
+
   return GoRouter(
     initialLocation: RoutePaths.splash,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) => _redirect(ref, state),
     routes: [
       GoRoute(
         path: RoutePaths.home,
         name: 'home',
         builder: (context, state) => const CustomerHomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerHome,
+        name: 'provider-home',
+        builder: (context, state) => const ProviderHomeScreen(),
       ),
       GoRoute(
         path: RoutePaths.splash,
@@ -78,3 +93,45 @@ final routerProvider = Provider<GoRouter>((ref) {
     ),
   );
 });
+
+String? _redirect(Ref ref, GoRouterState state) {
+  final location = state.uri.path;
+  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+  final authState = ref.read(authControllerProvider);
+  final access = RouteGuards.accessFor(location);
+
+  if (location == RoutePaths.splash) return null;
+
+  if (!hasSeenOnboarding && location != RoutePaths.onboarding) {
+    return RoutePaths.onboarding;
+  }
+
+  if (hasSeenOnboarding && location == RoutePaths.onboarding) {
+    if (!authState.isAuthenticated) return RoutePaths.welcome;
+    return RouteGuards.homeForRole(authState.session!.user.role);
+  }
+
+  if (!authState.isAuthenticated && access != RouteAccess.public) {
+    return RoutePaths.welcome;
+  }
+
+  if (authState.isAuthenticated && RouteGuards.isGuestOnly(location)) {
+    return RouteGuards.homeForRole(authState.session!.user.role);
+  }
+
+  if (access == RouteAccess.admin &&
+      authState.session?.user.role != UserRole.admin) {
+    return RouteGuards.homeForRole(authState.session!.user.role);
+  }
+
+  return null;
+}
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  _RouterRefreshNotifier(this._ref) {
+    _ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners());
+  }
+
+  final Ref _ref;
+}

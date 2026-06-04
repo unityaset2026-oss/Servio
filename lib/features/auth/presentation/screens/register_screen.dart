@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
+import '../widgets/auth_segmented_tabs.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/consent_tile.dart';
@@ -63,7 +65,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             _emailController.text,
           ) ??
           '';
-      _passwordError = _validatePassword(_passwordController.text) ?? '';
+      _passwordError = Validators.password(_passwordController.text) ?? '';
     });
     return [
       _nameError,
@@ -71,18 +73,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _emailError,
       _passwordError,
     ].every((e) => e.isEmpty);
-  }
-
-  String? _validatePassword(String value) {
-    if (value.isEmpty) return 'Şifre zorunludur';
-    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
-    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
-      return 'Şifre en az bir harf içermelidir';
-    }
-    if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Şifre en az bir rakam içermelidir';
-    }
-    return null;
   }
 
   Future<void> _handleSubmit() async {
@@ -135,6 +125,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             subtitle: 'Servio hesabınızı oluşturun.',
           ),
           const SizedBox(height: AppSpacing.xl),
+          AuthSegmentedTabs<UserRole>(
+            selected: authState.selectedRole,
+            onChanged: ref.read(authControllerProvider.notifier).selectRole,
+            items: const [
+              AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
+              AuthSegmentItem(label: 'Hizmet Veren', value: UserRole.provider),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
           AuthTextField(
             label: 'Ad Soyad',
             prefixIcon: Icons.person_rounded,

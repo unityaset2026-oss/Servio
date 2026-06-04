@@ -137,6 +137,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
         .read(authControllerProvider.notifier)
         .requestPhoneOtp(
           phone: widget.phoneNumber.replaceAll(RegExp(r'\s+'), ''),
+          isResend: true,
         );
     if (!mounted) return;
     if (!success) {
@@ -198,8 +199,14 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
           const SizedBox(height: AppSpacing.sm),
           Center(
             child: TextButton(
-              onPressed: _canResend ? _handleResend : null,
-              child: const Text('Kodu Tekrar Gönder'),
+              onPressed: _canResend && !authState.isResendingOtp
+                  ? _handleResend
+                  : null,
+              child: Text(
+                authState.isResendingOtp
+                    ? 'Kod gönderiliyor...'
+                    : 'Kodu Tekrar Gönder',
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

@@ -1,1 +1,37 @@
+import '../constants/route_paths.dart';
+import '../../features/auth/domain/user_role.dart';
+
 enum RouteAccess { public, authenticated, admin }
+
+class RouteGuards {
+  const RouteGuards._();
+
+  static const _authRoutes = {
+    RoutePaths.welcome,
+    RoutePaths.login,
+    RoutePaths.register,
+    RoutePaths.otp,
+    RoutePaths.forgotPassword,
+    RoutePaths.resetPassword,
+  };
+
+  static RouteAccess accessFor(String location) {
+    if (location == RoutePaths.admin) return RouteAccess.admin;
+    if (location == RoutePaths.home || location == RoutePaths.providerHome) {
+      return RouteAccess.authenticated;
+    }
+    return RouteAccess.public;
+  }
+
+  static bool isGuestOnly(String location) {
+    return _authRoutes.contains(location);
+  }
+
+  static String homeForRole(UserRole role) {
+    return switch (role) {
+      UserRole.provider => RoutePaths.providerHome,
+      UserRole.admin => RoutePaths.admin,
+      UserRole.customer => RoutePaths.home,
+    };
+  }
+}

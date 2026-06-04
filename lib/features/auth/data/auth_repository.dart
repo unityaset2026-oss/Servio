@@ -37,5 +37,5 @@ abstract class AuthRepository {
 
   Future<AuthResult<void>> updatePassword({required String password});
 
-  Future<void> signOut();
+  Future<AuthResult<void>> signOut();
 }

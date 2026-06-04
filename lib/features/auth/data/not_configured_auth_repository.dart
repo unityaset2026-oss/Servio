@@ -61,5 +61,7 @@ class NotConfiguredAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() async {}
+  Future<AuthResult<void>> signOut() async {
+    return const AuthResult.success(null);
+  }
 }

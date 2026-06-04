@@ -140,12 +140,24 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() {
-    return _supabase.auth.signOut();
+  Future<AuthResult<void>> signOut() async {
+    try {
+      await _supabase.auth.signOut();
+      return const AuthResult.success(null);
+    } on AuthException catch (error) {
+      return AuthResult.failure(AuthFailure.fromAuthException(error.message));
+    } catch (_) {
+      return const AuthResult.failure(AuthFailure.unknown());
+    }
   }
 
-  AuthSession _mapSession(Session session, UserRole role) {
+  AuthSession _mapSession(Session session, UserRole fallbackRole) {
     final user = session.user;
+    final metadataRole = user.userMetadata?['role'] as String?;
+    final role = metadataRole == null
+        ? fallbackRole
+        : UserRoleX.fromValue(metadataRole);
+
     return AuthSession(
       user: AuthUser(
         id: user.id,

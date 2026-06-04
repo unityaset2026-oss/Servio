@@ -2,6 +2,7 @@ class RoutePaths {
   const RoutePaths._();
 
   static const home = '/';
+  static const providerHome = '/provider/home';
   static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const welcome = '/auth/welcome';

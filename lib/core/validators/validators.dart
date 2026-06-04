@@ -77,6 +77,20 @@ class Validators {
     return null;
   }
 
+  // -- Password ------------------------------------------------------------
+
+  static String? password(String? value) {
+    if (value == null || value.isEmpty) return 'Şifre zorunludur';
+    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
+      return 'Şifre en az bir harf içermelidir';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Şifre en az bir rakam içermelidir';
+    }
+    return null;
+  }
+
   // -- TC Kimlik No --------------------------------------------------------
 
   /// TC Kimlik Numarası: 11 haneli, ilk hane 0 olamaz, son 2 hane checksum.

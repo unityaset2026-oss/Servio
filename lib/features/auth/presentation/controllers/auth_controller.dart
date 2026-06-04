@@ -9,21 +9,29 @@ import '../../domain/user_role.dart';
 
 class AuthControllerState {
   const AuthControllerState({
-    this.isLoading = false,
+    this.isSubmitting = false,
+    this.isResendingOtp = false,
+    this.isSigningOut = false,
     this.session,
     this.failure,
     this.selectedRole = UserRole.customer,
   });
 
-  final bool isLoading;
+  final bool isSubmitting;
+  final bool isResendingOtp;
+  final bool isSigningOut;
   final AuthSession? session;
   final AuthFailure? failure;
   final UserRole selectedRole;
 
+  bool get isLoading => isSubmitting;
+
   bool get isAuthenticated => session != null;
 
   AuthControllerState copyWith({
-    bool? isLoading,
+    bool? isSubmitting,
+    bool? isResendingOtp,
+    bool? isSigningOut,
     AuthSession? session,
     bool clearSession = false,
     AuthFailure? failure,
@@ -31,7 +39,9 @@ class AuthControllerState {
     UserRole? selectedRole,
   }) {
     return AuthControllerState(
-      isLoading: isLoading ?? this.isLoading,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      isResendingOtp: isResendingOtp ?? this.isResendingOtp,
+      isSigningOut: isSigningOut ?? this.isSigningOut,
       session: clearSession ? null : session ?? this.session,
       failure: clearFailure ? null : failure ?? this.failure,
       selectedRole: selectedRole ?? this.selectedRole,
@@ -61,7 +71,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     required String email,
     required String password,
   }) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.signInWithEmail(
       email: email,
       password: password,
@@ -69,29 +79,40 @@ class AuthController extends StateNotifier<AuthControllerState> {
     );
     return result.when(
       success: (session) {
-        state = state.copyWith(isLoading: false, session: session);
+        state = state.copyWith(isSubmitting: false, session: session);
         return true;
       },
       failure: (failure) {
-        state = state.copyWith(isLoading: false, failure: failure);
+        state = state.copyWith(isSubmitting: false, failure: failure);
         return false;
       },
     );
   }
 
-  Future<bool> requestPhoneOtp({required String phone}) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+  Future<bool> requestPhoneOtp({
+    required String phone,
+    bool isResend = false,
+  }) async {
+    state = state.copyWith(
+      isSubmitting: isResend ? state.isSubmitting : true,
+      isResendingOtp: isResend,
+      clearFailure: true,
+    );
     final result = await _repository.requestPhoneOtp(
       phone: phone,
       role: state.selectedRole,
     );
     return result.when(
       success: (_) {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isSubmitting: false, isResendingOtp: false);
         return true;
       },
       failure: (failure) {
-        state = state.copyWith(isLoading: false, failure: failure);
+        state = state.copyWith(
+          isSubmitting: false,
+          isResendingOtp: false,
+          failure: failure,
+        );
         return false;
       },
     );
@@ -101,7 +122,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     required String phone,
     required String token,
   }) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.verifyPhoneOtp(
       phone: phone,
       token: token,
@@ -109,11 +130,11 @@ class AuthController extends StateNotifier<AuthControllerState> {
     );
     return result.when(
       success: (session) {
-        state = state.copyWith(isLoading: false, session: session);
+        state = state.copyWith(isSubmitting: false, session: session);
         return true;
       },
       failure: (failure) {
-        state = state.copyWith(isLoading: false, failure: failure);
+        state = state.copyWith(isSubmitting: false, failure: failure);
         return false;
       },
     );
@@ -128,7 +149,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     required bool acceptedAgreement,
     required bool acceptedMarketing,
   }) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.signUp(
       fullName: fullName,
       phone: phone,
@@ -141,49 +162,63 @@ class AuthController extends StateNotifier<AuthControllerState> {
     );
     return result.when(
       success: (_) {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isSubmitting: false);
         return true;
       },
       failure: (failure) {
-        state = state.copyWith(isLoading: false, failure: failure);
+        state = state.copyWith(isSubmitting: false, failure: failure);
         return false;
       },
     );
   }
 
   Future<bool> requestPasswordReset({required String email}) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.requestPasswordReset(email: email);
     return result.when(
       success: (_) {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isSubmitting: false);
         return true;
       },
       failure: (failure) {
-        state = state.copyWith(isLoading: false, failure: failure);
+        state = state.copyWith(isSubmitting: false, failure: failure);
         return false;
       },
     );
   }
 
   Future<bool> updatePassword({required String password}) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.updatePassword(password: password);
     return result.when(
       success: (_) {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isSubmitting: false);
         return true;
       },
       failure: (failure) {
-        state = state.copyWith(isLoading: false, failure: failure);
+        state = state.copyWith(isSubmitting: false, failure: failure);
         return false;
       },
     );
   }
 
-  Future<void> signOut() async {
-    await _repository.signOut();
-    state = state.copyWith(clearSession: true, clearFailure: true);
+  Future<bool> signOut() async {
+    state = state.copyWith(isSigningOut: true, clearFailure: true);
+    final result = await _repository.signOut();
+    return result.when(
+      success: (_) {
+        state = state.copyWith(
+          isSigningOut: false,
+          clearSession: true,
+          clearFailure: true,
+        );
+        return true;
+      },
+      failure: (failure) {
+        state = state.copyWith(isSigningOut: false, failure: failure);
+        return false;
+      },
+    );
   }
 
   @override

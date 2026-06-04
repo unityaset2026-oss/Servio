@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validators/validators.dart';
 import '../controllers/auth_providers.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
@@ -69,22 +70,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final confirm = _confirmController.text;
 
     setState(() {
-      _passwordError = _validatePassword(password) ?? '';
+      _passwordError = Validators.password(password) ?? '';
       _confirmError = password == confirm ? '' : 'Şifreler eşleşmiyor';
     });
     return _passwordError.isEmpty && _confirmError.isEmpty;
-  }
-
-  String? _validatePassword(String value) {
-    if (value.isEmpty) return 'Şifre zorunludur';
-    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
-    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
-      return 'Şifre en az bir harf içermelidir';
-    }
-    if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Şifre en az bir rakam içermelidir';
-    }
-    return null;
   }
 
   Future<void> _handleSubmit() async {
