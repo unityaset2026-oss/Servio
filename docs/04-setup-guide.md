@@ -10,6 +10,15 @@
 | Android Studio | Hedgehog+ | Android Studio → About |
 | VS Code / Cursor | Son sürüm | - |
 
+PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdır:
+
+- Apple Developer Program hesabı
+- Google Play Console hesabı
+- SMS OTP sağlayıcı/Supabase Auth bütçesi
+- Google Maps/Apple Maps API erişimi ve faturalandırma
+- İyzico pazaryeri başvurusu ve canlı ortam bilgileri
+- Cloudflare R2 hesabı ve medya domaini
+
 ## 1. Supabase Projesi Oluşturma
 
 ### 1.1 Supabase Dashboard
@@ -99,6 +108,14 @@
 1. Firebase Console → Cloud Messaging
 2. Cloud Messaging API'sinin aktif olduğundan emin ol
 3. **iOS özel:** Apple Developer hesabından APNs key oluştur ve Firebase'e yükle
+
+### 3.5 Google / Apple Sign-In
+
+1. Supabase Dashboard → Authentication → Providers
+2. Google provider'ı aktif et, OAuth client ID/secret değerlerini gir
+3. Apple provider'ı aktif et, Services ID, Team ID, Key ID ve private key değerlerini gir
+4. iOS bundle ID ve Android package name değerlerinin store hesaplarıyla aynı olduğundan emin ol
+5. Redirect URL'leri Supabase Auth dokümanındaki callback URL ile eşleştir
 
 ---
 
@@ -283,6 +300,9 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIs...
 
 # Firebase config dosyaları projeye eklenir (google-services.json, GoogleService-Info.plist)
 
+# Maps / third-party
+GOOGLE_MAPS_API_KEY=...
+
 # Admin web
 ADMIN_BASE_URL=https://admin.domain.com
 ```
@@ -297,6 +317,9 @@ ADMIN_BASE_URL=https://admin.domain.com
 - [ ] Supabase Dashboard → Table Editor → Tablolar görünüyor
 - [ ] Supabase Dashboard → SQL Editor → `SELECT * FROM categories` çalışıyor
 - [ ] Firebase Console → Cloud Messaging → aktif
+- [ ] Supabase Auth → Google/Apple provider'ları aktif
+- [ ] Maps API key ve faturalandırma aktif
+- [ ] Apple Developer ve Google Play Console hesapları hazır
 - [ ] GitHub repo oluşturuldu ve ilk commit push edildi
 - [ ] `.env` dosyası `.gitignore`'da
 - [ ] RLS policy'leri aktif (her tabloda RLS enabled)

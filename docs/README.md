@@ -1,6 +1,9 @@
 # Teknik Servis Pazaryeri
 
-Hizmet arayanlar ile hizmet veren profesyonelleri buluşturan cross-platform (Flutter) mobil uygulama.
+Endüstriyel işletmeler, kurumsal müşteriler ve bireysel kullanıcılar ile teknik servis
+sağlayıcılarını buluşturan hibrit teknik servis pazaryeri.
+
+> Kaynak şartname: Müşteri tarafından gönderilen `docs/prd.pdf`.
 
 ## Teknoloji Stack'i
 
@@ -18,19 +21,22 @@ Hizmet arayanlar ile hizmet veren profesyonelleri buluşturan cross-platform (Fl
 
 ## Roller
 
-- **Müşteri (Customer):** Hizmet talep eden kullanıcı
-- **Hizmet Veren (Provider):** Teknik servis hizmeti sunan profesyonel
+- **Bireysel Kullanıcı:** Ev, araç, yol yardım, elektronik, tesisat ve günlük teknik servis talebi oluşturur
+- **Kurumsal Kullanıcı:** Fabrika, endüstriyel işletme ve ticari bakım/servis talebi oluşturur
+- **Hizmet Veren (Provider):** Gelen taleplere teklif veren veya acil çağrılara yanıtlayan kişi/kurum
 - **Admin:** Sistemi yöneten yetkili
 
 ## Modüller
 
-1. **Auth:** Telefon numarası ile kayıt/giriş (SMS OTP), rol seçimi
-2. **Talep-Teklif Döngüsü:** İş talebi oluşturma, teklif verme, onaylama, randevulaşma
-3. **Ödeme:** İyzico pazaryeri ile tahsilat ve hizmet verene otomatik aktarım (%15 komisyon)
-4. **Mesajlaşma:** Anlık mesajlaşma (Supabase Realtime)
-5. **Arama & Keşif:** Kategori, lokasyon, puan bazlı hizmet veren arama
-6. **Değerlendirme:** İş sonrası puanlama ve yorum
-7. **Admin Web Panel:** Kullanıcı, hizmet veren, talep, kategori, ödeme, iade ve moderasyon yönetimi
+1. **Auth:** Telefon OTP, e-posta, Google/Apple Sign-In, rol/tip seçimi, KVKK ve sözleşme onayları
+2. **Bireysel/Kurumsal Kategori Yapısı:** Bireysel ve endüstriyel ana akışlar, dinamik kategori/alt kategori yönetimi
+3. **Talep-Teklif Döngüsü:** Fotoğraf/video destekli talep oluşturma, teklif verme, onaylama, randevulaşma
+4. **Acil Servis:** Yakındaki hizmet verene lokasyon bazlı hızlı çağrı, yol yardım/çekici senaryoları
+5. **Ödeme:** İyzico pazaryeri ile escrow, 3D Secure, split payment ve dinamik komisyon
+6. **Mesajlaşma:** Anlık güvenli mesajlaşma (Supabase Realtime)
+7. **Harita/Konum:** Google Maps/Apple Maps, pin ile konum, mesafe hesabı ve canlı konum paylaşımı
+8. **Değerlendirme:** İş sonrası puanlama ve yorum
+9. **Admin Web Panel:** Kullanıcı, evrak/onay, kategori, talep, ödeme, iade, dispute ve komisyon yönetimi
 
 ## Hedeflenen Süre
 
@@ -40,6 +46,7 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 
 | Dosya | İçerik |
 |---|---|
+| [00-prd-alignment.md](./00-prd-alignment.md) | Müşteri PRD'si ile proje dokümantasyonu uyum notları |
 | [01-database-schema.md](./01-database-schema.md) | PostgreSQL veritabanı şeması |
 | [02-rls-policies.md](./02-rls-policies.md) | Row Level Security politikaları |
 | [03-project-structure.md](./03-project-structure.md) | Flutter proje dizin yapısı |
@@ -49,14 +56,16 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [07-edge-functions.md](./07-edge-functions.md) | Supabase Edge Functions |
 | [08-api-specifications.md](./08-api-specifications.md) | Servis katmanı API spesifikasyonları |
 | [09-iyzico-payment.md](./09-iyzico-payment.md) | İyzico pazaryeri ödeme entegrasyonu |
+| [prd.pdf](./prd.pdf) | Müşteri tarafından gönderilen teknik ve fonksiyonel şartname |
+| [design/](./design/) | PRD vizyonunu destekleyen ekran/akış görsel referansları |
 
 ## MVP Akışı
 
 ```
-Kayıt (Telefon OTP) → Rol Seçimi → Profil Oluşturma
-                                       ↓
-            Müşteri: Kategori Seç → Talep Oluştur → Teklifleri Gör → Onayla → Randevu
-            Hizmet Veren: Talepleri Gör → Teklif Ver → Randevuyu Gör → İşi Tamamla
-                                       ↓
-            Mesajlaşma (her iki taraf) → Değerlendirme → Push Notification
+Kayıt (OTP/E-posta/Social) → KVKK/Sözleşme Onayı → Rol/Tip Seçimi → Profil Oluşturma
+                                                          ↓
+        Bireysel/Kurumsal: Kategori Seç → Talep veya Acil Çağrı Oluştur → Teklifleri Gör
+        Hizmet Veren: Uygun talepleri/acil çağrıları gör → Teklif ver veya çağrıyı kabul et
+                                                          ↓
+        Escrow ödeme → Randevu/servis süreci → Mesajlaşma/Konum → Tamamlama → Değerlendirme
 ```

@@ -338,6 +338,35 @@ ALTER TABLE public.media_files ENABLE ROW LEVEL SECURITY;
 -- R2 medya metadata kayıtlarında kullanıcı kendi dosyalarını yönetir, admin tümünü görebilir/silebilir.
 ```
 
+## 14. PRD Kaynaklı Ek Tablolar
+
+```sql
+ALTER TABLE public.legal_consents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.corporate_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.live_locations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.disputes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.commission_rules ENABLE ROW LEVEL SECURITY;
+
+-- Legal consent kayıtları kullanıcı tarafından sadece kendi hesabı için insert/read yapılabilir.
+-- Admin tüm consent kayıtlarını audit amaçlı okuyabilir, client update/delete yapamaz.
+
+-- Kurumsal profil sadece ilgili profile sahibi ve admin tarafından okunur/yönetilir.
+
+-- Provider documents sadece ilgili hizmet veren ve admin tarafından okunur.
+-- Evrak onay/red işlemleri sadece admin tarafından yapılır.
+
+-- Live locations sadece ilgili işin müşterisi, atanan hizmet vereni ve admin tarafından okunur.
+-- Konum insert/update sadece işin tarafları tarafından, kısa expires_at ile yapılır.
+-- Süresi dolmuş konum kayıtları client sorgularında gösterilmez.
+
+-- Dispute kayıtları işin müşterisi, atanan hizmet vereni ve admin tarafından okunur.
+-- Dispute açma işlemi iş taraflarına açıktır; çözüm/status güncellemesi admin yetkisindedir.
+
+-- Commission rules sadece admin tarafından yönetilir.
+-- Client tarafı geçerli komisyon oranını read-only RPC/repository metodu üzerinden kullanır.
+```
+
 ---
 
 ## RLS Test Senaryoları
@@ -350,3 +379,7 @@ ALTER TABLE public.media_files ENABLE ROW LEVEL SECURITY;
 | 4 | Katılımcı olmayan bir konuşmanın mesajlarını okumaya çalışır | ❌ Göremez |
 | 5 | Tamamlanmamış işe değerlendirme yazmaya çalışır | ❌ Reddedilir |
 | 6 | Müşteri sadece kendi talebine gelen teklifleri görebilir | ✅ Sadece kendi teklifleri |
+| 7 | Yakında olmayan hizmet veren acil çağrı listesini okumaya çalışır | ❌ Listelenmez |
+| 8 | İş tarafı olmayan kullanıcı canlı konumları okumaya çalışır | ❌ Göremez |
+| 9 | Hizmet veren kendi evrakını onaylamaya çalışır | ❌ Reddedilir |
+| 10 | Admin komisyon kuralı oluşturur/günceller | ✅ İzin verilir |

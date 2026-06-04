@@ -30,6 +30,22 @@ class AuthService {
   /// OTP kodunu doğrular
   Future<AuthResponse> verifyOTP(String phone, String token);
 
+  /// E-posta ile kayıt/giriş
+  Future<AuthResponse> signInWithEmail(String email, String password);
+
+  /// Google OAuth ile giriş başlatır
+  Future<void> signInWithGoogle();
+
+  /// Apple Sign-In ile giriş başlatır
+  Future<void> signInWithApple();
+
+  /// KVKK, Kullanıcı Sözleşmesi vb. onayları kaydeder
+  Future<void> acceptLegalConsent({
+    required String profileId,
+    required String consentType,
+    required String documentVersion,
+  });
+
   /// Oturum durumunu dinler
   Stream<AuthState> get authStateChanges;
 
@@ -70,6 +86,22 @@ class ProfileService {
 
   /// Hizmet veren profilini günceller
   Future<ProviderProfile> updateProviderProfile(String providerId, Map<String, dynamic> updates);
+
+  /// Kurumsal profil oluşturur
+  Future<CorporateProfile> createCorporateProfile(CorporateProfile profile);
+
+  /// Kurumsal profili getirir
+  Future<CorporateProfile?> getCorporateProfile(String profileId);
+
+  /// Kurumsal profili günceller
+  Future<CorporateProfile> updateCorporateProfile(String profileId, Map<String, dynamic> updates);
+
+  /// Hizmet veren evrakı yükler
+  Future<ProviderDocument> uploadProviderDocument({
+    required String providerId,
+    required String documentType,
+    required File file,
+  });
 }
 ```
 
@@ -83,7 +115,7 @@ class CategoryService {
   CategoryService(this._supabase);
 
   /// Tüm kategorileri getirir
-  Future<List<Category>> getCategories();
+  Future<List<Category>> getCategories({String? audienceScope});
 
   /// Ana kategorileri getirir (parent_id == null)
   Future<List<Category>> getParentCategories();
@@ -93,6 +125,12 @@ class CategoryService {
 
   /// Slug ile kategori getirir
   Future<Category> getCategoryBySlug(String slug);
+
+  /// Admin kategori oluşturur
+  Future<Category> createCategory(Category category);
+
+  /// Admin kategori günceller
+  Future<Category> updateCategory(String categoryId, Map<String, dynamic> updates);
 }
 ```
 
@@ -136,6 +174,26 @@ class JobService {
   /// Acil talepleri getirir
   Future<List<Job>> getUrgentJobs(String categoryId);
 
+  /// Acil servis çağrısı oluşturur
+  Future<Job> createEmergencyJob({
+    required String customerId,
+    required String categoryId,
+    required double latitude,
+    required double longitude,
+    required String address,
+    double radiusKm = 5,
+    String? description,
+    List<File> media = const [],
+  });
+
+  /// Hizmet verene yakın acil çağrıları getirir
+  Future<List<Job>> getNearbyEmergencyJobs({
+    required String providerId,
+    required double latitude,
+    required double longitude,
+    double radiusKm = 5,
+  });
+
   /// Talebe ait görselleri yükler
   Future<List<String>> uploadJobImages(String jobId, List<File> images);
 
@@ -146,7 +204,41 @@ class JobService {
 
 ---
 
-## 5. OfferService
+## 5. EmergencyDispatchService
+
+```dart
+class EmergencyDispatchService {
+  final SupabaseClient _supabase;
+  EmergencyDispatchService(this._supabase);
+
+  /// Acil çağrı için uygun hizmet verenleri mesafe/kategori/müsaitlik ile bulur
+  Future<List<ProviderProfile>> findEligibleProviders({
+    required String jobId,
+    required String categoryId,
+    required double latitude,
+    required double longitude,
+    double radiusKm = 5,
+  });
+
+  /// Uygun hizmet verenlere push notification tetikler
+  Future<void> notifyEligibleProviders(String jobId);
+
+  /// Hizmet veren acil çağrıyı kabul eder
+  Future<Offer> acceptEmergencyCall({
+    required String jobId,
+    required String providerId,
+    required double price,
+    String? note,
+  });
+
+  /// Acil çağrının anlık durumunu dinler
+  Stream<Job> streamEmergencyJob(String jobId);
+}
+```
+
+---
+
+## 6. OfferService
 
 ```dart
 class OfferService {
@@ -175,7 +267,7 @@ class OfferService {
 
 ---
 
-## 6. AppointmentService
+## 7. AppointmentService
 
 ```dart
 class AppointmentService {
@@ -207,7 +299,7 @@ class AppointmentService {
 
 ---
 
-## 7. MessageService
+## 8. MessageService
 
 ```dart
 class MessageService {
@@ -254,7 +346,7 @@ class MessageService {
 
 ---
 
-## 8. ReviewService
+## 9. ReviewService
 
 ```dart
 class ReviewService {
@@ -280,7 +372,7 @@ class ReviewService {
 
 ---
 
-## 9. NotificationService
+## 10. NotificationService
 
 ```dart
 class NotificationService {
@@ -309,7 +401,7 @@ class NotificationService {
 
 ---
 
-## 10. StorageService (Cloudflare R2)
+## 11. StorageService (Cloudflare R2)
 
 ```dart
 class StorageService {
@@ -347,7 +439,40 @@ class StorageService {
 
 ---
 
-## 11. PaymentService
+## 12. LocationService
+
+```dart
+class LocationService {
+  final SupabaseClient _supabase;
+  LocationService(this._supabase);
+
+  /// İş veya acil servis için canlı konum günceller
+  Future<void> updateLiveLocation({
+    required String jobId,
+    required String profileId,
+    required double latitude,
+    required double longitude,
+    double? heading,
+    double? speed,
+    double? accuracy,
+  });
+
+  /// İşe ait canlı konumu dinler
+  Stream<List<LiveLocation>> streamLiveLocations(String jobId);
+
+  /// İki koordinat arası mesafe hesaplar
+  Future<double> calculateDistanceKm({
+    required double fromLatitude,
+    required double fromLongitude,
+    required double toLatitude,
+    required double toLongitude,
+  });
+}
+```
+
+---
+
+## 13. PaymentService
 
 ```dart
 class PaymentService {
@@ -405,12 +530,18 @@ class PaymentService {
 
   /// İşe ait ödemeyi getir
   Future<Transaction?> getTransactionByJobId(String jobId);
+
+  /// Kategori/kullanıcı bazlı geçerli komisyon oranını getirir
+  Future<double> getEffectiveCommissionRate({
+    String? categoryId,
+    String? profileId,
+  });
 }
 ```
 
 ---
 
-## 12. AdminService
+## 14. AdminService
 
 ```dart
 class AdminService {
@@ -430,6 +561,8 @@ class AdminService {
   /// Hizmet veren doğrulama
   Future<List<ProviderProfile>> getPendingProviders();
   Future<void> verifyProvider(String providerId, bool isVerified);
+  Future<List<ProviderDocument>> getProviderDocuments(String providerId);
+  Future<void> reviewProviderDocument(String documentId, bool isApproved, {String? note});
 
   /// Talep ve kategori yönetimi
   Future<List<Job>> getAllJobs({JobStatus? status});
@@ -438,6 +571,13 @@ class AdminService {
   /// Ödeme/iade yönetimi
   Future<List<Map<String, dynamic>>> getTransactions();
   Future<List<Map<String, dynamic>>> getRefundRequests();
+  Future<List<Dispute>> getDisputes({String? status});
+  Future<void> resolveDispute(String disputeId, String resolution, {String? adminNote});
+
+  /// Komisyon yönetimi
+  Future<List<CommissionRule>> getCommissionRules();
+  Future<CommissionRule> createCommissionRule(CommissionRule rule);
+  Future<void> updateCommissionRule(String ruleId, Map<String, dynamic> updates);
 
   /// Yorum moderasyonu
   Future<void> deleteReview(String reviewId);
@@ -446,7 +586,33 @@ class AdminService {
 
 ---
 
-## 13. SearchService
+## 15. DisputeService
+
+```dart
+class DisputeService {
+  final SupabaseClient _supabase;
+  DisputeService(this._supabase);
+
+  /// Kullanıcı veya hizmet veren itiraz açar
+  Future<Dispute> createDispute({
+    required String jobId,
+    String? transactionId,
+    required String openedBy,
+    required String reason,
+    String? description,
+  });
+
+  /// Kullanıcının taraf olduğu itirazları getirir
+  Future<List<Dispute>> getUserDisputes(String profileId);
+
+  /// İşe ait itirazı getirir
+  Future<Dispute?> getDisputeByJobId(String jobId);
+}
+```
+
+---
+
+## 16. SearchService
 
 ```dart
 class SearchService {

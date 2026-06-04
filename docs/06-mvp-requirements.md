@@ -2,7 +2,10 @@
 
 ## MVP Tanımı
 
-Kullanıcıların telefon numarası ile kayıt olup hizmet talebi oluşturabildiği, hizmet verenlerin teklif verip randevulaşabildiği, anlık mesajlaşma ve push notification içeren minimum çalışan ürün.
+Kullanıcıların telefon/e-posta/social auth ile kayıt olup bireysel veya kurumsal hizmet
+talebi oluşturabildiği; hizmet verenlerin teklif verip randevulaşabildiği veya acil
+çağrılara yanıt verebildiği; ödeme, mesajlaşma, konum ve push notification içeren
+minimum çalışan ürün.
 
 ---
 
@@ -10,24 +13,31 @@ Kullanıcıların telefon numarası ile kayıt olup hizmet talebi oluşturabildi
 
 ### Dahil
 - Telefon numarası ile kayıt/giriş (SMS OTP)
-- Müşteri ve Hizmet Veren rol seçimi
+- E-posta ile kayıt/giriş
+- Google Sign-In ve Apple Sign-In
+- KVKK ve Kullanıcı Sözleşmesi onay adımları
+- Bireysel Kullanıcı, Kurumsal Kullanıcı ve Hizmet Veren rol/tip seçimi
 - Profil oluşturma ve düzenleme
-- Kategori listesi (15 teknik servis kategorisi)
-- Talep oluşturma (kategori, başlık, açıklama, lokasyon, fotoğraf)
+- Kurumsal profil oluşturma (firma adı, vergi bilgileri, sektör, yetkili kişi)
+- Kategori listesi (bireysel/endüstriyel ayrımı ve alt kategori desteği)
+- Talep oluşturma (kategori, başlık, açıklama, lokasyon, fotoğraf/video)
+- Acil servis çağrısı (yakındaki hizmet verenlere hızlı bildirim)
 - Teklif verme ve onaylama/reddetme
 - Randevu oluşturma ve durum takibi
-- **İyzico ile ödeme (kart + 3D Secure, %15 komisyon)**
+- **İyzico ile ödeme (kart + 3D Secure, escrow/split payment, komisyon)**
 - Anlık mesajlaşma (text + görsel)
-- Push notification (yeni mesaj, teklif, randevu)
+- Push notification (yeni mesaj, teklif, acil çağrı, randevu, yola çıktı)
 - Değerlendirme (yıldız + yorum)
-- Basit arama (kategori + lokasyon)
-- Admin web panel (istatistikler, kullanıcı yönetimi, hizmet veren onayı, ödeme/iade takibi)
+- Basit arama (kategori + lokasyon + yakınlık)
+- Harita/pin ile konum seçimi ve acil servis için canlı konum paylaşımı
+- Admin web panel (istatistikler, kullanıcı yönetimi, evrak/onay, kategori, ödeme/iade/dispute takibi)
 
 ### Hariç (MVP Sonrası)
-- Canlı konum takibi
+- Gelişmiş canlı rota optimizasyonu ve filo yönetimi
 - Gelişmiş filtreleme ve sıralama
 - Çoklu dil desteği
 - Abonelik/üyelik paketleri
+- Meilisearch veya harici arama altyapısı
 
 ---
 
@@ -36,16 +46,21 @@ Kullanıcıların telefon numarası ile kayıt olup hizmet talebi oluşturabildi
 ### Auth Akışı
 - [ ] Telefon numarası girilebiliyor
 - [ ] SMS OTP kodu geliyor ve doğrulanabiliyor
-- [ ] Rol seçimi yapılabiliyor (Müşteri / Hizmet Veren)
+- [ ] E-posta ile kayıt/giriş yapılabiliyor
+- [ ] Google/Apple Sign-In çalışıyor
+- [ ] KVKK ve Kullanıcı Sözleşmesi onayı alınmadan kayıt tamamlanmıyor
+- [ ] Rol/tip seçimi yapılabiliyor (Bireysel / Kurumsal / Hizmet Veren)
 - [ ] Profil oluşturma formu rolüne göre gösteriliyor
+- [ ] Kurumsal kullanıcı için firma profili formu gösteriliyor
 - [ ] Avatar yüklenebiliyor
 - [ ] Çıkış yapılabiliyor
 - [ ] Oturum kalıcı (uygulama kapatılıp açılsa da)
 
 ### Müşteri Akışı (Happy Path)
-- [ ] Kategoriler ana sayfada grid olarak görünüyor
+- [ ] Ana ekranda Bireysel/Kurumsal ayrımı net görünüyor
+- [ ] Kategoriler seçilen akışa göre grid olarak görünüyor
 - [ ] Kategori seçilip talep oluşturma formu açılabiliyor
-- [ ] Talep oluşturulabiliyor (başlık, açıklama, lokasyon, fotoğraf)
+- [ ] Talep oluşturulabiliyor (başlık, açıklama, lokasyon, fotoğraf/video)
 - [ ] Taleplerim sayfasında oluşturulan talep görünüyor
 - [ ] Gelen teklifler görüntülenebiliyor
 - [ ] Teklif onaylanabiliyor
@@ -53,10 +68,20 @@ Kullanıcıların telefon numarası ile kayıt olup hizmet talebi oluşturabildi
 - [ ] Randevu detayı görüntülenebiliyor
 - [ ] İş tamamlandıktan sonra değerlendirme yapılabiliyor
 
+### Acil Servis Akışı
+- [ ] "Acil Servis Çağır" CTA'sı ana ekranda görünür
+- [ ] Kullanıcı konumu pin/GPS ile doğrulanır
+- [ ] Acil talep varsayılan radius içinde uygun hizmet verenlere bildirilir
+- [ ] Hizmet veren acil çağrıyı kabul edebilir veya teklif verebilir
+- [ ] Kabul sonrası müşteri ve hizmet veren canlı konum/mesafe bilgisini görebilir
+- [ ] Hizmet veren "yola çıktı" durumuna geçtiğinde push notification gider
+
 ### Hizmet Veren Akışı (Happy Path)
 - [ ] Hizmet veren profili oluşturulabiliyor (kategori, deneyim, çalışma bölgesi)
+- [ ] Hizmet veren evrakları yüklenebiliyor ve admin onayına düşüyor
 - [ ] Portfolyo eklenebiliyor
 - [ ] Ana sayfada kendi kategorisindeki açık talepler görünüyor
+- [ ] Acil çağrılar mesafe önceliğiyle görünüyor
 - [ ] Talep detayı görüntülenebiliyor
 - [ ] Teklif verilebiliyor (fiyat, açıklama, süre)
 - [ ] Teklifim sayfasında verilen teklifler görünüyor
@@ -74,7 +99,9 @@ Kullanıcıların telefon numarası ile kayıt olup hizmet talebi oluşturabildi
 ### Bildirim
 - [ ] Yeni mesajda push notification geliyor
 - [ ] Yeni teklifte push notification geliyor
+- [ ] Acil servis çağrısında uygun hizmet verenlere push notification gidiyor
 - [ ] Teklif onaylandığında push notification geliyor
+- [ ] Hizmet veren yola çıktığında müşteriye push notification geliyor
 - [ ] Randevu hatırlatması geliyor
 - [ ] Bildirim listesi sayfası var
 - [ ] Bildirime tıklanınca ilgili ekran açılıyor
@@ -95,11 +122,15 @@ Kullanıcıların telefon numarası ile kayıt olup hizmet talebi oluşturabildi
 - [ ] Admin olmayan kullanıcı web paneline erişemiyor
 - [ ] Dashboard istatistikleri görünüyor
 - [ ] Kullanıcı listesi görüntülenebiliyor
+- [ ] Bireysel/kurumsal kullanıcı ayrımıyla filtreleme yapılabiliyor
 - [ ] Hizmet veren onay mekanizması çalışıyor
+- [ ] Hizmet veren evrakları görüntülenip onay/red verilebiliyor
 - [ ] Talepler yönetilebiliyor
 - [ ] Kategoriler yönetilebiliyor
+- [ ] Komisyon oranları kategori veya kullanıcı bazlı yönetilebiliyor
 - [ ] Ödeme işlemleri görüntülenebiliyor
 - [ ] İade talepleri yönetilebiliyor
+- [ ] Dispute/itiraz talepleri yönetilebiliyor
 - [ ] Yorum/şikayet moderasyonu yapılabiliyor
 
 ---
@@ -129,13 +160,14 @@ flutter test       # En az happy path testleri
 ## MVP Çıkış Kriterleri
 
 1. **Telefon numarası ile kayıt** → Müşteri/Hizmet Veren seçimi → Profil oluşturma
-2. **Kategori seç** → Talep oluştur (lokasyon + fotoğraf)
+2. **Bireysel/Kurumsal akış seç** → Kategori seç → Talep oluştur (lokasyon + fotoğraf/video)
 3. **Hizmet veren talebi gör** → Teklif ver
-4. **Müşteri teklifi onayla** → Randevu oluşsun
-5. **Anlık mesajlaşma** çalışsın
-6. **İş tamamlanınca** ödeme hizmet verene aktarılsın, değerlendirme yapılabilsin
-7. **Push notification** her iki tarafa gelsin
-8. **Admin web panelden** kullanıcı, talep, ödeme/iade ve moderasyon yönetilebilsin
+4. **Acil servis çağrısı** → Yakındaki hizmet verenlere bildirim gitsin → Kabul sonrası canlı konum çalışsın
+5. **Müşteri teklifi onayla** → Escrow ödeme → Randevu oluşsun
+6. **Anlık mesajlaşma** çalışsın
+7. **İş tamamlanınca** ödeme hizmet verene aktarılsın, değerlendirme yapılabilsin
+8. **Push notification** her iki tarafa gelsin
+9. **Admin web panelden** kullanıcı, evrak, kategori, talep, ödeme/iade/dispute ve moderasyon yönetilebilsin
 
 ---
 
