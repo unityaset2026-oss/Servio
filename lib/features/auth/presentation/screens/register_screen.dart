@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../controllers/auth_providers.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
@@ -12,14 +14,14 @@ import '../widgets/consent_tile.dart';
 import '../widgets/phone_formatter.dart';
 import '../widgets/social_auth_buttons.dart';
 
-class RegisterScreen extends StatefulWidget {
+class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
+class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
@@ -32,7 +34,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   var _acceptedKvkk = false;
   var _acceptedAgreement = false;
   var _obscurePassword = true;
-  var _isLoading = false;
 
   bool get _canContinue => _acceptedKvkk && _acceptedAgreement;
 
@@ -87,20 +88,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _handleSubmit() async {
     if (!_validate()) return;
 
-    setState(() => _isLoading = true);
-
-    // TODO: Supabase auth entegrasyonu
-    await Future.delayed(const Duration(milliseconds: 800));
-
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-
     final phone = _phoneController.text.replaceAll(RegExp(r'\s+'), '');
-    context.go(RoutePaths.otp, extra: phone);
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .signUp(
+          fullName: _nameController.text.trim(),
+          phone: phone,
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          acceptedKvkk: _acceptedKvkk,
+          acceptedAgreement: _acceptedAgreement,
+          acceptedMarketing: false,
+        );
+    if (!mounted) return;
+
+    if (success) {
+      context.go(RoutePaths.otp, extra: phone);
+      return;
+    }
+    _showAuthFailure();
+  }
+
+  void _showAuthFailure() {
+    final failure = ref.read(authControllerProvider).failure;
+    if (failure == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(failure.message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.welcome,
@@ -196,7 +219,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: AppSpacing.md),
           AuthLoadingButton(
             label: 'Devam Et',
-            isLoading: _isLoading,
+            isLoading: authState.isLoading,
             onPressed: _canContinue ? _handleSubmit : null,
           ),
           const SizedBox(height: AppSpacing.lg),

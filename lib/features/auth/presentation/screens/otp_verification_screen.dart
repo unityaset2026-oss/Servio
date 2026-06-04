@@ -1,26 +1,29 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/auth_providers.dart';
 import '../widgets/auth_info_card.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/otp_code_fields.dart';
 
-class OtpVerificationScreen extends StatefulWidget {
+class OtpVerificationScreen extends ConsumerStatefulWidget {
   const OtpVerificationScreen({super.key, this.phoneNumber = '5XX XXX XX XX'});
 
   final String phoneNumber;
 
   @override
-  State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
+  ConsumerState<OtpVerificationScreen> createState() =>
+      _OtpVerificationScreenState();
 }
 
-class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   static const _otpLength = 6;
   static const _resendSeconds = 45;
 
@@ -32,7 +35,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   Timer? _timer;
   var _remainingSeconds = _resendSeconds;
-  var _isLoading = false;
   var _hasError = false;
 
   bool get _canVerify => _controllers.every((c) => c.text.length == 1);
@@ -112,42 +114,59 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final code = _controllers.map((c) => c.text).join();
     if (code.length != _otpLength) return;
 
-    setState(() {
-      _isLoading = true;
-      _hasError = false;
-    });
-
-    // TODO: Integrate Supabase auth verification.
-    await Future.delayed(const Duration(milliseconds: 800));
-
+    setState(() => _hasError = false);
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .verifyPhoneOtp(
+          phone: widget.phoneNumber.replaceAll(RegExp(r'\s+'), ''),
+          token: code,
+        );
     if (!mounted) return;
 
-    // Development stub: only 000000 succeeds until real verification lands.
-    final isValid = code == '000000';
-
-    setState(() {
-      _isLoading = false;
-      _hasError = !isValid;
-    });
-
-    if (isValid) {
+    if (success) {
       context.go(RoutePaths.home);
+      return;
     }
+    setState(() => _hasError = true);
+    _showAuthFailure();
   }
 
-  void _handleResend() {
+  Future<void> _handleResend() async {
     if (!_canResend) return;
-    _startTimer();
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .requestPhoneOtp(
+          phone: widget.phoneNumber.replaceAll(RegExp(r'\s+'), ''),
+        );
+    if (!mounted) return;
+    if (!success) {
+      _showAuthFailure();
+      return;
+    }
     for (final controller in _controllers) {
       controller.clear();
     }
     _hasError = false;
     _focusNodes.first.requestFocus();
     setState(() {});
+    _startTimer();
+  }
+
+  void _showAuthFailure() {
+    final failure = ref.read(authControllerProvider).failure;
+    if (failure == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(failure.message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.login,
@@ -191,7 +210,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           const SizedBox(height: AppSpacing.xl),
           AuthLoadingButton(
             label: 'Doğrula',
-            isLoading: _isLoading,
+            isLoading: authState.isLoading,
             onPressed: _canVerify ? _handleVerify : null,
           ),
           const SizedBox(height: AppSpacing.sm),

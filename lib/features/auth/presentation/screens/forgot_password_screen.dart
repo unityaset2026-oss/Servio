@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
@@ -6,21 +7,22 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../controllers/auth_providers.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 
-class ForgotPasswordScreen extends StatefulWidget {
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
-  var _isLoading = false;
   var _isSubmitted = false;
   var _emailError = '';
 
@@ -38,20 +40,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() => _emailError = error ?? '');
     if (error != null) return;
 
-    setState(() => _isLoading = true);
-
-    // TODO: Supabase auth entegrasyonu
-    await Future.delayed(const Duration(milliseconds: 800));
-
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .requestPasswordReset(email: _emailController.text.trim());
     if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      _isSubmitted = true;
-    });
+
+    if (success) {
+      setState(() => _isSubmitted = true);
+      return;
+    }
+    _showAuthFailure();
+  }
+
+  void _showAuthFailure() {
+    final failure = ref.read(authControllerProvider).failure;
+    if (failure == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(failure.message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.login,
@@ -86,7 +101,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: AppSpacing.lg),
           AuthLoadingButton(
             label: 'Sıfırlama Bağlantısı Gönder',
-            isLoading: _isLoading,
+            isLoading: authState.isLoading,
             onPressed: _handleSubmit,
           ),
           if (_isSubmitted) ...[

@@ -15,29 +15,15 @@ void main() {
     );
   });
 
-  testWidgets('Login screen switches audience and login method tabs', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+  testWidgets('Login screen renders email login controls', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: LoginScreen())),
+    );
 
-    expect(find.text('Hizmet Alan'), findsOneWidget);
-    expect(find.text('Hizmet Veren'), findsOneWidget);
-    expect(find.text('Telefon'), findsWidgets);
-
-    await tester.tap(find.text('E-posta'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Giriş Yap'), findsWidgets);
+    expect(find.text('E-posta'), findsOneWidget);
     expect(find.text('Şifre'), findsOneWidget);
     expect(find.text('Şifremi Unuttum'), findsOneWidget);
-
-    await tester.tap(find.text('Hizmet Veren'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text(
-        'Hizmet veren panelinize erişin, talepleri ve kazançlarınızı yönetin.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Google ile devam et'), findsOneWidget);
   });
 }

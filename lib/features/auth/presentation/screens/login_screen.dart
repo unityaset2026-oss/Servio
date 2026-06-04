@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../controllers/auth_providers.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
@@ -11,14 +13,14 @@ import '../widgets/auth_text_field.dart';
 import '../widgets/login_hint_card.dart';
 import '../widgets/social_auth_buttons.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailFocus = FocusNode();
   final _passwordFocus = FocusNode();
 
@@ -26,7 +28,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   var _obscurePassword = true;
-  var _isLoading = false;
   var _emailError = '';
   var _passwordError = '';
 
@@ -57,19 +58,36 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleSubmit() async {
     if (!_validate()) return;
 
-    setState(() => _isLoading = true);
-
-    // TODO: Supabase auth entegrasyonu
-    await Future.delayed(const Duration(milliseconds: 800));
-
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .signInWithEmail(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
     if (!mounted) return;
-    setState(() => _isLoading = false);
 
-    context.go(RoutePaths.home);
+    if (success) {
+      context.go(RoutePaths.home);
+      return;
+    }
+    _showAuthFailure();
+  }
+
+  void _showAuthFailure() {
+    final failure = ref.read(authControllerProvider).failure;
+    if (failure == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(failure.message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.welcome,
@@ -134,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: AppSpacing.md),
           AuthLoadingButton(
             label: 'Giriş Yap',
-            isLoading: _isLoading,
+            isLoading: authState.isLoading,
             onPressed: _handleSubmit,
           ),
           const SizedBox(height: AppSpacing.lg),

@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/auth_providers.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/password_strength_card.dart';
 
-class ResetPasswordScreen extends StatefulWidget {
+class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
   @override
-  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
 }
 
-class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   var _obscurePassword = true;
-  var _isLoading = false;
   var _passwordError = '';
   var _confirmError = '';
 
@@ -88,14 +90,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Future<void> _handleSubmit() async {
     if (!_validate()) return;
 
-    setState(() => _isLoading = true);
-
-    // TODO: Supabase auth entegrasyonu
-    await Future.delayed(const Duration(milliseconds: 800));
-
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .updatePassword(password: _passwordController.text);
     if (!mounted) return;
-    setState(() => _isLoading = false);
 
+    if (!success) {
+      _showAuthFailure();
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Şifreniz başarıyla güncellendi'),
@@ -105,9 +108,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     context.go(RoutePaths.login);
   }
 
+  void _showAuthFailure() {
+    final failure = ref.read(authControllerProvider).failure;
+    if (failure == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(failure.message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strength = _passwordStrength(_passwordController.text);
+    final authState = ref.watch(authControllerProvider);
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -160,7 +175,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           const SizedBox(height: AppSpacing.lg),
           AuthLoadingButton(
             label: 'Şifreyi Güncelle',
-            isLoading: _isLoading,
+            isLoading: authState.isLoading,
             onPressed: _handleSubmit,
           ),
         ],

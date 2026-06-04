@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/onboarding_controller.dart';
 import '../widgets/auth_hero_art.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/servio_logo.dart';
 
-class OnboardingScreen extends StatefulWidget {
+class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pageController = PageController();
   var _currentPage = 0;
 
@@ -86,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 const ServioLogo(fontSize: 26),
                 TextButton(
-                  onPressed: () => context.go(RoutePaths.welcome),
+                  onPressed: _completeOnboarding,
                   child: const Text('Atla'),
                 ),
               ],
@@ -94,56 +96,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: AppSpacing.lg),
             Expanded(
               child: PageView.builder(
-              controller: _pageController,
-              onPageChanged: (index) => setState(() => _currentPage = index),
-              itemCount: _pages.length,
-              itemBuilder: (context, index) {
-                return _OnboardingPage(data: _pages[index], index: index);
-              },
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _ProgressIndicator(
-            currentPage: _currentPage,
-            pageCount: _pages.length,
-            activeColor: AppColors.secondary,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                if (isLastPage) {
-                  context.go(RoutePaths.welcome);
-                  return;
-                }
-                _pageController.nextPage(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutCubic,
-                );
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    isLastPage ? 'Başlayalım' : 'İleri',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (!isLastPage) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    const Icon(Icons.arrow_forward_rounded, size: 20),
-                  ],
-                ],
+                controller: _pageController,
+                onPageChanged: (index) => setState(() => _currentPage = index),
+                itemCount: _pages.length,
+                itemBuilder: (context, index) {
+                  return _OnboardingPage(data: _pages[index], index: index);
+                },
               ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(height: AppSpacing.lg),
+            _ProgressIndicator(
+              currentPage: _currentPage,
+              pageCount: _pages.length,
+              activeColor: AppColors.secondary,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  if (isLastPage) {
+                    _completeOnboarding();
+                    return;
+                  }
+                  _pageController.nextPage(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      isLastPage ? 'Başlayalım' : 'İleri',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (!isLastPage) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      const Icon(Icons.arrow_forward_rounded, size: 20),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  void _completeOnboarding() {
+    ref.read(onboardingControllerProvider.notifier).complete();
+    context.go(RoutePaths.welcome);
   }
 }
 
@@ -208,10 +215,7 @@ class _OnboardingPageState extends State<_OnboardingPage>
   late final _slide = Tween<Offset>(
     begin: const Offset(0.08, 0),
     end: Offset.zero,
-  ).animate(CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutCubic,
-  ));
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
   @override
   void initState() {
@@ -242,9 +246,9 @@ class _OnboardingPageState extends State<_OnboardingPage>
             const SizedBox(height: AppSpacing.xl),
             RichText(
               text: TextSpan(
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  letterSpacing: -0.5,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineMedium?.copyWith(letterSpacing: -0.5),
                 children: [
                   TextSpan(text: widget.data.title),
                   TextSpan(

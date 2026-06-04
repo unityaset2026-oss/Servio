@@ -1,29 +1,35 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/onboarding_controller.dart';
 import '../widgets/servio_logo.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _navigationTimer;
 
   @override
   void initState() {
     super.initState();
     _navigationTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) context.go(RoutePaths.onboarding);
+      if (!mounted) return;
+      final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+      context.go(
+        hasSeenOnboarding ? RoutePaths.welcome : RoutePaths.onboarding,
+      );
     });
   }
 
@@ -68,7 +74,16 @@ class _SplashScreenState extends State<SplashScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () => context.go(RoutePaths.onboarding),
+                      onPressed: () {
+                        final hasSeenOnboarding = ref.read(
+                          onboardingControllerProvider,
+                        );
+                        context.go(
+                          hasSeenOnboarding
+                              ? RoutePaths.welcome
+                              : RoutePaths.onboarding,
+                        );
+                      },
                       child: const Text('Başla'),
                     ),
                   ),
@@ -108,10 +123,7 @@ class _SplashMarkState extends State<_SplashMark>
     parent: _animation,
     curve: Curves.elasticOut,
   );
-  late final _fade = CurvedAnimation(
-    parent: _animation,
-    curve: Curves.easeOut,
-  );
+  late final _fade = CurvedAnimation(parent: _animation, curve: Curves.easeOut);
 
   @override
   void initState() {
