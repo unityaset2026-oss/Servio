@@ -5,6 +5,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../widgets/auth_loading_button.dart';
+import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/password_strength_card.dart';
@@ -114,14 +115,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Yeni Şifre Belirle',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Hesabınız için güvenli bir şifre oluşturun.',
-            style: Theme.of(context).textTheme.bodyLarge,
+          const AuthScreenHeader(
+            title: 'Yeni Şifre Belirle',
+            subtitle: 'Hesabınız için güvenli bir şifre oluşturun.',
           ),
           const SizedBox(height: AppSpacing.xl),
           AuthTextField(
@@ -129,6 +125,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             prefixIcon: Icons.lock_rounded,
             obscureText: _obscurePassword,
             controller: _passwordController,
+            autofocus: true,
             textInputAction: TextInputAction.next,
             errorText: _passwordError.isEmpty ? null : _passwordError,
             onChanged: (_) => setState(() => _passwordError = ''),
@@ -154,13 +151,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             onChanged: (_) => setState(() => _confirmError = ''),
             onSubmitted: (_) => _handleSubmit(),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           PasswordStrengthCard(
             strength: strength,
             label: _strengthLabel(strength),
             color: _strengthColor(strength),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.lg),
           AuthLoadingButton(
             label: 'Şifreyi Güncelle',
             isLoading: _isLoading,

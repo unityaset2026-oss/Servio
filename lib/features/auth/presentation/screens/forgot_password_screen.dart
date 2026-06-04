@@ -7,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../widgets/auth_loading_button.dart';
+import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 
@@ -57,14 +58,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Şifremi Unuttum',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'E-posta adresinizi girin, şifre sıfırlama bağlantısını gönderelim.',
-            style: Theme.of(context).textTheme.bodyLarge,
+          const AuthScreenHeader(
+            title: 'Şifremi Unuttum',
+            subtitle:
+                'E-posta adresinizi girin, şifre sıfırlama bağlantısını gönderelim.',
           ),
           const SizedBox(height: AppSpacing.xl),
           AuthTextField(
@@ -73,6 +70,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             prefixIcon: Icons.mail_rounded,
             keyboardType: TextInputType.emailAddress,
             controller: _emailController,
+            autofocus: true,
             textInputAction: TextInputAction.done,
             validator: Validators.compose([
               Validators.required,
@@ -92,10 +90,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             onPressed: _handleSubmit,
           ),
           if (_isSubmitted) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             const _SuccessPreview(),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           Center(
             child: TextButton(
               onPressed: () => context.go(RoutePaths.login),
@@ -117,9 +115,15 @@ class _SuccessPreview extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.tertiary.withValues(alpha: 0.1),
+        color: AppColors.tertiary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.tertiary.withValues(alpha: 0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [

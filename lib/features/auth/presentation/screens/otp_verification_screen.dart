@@ -7,6 +7,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../widgets/auth_info_card.dart';
 import '../widgets/auth_loading_button.dart';
+import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/otp_code_fields.dart';
 
@@ -153,14 +154,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Telefonunu Doğrula',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '+90 $_displayPhoneNumber numarasına gönderilen 6 haneli kodu girin.',
-            style: Theme.of(context).textTheme.bodyLarge,
+          AuthScreenHeader(
+            title: 'Telefonunu Doğrula',
+            subtitle:
+                '+90 $_displayPhoneNumber numarasına gönderilen 6 haneli kodu girin.',
           ),
           const SizedBox(height: AppSpacing.xl),
           OtpCodeFields(
