@@ -17,9 +17,16 @@ class LoginHintCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isProvider ? AppColors.infoBg : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(
-          color: isProvider ? AppColors.infoBorder : AppColors.divider,
-        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: isProvider
+            ? Border.all(color: AppColors.infoBorder)
+            : null,
       ),
       child: Row(
         children: [

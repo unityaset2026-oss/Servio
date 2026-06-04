@@ -89,48 +89,94 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-class _SplashMark extends StatelessWidget {
+class _SplashMark extends StatefulWidget {
   const _SplashMark({required this.screenHeight});
 
   final double screenHeight;
 
   @override
+  State<_SplashMark> createState() => _SplashMarkState();
+}
+
+class _SplashMarkState extends State<_SplashMark>
+    with SingleTickerProviderStateMixin {
+  late final _animation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+  late final _scale = CurvedAnimation(
+    parent: _animation,
+    curve: Curves.elasticOut,
+  );
+  late final _fade = CurvedAnimation(
+    parent: _animation,
+    curve: Curves.easeOut,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _animation.forward();
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final size = (screenHeight * 0.18).clamp(120.0, 180.0);
+    final size = (widget.screenHeight * 0.18).clamp(120.0, 180.0);
     final innerSize = size * 0.53;
     final iconSize = size * 0.73;
     final smallIconSize = size * 0.26;
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColors.surface.withValues(alpha: 0.16)),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(
-            Icons.location_on_rounded,
-            color: AppColors.secondary.withValues(alpha: 0.18),
-            size: iconSize,
-          ),
-          Container(
-            width: innerSize,
-            height: innerSize,
-            decoration: const BoxDecoration(
-              color: AppColors.secondary,
-              shape: BoxShape.circle,
+    return FadeTransition(
+      opacity: _fade,
+      child: ScaleTransition(
+        scale: _scale,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: AppColors.surface.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: Border.all(
+              color: AppColors.surface.withValues(alpha: 0.12),
             ),
-            child: Icon(
-              Icons.handyman_rounded,
-              color: AppColors.surface,
-              size: smallIconSize,
-            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.3),
+                blurRadius: 40,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-        ],
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.location_on_rounded,
+                color: AppColors.secondary.withValues(alpha: 0.18),
+                size: iconSize,
+              ),
+              Container(
+                width: innerSize,
+                height: innerSize,
+                decoration: const BoxDecoration(
+                  color: AppColors.secondary,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.handyman_rounded,
+                  color: AppColors.surface,
+                  size: smallIconSize,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
