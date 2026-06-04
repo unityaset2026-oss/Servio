@@ -2,26 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../constants/route_paths.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: RoutePaths.splash,
     routes: [
       GoRoute(
-        path: '/',
+        path: RoutePaths.home,
         name: 'home',
         builder: (context, state) => const CustomerHomeScreen(),
       ),
       GoRoute(
-        path: '/auth/login',
+        path: RoutePaths.splash,
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.splashLight,
+        name: 'splash-light',
+        builder: (context, state) => const SplashScreen(isLight: true),
+      ),
+      GoRoute(
+        path: RoutePaths.onboarding,
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.welcome,
+        name: 'welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.login,
         name: 'login',
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
-        path: '/admin',
+        path: RoutePaths.admin,
         name: 'admin',
         builder: (context, state) => const AdminDashboardScreen(),
       ),

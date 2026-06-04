@@ -6,7 +6,10 @@ void main() {
   testWidgets('Servio app renders initial shell', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: ServioApp()));
 
-    expect(find.text('Servio'), findsOneWidget);
-    expect(find.text('Servio proje iskeleti hazir'), findsOneWidget);
+    expect(find.text('Başla'), findsOneWidget);
+    expect(
+      find.text('Teknik servis ihtiyaçlarınız için güvenli pazaryeri'),
+      findsOneWidget,
+    );
   });
 }
