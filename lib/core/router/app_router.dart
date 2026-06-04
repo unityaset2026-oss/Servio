@@ -51,7 +51,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.otp,
         name: 'otp',
-        builder: (context, state) => const OtpVerificationScreen(),
+        builder: (context, state) {
+          final phone = state.extra is String ? state.extra as String : null;
+          return OtpVerificationScreen(phoneNumber: phone ?? '5XX XXX XX XX');
+        },
       ),
       GoRoute(
         path: RoutePaths.forgotPassword,

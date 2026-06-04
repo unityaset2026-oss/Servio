@@ -52,6 +52,7 @@ class LoginCredentialFields extends StatelessWidget {
         keyboardType: TextInputType.phone,
         controller: phoneController,
         focusNode: phoneFocus,
+        autofocus: true,
         textInputAction: TextInputAction.done,
         validator: Validators.compose([Validators.required, Validators.phone]),
         errorText: phoneError.isEmpty ? null : phoneError,

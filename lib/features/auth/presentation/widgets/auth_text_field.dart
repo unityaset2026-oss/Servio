@@ -18,6 +18,7 @@ class AuthTextField extends StatefulWidget {
     this.focusNode,
     this.textInputAction,
     this.onSubmitted,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final String label;
@@ -35,6 +36,7 @@ class AuthTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final TextCapitalization textCapitalization;
 
   @override
   State<AuthTextField> createState() => AuthTextFieldState();
@@ -81,6 +83,7 @@ class AuthTextFieldState extends State<AuthTextField> {
       obscureText: widget.obscureText,
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
       onChanged: (value) {
         if (_errorText != null) {
           validate();

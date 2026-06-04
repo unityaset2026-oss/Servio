@@ -94,7 +94,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    context.go(RoutePaths.otp);
+    final phone = _phoneController.text.replaceAll(RegExp(r'\s+'), '');
+    context.go(RoutePaths.otp, extra: phone);
   }
 
   @override

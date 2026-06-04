@@ -48,6 +48,8 @@ class RegisterFormFields extends StatelessWidget {
           label: 'Ad Soyad',
           prefixIcon: Icons.person_rounded,
           controller: nameController,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           validator: Validators.compose([
             Validators.required,

@@ -95,7 +95,8 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (_loginMethod == _LoginMethod.phone) {
-      context.go(RoutePaths.otp);
+      final phone = _phoneController.text.replaceAll(RegExp(r'\s+'), '');
+      context.go(RoutePaths.otp, extra: phone);
     } else {
       context.go(RoutePaths.home);
     }

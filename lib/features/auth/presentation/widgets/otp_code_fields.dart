@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class OtpCodeFields extends StatelessWidget {
   const OtpCodeFields({
     required this.controllers,
     required this.focusNodes,
     required this.onChanged,
     required this.onBackspaceOnEmpty,
+    this.hasError = false,
     super.key,
   });
 
@@ -14,9 +17,29 @@ class OtpCodeFields extends StatelessWidget {
   final List<FocusNode> focusNodes;
   final void Function(int index, String value) onChanged;
   final void Function(int index) onBackspaceOnEmpty;
+  final bool hasError;
+
+  void _handlePaste(String value) {
+    if (value.length <= 1) return;
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < controllers.length) return;
+
+    for (var i = 0; i < controllers.length; i++) {
+      controllers[i].text = digits[i];
+      onChanged(i, digits[i]);
+    }
+    focusNodes.last.requestFocus();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final errorBorder = hasError
+        ? OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: AppColors.error),
+          )
+        : null;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(controllers.length, (index) {
@@ -37,10 +60,22 @@ class OtpCodeFields extends StatelessWidget {
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
               maxLength: 1,
+              maxLengthEnforcement: MaxLengthEnforcement.none,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: Theme.of(context).textTheme.titleLarge,
-              decoration: const InputDecoration(counterText: ''),
-              onChanged: (value) => onChanged(index, value),
+              decoration: InputDecoration(
+                counterText: '',
+                border: errorBorder,
+                enabledBorder: errorBorder,
+                focusedBorder: errorBorder,
+              ),
+              onChanged: (value) {
+                if (value.length > 1) {
+                  _handlePaste(value);
+                  return;
+                }
+                onChanged(index, value);
+              },
             ),
           ),
         );
