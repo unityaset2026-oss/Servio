@@ -5,6 +5,7 @@ import '../../../../core/services/supabase_provider.dart';
 import '../../data/auth_repository.dart';
 import '../../data/not_configured_auth_repository.dart';
 import '../../data/supabase_auth_repository.dart';
+import 'auth_controller.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (!SupabaseConfig.hasCredentials) {
@@ -12,3 +13,8 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   }
   return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
 });
+
+final authControllerProvider =
+    StateNotifierProvider<AuthController, AuthControllerState>((ref) {
+      return AuthController(ref.watch(authRepositoryProvider));
+    });
