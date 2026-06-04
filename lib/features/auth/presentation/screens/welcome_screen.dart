@@ -18,51 +18,51 @@ class WelcomeScreen extends StatelessWidget {
     return AuthShell(
       showBackButton: false,
       child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const ServioLogo(fontSize: 30),
-              const SizedBox(height: AppSpacing.xl),
-              const AuthHeroArt(
-                icon: Icons.handshake_rounded,
-                label: 'Doğru hizmet veren, güvenli ödeme, hızlı çözüm',
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                'Servio\'ya Hoş Geldiniz',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  letterSpacing: -0.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Bireysel, kurumsal ve acil teknik servis ihtiyaçlarınız için güvenli pazaryeri.',
-                style: Theme.of(context).textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              const _TrustIndicators(),
-              const SizedBox(height: AppSpacing.xl),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => context.go(RoutePaths.login),
-                  child: const Text('Giriş Yap'),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => context.go(RoutePaths.register),
-                  child: const Text('Hesap Oluştur'),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              const LegalLinks(),
-            ],
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const ServioLogo(fontSize: 30),
+          const SizedBox(height: AppSpacing.xl),
+          const AuthHeroArt(
+            icon: Icons.handshake_rounded,
+            label: 'Doğru hizmet veren, güvenli ödeme, hızlı çözüm',
           ),
-        );
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            'Servio\'ya Hoş Geldiniz',
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(letterSpacing: -0.5),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Bireysel, kurumsal ve acil teknik servis ihtiyaçlarınız için güvenli pazaryeri.',
+            style: Theme.of(context).textTheme.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const _TrustIndicators(),
+          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => context.go(RoutePaths.login),
+              child: const Text('Giriş Yap'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => context.go(RoutePaths.register),
+              child: const Text('Hesap Oluştur'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const LegalLinks(),
+        ],
+      ),
+    );
   }
 }
 
@@ -134,9 +134,9 @@ class _TrustChip extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
