@@ -55,8 +55,6 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const _SocialButtons(),
-          const SizedBox(height: AppSpacing.lg),
           const LegalLinks(),
         ],
       ),
@@ -70,12 +68,11 @@ class _TrustIndicators extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.xxl,
       runSpacing: AppSpacing.xs,
       children: const [
         _TrustChip(icon: Icons.verified_rounded, label: 'Doğrulanmış'),
         _TrustChip(icon: Icons.lock_rounded, label: 'Güvenli Ödeme'),
-        _TrustChip(icon: Icons.emergency_share_rounded, label: 'Acil Servis'),
       ],
     );
   }
@@ -107,43 +104,6 @@ class _TrustChip extends StatelessWidget {
           Text(label, style: Theme.of(context).textTheme.labelMedium),
         ],
       ),
-    );
-  }
-}
-
-class _SocialButtons extends StatelessWidget {
-  const _SocialButtons();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: Text(
-                'veya',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-            ),
-            const Expanded(child: Divider()),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        OutlinedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.g_mobiledata_rounded),
-          label: const Text('Google ile devam et'),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        OutlinedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.apple_rounded),
-          label: const Text('Apple ile devam et'),
-        ),
-      ],
     );
   }
 }

@@ -59,7 +59,7 @@ class RegisterFormFields extends StatelessWidget {
           errorText: nameError.isEmpty ? null : nameError,
           onChanged: (_) => onClearNameError(),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           label: 'Telefon',
           hintText: '5XX XXX XX XX',
@@ -75,7 +75,7 @@ class RegisterFormFields extends StatelessWidget {
           errorText: phoneError.isEmpty ? null : phoneError,
           onChanged: (_) => onClearPhoneError(),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           label: 'E-posta',
           hintText: 'ornek@servio.com',
@@ -90,7 +90,7 @@ class RegisterFormFields extends StatelessWidget {
           errorText: emailError.isEmpty ? null : emailError,
           onChanged: (_) => onClearEmailError(),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           label: 'Şifre',
           hintText: 'En az 8 karakter',

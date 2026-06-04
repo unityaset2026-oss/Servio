@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/consent_tile.dart';
-import '../widgets/password_strength_card.dart';
 import '../widgets/register_form_fields.dart';
+import '../widgets/social_auth_buttons.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,17 +30,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   var _passwordError = '';
   var _acceptedKvkk = false;
   var _acceptedAgreement = false;
-  var _acceptedMarketing = false;
   var _obscurePassword = true;
   var _isLoading = false;
 
   bool get _canContinue => _acceptedKvkk && _acceptedAgreement;
-
-  @override
-  void initState() {
-    super.initState();
-    _passwordController.addListener(() => setState(() {}));
-  }
 
   @override
   void dispose() {
@@ -52,36 +44,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  double _passwordStrength(String value) {
-    if (value.isEmpty) return 0;
-    var score = 0.0;
-    if (value.length >= 8) score += 0.33;
-    if (RegExp(r'[a-zA-Z]').hasMatch(value) &&
-        RegExp(r'[0-9]').hasMatch(value)) {
-      score += 0.33;
-    }
-    if (value.length >= 12) score += 0.34;
-    return score.clamp(0.0, 1.0);
-  }
-
-  String _strengthLabel(double strength) {
-    if (strength <= 0.33) return 'Zayıf';
-    if (strength <= 0.66) return 'Orta';
-    return 'Güçlü';
-  }
-
-  Color _strengthColor(double strength) {
-    if (strength <= 0.33) return AppColors.error;
-    if (strength <= 0.66) return AppColors.warning;
-    return AppColors.tertiary;
-  }
-
   bool _validate() {
     setState(() {
       _nameError =
-          Validators.compose([Validators.required, Validators.minLength(3)])(
-            _nameController.text,
-          ) ??
+          Validators.compose([
+            Validators.required,
+            Validators.minLength(3),
+          ])(_nameController.text) ??
           '';
       _phoneError =
           Validators.compose([Validators.required, Validators.phone])(
@@ -132,18 +101,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strength = _passwordStrength(_passwordController.text);
-
     return AuthShell(
+      showLogoInAppBar: true,
+      fallbackRoute: RoutePaths.welcome,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AuthScreenHeader(
             title: 'Hesap Oluştur',
-            subtitle: 'Servio hesabınızı birkaç adımda oluşturun.',
-            showLogo: true,
+            subtitle: 'Servio hesabınızı oluşturun.',
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           RegisterFormFields(
             nameController: _nameController,
             phoneController: _phoneController,
@@ -157,19 +125,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             onClearNameError: () => setState(() => _nameError = ''),
             onClearPhoneError: () => setState(() => _phoneError = ''),
             onClearEmailError: () => setState(() => _emailError = ''),
-            onClearPasswordError: () => setState(() => _passwordError = ''),
+            onClearPasswordError: () =>
+                setState(() => _passwordError = ''),
             onTogglePassword: () {
               setState(() => _obscurePassword = !_obscurePassword);
             },
             onSubmit: _handleSubmit,
           ),
           const SizedBox(height: AppSpacing.sm),
-          PasswordStrengthCard(
-            strength: strength,
-            label: _strengthLabel(strength),
-            color: _strengthColor(strength),
-          ),
-          const SizedBox(height: AppSpacing.lg),
           ConsentTile(
             value: _acceptedKvkk,
             text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
@@ -180,19 +143,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
             value: _acceptedAgreement,
             text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
             isRequired: true,
-            onChanged: (value) => setState(() => _acceptedAgreement = value),
+            onChanged: (value) =>
+                setState(() => _acceptedAgreement = value),
           ),
-          ConsentTile(
-            value: _acceptedMarketing,
-            text: 'Ticari elektronik ileti almak istiyorum',
-            onChanged: (value) => setState(() => _acceptedMarketing = value),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
           AuthLoadingButton(
             label: 'Devam Et',
             isLoading: _isLoading,
             onPressed: _canContinue ? _handleSubmit : null,
           ),
+          const SizedBox(height: AppSpacing.sm),
+          const SocialAuthButtons(),
           const SizedBox(height: AppSpacing.sm),
           Center(
             child: TextButton(

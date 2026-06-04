@@ -6,10 +6,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../widgets/auth_segmented_tabs.dart';
 import '../widgets/auth_loading_button.dart';
+import '../widgets/auth_method_toggle.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/login_hint_card.dart';
 import '../widgets/login_credential_fields.dart';
+import '../widgets/social_auth_buttons.dart';
 
 enum _AudienceTab { customer, provider }
 
@@ -107,6 +109,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final isProvider = _audienceTab == _AudienceTab.provider;
 
     return AuthShell(
+      showLogoInAppBar: true,
+      fallbackRoute: RoutePaths.welcome,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -115,7 +119,6 @@ class _LoginScreenState extends State<LoginScreen> {
             subtitle: isProvider
                 ? 'Hizmet veren panelinize erişin, talepleri ve kazançlarınızı yönetin.'
                 : 'Talep oluşturmak ve tekliflerinizi takip etmek için hesabınıza erişin.',
-            showLogo: true,
           ),
           const SizedBox(height: AppSpacing.lg),
           AuthSegmentedTabs<_AudienceTab>(
@@ -133,13 +136,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          AuthSegmentedTabs<_LoginMethod>(
-            selected: _loginMethod,
-            onChanged: _switchMethod,
-            items: const [
-              AuthSegmentItem(label: 'Telefon', value: _LoginMethod.phone),
-              AuthSegmentItem(label: 'E-posta', value: _LoginMethod.email),
-            ],
+          AuthMethodToggle(
+            selectedIndex: _loginMethod.index,
+            onChanged: (index) => _switchMethod(_LoginMethod.values[index]),
           ),
           const SizedBox(height: AppSpacing.lg),
           LoginCredentialFields(
@@ -178,6 +177,8 @@ class _LoginScreenState extends State<LoginScreen> {
             isLoading: _isLoading,
             onPressed: _handleSubmit,
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const SocialAuthButtons(),
           const SizedBox(height: AppSpacing.lg),
           LoginHintCard(isProvider: isProvider),
           const SizedBox(height: AppSpacing.lg),

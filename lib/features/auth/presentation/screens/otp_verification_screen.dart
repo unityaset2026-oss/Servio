@@ -148,6 +148,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthShell(
+      showLogoInAppBar: true,
+      fallbackRoute: RoutePaths.login,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

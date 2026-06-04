@@ -109,6 +109,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final strength = _passwordStrength(_passwordController.text);
 
     return AuthShell(
+      showLogoInAppBar: true,
+      fallbackRoute: RoutePaths.login,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
