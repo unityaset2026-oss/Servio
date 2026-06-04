@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AuthTextField extends StatefulWidget {
   const AuthTextField({
@@ -19,6 +20,7 @@ class AuthTextField extends StatefulWidget {
     this.textInputAction,
     this.onSubmitted,
     this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
   });
 
   final String label;
@@ -37,6 +39,7 @@ class AuthTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
   final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AuthTextField> createState() => AuthTextFieldState();
@@ -84,6 +87,7 @@ class AuthTextFieldState extends State<AuthTextField> {
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       textInputAction: widget.textInputAction,
       textCapitalization: widget.textCapitalization,
+      inputFormatters: widget.inputFormatters,
       onChanged: (value) {
         if (_errorText != null) {
           validate();

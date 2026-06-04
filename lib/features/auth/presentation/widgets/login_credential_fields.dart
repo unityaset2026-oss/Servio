@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import 'auth_text_field.dart';
+import 'phone_formatter.dart';
 
 class LoginCredentialFields extends StatelessWidget {
   const LoginCredentialFields({
@@ -54,6 +55,7 @@ class LoginCredentialFields extends StatelessWidget {
         focusNode: phoneFocus,
         autofocus: true,
         textInputAction: TextInputAction.done,
+        inputFormatters: [PhoneFormatter()],
         validator: Validators.compose([Validators.required, Validators.phone]),
         errorText: phoneError.isEmpty ? null : phoneError,
         onChanged: (_) => onClearPhoneError(),

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/consent_tile.dart';
+import '../widgets/password_strength_card.dart';
 import '../widgets/register_form_fields.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -36,12 +38,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool get _canContinue => _acceptedKvkk && _acceptedAgreement;
 
   @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(() => setState(() {}));
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  double _passwordStrength(String value) {
+    if (value.isEmpty) return 0;
+    var score = 0.0;
+    if (value.length >= 8) score += 0.33;
+    if (RegExp(r'[a-zA-Z]').hasMatch(value) &&
+        RegExp(r'[0-9]').hasMatch(value)) {
+      score += 0.33;
+    }
+    if (value.length >= 12) score += 0.34;
+    return score.clamp(0.0, 1.0);
+  }
+
+  String _strengthLabel(double strength) {
+    if (strength <= 0.33) return 'Zayıf';
+    if (strength <= 0.66) return 'Orta';
+    return 'Güçlü';
+  }
+
+  Color _strengthColor(double strength) {
+    if (strength <= 0.33) return AppColors.error;
+    if (strength <= 0.66) return AppColors.warning;
+    return AppColors.tertiary;
   }
 
   bool _validate() {
@@ -100,6 +132,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strength = _passwordStrength(_passwordController.text);
+
     return AuthShell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,10 +163,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             },
             onSubmit: _handleSubmit,
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'En az 8 karakter, bir harf ve bir rakam içermelidir.',
-            style: Theme.of(context).textTheme.labelMedium,
+          const SizedBox(height: AppSpacing.sm),
+          PasswordStrengthCard(
+            strength: strength,
+            label: _strengthLabel(strength),
+            color: _strengthColor(strength),
           ),
           const SizedBox(height: AppSpacing.lg),
           ConsentTile(

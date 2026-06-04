@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import 'auth_text_field.dart';
+import 'phone_formatter.dart';
 
 class RegisterFormFields extends StatelessWidget {
   const RegisterFormFields({
@@ -66,6 +67,7 @@ class RegisterFormFields extends StatelessWidget {
           keyboardType: TextInputType.phone,
           controller: phoneController,
           textInputAction: TextInputAction.next,
+          inputFormatters: [PhoneFormatter()],
           validator: Validators.compose([
             Validators.required,
             Validators.phone,
