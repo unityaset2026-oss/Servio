@@ -18,47 +18,51 @@ class WelcomeScreen extends StatelessWidget {
     return AuthShell(
       showBackButton: false,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const ServioLogo(fontSize: 30),
-          const SizedBox(height: AppSpacing.xl),
-          const AuthHeroArt(
-            icon: Icons.handshake_rounded,
-            label: 'Doğru hizmet veren, güvenli ödeme, hızlı çözüm',
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const ServioLogo(fontSize: 30),
+              const SizedBox(height: AppSpacing.xl),
+              const AuthHeroArt(
+                icon: Icons.handshake_rounded,
+                label: 'Doğru hizmet veren, güvenli ödeme, hızlı çözüm',
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'Servio\'ya Hoş Geldiniz',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  letterSpacing: -0.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Bireysel, kurumsal ve acil teknik servis ihtiyaçlarınız için güvenli pazaryeri.',
+                style: Theme.of(context).textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const _TrustIndicators(),
+              const SizedBox(height: AppSpacing.xl),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => context.go(RoutePaths.login),
+                  child: const Text('Giriş Yap'),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => context.go(RoutePaths.register),
+                  child: const Text('Hesap Oluştur'),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const LegalLinks(),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Servio\'ya Hoş Geldiniz',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Bireysel, kurumsal ve acil teknik servis ihtiyaçlarınız için güvenli pazaryeri.',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const _TrustIndicators(),
-          const SizedBox(height: AppSpacing.xl),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => context.go(RoutePaths.login),
-              child: const Text('Giriş Yap'),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => context.go(RoutePaths.register),
-              child: const Text('Hesap Oluştur'),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const LegalLinks(),
-        ],
-      ),
-    );
+        );
   }
 }
 
@@ -67,41 +71,73 @@ class _TrustIndicators extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.xxl,
-      runSpacing: AppSpacing.xs,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: const [
-        _TrustChip(icon: Icons.verified_rounded, label: 'Doğrulanmış'),
-        _TrustChip(icon: Icons.lock_rounded, label: 'Güvenli Ödeme'),
+        _TrustChip(
+          icon: Icons.verified_rounded,
+          label: 'Doğrulanmış',
+          color: AppColors.tertiary,
+        ),
+        SizedBox(width: AppSpacing.sm),
+        _TrustChip(
+          icon: Icons.lock_rounded,
+          label: 'Güvenli Ödeme',
+          color: AppColors.primary,
+        ),
       ],
     );
   }
 }
 
 class _TrustChip extends StatelessWidget {
-  const _TrustChip({required this.icon, required this.label});
+  const _TrustChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
 
   final IconData icon;
   final String label;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.divider),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: AppColors.tertiary),
-          const SizedBox(width: AppSpacing.xxs),
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 16, color: color),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
