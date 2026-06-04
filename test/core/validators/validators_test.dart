@@ -81,6 +81,24 @@ void main() {
     });
   });
 
+  group('password', () {
+    test('boş → hata', () {
+      expect(Validators.password(''), isNotNull);
+    });
+    test('8 karakterden kısa → hata', () {
+      expect(Validators.password('abc123'), isNotNull);
+    });
+    test('harf yok → hata', () {
+      expect(Validators.password('12345678'), isNotNull);
+    });
+    test('rakam yok → hata', () {
+      expect(Validators.password('abcdefgh'), isNotNull);
+    });
+    test('geçerli şifre → null', () {
+      expect(Validators.password('abc12345'), isNull);
+    });
+  });
+
   // ---------------------------------------------------------------------------
   // tckn
   // ---------------------------------------------------------------------------
