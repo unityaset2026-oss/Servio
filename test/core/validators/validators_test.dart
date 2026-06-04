@@ -125,6 +125,12 @@ void main() {
     test('geçersiz: 25 hane', () {
       expect(Validators.iban('TR33000610051978645784132'), isNotNull);
     });
+    test('geçersiz: checksum hatalı', () {
+      expect(Validators.iban('TR330006100519786457841327'), isNotNull);
+    });
+    test('geçersiz: format doğru ama checksum hatalı', () {
+      expect(Validators.iban('TR000000000000000000000000'), isNotNull);
+    });
     test('küçük harfi büyütür', () {
       expect(Validators.iban('tr330006100519786457841326'), isNull);
     });
@@ -140,11 +146,17 @@ void main() {
     test('boş → null', () {
       expect(Validators.taxNumber(''), isNull);
     });
+    test('geçerli vergi numarası', () {
+      expect(Validators.taxNumber('4540536920'), isNull);
+    });
     test('geçersiz: 9 hane', () {
       expect(Validators.taxNumber('123456789'), isNotNull);
     });
     test('geçersiz: harf içeriyor', () {
       expect(Validators.taxNumber('123456789A'), isNotNull);
+    });
+    test('geçersiz: checksum yanlış', () {
+      expect(Validators.taxNumber('4540536921'), isNotNull);
     });
   });
 
@@ -267,8 +279,8 @@ void main() {
       final yesterday = DateTime.now().subtract(const Duration(days: 1));
       expect(Validators.futureDate(yesterday), isNotNull);
     });
-    test('bugün → null (saat farkı önemsiz)', () {
-      expect(Validators.futureDate(DateTime.now()), isNull);
+    test('bugün → hata', () {
+      expect(Validators.futureDate(DateTime.now()), isNotNull);
     });
     test('null → null', () {
       expect(Validators.futureDate(null), isNull);
