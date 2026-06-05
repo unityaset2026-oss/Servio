@@ -123,6 +123,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       if (draft.address != null) 'address': draft.address,
       'customer_type': draft.customerType,
       'preferred_category_ids': draft.preferredCategories,
+      'is_profile_completed': true,
       'role': draft.role.name,
     };
   }
@@ -136,6 +137,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       if (draft.address != null) 'address': draft.address,
       'city': draft.city,
       'district': draft.district,
+      'is_profile_completed': true,
       'role': 'provider',
     };
   }

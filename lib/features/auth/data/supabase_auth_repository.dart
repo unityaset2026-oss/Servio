@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'auth_repository.dart';
@@ -44,6 +45,17 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  AuthFailure _mapProfilePersistenceFailure(PostgrestException error) {
+    final normalized = '${error.message} ${error.details ?? ''}'.toLowerCase();
+    if (normalized.contains('phone')) {
+      return const AuthFailure.phoneAlreadyExists();
+    }
+    if (normalized.contains('email')) {
+      return const AuthFailure.emailAlreadyExists();
+    }
+    return const AuthFailure.unknown();
+  }
+
   @override
   Future<AuthResult<void>> requestPhoneOtp({
     required String phone,
@@ -54,6 +66,12 @@ class SupabaseAuthRepository implements AuthRepository {
       return const AuthResult.success(null);
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
+    } on PostgrestException catch (error) {
+      debugPrint(
+        'Supabase registration profile error: ${error.message}'
+        '${error.details == null ? '' : ' | ${error.details}'}',
+      );
+      return AuthResult.failure(_mapProfilePersistenceFailure(error));
     } catch (_) {
       return const AuthResult.failure(AuthFailure.unknown());
     }
@@ -117,6 +135,22 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       final session = response.session;
+      if (session != null) {
+        await _upsertRegistrationProfile(
+          session.user.id,
+          fullName: fullName,
+          phone: phone,
+          email: email,
+          role: role,
+        );
+        await _upsertLegalConsents(
+          session.user.id,
+          acceptedKvkk: acceptedKvkk,
+          acceptedAgreement: acceptedAgreement,
+          acceptedMarketing: acceptedMarketing,
+        );
+      }
+
       // TODO(auth): Enable Supabase email confirmation before production and
       // route confirmed users back through the login/deep-link flow.
       return AuthResult.success(
@@ -127,6 +161,52 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (_) {
       return const AuthResult.failure(AuthFailure.unknown());
     }
+  }
+
+  Future<void> _upsertRegistrationProfile(
+    String userId, {
+    required String fullName,
+    required String phone,
+    required String email,
+    required UserRole role,
+  }) async {
+    await _supabase.from('profiles').upsert({
+      'id': userId,
+      'full_name': fullName,
+      'phone': phone,
+      'email': email,
+      'role': role.value,
+      'customer_type': role == UserRole.provider ? null : 'individual',
+      'is_profile_completed': false,
+    });
+  }
+
+  Future<void> _upsertLegalConsents(
+    String userId, {
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    await _supabase.from('legal_consents').upsert([
+      {
+        'user_id': userId,
+        'consent_type': 'kvkk',
+        'accepted': acceptedKvkk,
+        'document_version': '1.0',
+      },
+      {
+        'user_id': userId,
+        'consent_type': 'user_agreement',
+        'accepted': acceptedAgreement,
+        'document_version': '1.0',
+      },
+      {
+        'user_id': userId,
+        'consent_type': 'marketing',
+        'accepted': acceptedMarketing,
+        'document_version': '1.0',
+      },
+    ], onConflict: 'user_id,consent_type');
   }
 
   bool _isDuplicateSignUpResponse(AuthResponse response) {

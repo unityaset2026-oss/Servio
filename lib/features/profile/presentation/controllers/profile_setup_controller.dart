@@ -119,6 +119,11 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           return;
         }
 
+        if (!profile.isProfileCompleted) {
+          state = state.copyWith(isCompleted: false);
+          return;
+        }
+
         if (role != UserRole.provider) {
           state = state.copyWith(isCompleted: true);
           return;
