@@ -15,6 +15,13 @@ class RouteGuards {
     RoutePaths.resetPassword,
   };
 
+  static const _profileSetupRoutes = {
+    RoutePaths.profileSetup,
+    RoutePaths.customerProfileSetup,
+    RoutePaths.providerProfileSetup,
+    RoutePaths.applicationSuccess,
+  };
+
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
     if (location == RoutePaths.home || location == RoutePaths.providerHome) {
@@ -25,6 +32,10 @@ class RouteGuards {
 
   static bool isGuestOnly(String location) {
     return _authRoutes.contains(location);
+  }
+
+  static bool isProfileSetupRoute(String location) {
+    return _profileSetupRoutes.contains(location);
   }
 
   static String homeForRole(UserRole role) {

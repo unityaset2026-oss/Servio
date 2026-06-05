@@ -60,6 +60,20 @@ class WelcomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           const LegalLinks(),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton(
+              onPressed: () => context.go(RoutePaths.profileSetup),
+              child: const Text(
+                'Profil Kurulumu (Dev)',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

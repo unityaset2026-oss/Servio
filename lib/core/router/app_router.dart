@@ -18,6 +18,11 @@ import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/catalog/presentation/screens/provider_home_screen.dart';
+import '../../features/profile/presentation/controllers/profile_setup_controller.dart';
+import '../../features/profile/presentation/screens/profile_setup_select_screen.dart';
+import '../../features/profile/presentation/screens/customer_profile_setup_screen.dart';
+import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
+import '../../features/profile/presentation/screens/application_success_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -86,6 +91,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'admin',
         builder: (context, state) => const AdminDashboardScreen(),
       ),
+      GoRoute(
+        path: RoutePaths.profileSetup,
+        name: 'profile-setup',
+        builder: (context, state) => const ProfileSetupSelectScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.customerProfileSetup,
+        name: 'customer-profile-setup',
+        builder: (context, state) => const CustomerProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerProfileSetup,
+        name: 'provider-profile-setup',
+        builder: (context, state) => const ProviderProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.applicationSuccess,
+        name: 'application-success',
+        builder: (context, state) => const ApplicationSuccessScreen(),
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Servio')),
@@ -111,7 +136,9 @@ String? _redirect(Ref ref, GoRouterState state) {
     return RouteGuards.homeForRole(authState.session!.user.role);
   }
 
-  if (!authState.isAuthenticated && access != RouteAccess.public) {
+  if (!authState.isAuthenticated &&
+      access != RouteAccess.public &&
+      !RouteGuards.isProfileSetupRoute(location)) {
     return RoutePaths.welcome;
   }
 
@@ -124,6 +151,21 @@ String? _redirect(Ref ref, GoRouterState state) {
     return RouteGuards.homeForRole(authState.session!.user.role);
   }
 
+  if (authState.isAuthenticated) {
+    final profileState = ref.read(profileSetupControllerProvider);
+    final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
+
+    if (!profileState.isCompleted && !onProfileSetup &&
+        location != RoutePaths.onboarding &&
+        location != RoutePaths.splash) {
+      return RoutePaths.profileSetup;
+    }
+
+    if (profileState.isCompleted && onProfileSetup) {
+      return RouteGuards.homeForRole(authState.session!.user.role);
+    }
+  }
+
   return null;
 }
 
@@ -131,6 +173,7 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(this._ref) {
     _ref.listen(authControllerProvider, (_, _) => notifyListeners());
     _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners());
+    _ref.listen(profileSetupControllerProvider, (_, _) => notifyListeners());
   }
 
   final Ref _ref;
