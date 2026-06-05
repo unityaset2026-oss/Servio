@@ -6,7 +6,8 @@ enum RouteAccess { public, authenticated, admin }
 class RouteGuards {
   const RouteGuards._();
 
-  // TODO(profile-setup): Disable this before production and require auth again.
+  // Production checklist: set both dev access flags to false before release.
+  // They are kept enabled only for local UI preview while the MVP screens settle.
   static const allowProfileSetupDevAccess = true;
 
   static const allowHomeDevAccess = true;

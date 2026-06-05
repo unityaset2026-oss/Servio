@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/route_paths.dart';
 import 'route_guards.dart';
 import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/controllers/auth_providers.dart';
 import '../../features/auth/presentation/controllers/onboarding_controller.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -123,6 +124,7 @@ String? _redirect(Ref ref, GoRouterState state) {
   final location = state.uri.path;
   final hasSeenOnboarding = ref.read(onboardingControllerProvider);
   final authState = ref.read(authControllerProvider);
+  final role = roleForAuthState(authState);
   final access = RouteGuards.accessFor(location);
 
   if (location == RoutePaths.splash) return null;
@@ -133,7 +135,7 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   if (hasSeenOnboarding && location == RoutePaths.onboarding) {
     if (!authState.isAuthenticated) return RoutePaths.welcome;
-    return RouteGuards.homeForRole(authState.session!.user.role);
+    return RouteGuards.homeForRole(role);
   }
 
   if (!authState.isAuthenticated && access != RouteAccess.public) {
@@ -141,12 +143,11 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
 
   if (authState.isAuthenticated && RouteGuards.isGuestOnly(location)) {
-    return RouteGuards.homeForRole(authState.session!.user.role);
+    return RouteGuards.homeForRole(role);
   }
 
-  if (access == RouteAccess.admin &&
-      authState.session?.user.role != UserRole.admin) {
-    return RouteGuards.homeForRole(authState.session!.user.role);
+  if (access == RouteAccess.admin && role != UserRole.admin) {
+    return RouteGuards.homeForRole(role);
   }
 
   if (authState.isAuthenticated) {
@@ -163,11 +164,16 @@ String? _redirect(Ref ref, GoRouterState state) {
     if (profileState.isCompleted &&
         onProfileSetup &&
         location != RoutePaths.applicationSuccess) {
-      return RouteGuards.homeForRole(authState.session!.user.role);
+      return RouteGuards.homeForRole(role);
     }
   }
 
   return null;
+}
+
+@visibleForTesting
+UserRole roleForAuthState(AuthControllerState authState) {
+  return authState.session?.user.role ?? UserRole.customer;
 }
 
 class _RouterRefreshNotifier extends ChangeNotifier {
