@@ -22,14 +22,19 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _passwordFocus = FocusNode();
+  final _confirmFocus = FocusNode();
+
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   var _obscurePassword = true;
-  var _passwordError = '';
   var _confirmError = '';
 
   @override
   void dispose() {
+    _passwordFocus.dispose();
+    _confirmFocus.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
@@ -65,19 +70,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return AppColors.tertiary;
   }
 
-  bool _validate() {
-    final password = _passwordController.text;
-    final confirm = _confirmController.text;
-
+  bool _validateConfirm() {
     setState(() {
-      _passwordError = Validators.password(password) ?? '';
-      _confirmError = password == confirm ? '' : 'Şifreler eşleşmiyor';
+      _confirmError = _passwordController.text == _confirmController.text
+          ? ''
+          : 'Şifreler eşleşmiyor';
     });
-    return _passwordError.isEmpty && _confirmError.isEmpty;
+    return _confirmError.isEmpty;
   }
 
   Future<void> _handleSubmit() async {
-    if (!_validate()) return;
+    if (!_formKey.currentState!.validate()) return;
+    if (!_validateConfirm()) return;
 
     final success = await ref
         .read(authControllerProvider.notifier)
@@ -116,58 +120,63 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.login,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AuthScreenHeader(
-            title: 'Yeni Şifre Belirle',
-            subtitle: 'Hesabınız için güvenli bir şifre oluşturun.',
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AuthTextField(
-            label: 'Yeni şifre',
-            prefixIcon: Icons.lock_rounded,
-            obscureText: _obscurePassword,
-            controller: _passwordController,
-            autofocus: true,
-            textInputAction: TextInputAction.next,
-            errorText: _passwordError.isEmpty ? null : _passwordError,
-            onChanged: (_) => setState(() => _passwordError = ''),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_rounded
-                    : Icons.visibility_off_rounded,
-              ),
-              onPressed: () {
-                setState(() => _obscurePassword = !_obscurePassword);
-              },
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AuthScreenHeader(
+              title: 'Yeni Şifre Belirle',
+              subtitle: 'Hesabınız için güvenli bir şifre oluşturun.',
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AuthTextField(
-            label: 'Yeni şifre tekrar',
-            prefixIcon: Icons.lock_reset_rounded,
-            obscureText: _obscurePassword,
-            controller: _confirmController,
-            textInputAction: TextInputAction.done,
-            errorText: _confirmError.isEmpty ? null : _confirmError,
-            onChanged: (_) => setState(() => _confirmError = ''),
-            onSubmitted: (_) => _handleSubmit(),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          PasswordStrengthCard(
-            strength: strength,
-            label: _strengthLabel(strength),
-            color: _strengthColor(strength),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AuthLoadingButton(
-            label: 'Şifreyi Güncelle',
-            isLoading: authState.isLoading,
-            onPressed: _handleSubmit,
-          ),
-        ],
+            const SizedBox(height: AppSpacing.xl),
+            AuthTextField(
+              label: 'Yeni şifre',
+              prefixIcon: Icons.lock_rounded,
+              obscureText: _obscurePassword,
+              controller: _passwordController,
+              focusNode: _passwordFocus,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              validator: Validators.password,
+              onSubmitted: (_) => _confirmFocus.requestFocus(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_rounded,
+                ),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AuthTextField(
+              label: 'Yeni şifre tekrar',
+              prefixIcon: Icons.lock_reset_rounded,
+              obscureText: _obscurePassword,
+              controller: _confirmController,
+              focusNode: _confirmFocus,
+              textInputAction: TextInputAction.done,
+              errorText: _confirmError.isEmpty ? null : _confirmError,
+              onChanged: (_) => setState(() => _confirmError = ''),
+              onSubmitted: (_) => _handleSubmit(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            PasswordStrengthCard(
+              strength: strength,
+              label: _strengthLabel(strength),
+              color: _strengthColor(strength),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AuthLoadingButton(
+              label: 'Şifreyi Güncelle',
+              isLoading: authState.isLoading,
+              onPressed: _handleSubmit,
+            ),
+          ],
+        ),
       ),
     );
   }

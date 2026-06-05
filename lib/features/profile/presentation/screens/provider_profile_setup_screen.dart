@@ -33,14 +33,24 @@ class _ProviderProfileSetupScreenState
   final _titleCtrl = TextEditingController();
   final _experienceCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
-  final _cityCtrl = TextEditingController();
-  final _districtCtrl = TextEditingController();
-
-  final _districts = <String>{};
-
   final _ibanCtrl = TextEditingController();
   final _tcknCtrl = TextEditingController();
   final _accountNameCtrl = TextEditingController();
+  final _districtSearchCtrl = TextEditingController();
+
+  static const _istanbulDistricts = [
+    'Adalar', 'Arnavutköy', 'Ataşehir', 'Avcılar', 'Bağcılar',
+    'Bahçelievler', 'Bakırköy', 'Başakşehir', 'Bayrampaşa', 'Beşiktaş',
+    'Beykoz', 'Beylikdüzü', 'Beyoğlu', 'Büyükçekmece', 'Çatalca',
+    'Çekmeköy', 'Esenler', 'Esenyurt', 'Eyüpsultan', 'Fatih',
+    'Gaziosmanpaşa', 'Güngören', 'Kadıköy', 'Kağıthane', 'Kartal',
+    'Küçükçekmece', 'Maltepe', 'Pendik', 'Sancaktepe', 'Sarıyer',
+    'Silivri', 'Sultanbeyli', 'Sultangazi', 'Şile', 'Şişli',
+    'Tuzla', 'Ümraniye', 'Üsküdar', 'Zeytinburnu',
+  ];
+
+  String _selectedCity = 'İstanbul';
+  final _districts = <String>{};
 
   final _categories = [
     'Ev Bakımı',
@@ -52,24 +62,30 @@ class _ProviderProfileSetupScreenState
   final _selectedCategories = <String>{};
   bool _emergencyService = false;
   double? _emergencyRadius;
-  String? _nameError;
-  String? _phoneError;
-  String? _titleError;
-  String? _experienceError;
-  String? _descriptionError;
+  // Focus nodes for keyboard traversal
+  final _nameFocus = FocusNode();
+  final _phoneFocus = FocusNode();
+  final _titleFocus = FocusNode();
+  final _experienceFocus = FocusNode();
+  final _descFocus = FocusNode();
+
   String? _categoryError;
   String? _cityError;
   String? _districtError;
 
   @override
   void dispose() {
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
+    _titleFocus.dispose();
+    _experienceFocus.dispose();
+    _descFocus.dispose();
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _titleCtrl.dispose();
     _experienceCtrl.dispose();
     _descCtrl.dispose();
-    _cityCtrl.dispose();
-    _districtCtrl.dispose();
+    _districtSearchCtrl.dispose();
     _ibanCtrl.dispose();
     _tcknCtrl.dispose();
     _accountNameCtrl.dispose();
@@ -80,7 +96,10 @@ class _ProviderProfileSetupScreenState
     final controller = ref.read(profileSetupControllerProvider.notifier);
     final step = ref.read(profileSetupControllerProvider).currentStep;
 
-    if (!_validateStep(step)) return;
+    if (!_validateStep(step)) {
+      _scrollToFirstError();
+      return;
+    }
     _saveStepToDraft(step);
 
     if (step == ProfileSetupStep.paymentInfo) {
@@ -101,8 +120,6 @@ class _ProviderProfileSetupScreenState
     final userId =
         ref.read(authControllerProvider).session?.user.id ??
         _devProfileSetupUserId;
-    _syncDistrictsFromText();
-
     final draft =
         (currentDraft ??
                 ProviderProfileDraft(
@@ -130,8 +147,8 @@ class _ProviderProfileSetupScreenState
               description: _descCtrl.text.trim().isNotEmpty
                   ? _descCtrl.text.trim()
                   : currentDraft?.description,
-              city: _cityCtrl.text.trim().isNotEmpty
-                  ? _cityCtrl.text.trim()
+              city: _selectedCity.isNotEmpty
+                  ? _selectedCity
                   : currentDraft?.city,
               district: _districts.isNotEmpty
                   ? _districts.first
@@ -168,39 +185,17 @@ class _ProviderProfileSetupScreenState
   }
 
   bool _validatePersonalInfo() {
-    setState(() {
-      _nameError =
-          Validators.required(_nameCtrl.text, 'Ad soyad') ??
-          Validators.minLength(3, 'Ad soyad')(_nameCtrl.text);
-      _phoneError =
-          Validators.required(_phoneCtrl.text, 'Telefon') ??
-          Validators.phone(_phoneCtrl.text);
-      _titleError =
-          Validators.required(_titleCtrl.text, 'Unvan') ??
-          Validators.minLength(3, 'Unvan')(_titleCtrl.text);
-      _experienceError = _validateExperience(_experienceCtrl.text);
-      _descriptionError = _descCtrl.text.trim().length > 500
-          ? 'Açıklama en fazla 500 karakter olabilir'
-          : null;
-    });
-    return [
-      _nameError,
-      _phoneError,
-      _titleError,
-      _experienceError,
-      _descriptionError,
-    ].every((error) => error == null);
+    return _formKey.currentState!.validate();
   }
 
   bool _validateServiceAreas() {
-    _syncDistrictsFromText();
     setState(() {
       _categoryError = _selectedCategories.isEmpty
           ? 'En az bir hizmet alanı seçiniz'
           : null;
-      _cityError = Validators.required(_cityCtrl.text, 'Hizmet şehri');
+      _cityError = _selectedCity.isEmpty ? 'Hizmet şehri seçiniz' : null;
       _districtError = _districts.isEmpty
-          ? 'En az bir hizmet ilçesi giriniz'
+          ? 'En az bir hizmet ilçesi seçiniz'
           : null;
     });
     return [
@@ -210,22 +205,23 @@ class _ProviderProfileSetupScreenState
     ].every((error) => error == null);
   }
 
-  String? _validateExperience(String value) {
-    if (value.trim().isEmpty) return null;
-    final parsed = int.tryParse(value.trim());
-    if (parsed == null) return 'Tecrübe yılı tam sayı olmalıdır';
-    if (parsed < 0) return 'Tecrübe yılı negatif olamaz';
-    return null;
+  void _scrollToFirstError() {
+    final context = _formKey.currentContext;
+    if (context == null) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      alignment: 0.1,
+    );
   }
 
-  void _syncDistrictsFromText() {
-    final values = _districtCtrl.text
-        .split(',')
-        .map((value) => value.trim())
-        .where((value) => value.isNotEmpty);
-    _districts
-      ..clear()
-      ..addAll(values);
+  List<String> get _filteredDistricts {
+    final query = _districtSearchCtrl.text.toLowerCase().trim();
+    if (query.isEmpty) return _istanbulDistricts;
+    return _istanbulDistricts
+        .where((d) => d.toLowerCase().contains(query))
+        .toList();
   }
 
   Future<void> _onSubmit() async {
@@ -274,8 +270,6 @@ class _ProviderProfileSetupScreenState
                 child: IconButton(
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: _onBack,
-                  padding: EdgeInsets.zero,
-                  alignment: Alignment.centerLeft,
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.surfaceVariant.withValues(
                       alpha: 0.5,
@@ -399,48 +393,76 @@ class _ProviderProfileSetupScreenState
             AuthTextField(
               label: 'Ad Soyad veya Firma Adı',
               controller: _nameCtrl,
+              focusNode: _nameFocus,
               hintText: 'Örn: Ahmet Yılmaz veya ABC Tesisat',
               textCapitalization: TextCapitalization.words,
-              errorText: _nameError,
-              onChanged: (_) => setState(() => _nameError = null),
+              textInputAction: TextInputAction.next,
+              validator: Validators.compose([
+                Validators.required,
+                Validators.minLength(3, 'Ad soyad'),
+              ]),
+              onSubmitted: (_) => _phoneFocus.requestFocus(),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
               label: 'Telefon',
               controller: _phoneCtrl,
+              focusNode: _phoneFocus,
               hintText: '5XX XXX XX XX',
               keyboardType: TextInputType.phone,
-              errorText: _phoneError,
-              onChanged: (_) => setState(() => _phoneError = null),
+              textInputAction: TextInputAction.next,
+              validator: Validators.compose([
+                Validators.required,
+                Validators.phone,
+              ]),
+              onSubmitted: (_) => _titleFocus.requestFocus(),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
               label: 'Unvan',
               controller: _titleCtrl,
+              focusNode: _titleFocus,
               hintText: 'Örn: Kombi Ustası, Çekici',
               textCapitalization: TextCapitalization.words,
-              errorText: _titleError,
-              onChanged: (_) => setState(() => _titleError = null),
+              textInputAction: TextInputAction.next,
+              validator: Validators.compose([
+                Validators.required,
+                Validators.minLength(3, 'Unvan'),
+              ]),
+              onSubmitted: (_) => _experienceFocus.requestFocus(),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
               label: 'Tecrübe (Yıl)',
               controller: _experienceCtrl,
+              focusNode: _experienceFocus,
               hintText: 'Örn: 5',
               keyboardType: TextInputType.number,
-              errorText: _experienceError,
-              onChanged: (_) => setState(() => _experienceError = null),
+              textInputAction: TextInputAction.next,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return null;
+                final parsed = int.tryParse(value.trim());
+                if (parsed == null) return 'Tecrübe yılı tam sayı olmalıdır';
+                if (parsed < 0) return 'Tecrübe yılı negatif olamaz';
+                return null;
+              },
+              onSubmitted: (_) => _descFocus.requestFocus(),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
               label: 'Kısa Tanıtım / Açıklama',
               controller: _descCtrl,
+              focusNode: _descFocus,
               hintText:
                   'Kendinizden, uzmanlık alanlarınızdan ve sunduğunuz hizmetlerden kısaca bahsedin.',
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              errorText: _descriptionError,
-              onChanged: (_) => setState(() => _descriptionError = null),
+              validator: (value) {
+                if (value != null && value.trim().length > 500) {
+                  return 'Açıklama en fazla 500 karakter olabilir';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: AppSpacing.xxs),
             Align(
@@ -549,23 +571,166 @@ class _ProviderProfileSetupScreenState
           title: 'Hizmet Bölgesi',
           children: [
             const SizedBox(height: AppSpacing.md),
-            AuthTextField(
-              label: 'Hizmet Şehri',
-              hintText: 'Şehir Seçin',
-              controller: _cityCtrl,
-              textCapitalization: TextCapitalization.words,
-              errorText: _cityError,
-              onChanged: (_) => setState(() => _cityError = null),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCity,
+              decoration: const InputDecoration(
+                labelText: 'Hizmet Şehri',
+                border: OutlineInputBorder(),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: 'İstanbul',
+                  child: Text('İstanbul'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    _selectedCity = value;
+                    _cityError = null;
+                  });
+                }
+              },
             ),
-            const SizedBox(height: AppSpacing.md),
-            AuthTextField(
-              label: 'Hizmet İlçeleri',
-              hintText: 'Kadıköy, Üsküdar, Beşiktaş',
-              controller: _districtCtrl,
-              textCapitalization: TextCapitalization.words,
-              errorText: _districtError,
-              onChanged: (_) => setState(() => _districtError = null),
+            if (_cityError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  _cityError!,
+                  style: const TextStyle(
+                    color: AppColors.error,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Hizmet İlçeleri${_districts.isNotEmpty ? " (${_districts.length})" : ""}',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.text,
+              ),
             ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              'Hizmet verdiğiniz ilçeleri seçin. Birden fazla seçebilirsiniz.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary.withValues(alpha: 0.8),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: _districtSearchCtrl,
+              decoration: InputDecoration(
+                hintText: 'İlçe ara...',
+                prefixIcon: const Icon(Icons.search, size: 20),
+                suffixIcon: _districtSearchCtrl.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () {
+                          _districtSearchCtrl.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (_districts.isNotEmpty) ...[
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: _districts.map((district) {
+                  return Chip(
+                    label: Text(
+                      district,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.surface,
+                      ),
+                    ),
+                    deleteIcon: const Icon(
+                      Icons.close,
+                      size: 16,
+                      color: AppColors.surface,
+                    ),
+                    onDeleted: () {
+                      setState(() {
+                        _districts.remove(district);
+                        _districtError = null;
+                      });
+                    },
+                    backgroundColor: AppColors.primary,
+                    side: BorderSide.none,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const Divider(),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            SizedBox(
+              height: 200,
+              child: ListView(
+                children: _filteredDistricts.map((district) {
+                  final isSelected = _districts.contains(district);
+                  return CheckboxListTile(
+                    visualDensity: VisualDensity.compact,
+                    title: Text(
+                      district,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.w400,
+                        color: isSelected
+                            ? AppColors.secondary
+                            : AppColors.text,
+                      ),
+                    ),
+                    value: isSelected,
+                    activeColor: AppColors.secondary,
+                    onChanged: (selected) {
+                      setState(() {
+                        if (selected == true) {
+                          _districts.add(district);
+                        } else {
+                          _districts.remove(district);
+                        }
+                        _districtError = null;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                  );
+                }).toList(),
+              ),
+            ),
+            if (_districtError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  _districtError!,
+                  style: const TextStyle(
+                    color: AppColors.error,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -811,12 +976,14 @@ class _ProviderProfileSetupScreenState
                 children: [
                   Row(
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.text,
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text,
+                          ),
                         ),
                       ),
                       if (isOptional) ...[
@@ -1057,12 +1224,16 @@ class _ProviderProfileSetupScreenState
                   color: AppColors.surface,
                 ),
               )
-            : const Text(
-                'Başvuruyu Gönder',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
+            : const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Başvuruyu Gönder',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
       ),

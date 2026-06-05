@@ -24,17 +24,19 @@ class CustomerProfileSetupScreen extends ConsumerStatefulWidget {
 class _CustomerProfileSetupScreenState
     extends ConsumerState<CustomerProfileSetupScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _nameFocus = FocusNode();
+  final _phoneFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _cityFocus = FocusNode();
+  final _districtFocus = FocusNode();
+  final _addressFocus = FocusNode();
+
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _cityCtrl = TextEditingController();
   final _districtCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
-
-  String? _nameError;
-  String? _phoneError;
-  String? _cityError;
-  String? _districtError;
 
   final _categories = [
     'Ev Bakımı',
@@ -48,6 +50,12 @@ class _CustomerProfileSetupScreenState
 
   @override
   void dispose() {
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
+    _emailFocus.dispose();
+    _cityFocus.dispose();
+    _districtFocus.dispose();
+    _addressFocus.dispose();
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
@@ -57,30 +65,22 @@ class _CustomerProfileSetupScreenState
     super.dispose();
   }
 
-  bool _validate() {
-    var valid = true;
-    setState(() {
-      _nameError =
-          Validators.required(_nameCtrl.text, 'Ad soyad') ??
-          Validators.minLength(3, 'Ad soyad')(_nameCtrl.text);
-      _phoneError =
-          Validators.required(_phoneCtrl.text, 'Telefon') ??
-          Validators.phone(_phoneCtrl.text);
-      _cityError = Validators.required(_cityCtrl.text, 'Şehir');
-      _districtError = Validators.required(_districtCtrl.text, 'İlçe');
-
-      if (_nameError != null ||
-          _phoneError != null ||
-          _cityError != null ||
-          _districtError != null) {
-        valid = false;
-      }
-    });
-    return valid;
+  void _scrollToFirstError() {
+    final context = _formKey.currentContext;
+    if (context == null) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      alignment: 0.1,
+    );
   }
 
   Future<void> _onSave() async {
-    if (!_validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      _scrollToFirstError();
+      return;
+    }
 
     final authState = ref.read(authControllerProvider);
     final userId = authState.session?.user.id ?? _devProfileSetupUserId;
@@ -148,7 +148,6 @@ class _CustomerProfileSetupScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: AppSpacing.md),
-            // Header
             Text(
               title,
               style: const TextStyle(
@@ -170,7 +169,6 @@ class _CustomerProfileSetupScreenState
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            // Personal info card
             _buildSectionCard(
               icon: Icons.person_rounded,
               title: 'Kişisel Bilgiler',
@@ -179,31 +177,45 @@ class _CustomerProfileSetupScreenState
                 AuthTextField(
                   label: 'Ad Soyad',
                   controller: _nameCtrl,
+                  focusNode: _nameFocus,
                   hintText: isCorporate
                       ? 'Resmi Şirket Unvanı'
                       : 'Adınız Soyadınız',
                   textCapitalization: TextCapitalization.words,
-                  errorText: _nameError,
+                  textInputAction: TextInputAction.next,
+                  validator: Validators.compose([
+                    Validators.required,
+                    Validators.minLength(3, 'Ad soyad'),
+                  ]),
+                  onSubmitted: (_) => _phoneFocus.requestFocus(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthTextField(
                   label: 'Telefon',
                   controller: _phoneCtrl,
+                  focusNode: _phoneFocus,
                   hintText: '5XX XXX XX XX',
                   keyboardType: TextInputType.phone,
-                  errorText: _phoneError,
+                  textInputAction: TextInputAction.next,
+                  validator: Validators.compose([
+                    Validators.required,
+                    Validators.phone,
+                  ]),
+                  onSubmitted: (_) => _emailFocus.requestFocus(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthTextField(
                   label: 'E-posta',
                   controller: _emailCtrl,
+                  focusNode: _emailFocus,
                   hintText: 'ornek@email.com',
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  onSubmitted: (_) => _cityFocus.requestFocus(),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Address card
             _buildSectionCard(
               icon: Icons.location_on_outlined,
               title: 'Adres & Konum',
@@ -212,22 +224,29 @@ class _CustomerProfileSetupScreenState
                 AuthTextField(
                   label: 'Şehir',
                   controller: _cityCtrl,
+                  focusNode: _cityFocus,
                   hintText: 'İstanbul',
                   textCapitalization: TextCapitalization.words,
-                  errorText: _cityError,
+                  textInputAction: TextInputAction.next,
+                  validator: Validators.required,
+                  onSubmitted: (_) => _districtFocus.requestFocus(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthTextField(
                   label: 'İlçe',
                   controller: _districtCtrl,
+                  focusNode: _districtFocus,
                   hintText: 'Kadıköy',
                   textCapitalization: TextCapitalization.words,
-                  errorText: _districtError,
+                  textInputAction: TextInputAction.next,
+                  validator: Validators.required,
+                  onSubmitted: (_) => _addressFocus.requestFocus(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthTextField(
                   label: 'Açık adres',
                   controller: _addressCtrl,
+                  focusNode: _addressFocus,
                   hintText: 'Mahalle, sokak, bina ve daire no...',
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
@@ -235,7 +254,6 @@ class _CustomerProfileSetupScreenState
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            // Categories card
             _buildSectionCard(
               icon: Icons.category_rounded,
               title: 'Tercih ettiğiniz hizmet alanları',
@@ -294,7 +312,6 @@ class _CustomerProfileSetupScreenState
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            // Buttons
             SizedBox(
               width: double.infinity,
               height: 52,
@@ -407,5 +424,4 @@ class _CustomerProfileSetupScreenState
   }
 }
 
-// TODO(profile-setup): Remove this dev fallback before production.
 const _devProfileSetupUserId = 'dev-profile-setup-user';
