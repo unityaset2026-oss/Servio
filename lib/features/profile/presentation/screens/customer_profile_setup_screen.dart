@@ -42,6 +42,12 @@ class _CustomerProfileSetupScreenState
   final _selectedCategories = <String>{};
 
   @override
+  void initState() {
+    super.initState();
+    _prefillFromAuthSession();
+  }
+
+  @override
   void dispose() {
     _nameFocus.dispose();
     _phoneFocus.dispose();
@@ -56,6 +62,15 @@ class _CustomerProfileSetupScreenState
     _districtCtrl.dispose();
     _addressCtrl.dispose();
     super.dispose();
+  }
+
+  void _prefillFromAuthSession() {
+    final user = ref.read(authControllerProvider).session?.user;
+    if (user == null) return;
+
+    _nameCtrl.text = user.fullName ?? '';
+    _phoneCtrl.text = user.phone ?? '';
+    _emailCtrl.text = user.email ?? '';
   }
 
   void _scrollToFirstError() {

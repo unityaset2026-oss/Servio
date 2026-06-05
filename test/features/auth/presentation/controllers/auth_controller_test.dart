@@ -158,7 +158,9 @@ AuthSession _session() {
     user: AuthUser(
       id: 'user-1',
       role: UserRole.customer,
+      fullName: 'Test User',
       email: 'test@servio.com',
+      phone: '5321234567',
     ),
     accessToken: 'access-token',
   );

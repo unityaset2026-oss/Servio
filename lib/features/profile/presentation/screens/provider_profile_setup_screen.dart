@@ -99,6 +99,12 @@ class _ProviderProfileSetupScreenState
   String? _districtError;
 
   @override
+  void initState() {
+    super.initState();
+    _prefillFromAuthSession();
+  }
+
+  @override
   void dispose() {
     _nameFocus.dispose();
     _phoneFocus.dispose();
@@ -115,6 +121,14 @@ class _ProviderProfileSetupScreenState
     _tcknCtrl.dispose();
     _accountNameCtrl.dispose();
     super.dispose();
+  }
+
+  void _prefillFromAuthSession() {
+    final user = ref.read(authControllerProvider).session?.user;
+    if (user == null) return;
+
+    _nameCtrl.text = user.fullName ?? '';
+    _phoneCtrl.text = user.phone ?? '';
   }
 
   void _onNext() {

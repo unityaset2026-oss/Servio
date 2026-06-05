@@ -173,6 +173,7 @@ class SupabaseAuthRepository implements AuthRepository {
   AuthSession _mapSession(Session session, UserRole fallbackRole) {
     final user = session.user;
     final metadataRole = user.userMetadata?['role'] as String?;
+    final metadataFullName = user.userMetadata?['full_name'] as String?;
     final role = metadataRole == null
         ? fallbackRole
         : UserRoleX.fromValue(metadataRole);
@@ -180,8 +181,9 @@ class SupabaseAuthRepository implements AuthRepository {
     return AuthSession(
       user: AuthUser(
         id: user.id,
+        fullName: metadataFullName,
         email: user.email,
-        phone: user.phone,
+        phone: user.phone ?? user.userMetadata?['phone'] as String?,
         role: role,
         isPhoneVerified: user.phoneConfirmedAt != null,
       ),
