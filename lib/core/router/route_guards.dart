@@ -9,8 +9,7 @@ class RouteGuards {
   // TODO(profile-setup): Disable this before production and require auth again.
   static const allowProfileSetupDevAccess = true;
 
-  // TODO(home-design): Remove this before commit — temporary home page preview.
-  static const allowHomeDevAccess = true;
+  static const allowHomeDevAccess = false;
 
   static const _authRoutes = {
     RoutePaths.welcome,
