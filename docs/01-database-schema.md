@@ -58,6 +58,11 @@ CREATE TABLE public.profiles (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE INDEX idx_profiles_role ON public.profiles(role);
+CREATE UNIQUE INDEX idx_profiles_email_unique
+  ON public.profiles(LOWER(email))
+  WHERE email IS NOT NULL;
+
 -- ============================================================
 -- 2. CATEGORIES (Hizmet Kategorileri)
 -- İç içe kategori desteği (parent_id)
@@ -97,6 +102,8 @@ CREATE TABLE public.provider_profiles (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_provider_profiles_category_id ON public.provider_profiles(category_id);
 
 -- ============================================================
 -- 4. PORTFOLIO_ITEMS (Hizmet Veren Portfolyo)

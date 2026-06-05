@@ -19,9 +19,12 @@ CREATE POLICY "Users can read own profile" ON public.profiles
 CREATE POLICY "Users can update own profile" ON public.profiles
   FOR UPDATE USING (auth.uid() = id);
 
--- Kayıt sırasında profil oluşturma (trigger ile)
+-- Kayıt sırasında profil oluşturma. Client admin profili oluşturamaz.
 CREATE POLICY "Users can insert own profile" ON public.profiles
-  FOR INSERT WITH CHECK (auth.uid() = id);
+  FOR INSERT WITH CHECK (
+    auth.uid() = id
+    AND role IN ('customer', 'provider')
+  );
 
 -- Hizmet veren profillerini herkes görebilir (arama için gerekli)
 CREATE POLICY "Anyone can view provider profiles" ON public.profiles
@@ -333,6 +336,16 @@ ALTER TABLE public.refund_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_files ENABLE ROW LEVEL SECURITY;
 
 -- Provider kendi alt işletme kaydını, admin tüm kayıtları okuyabilir/yönetebilir.
+CREATE POLICY "Provider can insert own sub merchant" ON public.provider_sub_merchants
+  FOR INSERT WITH CHECK (
+    sub_merchant_status = 'pending'
+    AND EXISTS (
+      SELECT 1 FROM public.provider_profiles
+      WHERE id = provider_id
+      AND profile_id = auth.uid()
+    )
+  );
+
 -- Provider payment details sadece ilgili hizmet veren ve admin tarafından okunur/yönetilir.
 -- Transaction kayıtlarını müşteri, hizmet veren ve admin okuyabilir.
 -- Payout/refund kayıtları ilgili taraflar ve admin tarafından okunabilir.
