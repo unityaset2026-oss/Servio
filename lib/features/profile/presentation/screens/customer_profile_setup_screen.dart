@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
 import '../widgets/profile_setup_shell.dart';
@@ -38,14 +39,6 @@ class _CustomerProfileSetupScreenState
   final _districtCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
 
-  final _categories = [
-    'Ev Bakımı',
-    'Araç Servisi',
-    'Elektronik',
-    'Tesisat',
-    'Montaj',
-    'Acil Yardım',
-  ];
   final _selectedCategories = <String>{};
 
   @override
@@ -96,6 +89,9 @@ class _CustomerProfileSetupScreenState
       address: _addressCtrl.text.trim().isEmpty
           ? null
           : _addressCtrl.text.trim(),
+      customerType: setupState.accountType == AccountType.corporate
+          ? 'corporate'
+          : 'individual',
       role: setupState.selectedRole,
       preferredCategories: _selectedCategories.toList(),
     );
@@ -132,6 +128,7 @@ class _CustomerProfileSetupScreenState
   @override
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
     final isCorporate = setupState.accountType == AccountType.corporate;
     final title = isCorporate
         ? 'Kurumsal Profilini Tamamla'
@@ -269,45 +266,65 @@ class _CustomerProfileSetupScreenState
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: _categories.map((category) {
-                    final isSelected = _selectedCategories.contains(category);
-                    return FilterChip(
-                      label: Text(
-                        category,
+                categoriesAsync.when(
+                  data: (categories) {
+                    if (categories.isEmpty) {
+                      return const Text(
+                        'Kategori listesi Supabase bağlantısı sonrası gösterilecek.',
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isSelected
-                              ? AppColors.surface
-                              : AppColors.text,
+                          color: AppColors.textSecondary,
                         ),
-                      ),
-                      selected: isSelected,
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _selectedCategories.add(category);
-                          } else {
-                            _selectedCategories.remove(category);
-                          }
-                        });
-                      },
-                      backgroundColor: AppColors.surfaceVariant,
-                      selectedColor: AppColors.secondary,
-                      checkmarkColor: AppColors.surface,
-                      side: BorderSide.none,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm + 2,
-                        vertical: AppSpacing.xs + 2,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
+                      );
+                    }
+                    return Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: categories.map((category) {
+                        final isSelected = _selectedCategories.contains(
+                          category.id,
+                        );
+                        return FilterChip(
+                          label: Text(
+                            category.name,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isSelected
+                                  ? AppColors.surface
+                                  : AppColors.text,
+                            ),
+                          ),
+                          selected: isSelected,
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                _selectedCategories.add(category.id);
+                              } else {
+                                _selectedCategories.remove(category.id);
+                              }
+                            });
+                          },
+                          backgroundColor: AppColors.surfaceVariant,
+                          selectedColor: AppColors.secondary,
+                          checkmarkColor: AppColors.surface,
+                          side: BorderSide.none,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 2,
+                            vertical: AppSpacing.xs + 2,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                        );
+                      }).toList(),
                     );
-                  }).toList(),
+                  },
+                  loading: () => const LinearProgressIndicator(minHeight: 2),
+                  error: (_, _) => const Text(
+                    'Kategoriler yüklenemedi. Daha sonra tekrar deneyin.',
+                    style: TextStyle(fontSize: 13, color: AppColors.error),
+                  ),
                 ),
               ],
             ),

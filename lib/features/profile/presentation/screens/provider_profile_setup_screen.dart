@@ -10,6 +10,7 @@ import '../../../../core/validators/validators.dart';
 
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/profile_setup_step.dart';
 import '../../domain/provider_profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
@@ -39,26 +40,50 @@ class _ProviderProfileSetupScreenState
   final _districtSearchCtrl = TextEditingController();
 
   static const _istanbulDistricts = [
-    'Adalar', 'Arnavutköy', 'Ataşehir', 'Avcılar', 'Bağcılar',
-    'Bahçelievler', 'Bakırköy', 'Başakşehir', 'Bayrampaşa', 'Beşiktaş',
-    'Beykoz', 'Beylikdüzü', 'Beyoğlu', 'Büyükçekmece', 'Çatalca',
-    'Çekmeköy', 'Esenler', 'Esenyurt', 'Eyüpsultan', 'Fatih',
-    'Gaziosmanpaşa', 'Güngören', 'Kadıköy', 'Kağıthane', 'Kartal',
-    'Küçükçekmece', 'Maltepe', 'Pendik', 'Sancaktepe', 'Sarıyer',
-    'Silivri', 'Sultanbeyli', 'Sultangazi', 'Şile', 'Şişli',
-    'Tuzla', 'Ümraniye', 'Üsküdar', 'Zeytinburnu',
+    'Adalar',
+    'Arnavutköy',
+    'Ataşehir',
+    'Avcılar',
+    'Bağcılar',
+    'Bahçelievler',
+    'Bakırköy',
+    'Başakşehir',
+    'Bayrampaşa',
+    'Beşiktaş',
+    'Beykoz',
+    'Beylikdüzü',
+    'Beyoğlu',
+    'Büyükçekmece',
+    'Çatalca',
+    'Çekmeköy',
+    'Esenler',
+    'Esenyurt',
+    'Eyüpsultan',
+    'Fatih',
+    'Gaziosmanpaşa',
+    'Güngören',
+    'Kadıköy',
+    'Kağıthane',
+    'Kartal',
+    'Küçükçekmece',
+    'Maltepe',
+    'Pendik',
+    'Sancaktepe',
+    'Sarıyer',
+    'Silivri',
+    'Sultanbeyli',
+    'Sultangazi',
+    'Şile',
+    'Şişli',
+    'Tuzla',
+    'Ümraniye',
+    'Üsküdar',
+    'Zeytinburnu',
   ];
 
   String _selectedCity = 'İstanbul';
   final _districts = <String>{};
 
-  final _categories = [
-    'Ev Bakımı',
-    'Araç Servisi',
-    'Tesisat',
-    'Elektronik',
-    'Endüstriyel Bakım',
-  ];
   final _selectedCategories = <String>{};
   bool _emergencyService = false;
   double? _emergencyRadius;
@@ -203,6 +228,14 @@ class _ProviderProfileSetupScreenState
       _cityError,
       _districtError,
     ].every((error) => error == null);
+  }
+
+  String? _validateIdentityOrTaxNumber(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final cleaned = value.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.length == 10) return Validators.taxNumber(cleaned);
+    if (cleaned.length == 11) return Validators.tckn(cleaned);
+    return 'TCKN 11 haneli, vergi numarası 10 haneli olmalıdır';
   }
 
   void _scrollToFirstError() {
@@ -487,6 +520,8 @@ class _ProviderProfileSetupScreenState
   }
 
   Widget _buildServiceAreasStep() {
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -513,44 +548,66 @@ class _ProviderProfileSetupScreenState
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: _categories.map((category) {
-                final isSelected = _selectedCategories.contains(category);
-                return FilterChip(
-                  label: Text(
-                    category,
+            categoriesAsync.when(
+              data: (categories) {
+                if (categories.isEmpty) {
+                  return const Text(
+                    'Kategori listesi Supabase bağlantısı sonrası gösterilecek.',
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: isSelected ? AppColors.surface : AppColors.text,
+                      color: AppColors.textSecondary,
                     ),
-                  ),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        _selectedCategories.add(category);
-                      } else {
-                        _selectedCategories.remove(category);
-                      }
-                      _categoryError = null;
-                    });
-                  },
-                  backgroundColor: AppColors.surfaceVariant,
-                  selectedColor: AppColors.secondary,
-                  checkmarkColor: AppColors.surface,
-                  side: BorderSide.none,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm + 2,
-                    vertical: AppSpacing.xs + 2,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
+                  );
+                }
+                return Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: categories.map((category) {
+                    final isSelected = _selectedCategories.contains(
+                      category.id,
+                    );
+                    return FilterChip(
+                      label: Text(
+                        category.name,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: isSelected
+                              ? AppColors.surface
+                              : AppColors.text,
+                        ),
+                      ),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedCategories.add(category.id);
+                          } else {
+                            _selectedCategories.remove(category.id);
+                          }
+                          _categoryError = null;
+                        });
+                      },
+                      backgroundColor: AppColors.surfaceVariant,
+                      selectedColor: AppColors.secondary,
+                      checkmarkColor: AppColors.surface,
+                      side: BorderSide.none,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 2,
+                        vertical: AppSpacing.xs + 2,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                    );
+                  }).toList(),
                 );
-              }).toList(),
+              },
+              loading: () => const LinearProgressIndicator(minHeight: 2),
+              error: (_, _) => const Text(
+                'Kategoriler yüklenemedi. Daha sonra tekrar deneyin.',
+                style: TextStyle(fontSize: 13, color: AppColors.error),
+              ),
             ),
             if (_categoryError != null) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -578,10 +635,7 @@ class _ProviderProfileSetupScreenState
                 border: OutlineInputBorder(),
               ),
               items: const [
-                DropdownMenuItem(
-                  value: 'İstanbul',
-                  child: Text('İstanbul'),
-                ),
+                DropdownMenuItem(value: 'İstanbul', child: Text('İstanbul')),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -597,10 +651,7 @@ class _ProviderProfileSetupScreenState
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
                   _cityError!,
-                  style: const TextStyle(
-                    color: AppColors.error,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: AppColors.error, fontSize: 12),
                 ),
               ),
             const SizedBox(height: AppSpacing.lg),
@@ -695,8 +746,9 @@ class _ProviderProfileSetupScreenState
                       district,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                         color: isSelected
                             ? AppColors.secondary
                             : AppColors.text,
@@ -725,10 +777,7 @@ class _ProviderProfileSetupScreenState
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
                   _districtError!,
-                  style: const TextStyle(
-                    color: AppColors.error,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: AppColors.error, fontSize: 12),
                 ),
               ),
           ],
@@ -1058,8 +1107,8 @@ class _ProviderProfileSetupScreenState
           totalSteps: 4,
           title: 'Ödeme ve Banka\nBilgileri',
           subtitle:
-              'Hizmet bedellerinizin sorunsuz yatırılması için bilgilerinizi '
-              'eksiksiz girin.',
+              'Bu alanları şimdilik boş bırakabilirsiniz. Doldurursanız '
+              'başvurunuzla birlikte güvenli şekilde saklanır.',
         ),
         const SizedBox(height: AppSpacing.lg),
         _buildSectionCard(
@@ -1072,11 +1121,11 @@ class _ProviderProfileSetupScreenState
               controller: _accountNameCtrl,
               hintText: 'Adınız Soyadınız',
               textCapitalization: TextCapitalization.words,
-              enabled: false,
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Ödeme bilgileri Iyzico entegrasyonu sırasında ayrıca alınacaktır.',
+              'Ödeme bilgileri opsiyoneldir; Iyzico entegrasyonu sırasında '
+              'tekrar doğrulanacaktır.',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -1089,7 +1138,7 @@ class _ProviderProfileSetupScreenState
               controller: _ibanCtrl,
               hintText: 'TR00 0000 0000 0000 0000 0000 00',
               textCapitalization: TextCapitalization.characters,
-              enabled: false,
+              validator: Validators.iban,
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
@@ -1097,7 +1146,7 @@ class _ProviderProfileSetupScreenState
               controller: _tcknCtrl,
               hintText: '11 Haneli TCKN veya Vergi No',
               keyboardType: TextInputType.number,
-              enabled: false,
+              validator: _validateIdentityOrTaxNumber,
             ),
           ],
         ),
@@ -1130,8 +1179,8 @@ class _ProviderProfileSetupScreenState
               const SizedBox(width: AppSpacing.sm),
               const Expanded(
                 child: Text(
-                  'Ödeme ve alt işletme bilgileri bu başvurudan sonra ayrı '
-                  'bir doğrulama adımında tamamlanacaktır.',
+                  'Ödeme ve alt işletme bilgileri bu başvurudan sonra Iyzico '
+                  'tarafında ayrıca doğrulanacaktır.',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,

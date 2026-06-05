@@ -108,6 +108,8 @@ class SupabaseAuthRepository implements AuthRepository {
         },
       );
       final session = response.session;
+      // TODO(auth): Enable Supabase email confirmation before production and
+      // route confirmed users back through the login/deep-link flow.
       return AuthResult.success(
         session == null ? null : _mapSession(session, role),
       );
