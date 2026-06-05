@@ -14,8 +14,8 @@ import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/profile_setup_step.dart';
 import '../../domain/provider_profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
-import '../widgets/profile_setup_shell.dart';
-import '../widgets/profile_step_header.dart';
+import 'profile_setup_shell.dart';
+import 'profile_step_header.dart';
 
 class ProviderProfileSetupScreen extends ConsumerStatefulWidget {
   const ProviderProfileSetupScreen({super.key});
