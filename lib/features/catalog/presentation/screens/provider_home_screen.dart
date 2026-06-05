@@ -10,6 +10,73 @@ import '../widgets/home_stat_card.dart';
 
 final _providerNavIndexProvider = StateProvider<int>((ref) => 0);
 
+const _activeJobs = [
+  _ProviderJobItem(
+    title: 'Kombi bakım ve onarım',
+    customerName: 'Ahmet Yılmaz',
+    location: 'Kadıköy',
+    price: '₺750',
+    status: 'Devam Ediyor',
+    remainingText: 'Yarın 14:00',
+    isUrgent: true,
+  ),
+  _ProviderJobItem(
+    title: 'Elektrik tesisatı kontrolü',
+    customerName: 'Mehmet Demir',
+    location: 'Üsküdar',
+    price: '₺450',
+    status: 'Bekliyor',
+    remainingText: 'Onay bekliyor',
+  ),
+];
+
+const _nearbyRequests = [
+  _ProviderJobItem(
+    title: 'Su kaçağı tespiti ve onarım',
+    customerName: 'Ayşe Kaya',
+    location: 'Kadıköy',
+    price: '₺500 - ₺1,000',
+    status: 'Yeni Talep',
+    remainingText: '2 saat önce',
+    isUrgent: true,
+  ),
+  _ProviderJobItem(
+    title: '3+1 ev boyama',
+    customerName: 'Can Tekin',
+    location: 'Maltepe',
+    price: '₺3,000 - ₺5,000',
+    status: 'Yeni Talep',
+    remainingText: '4 saat önce',
+  ),
+  _ProviderJobItem(
+    title: 'Klima montajı',
+    customerName: 'Zeynep Öz',
+    location: 'Ataşehir',
+    price: '₺1,500',
+    status: 'Yeni Talep',
+    remainingText: '5 saat önce',
+  ),
+];
+
+const _recentOffers = [
+  _ProviderJobItem(
+    title: 'Su tesisatı yenileme',
+    customerName: 'Ali Yıldız',
+    location: 'Beşiktaş',
+    price: '₺2,200',
+    status: 'Teklif Verildi',
+    remainingText: 'Dün 16:30',
+  ),
+  _ProviderJobItem(
+    title: 'Parke döşeme işi',
+    customerName: 'Selin Arslan',
+    location: 'Bakırköy',
+    price: '₺4,500',
+    status: 'Teklif Verildi',
+    remainingText: 'Dün 12:00',
+  ),
+];
+
 class ProviderHomeScreen extends ConsumerWidget {
   const ProviderHomeScreen({super.key});
 
@@ -34,26 +101,32 @@ class ProviderHomeScreen extends ConsumerWidget {
             child: RefreshIndicator(
               onRefresh: () async =>
                   Future<void>.delayed(const Duration(milliseconds: 350)),
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                children: const [
-                  SizedBox(height: AppSpacing.md),
-                  _StatsRow(),
-                  SizedBox(height: AppSpacing.xl),
-                  HomeSectionHeader(title: 'Aktif İşler'),
-                  SizedBox(height: AppSpacing.md),
-                  _ActiveJobs(),
-                  SizedBox(height: AppSpacing.xl),
-                  HomeSectionHeader(
-                    title: 'Yakındaki Talepler',
-                    actionLabel: 'Tümünü Gör',
+              child: CustomScrollView(
+                slivers: const [
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+                  SliverToBoxAdapter(child: _StatsRow()),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                  SliverToBoxAdapter(
+                    child: HomeSectionHeader(title: 'Aktif İşler'),
                   ),
-                  SizedBox(height: AppSpacing.md),
-                  _NearbyRequests(),
-                  SizedBox(height: AppSpacing.xl),
-                  HomeSectionHeader(title: 'Son Teklifler'),
-                  SizedBox(height: AppSpacing.md),
-                  _RecentOffers(),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+                  _ProviderJobList(items: _activeJobs),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                  SliverToBoxAdapter(
+                    child: HomeSectionHeader(
+                      title: 'Yakındaki Talepler',
+                      actionLabel: 'Tümünü Gör',
+                    ),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+                  _ProviderJobList(items: _nearbyRequests),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                  SliverToBoxAdapter(
+                    child: HomeSectionHeader(title: 'Son Teklifler'),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+                  _ProviderJobList(items: _recentOffers),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
                 ],
               ),
             ),
@@ -180,107 +253,53 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _ActiveJobs extends StatelessWidget {
-  const _ActiveJobs();
+class _ProviderJobList extends StatelessWidget {
+  const _ProviderJobList({required this.items});
+
+  final List<_ProviderJobItem> items;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Column(
-        children: [
-          HomeJobCard(
-            title: 'Kombi bakım ve onarım',
-            customerName: 'Ahmet Yılmaz',
-            location: 'Kadıköy',
-            price: '₺750',
-            status: 'Devam Ediyor',
-            remainingText: 'Yarın 14:00',
-            isUrgent: true,
-          ),
-          HomeJobCard(
-            title: 'Elektrik tesisatı kontrolü',
-            customerName: 'Mehmet Demir',
-            location: 'Üsküdar',
-            price: '₺450',
-            status: 'Bekliyor',
-            remainingText: 'Onay bekliyor',
-          ),
-        ],
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      sliver: SliverList.builder(
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+
+          return HomeJobCard(
+            title: item.title,
+            customerName: item.customerName,
+            location: item.location,
+            price: item.price,
+            status: item.status,
+            remainingText: item.remainingText,
+            isUrgent: item.isUrgent,
+          );
+        },
       ),
     );
   }
 }
 
-class _NearbyRequests extends StatelessWidget {
-  const _NearbyRequests();
+class _ProviderJobItem {
+  const _ProviderJobItem({
+    required this.title,
+    required this.customerName,
+    required this.location,
+    required this.price,
+    required this.status,
+    required this.remainingText,
+    this.isUrgent = false,
+  });
 
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Column(
-        children: [
-          HomeJobCard(
-            title: 'Su kaçağı tespiti ve onarım',
-            customerName: 'Ayşe Kaya',
-            location: 'Kadıköy',
-            price: '₺500 - ₺1,000',
-            status: 'Yeni Talep',
-            remainingText: '2 saat önce',
-            isUrgent: true,
-          ),
-          HomeJobCard(
-            title: '3+1 ev boyama',
-            customerName: 'Can Tekin',
-            location: 'Maltepe',
-            price: '₺3,000 - ₺5,000',
-            status: 'Yeni Talep',
-            remainingText: '4 saat önce',
-          ),
-          HomeJobCard(
-            title: 'Klima montajı',
-            customerName: 'Zeynep Öz',
-            location: 'Ataşehir',
-            price: '₺1,500',
-            status: 'Yeni Talep',
-            remainingText: '5 saat önce',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RecentOffers extends StatelessWidget {
-  const _RecentOffers();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Column(
-        children: [
-          HomeJobCard(
-            title: 'Su tesisatı yenileme',
-            customerName: 'Ali Yıldız',
-            location: 'Beşiktaş',
-            price: '₺2,200',
-            status: 'Teklif Verildi',
-            remainingText: 'Dün 16:30',
-          ),
-          HomeJobCard(
-            title: 'Parke döşeme işi',
-            customerName: 'Selin Arslan',
-            location: 'Bakırköy',
-            price: '₺4,500',
-            status: 'Teklif Verildi',
-            remainingText: 'Dün 12:00',
-          ),
-        ],
-      ),
-    );
-  }
+  final String title;
+  final String customerName;
+  final String location;
+  final String price;
+  final String status;
+  final String remainingText;
+  final bool isUrgent;
 }
 
 class _ProviderNavItem {

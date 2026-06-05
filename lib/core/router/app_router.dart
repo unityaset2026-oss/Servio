@@ -178,10 +178,21 @@ UserRole roleForAuthState(AuthControllerState authState) {
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(this._ref) {
-    _ref.listen(authControllerProvider, (_, _) => notifyListeners());
-    _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners());
-    _ref.listen(profileSetupControllerProvider, (_, _) => notifyListeners());
+    _subscriptions = [
+      _ref.listen(authControllerProvider, (_, _) => notifyListeners()),
+      _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners()),
+      _ref.listen(profileSetupControllerProvider, (_, _) => notifyListeners()),
+    ];
   }
 
   final Ref _ref;
+  late final List<ProviderSubscription<Object?>> _subscriptions;
+
+  @override
+  void dispose() {
+    for (final subscription in _subscriptions) {
+      subscription.close();
+    }
+    super.dispose();
+  }
 }
