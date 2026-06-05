@@ -159,14 +159,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseConfig {
   static Future<void> initialize() async {
     await Supabase.initialize(
-      url: 'SUPABASE_URL',           // Supabase Dashboard → Settings → API → Project URL
-      anonKey: 'SUPABASE_ANON_KEY',  // Supabase Dashboard → Settings → API → anon public key
+      url: AppConfig.supabaseUrl,           // Supabase Dashboard → Settings → API → Project URL
+      anonKey: AppConfig.supabaseAnonKey,   // Supabase Dashboard → Settings → API → anon public key
     );
   }
 }
 ```
 
-> **Not:** Hassas değerleri `.env` dosyasından okumak için `flutter_dotenv` paketi eklenebilir. MVP'de direkt yazmak kabul edilebilir.
+> **Not:** Flutter client sadece `SUPABASE_URL` ve `SUPABASE_ANON_KEY` alır.
+> `SUPABASE_SERVICE_ROLE_KEY` asla client build'e girmez; sadece Edge Function
+> veya CI secret tarafında `server-secrets.example` şablonuyla yönetilir.
 
 ---
 
@@ -296,7 +298,6 @@ Admin erişim akışı:
 # .env (bu dosya .gitignore'a eklenmeli)
 SUPABASE_URL=https://XXXXX.supabase.co
 SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIs...
 
 # Firebase config dosyaları projeye eklenir (google-services.json, GoogleService-Info.plist)
 
