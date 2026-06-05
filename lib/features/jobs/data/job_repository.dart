@@ -1,11 +1,17 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/job.dart';
 import '../domain/job_status.dart';
 
 class JobRepository {
   const JobRepository(this._supabase);
+
+  static const _jobColumns =
+      'id, customer_id, category_id, title, description, image_urls, district, '
+      'city, address, latitude, longitude, status, preferred_date, budget_min, '
+      'budget_max, is_urgent, created_at, updated_at';
 
   final SupabaseClient _supabase;
 
@@ -14,7 +20,7 @@ class JobRepository {
       final response = await _supabase
           .from('jobs')
           .insert(job.toJson())
-          .select()
+          .select(_jobColumns)
           .single();
       return Job.fromJson(response);
     });
@@ -24,20 +30,24 @@ class JobRepository {
     return SupabaseErrorMapper.guard('JobRepository.getJob', () async {
       final response = await _supabase
           .from('jobs')
-          .select()
+          .select(_jobColumns)
           .eq('id', jobId)
           .maybeSingle();
       return response == null ? null : Job.fromJson(response);
     });
   }
 
-  Future<List<Job>> getCustomerJobs(String customerId) async {
+  Future<List<Job>> getCustomerJobs(
+    String customerId, {
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard('JobRepository.getCustomerJobs', () async {
       final response = await _supabase
           .from('jobs')
-          .select()
+          .select(_jobColumns)
           .eq('customer_id', customerId)
-          .order('created_at', ascending: false);
+          .order('created_at', ascending: false)
+          .range(page.from, page.to);
       return response.map(Job.fromJson).toList();
     });
   }
@@ -45,22 +55,22 @@ class JobRepository {
   Future<List<Job>> getAvailableJobs({
     required String categoryId,
     String? city,
+    PageRequest page = const PageRequest(),
   }) async {
     return SupabaseErrorMapper.guard(
       'JobRepository.getAvailableJobs',
       () async {
         final query = _supabase
             .from('jobs')
-            .select()
+            .select(_jobColumns)
             .eq('category_id', categoryId)
             .inFilter('status', ['pending', 'offered']);
 
         final filteredQuery = city == null ? query : query.eq('city', city);
 
-        final response = await filteredQuery.order(
-          'created_at',
-          ascending: false,
-        );
+        final response = await filteredQuery
+            .order('created_at', ascending: false)
+            .range(page.from, page.to);
         return response.map(Job.fromJson).toList();
       },
     );
@@ -72,7 +82,7 @@ class JobRepository {
           .from('jobs')
           .update(updates)
           .eq('id', jobId)
-          .select()
+          .select(_jobColumns)
           .single();
       return Job.fromJson(response);
     });
