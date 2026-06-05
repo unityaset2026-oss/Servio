@@ -34,26 +34,26 @@ void main() {
     test('boş → null', () {
       expect(Validators.phone(''), isNull);
     });
-    test('geçerli: 05321234567', () {
+    test('geçerli: 5321234567', () {
+      expect(Validators.phone('5321234567'), isNull);
+    });
+    test('geçerli: 532 123 45 67', () {
+      expect(Validators.phone('532 123 45 67'), isNull);
+    });
+    test('geçerli: 05321234567 normalize edilir', () {
       expect(Validators.phone('05321234567'), isNull);
     });
-    test('geçerli: 05001234567', () {
-      expect(Validators.phone('05001234567'), isNull);
+    test('geçersiz: 532123456 (9 hane)', () {
+      expect(Validators.phone('532123456'), isNotNull);
     });
-    test('geçersiz: 0532123456 (10 hane)', () {
-      expect(Validators.phone('0532123456'), isNotNull);
-    });
-    test('geçersiz: 053212345678 (12 hane)', () {
-      expect(Validators.phone('053212345678'), isNotNull);
+    test('geçersiz: 53212345678 (11 hane)', () {
+      expect(Validators.phone('53212345678'), isNotNull);
     });
     test('geçersiz: harf içeriyor', () {
-      expect(Validators.phone('0532abc4567'), isNotNull);
+      expect(Validators.phone('532abc4567'), isNotNull);
     });
     test('geçersiz: 5 ile başlamıyor', () {
-      expect(Validators.phone('02321234567'), isNotNull);
-    });
-    test('boşlukları temizler', () {
-      expect(Validators.phone('0532 123 45 67'), isNull);
+      expect(Validators.phone('2321234567'), isNotNull);
     });
   });
 
@@ -78,6 +78,24 @@ void main() {
     });
     test('geçersiz: domain yok', () {
       expect(Validators.email('test@'), isNotNull);
+    });
+  });
+
+  group('password', () {
+    test('boş → hata', () {
+      expect(Validators.password(''), isNotNull);
+    });
+    test('8 karakterden kısa → hata', () {
+      expect(Validators.password('abc123'), isNotNull);
+    });
+    test('harf yok → hata', () {
+      expect(Validators.password('12345678'), isNotNull);
+    });
+    test('rakam yok → hata', () {
+      expect(Validators.password('abcdefgh'), isNotNull);
+    });
+    test('geçerli şifre → null', () {
+      expect(Validators.password('abc12345'), isNull);
     });
   });
 

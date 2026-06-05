@@ -78,6 +78,8 @@ Conventional Commits standardı uygulanır:
 - Emir kipi kullan: "add" değil "adds" veya "added"
 - Co-Authored-By satırı **eklenmez**
 - Gereksiz nokta/büyük harf kullanılmaz
+- Yapılan işler mantıklı commit'lere bölünür; birden fazla bağımsız iş varsa
+  tek commit'e sıkıştırılmaz, her iş için ayrı commit atılır
 
 **Örnekler:**
 
@@ -94,6 +96,10 @@ refactor: extract location picker to shared widget
 - **Tüm merge'ler PR üzerinden yapılır.** Lokal `git merge` kullanılmaz.
 - `develop`'a merge için PR zorunlu
 - `main`'e merge sadece `develop`'tan, release sonrası, PR ile
+- PR başlığı ve açıklaması **İngilizce** yazılır.
+- PR açıklamasında kısa özet, ana değişiklikler ve doğrulama adımları yer alır.
+- PR açmadan önce branch remote'a push edilir ve hedef branch'in doğru olduğu
+  kontrol edilir.
 
 ---
 
@@ -149,36 +155,36 @@ lib/features/<feature_name>/
 
 AI agent'ların sıkça başvuracağı dosyalar:
 
-| Dosya                                      | Açıklama                                    |
-| ------------------------------------------ | ------------------------------------------- |
-| `lib/core/router/app_router.dart`          | Tüm route tanımları ve yönlendirme mantığı  |
-| `lib/core/constants/route_paths.dart`      | Route path sabitleri                        |
-| `lib/core/constants/app_constants.dart`    | Uygulama geneli sabitler                    |
-| `lib/core/theme/app_colors.dart`           | Tema renk sabitleri                         |
-| `lib/core/theme/app_theme.dart`            | Tema, renk paleti, typography               |
-| `lib/core/config/app_config.dart`          | Uygulama konfigürasyonu (dart-define okuma) |
-| `lib/core/config/supabase_config.dart`     | Supabase başlatma                           |
-| `lib/core/config/firebase_config.dart`     | Firebase/FCM yapılandırma bayrakları        |
-| `lib/core/config/r2_config.dart`           | Cloudflare R2 public URL yapılandırması     |
-| `lib/core/services/supabase_provider.dart` | Supabase client Riverpod provider'ı         |
-| `lib/core/services/fcm_service.dart`       | FCM push notification servisi               |
-| `lib/core/services/r2_upload_service.dart` | Signed URL ile R2 upload servisi            |
-| `lib/core/errors/app_exception.dart`       | Hata tipleri ve ErrorMapper                 |
-| `lib/core/router/route_guards.dart`        | RouteAccess enum ve guard mantığı           |
-| `lib/core/validators/validators.dart`      | Form ve domain input validator'ları         |
-| `pubspec.yaml`                             | Bağımlılıklar ve proje meta bilgisi         |
-| `analysis_options.yaml`                    | Lint kuralları                              |
-| `.env.example`                             | Gereken ortam değişkenlerinin şablonu       |
+| Dosya                                      | Açıklama                                      |
+| ------------------------------------------ | --------------------------------------------- |
+| `lib/core/router/app_router.dart`          | Tüm route tanımları ve yönlendirme mantığı    |
+| `lib/core/constants/route_paths.dart`      | Route path sabitleri                          |
+| `lib/core/constants/app_constants.dart`    | Uygulama geneli sabitler                      |
+| `lib/core/theme/app_colors.dart`           | Tema renk sabitleri                           |
+| `lib/core/theme/app_theme.dart`            | Tema, renk paleti, typography                 |
+| `lib/core/config/app_config.dart`          | Uygulama konfigürasyonu (dart-define okuma)   |
+| `lib/core/config/supabase_config.dart`     | Supabase başlatma                             |
+| `lib/core/config/firebase_config.dart`     | Firebase/FCM yapılandırma bayrakları          |
+| `lib/core/config/r2_config.dart`           | Cloudflare R2 public URL yapılandırması       |
+| `lib/core/services/supabase_provider.dart` | Supabase client Riverpod provider'ı           |
+| `lib/core/services/fcm_service.dart`       | FCM push notification servisi                 |
+| `lib/core/services/r2_upload_service.dart` | Signed URL ile R2 upload servisi              |
+| `lib/core/errors/app_exception.dart`       | Hata tipleri ve ErrorMapper                   |
+| `lib/core/router/route_guards.dart`        | RouteAccess enum ve guard mantığı             |
+| `lib/core/validators/validators.dart`      | Form ve domain input validator'ları           |
+| `pubspec.yaml`                             | Bağımlılıklar ve proje meta bilgisi           |
+| `analysis_options.yaml`                    | Lint kuralları                                |
+| `.env.example`                             | Gereken ortam değişkenlerinin şablonu         |
 | `docs/00-prd-alignment.md`                 | Müşteri PRD'si ile dokümantasyon uyum notları |
-| `docs/01-database-schema.md`               | Veritabanı şeması (tam DDL)                 |
-| `docs/02-rls-policies.md`                  | Supabase RLS politikaları                   |
-| `docs/03-project-structure.md`             | Detaylı mimari dokümantasyonu               |
-| `docs/06-mvp-requirements.md`              | MVP kapsamı ve çıkış kriterleri             |
-| `docs/08-api-specifications.md`            | Repository/API sözleşmeleri                 |
-| `docs/09-iyzico-payment.md`                | Iyzico ödeme entegrasyon planı              |
-| `docs/prd.pdf`                             | Müşteri tarafından gönderilen şartname      |
-| `docs/design/`                             | PRD vizyonunu destekleyen tasarım görselleri |
-| `supabase/migrations/`                     | Veritabanı migration dosyaları              |
+| `docs/01-database-schema.md`               | Veritabanı şeması (tam DDL)                   |
+| `docs/02-rls-policies.md`                  | Supabase RLS politikaları                     |
+| `docs/03-project-structure.md`             | Detaylı mimari dokümantasyonu                 |
+| `docs/06-mvp-requirements.md`              | MVP kapsamı ve çıkış kriterleri               |
+| `docs/08-api-specifications.md`            | Repository/API sözleşmeleri                   |
+| `docs/09-iyzico-payment.md`                | Iyzico ödeme entegrasyon planı                |
+| `docs/prd.pdf`                             | Müşteri tarafından gönderilen şartname        |
+| `docs/design/`                             | PRD vizyonunu destekleyen tasarım görselleri  |
+| `supabase/migrations/`                     | Veritabanı migration dosyaları                |
 
 ---
 
@@ -321,7 +327,7 @@ class Job with _$Job {
 
 ### Widget Kuralları
 
-- Her widget dosyası **max 200 satır**
+- Her widget dosyası **max 350 satır**
 - `const` constructor kullan (mümkün olan her yerde)
 - Widget metodlara extract etme — ayrı widget class'ı oluştur
 - `build()` metodu 50 satırı geçmemeli

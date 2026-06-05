@@ -2,26 +2,87 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../constants/route_paths.dart';
+import 'route_guards.dart';
+import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/presentation/controllers/auth_providers.dart';
+import '../../features/auth/presentation/controllers/onboarding_controller.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/otp_verification_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
+import '../../features/catalog/presentation/screens/provider_home_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _RouterRefreshNotifier(ref);
+  ref.onDispose(refreshNotifier.dispose);
+
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: RoutePaths.splash,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) => _redirect(ref, state),
     routes: [
       GoRoute(
-        path: '/',
+        path: RoutePaths.home,
         name: 'home',
         builder: (context, state) => const CustomerHomeScreen(),
       ),
       GoRoute(
-        path: '/auth/login',
+        path: RoutePaths.providerHome,
+        name: 'provider-home',
+        builder: (context, state) => const ProviderHomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.splash,
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.onboarding,
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.welcome,
+        name: 'welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.login,
         name: 'login',
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
-        path: '/admin',
+        path: RoutePaths.register,
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.otp,
+        name: 'otp',
+        builder: (context, state) {
+          final phone = state.extra is String ? state.extra as String : null;
+          return OtpVerificationScreen(phoneNumber: phone ?? '5XX XXX XX XX');
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.forgotPassword,
+        name: 'forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.resetPassword,
+        name: 'reset-password',
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.admin,
         name: 'admin',
         builder: (context, state) => const AdminDashboardScreen(),
       ),
@@ -32,3 +93,45 @@ final routerProvider = Provider<GoRouter>((ref) {
     ),
   );
 });
+
+String? _redirect(Ref ref, GoRouterState state) {
+  final location = state.uri.path;
+  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+  final authState = ref.read(authControllerProvider);
+  final access = RouteGuards.accessFor(location);
+
+  if (location == RoutePaths.splash) return null;
+
+  if (!hasSeenOnboarding && location != RoutePaths.onboarding) {
+    return RoutePaths.onboarding;
+  }
+
+  if (hasSeenOnboarding && location == RoutePaths.onboarding) {
+    if (!authState.isAuthenticated) return RoutePaths.welcome;
+    return RouteGuards.homeForRole(authState.session!.user.role);
+  }
+
+  if (!authState.isAuthenticated && access != RouteAccess.public) {
+    return RoutePaths.welcome;
+  }
+
+  if (authState.isAuthenticated && RouteGuards.isGuestOnly(location)) {
+    return RouteGuards.homeForRole(authState.session!.user.role);
+  }
+
+  if (access == RouteAccess.admin &&
+      authState.session?.user.role != UserRole.admin) {
+    return RouteGuards.homeForRole(authState.session!.user.role);
+  }
+
+  return null;
+}
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  _RouterRefreshNotifier(this._ref) {
+    _ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners());
+  }
+
+  final Ref _ref;
+}

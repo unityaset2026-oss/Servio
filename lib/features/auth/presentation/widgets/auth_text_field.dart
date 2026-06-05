@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class AuthTextField extends StatefulWidget {
+  const AuthTextField({
+    required this.label,
+    super.key,
+    this.controller,
+    this.hintText,
+    this.prefixIcon,
+    this.keyboardType,
+    this.obscureText = false,
+    this.suffixIcon,
+    this.maxLines = 1,
+    this.onChanged,
+    this.validator,
+    this.errorText,
+    this.autofocus = false,
+    this.focusNode,
+    this.textInputAction,
+    this.onSubmitted,
+    this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
+  });
+
+  final String label;
+  final TextEditingController? controller;
+  final String? hintText;
+  final IconData? prefixIcon;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final Widget? suffixIcon;
+  final int maxLines;
+  final ValueChanged<String>? onChanged;
+  final String? Function(String? value)? validator;
+  final String? errorText;
+  final bool autofocus;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
+
+  @override
+  State<AuthTextField> createState() => AuthTextFieldState();
+}
+
+class AuthTextFieldState extends State<AuthTextField> {
+  late final TextEditingController _controller;
+  String? _errorText;
+
+  TextEditingController get controller => _controller;
+
+  void validate() {
+    if (widget.validator != null) {
+      setState(() => _errorText = widget.validator!(_controller.text));
+    }
+  }
+
+  void clearError() => setState(() => _errorText = null);
+
+  void clear() {
+    _controller.clear();
+    clearError();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.controller ?? TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    if (widget.controller == null) _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
+      keyboardType: widget.keyboardType,
+      obscureText: widget.obscureText,
+      maxLines: widget.obscureText ? 1 : widget.maxLines,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      inputFormatters: widget.inputFormatters,
+      onChanged: (value) {
+        if (_errorText != null) {
+          validate();
+        }
+        widget.onChanged?.call(value);
+      },
+      onSubmitted: (value) {
+        validate();
+        widget.onSubmitted?.call(value);
+      },
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hintText,
+        errorText: widget.errorText ?? _errorText,
+        prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
+        suffixIcon: widget.suffixIcon,
+      ),
+    );
+  }
+}

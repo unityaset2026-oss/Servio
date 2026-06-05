@@ -1,32 +1,41 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../domain/auth_result.dart';
+import '../domain/auth_session.dart';
+import '../domain/user_role.dart';
 
-class AuthRepository {
-  const AuthRepository(this._supabase);
+abstract class AuthRepository {
+  Stream<AuthSession?> authStateChanges();
 
-  final SupabaseClient _supabase;
+  Future<AuthResult<AuthSession>> signInWithEmail({
+    required String email,
+    required String password,
+    required UserRole role,
+  });
 
-  Stream<AuthState> get authStateChanges => _supabase.auth.onAuthStateChange;
+  Future<AuthResult<void>> requestPhoneOtp({
+    required String phone,
+    required UserRole role,
+  });
 
-  User? get currentUser => _supabase.auth.currentUser;
-
-  String? get currentUserId => currentUser?.id;
-
-  Future<void> signInWithPhone(String phone) {
-    return _supabase.auth.signInWithOtp(phone: phone);
-  }
-
-  Future<AuthResponse> verifyOtp({
+  Future<AuthResult<AuthSession>> verifyPhoneOtp({
     required String phone,
     required String token,
-  }) {
-    return _supabase.auth.verifyOTP(
-      phone: phone,
-      token: token,
-      type: OtpType.sms,
-    );
-  }
+    required UserRole role,
+  });
 
-  Future<void> signOut() {
-    return _supabase.auth.signOut();
-  }
+  Future<AuthResult<void>> signUp({
+    required String fullName,
+    required String phone,
+    required String email,
+    required String password,
+    required UserRole role,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  });
+
+  Future<AuthResult<void>> requestPasswordReset({required String email});
+
+  Future<AuthResult<void>> updatePassword({required String password});
+
+  Future<AuthResult<void>> signOut();
 }

@@ -52,12 +52,15 @@ class Validators {
 
   // -- Telefon -------------------------------------------------------------
 
-  /// Türkiye telefon numarası: 05xx xxx xx xx (boşluksuz 11 hane).
+  /// Türkiye cep telefonu numarası: 5xx xxx xx xx.
   static String? phone(String? value) {
     if (value == null || value.isEmpty) return null;
-    final cleaned = value.replaceAll(RegExp(r'\s+'), '');
-    if (!RegExp(r'^05\d{9}$').hasMatch(cleaned)) {
-      return 'Geçerli bir telefon numarası giriniz (05xxxxxxxxx)';
+    final cleaned = value.replaceAll(RegExp(r'\D'), '');
+    final localNumber = cleaned.length == 11 && cleaned.startsWith('0')
+        ? cleaned.substring(1)
+        : cleaned;
+    if (!RegExp(r'^5\d{9}$').hasMatch(localNumber)) {
+      return 'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)';
     }
     return null;
   }
@@ -70,6 +73,20 @@ class Validators {
       r'^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$',
     ).hasMatch(value.trim())) {
       return 'Geçerli bir e-posta adresi giriniz';
+    }
+    return null;
+  }
+
+  // -- Password ------------------------------------------------------------
+
+  static String? password(String? value) {
+    if (value == null || value.isEmpty) return 'Şifre zorunludur';
+    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
+      return 'Şifre en az bir harf içermelidir';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Şifre en az bir rakam içermelidir';
     }
     return null;
   }
