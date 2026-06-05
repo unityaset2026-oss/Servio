@@ -13,20 +13,23 @@ void main() {
       );
     });
 
-    test('marks profile setup routes as authenticated', () {
-      expect(
-        RouteGuards.accessFor(RoutePaths.profileSetup),
-        RouteAccess.authenticated,
-      );
-      expect(
-        RouteGuards.accessFor(RoutePaths.customerProfileSetup),
-        RouteAccess.authenticated,
-      );
-      expect(
-        RouteGuards.accessFor(RoutePaths.providerProfileSetup),
-        RouteAccess.authenticated,
-      );
-    });
+    test(
+      'marks profile setup routes as public while dev access is enabled',
+      () {
+        expect(
+          RouteGuards.accessFor(RoutePaths.profileSetup),
+          RouteAccess.public,
+        );
+        expect(
+          RouteGuards.accessFor(RoutePaths.customerProfileSetup),
+          RouteAccess.public,
+        );
+        expect(
+          RouteGuards.accessFor(RoutePaths.providerProfileSetup),
+          RouteAccess.public,
+        );
+      },
+    );
 
     test('marks admin route as admin only', () {
       expect(RouteGuards.accessFor(RoutePaths.admin), RouteAccess.admin);

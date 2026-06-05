@@ -83,11 +83,7 @@ class _CustomerProfileSetupScreenState
     if (!_validate()) return;
 
     final authState = ref.read(authControllerProvider);
-    final userId = authState.session?.user.id;
-    if (userId == null) {
-      context.go(RoutePaths.welcome);
-      return;
-    }
+    final userId = authState.session?.user.id ?? _devProfileSetupUserId;
 
     final setupState = ref.read(profileSetupControllerProvider);
     final draft = ProfileDraft(
@@ -410,3 +406,6 @@ class _CustomerProfileSetupScreenState
     );
   }
 }
+
+// TODO(profile-setup): Remove this dev fallback before production.
+const _devProfileSetupUserId = 'dev-profile-setup-user';

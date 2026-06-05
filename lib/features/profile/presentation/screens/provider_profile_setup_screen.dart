@@ -77,11 +77,6 @@ class _ProviderProfileSetupScreenState
   }
 
   void _onNext() {
-    if (ref.read(authControllerProvider).session == null) {
-      context.go(RoutePaths.welcome);
-      return;
-    }
-
     final controller = ref.read(profileSetupControllerProvider.notifier);
     final step = ref.read(profileSetupControllerProvider).currentStep;
 
@@ -103,11 +98,9 @@ class _ProviderProfileSetupScreenState
   void _saveStepToDraft(ProfileSetupStep step) {
     final controller = ref.read(profileSetupControllerProvider.notifier);
     final currentDraft = ref.read(profileSetupControllerProvider).providerDraft;
-    final userId = ref.read(authControllerProvider).session?.user.id;
-    if (userId == null) {
-      context.go(RoutePaths.welcome);
-      return;
-    }
+    final userId =
+        ref.read(authControllerProvider).session?.user.id ??
+        _devProfileSetupUserId;
     _syncDistrictsFromText();
 
     final draft =
@@ -1130,3 +1123,6 @@ class _ProviderProfileSetupScreenState
     );
   }
 }
+
+// TODO(profile-setup): Remove this dev fallback before production.
+const _devProfileSetupUserId = 'dev-profile-setup-user';
