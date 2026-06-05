@@ -23,10 +23,11 @@
 | 17 | media_files | Cloudflare R2 medya metadata kayıtları |
 | 18 | legal_consents | KVKK ve sözleşme onay kayıtları |
 | 19 | corporate_profiles | Kurumsal kullanıcı firma profilleri |
-| 20 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
-| 21 | live_locations | Acil servis/canlı konum paylaşımı |
-| 22 | disputes | İtiraz/anlaşmazlık yönetimi |
-| 23 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
+| 20 | provider_payment_details | Opsiyonel hassas ödeme bilgileri |
+| 21 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
+| 22 | live_locations | Acil servis/canlı konum paylaşımı |
+| 23 | disputes | İtiraz/anlaşmazlık yönetimi |
+| 24 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
 
 ---
 
@@ -45,6 +46,8 @@ CREATE TABLE public.profiles (
   avatar_url TEXT,
   role TEXT NOT NULL CHECK (role IN ('customer', 'provider', 'admin')) DEFAULT 'customer',
   customer_type TEXT CHECK (customer_type IN ('individual', 'corporate')),
+  address TEXT,
+  preferred_category_ids UUID[] DEFAULT '{}',
   district TEXT,
   city TEXT,
   latitude DOUBLE PRECISION,
@@ -82,6 +85,7 @@ CREATE TABLE public.provider_profiles (
   title TEXT NOT NULL,
   description TEXT,
   experience_years INT DEFAULT 0,
+  emergency_service BOOLEAN DEFAULT false,
   emergency_radius_km NUMERIC(5,2) DEFAULT 5.00,
   is_verified BOOLEAN DEFAULT false,
   avg_rating NUMERIC(3,2) DEFAULT 0,
@@ -411,7 +415,23 @@ CREATE TABLE public.corporate_profiles (
 );
 
 -- ============================================================
--- 20. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
+-- 20. PROVIDER_PAYMENT_DETAILS (Opsiyonel Ödeme Bilgileri)
+-- Hassas alanlar public profil tablolarında tutulmaz.
+-- ============================================================
+CREATE TABLE public.provider_payment_details (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID UNIQUE NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  provider_profile_id UUID UNIQUE REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
+  account_holder_name TEXT,
+  iban TEXT,
+  identity_number TEXT,
+  tax_number TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
 -- ============================================================
 CREATE TABLE public.provider_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -426,7 +446,7 @@ CREATE TABLE public.provider_documents (
 );
 
 -- ============================================================
--- 21. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
+-- 22. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
 -- ============================================================
 CREATE TABLE public.live_locations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -326,12 +326,14 @@ CREATE POLICY "Users can update own notifications" ON public.notifications
 
 ```sql
 ALTER TABLE public.provider_sub_merchants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_payment_details ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payout_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.refund_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_files ENABLE ROW LEVEL SECURITY;
 
 -- Provider kendi alt işletme kaydını, admin tüm kayıtları okuyabilir/yönetebilir.
+-- Provider payment details sadece ilgili hizmet veren ve admin tarafından okunur/yönetilir.
 -- Transaction kayıtlarını müşteri, hizmet veren ve admin okuyabilir.
 -- Payout/refund kayıtları ilgili taraflar ve admin tarafından okunabilir.
 -- Ödeme, transfer, refund ve bildirim insert/update işlemleri Edge Function service role ile yapılır.
