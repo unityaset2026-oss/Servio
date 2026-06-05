@@ -31,6 +31,7 @@ mixin _$Profile {
   double? get latitude => throw _privateConstructorUsedError;
   double? get longitude => throw _privateConstructorUsedError;
   bool get isActive => throw _privateConstructorUsedError;
+  bool get isProfileCompleted => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -59,6 +60,7 @@ abstract class $ProfileCopyWith<$Res> {
     double? latitude,
     double? longitude,
     bool isActive,
+    bool isProfileCompleted,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -89,6 +91,7 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
     Object? latitude = freezed,
     Object? longitude = freezed,
     Object? isActive = null,
+    Object? isProfileCompleted = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -134,6 +137,10 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
                 ? _value.isActive
                 : isActive // ignore: cast_nullable_to_non_nullable
                       as bool,
+            isProfileCompleted: null == isProfileCompleted
+                ? _value.isProfileCompleted
+                : isProfileCompleted // ignore: cast_nullable_to_non_nullable
+                      as bool,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -167,6 +174,7 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
     double? latitude,
     double? longitude,
     bool isActive,
+    bool isProfileCompleted,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -196,6 +204,7 @@ class __$$ProfileImplCopyWithImpl<$Res>
     Object? latitude = freezed,
     Object? longitude = freezed,
     Object? isActive = null,
+    Object? isProfileCompleted = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -241,6 +250,10 @@ class __$$ProfileImplCopyWithImpl<$Res>
             ? _value.isActive
             : isActive // ignore: cast_nullable_to_non_nullable
                   as bool,
+        isProfileCompleted: null == isProfileCompleted
+            ? _value.isProfileCompleted
+            : isProfileCompleted // ignore: cast_nullable_to_non_nullable
+                  as bool,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -269,6 +282,7 @@ class _$ProfileImpl implements _Profile {
     this.latitude,
     this.longitude,
     this.isActive = true,
+    this.isProfileCompleted = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -299,13 +313,16 @@ class _$ProfileImpl implements _Profile {
   @JsonKey()
   final bool isActive;
   @override
+  @JsonKey()
+  final bool isProfileCompleted;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
 
   @override
   String toString() {
-    return 'Profile(id: $id, phone: $phone, fullName: $fullName, avatarUrl: $avatarUrl, role: $role, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Profile(id: $id, phone: $phone, fullName: $fullName, avatarUrl: $avatarUrl, role: $role, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, isProfileCompleted: $isProfileCompleted, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -329,6 +346,8 @@ class _$ProfileImpl implements _Profile {
                 other.longitude == longitude) &&
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
+            (identical(other.isProfileCompleted, isProfileCompleted) ||
+                other.isProfileCompleted == isProfileCompleted) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -349,6 +368,7 @@ class _$ProfileImpl implements _Profile {
     latitude,
     longitude,
     isActive,
+    isProfileCompleted,
     createdAt,
     updatedAt,
   );
@@ -379,6 +399,7 @@ abstract class _Profile implements Profile {
     final double? latitude,
     final double? longitude,
     final bool isActive,
+    final bool isProfileCompleted,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$ProfileImpl;
@@ -405,6 +426,8 @@ abstract class _Profile implements Profile {
   double? get longitude;
   @override
   bool get isActive;
+  @override
+  bool get isProfileCompleted;
   @override
   DateTime? get createdAt;
   @override

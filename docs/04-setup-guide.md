@@ -69,11 +69,12 @@ PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdı
 
 1. R2 → Manage R2 API Tokens
 2. Upload/delete için sınırlı yetkili token oluştur
-3. Aşağıdaki değerleri `.env` ve Supabase Edge Function secrets tarafında sakla:
+3. Aşağıdaki değerleri `server-secrets.example` şablonuna göre Supabase Edge Function secrets tarafında sakla:
    - `R2_ACCOUNT_ID`
    - `R2_ACCESS_KEY_ID`
    - `R2_SECRET_ACCESS_KEY`
    - `R2_BUCKET`
+4. Flutter client tarafında sadece public medya adresini kullan:
    - `R2_PUBLIC_BASE_URL`
 
 > **Not:** R2 secret değerleri Flutter client'a konmaz. Client, Supabase Edge Function'dan kısa süreli signed upload URL alır ve dosyayı doğrudan R2'ye yükler.
@@ -159,14 +160,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseConfig {
   static Future<void> initialize() async {
     await Supabase.initialize(
-      url: 'SUPABASE_URL',           // Supabase Dashboard → Settings → API → Project URL
-      anonKey: 'SUPABASE_ANON_KEY',  // Supabase Dashboard → Settings → API → anon public key
+      url: AppConfig.supabaseUrl,           // Supabase Dashboard → Settings → API → Project URL
+      anonKey: AppConfig.supabaseAnonKey,   // Supabase Dashboard → Settings → API → anon public key
     );
   }
 }
 ```
 
-> **Not:** Hassas değerleri `.env` dosyasından okumak için `flutter_dotenv` paketi eklenebilir. MVP'de direkt yazmak kabul edilebilir.
+> **Not:** Flutter client sadece `SUPABASE_URL` ve `SUPABASE_ANON_KEY` alır.
+> `SUPABASE_SERVICE_ROLE_KEY` asla client build'e girmez; sadece Edge Function
+> veya CI secret tarafında `server-secrets.example` şablonuyla yönetilir.
 
 ---
 
@@ -296,7 +299,6 @@ Admin erişim akışı:
 # .env (bu dosya .gitignore'a eklenmeli)
 SUPABASE_URL=https://XXXXX.supabase.co
 SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIs...
 
 # Firebase config dosyaları projeye eklenir (google-services.json, GoogleService-Info.plist)
 

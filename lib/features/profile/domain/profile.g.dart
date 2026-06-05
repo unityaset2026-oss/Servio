@@ -20,6 +20,7 @@ _$ProfileImpl _$$ProfileImplFromJson(Map<String, dynamic> json) =>
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
       isActive: json['is_active'] as bool? ?? true,
+      isProfileCompleted: json['is_profile_completed'] as bool? ?? false,
       createdAt: json['created_at'] == null
           ? null
           : DateTime.parse(json['created_at'] as String),
@@ -40,6 +41,7 @@ Map<String, dynamic> _$$ProfileImplToJson(_$ProfileImpl instance) =>
       'latitude': instance.latitude,
       'longitude': instance.longitude,
       'is_active': instance.isActive,
+      'is_profile_completed': instance.isProfileCompleted,
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
     };

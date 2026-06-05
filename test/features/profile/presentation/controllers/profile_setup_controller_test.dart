@@ -321,7 +321,7 @@ void main() {
 
     group('profile status', () {
       test(
-        'loadProfileSetupStatus marks customer completed when profile exists',
+        'loadProfileSetupStatus marks customer completed when profile is completed',
         () async {
           final controller = ProfileSetupController(
             _FakeProfileRepository(
@@ -336,6 +336,7 @@ void main() {
                 'city': 'Istanbul',
                 'district': 'Kadikoy',
                 'is_active': true,
+                'is_profile_completed': true,
               }),
             ),
           );
@@ -346,6 +347,36 @@ void main() {
           );
 
           expect(controller.state.isCompleted, isTrue);
+
+          controller.dispose();
+        },
+      );
+
+      test(
+        'loadProfileSetupStatus keeps draft customer profile incomplete',
+        () async {
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '5551234567',
+                'full_name': 'Test',
+                'role': 'customer',
+                'is_active': true,
+                'is_profile_completed': false,
+              }),
+            ),
+          );
+
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.customer,
+          );
+
+          expect(controller.state.isCompleted, isFalse);
 
           controller.dispose();
         },
@@ -365,6 +396,7 @@ void main() {
               'city': 'Istanbul',
               'district': 'Kadikoy',
               'is_active': true,
+              'is_profile_completed': true,
             }),
           ),
         );
@@ -395,6 +427,7 @@ void main() {
                 'city': 'Istanbul',
                 'district': 'Kadikoy',
                 'is_active': true,
+                'is_profile_completed': true,
               }),
               providerProfile: ProviderProfile.fromJson({
                 'id': 'provider-1',

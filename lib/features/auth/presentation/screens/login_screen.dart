@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
+import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_segmented_tabs.dart';
@@ -53,7 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
 
     if (success) {
-      context.go(RoutePaths.home);
+      await AuthRedirector.goAfterAuth(context: context, ref: ref);
       return;
     }
     _showAuthFailure();
@@ -94,7 +95,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               onChanged: ref.read(authControllerProvider.notifier).selectRole,
               items: const [
                 AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
-                AuthSegmentItem(label: 'Hizmet Veren', value: UserRole.provider),
+                AuthSegmentItem(
+                  label: 'Hizmet Veren',
+                  value: UserRole.provider,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),

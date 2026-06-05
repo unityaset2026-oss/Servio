@@ -9,6 +9,8 @@ class RouteGuards {
   // TODO(profile-setup): Disable this before production and require auth again.
   static const allowProfileSetupDevAccess = true;
 
+  static const allowHomeDevAccess = false;
+
   static const _authRoutes = {
     RoutePaths.welcome,
     RoutePaths.login,
@@ -16,6 +18,11 @@ class RouteGuards {
     RoutePaths.otp,
     RoutePaths.forgotPassword,
     RoutePaths.resetPassword,
+  };
+
+  static const _homeRoutes = {
+    RoutePaths.home,
+    RoutePaths.providerHome,
   };
 
   static const _profileSetupRoutes = {
@@ -27,6 +34,9 @@ class RouteGuards {
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
+    if (allowHomeDevAccess && _homeRoutes.contains(location)) {
+      return RouteAccess.public;
+    }
     if (allowProfileSetupDevAccess && isProfileSetupRoute(location)) {
       return RouteAccess.public;
     }

@@ -19,6 +19,7 @@ class Profile with _$Profile {
     double? latitude,
     double? longitude,
     @Default(true) bool isActive,
+    @Default(false) bool isProfileCompleted,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _Profile;

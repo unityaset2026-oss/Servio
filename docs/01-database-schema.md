@@ -23,10 +23,11 @@
 | 17 | media_files | Cloudflare R2 medya metadata kayıtları |
 | 18 | legal_consents | KVKK ve sözleşme onay kayıtları |
 | 19 | corporate_profiles | Kurumsal kullanıcı firma profilleri |
-| 20 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
-| 21 | live_locations | Acil servis/canlı konum paylaşımı |
-| 22 | disputes | İtiraz/anlaşmazlık yönetimi |
-| 23 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
+| 20 | provider_payment_details | Opsiyonel hassas ödeme bilgileri |
+| 21 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
+| 22 | live_locations | Acil servis/canlı konum paylaşımı |
+| 23 | disputes | İtiraz/anlaşmazlık yönetimi |
+| 24 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
 
 ---
 
@@ -45,14 +46,22 @@ CREATE TABLE public.profiles (
   avatar_url TEXT,
   role TEXT NOT NULL CHECK (role IN ('customer', 'provider', 'admin')) DEFAULT 'customer',
   customer_type TEXT CHECK (customer_type IN ('individual', 'corporate')),
+  address TEXT,
+  preferred_category_ids UUID[] DEFAULT '{}',
   district TEXT,
   city TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  is_profile_completed BOOLEAN DEFAULT false,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_profiles_role ON public.profiles(role);
+CREATE UNIQUE INDEX idx_profiles_email_unique
+  ON public.profiles(LOWER(email))
+  WHERE email IS NOT NULL;
 
 -- ============================================================
 -- 2. CATEGORIES (Hizmet Kategorileri)
@@ -82,6 +91,7 @@ CREATE TABLE public.provider_profiles (
   title TEXT NOT NULL,
   description TEXT,
   experience_years INT DEFAULT 0,
+  emergency_service BOOLEAN DEFAULT false,
   emergency_radius_km NUMERIC(5,2) DEFAULT 5.00,
   is_verified BOOLEAN DEFAULT false,
   avg_rating NUMERIC(3,2) DEFAULT 0,
@@ -92,6 +102,8 @@ CREATE TABLE public.provider_profiles (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_provider_profiles_category_id ON public.provider_profiles(category_id);
 
 -- ============================================================
 -- 4. PORTFOLIO_ITEMS (Hizmet Veren Portfolyo)
@@ -381,13 +393,14 @@ CREATE INDEX idx_media_files_created_at ON public.media_files(created_at DESC);
 -- ============================================================
 CREATE TABLE public.legal_consents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'privacy_policy', 'commercial_electronic_message')),
-  document_version TEXT NOT NULL,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'marketing')),
+  accepted BOOLEAN NOT NULL DEFAULT false,
+  document_version TEXT NOT NULL DEFAULT '1.0',
   accepted_at TIMESTAMPTZ DEFAULT NOW(),
-  ip_address INET,
-  user_agent TEXT,
-  UNIQUE(profile_id, consent_type, document_version)
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, consent_type)
 );
 
 -- ============================================================
@@ -411,7 +424,23 @@ CREATE TABLE public.corporate_profiles (
 );
 
 -- ============================================================
--- 20. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
+-- 20. PROVIDER_PAYMENT_DETAILS (Opsiyonel Ödeme Bilgileri)
+-- Hassas alanlar public profil tablolarında tutulmaz.
+-- ============================================================
+CREATE TABLE public.provider_payment_details (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID UNIQUE NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  provider_profile_id UUID UNIQUE REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
+  account_holder_name TEXT,
+  iban TEXT,
+  identity_number TEXT,
+  tax_number TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
 -- ============================================================
 CREATE TABLE public.provider_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -426,7 +455,7 @@ CREATE TABLE public.provider_documents (
 );
 
 -- ============================================================
--- 21. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
+-- 22. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
 -- ============================================================
 CREATE TABLE public.live_locations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

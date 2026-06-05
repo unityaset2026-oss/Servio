@@ -9,6 +9,7 @@ class ProfileDraft {
     this.city,
     this.district,
     this.address,
+    this.customerType = 'individual',
     this.role = UserRole.customer,
     this.preferredCategories = const <String>[],
   });
@@ -20,6 +21,7 @@ class ProfileDraft {
   final String? city;
   final String? district;
   final String? address;
+  final String customerType;
   final UserRole role;
   final List<String> preferredCategories;
 
@@ -31,6 +33,7 @@ class ProfileDraft {
     String? city,
     String? district,
     String? address,
+    String? customerType,
     UserRole? role,
     List<String>? preferredCategories,
   }) {
@@ -42,6 +45,7 @@ class ProfileDraft {
       city: city ?? this.city,
       district: district ?? this.district,
       address: address ?? this.address,
+      customerType: customerType ?? this.customerType,
       role: role ?? this.role,
       preferredCategories: preferredCategories ?? this.preferredCategories,
     );

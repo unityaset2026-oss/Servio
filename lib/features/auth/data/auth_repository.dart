@@ -22,7 +22,7 @@ abstract class AuthRepository {
     required UserRole role,
   });
 
-  Future<AuthResult<void>> signUp({
+  Future<AuthResult<AuthSession?>> signUp({
     required String fullName,
     required String phone,
     required String email,

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/media_entity_type.dart';
 import '../domain/media_file.dart';
 
@@ -17,26 +18,33 @@ class MediaRepository {
     required String contentType,
     required int sizeBytes,
   }) async {
-    final response = await _supabase.functions.invoke(
-      'create-r2-upload-url',
-      body: {
-        'entity_type': entityType.name,
-        'entity_id': entityId,
-        'file_name': fileName,
-        'content_type': contentType,
-        'size_bytes': sizeBytes,
+    return SupabaseErrorMapper.guard(
+      'MediaRepository.createSignedUploadUrl',
+      () async {
+        final response = await _supabase.functions.invoke(
+          'create-r2-upload-url',
+          body: {
+            'entity_type': entityType.name,
+            'entity_id': entityId,
+            'file_name': fileName,
+            'content_type': contentType,
+            'size_bytes': sizeBytes,
+          },
+        );
+        return Map<String, dynamic>.from(response.data as Map);
       },
     );
-    return Map<String, dynamic>.from(response.data as Map);
   }
 
   Future<MediaFile> saveMetadata(MediaFile mediaFile) async {
-    final response = await _supabase
-        .from('media_files')
-        .insert(mediaFile.toJson())
-        .select()
-        .single();
-    return MediaFile.fromJson(response);
+    return SupabaseErrorMapper.guard('MediaRepository.saveMetadata', () async {
+      final response = await _supabase
+          .from('media_files')
+          .insert(mediaFile.toJson())
+          .select()
+          .single();
+      return MediaFile.fromJson(response);
+    });
   }
 
   Future<void> uploadFile({
@@ -48,9 +56,11 @@ class MediaRepository {
   }
 
   Future<void> deleteMedia(String objectKey) async {
-    await _supabase.functions.invoke(
-      'delete-r2-object',
-      body: {'object_key': objectKey},
-    );
+    return SupabaseErrorMapper.guard('MediaRepository.deleteMedia', () async {
+      await _supabase.functions.invoke(
+        'delete-r2-object',
+        body: {'object_key': objectKey},
+      );
+    });
   }
 }

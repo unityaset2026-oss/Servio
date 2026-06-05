@@ -22,8 +22,11 @@ class ProfileFailure {
   const ProfileFailure.validation(String message)
     : this._(ProfileFailureType.validation, message);
 
+  const ProfileFailure.database(String message)
+    : this._(ProfileFailureType.database, message);
+
   final ProfileFailureType type;
   final String message;
 }
 
-enum ProfileFailureType { notConfigured, network, validation, unknown }
+enum ProfileFailureType { notConfigured, network, validation, database, unknown }

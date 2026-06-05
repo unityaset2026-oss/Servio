@@ -49,7 +49,10 @@ class AuthFailure {
       return const AuthFailure.invalidCredentials();
     }
     if (normalized.contains('expired')) return const AuthFailure.otpExpired();
-    if (normalized.contains('email') && normalized.contains('exist')) {
+    if ((normalized.contains('email') && normalized.contains('exist')) ||
+        normalized.contains('already registered') ||
+        normalized.contains('already exists') ||
+        normalized.contains('user already')) {
       return const AuthFailure.emailAlreadyExists();
     }
     if (normalized.contains('phone') && normalized.contains('exist')) {

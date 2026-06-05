@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/profile.dart';
@@ -24,7 +25,10 @@ class SupabaseProfileRepository implements ProfileRepository {
       return ProfileResult.success(
         response == null ? null : Profile.fromJson(response),
       );
-    } catch (_) {
+    } on PostgrestException catch (error) {
+      return ProfileResult.failure(_mapPostgrestFailure(error));
+    } catch (error, stackTrace) {
+      _logUnexpectedError(error, stackTrace);
       return const ProfileResult.failure(ProfileFailure.unknown());
     }
   }
@@ -38,7 +42,10 @@ class SupabaseProfileRepository implements ProfileRepository {
           .select()
           .single();
       return ProfileResult.success(Profile.fromJson(response));
-    } catch (_) {
+    } on PostgrestException catch (error) {
+      return ProfileResult.failure(_mapPostgrestFailure(error));
+    } catch (error, stackTrace) {
+      _logUnexpectedError(error, stackTrace);
       return const ProfileResult.failure(ProfileFailure.unknown());
     }
   }
@@ -56,7 +63,10 @@ class SupabaseProfileRepository implements ProfileRepository {
       return ProfileResult.success(
         response == null ? null : ProviderProfile.fromJson(response),
       );
-    } catch (_) {
+    } on PostgrestException catch (error) {
+      return ProfileResult.failure(_mapPostgrestFailure(error));
+    } catch (error, stackTrace) {
+      _logUnexpectedError(error, stackTrace);
       return const ProfileResult.failure(ProfileFailure.unknown());
     }
   }
@@ -87,8 +97,17 @@ class SupabaseProfileRepository implements ProfileRepository {
           )
           .select()
           .single();
+
+      await _upsertProviderPaymentDetails(
+        draft,
+        providerProfileId: response['id'] as String,
+      );
+
       return ProfileResult.success(ProviderProfile.fromJson(response));
-    } catch (_) {
+    } on PostgrestException catch (error) {
+      return ProfileResult.failure(_mapPostgrestFailure(error));
+    } catch (error, stackTrace) {
+      _logUnexpectedError(error, stackTrace);
       return const ProfileResult.failure(ProfileFailure.unknown());
     }
   }
@@ -98,8 +117,13 @@ class SupabaseProfileRepository implements ProfileRepository {
       'id': draft.userId,
       'full_name': draft.fullName,
       'phone': draft.phone,
+      if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
       if (draft.city != null) 'city': draft.city,
       if (draft.district != null) 'district': draft.district,
+      if (draft.address != null) 'address': draft.address,
+      'customer_type': draft.customerType,
+      'preferred_category_ids': draft.preferredCategories,
+      'is_profile_completed': true,
       'role': draft.role.name,
     };
   }
@@ -109,8 +133,11 @@ class SupabaseProfileRepository implements ProfileRepository {
       'id': draft.userId,
       'full_name': draft.fullName,
       'phone': draft.phone,
+      if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
+      if (draft.address != null) 'address': draft.address,
       'city': draft.city,
       'district': draft.district,
+      'is_profile_completed': true,
       'role': 'provider',
     };
   }
@@ -126,7 +153,42 @@ class SupabaseProfileRepository implements ProfileRepository {
       if (draft.description != null) 'description': draft.description,
       'category_id': categoryId,
       'working_districts': draft.workingDistricts,
+      'emergency_service': draft.emergencyService,
+      if (draft.emergencyRadius != null)
+        'emergency_radius_km': draft.emergencyRadius,
     };
+  }
+
+  Future<void> _upsertProviderPaymentDetails(
+    ProviderProfileDraft draft, {
+    required String providerProfileId,
+  }) async {
+    if (!_hasPaymentDetails(draft)) return;
+
+    await _supabase.from('provider_payment_details').upsert({
+      'profile_id': draft.userId,
+      'provider_profile_id': providerProfileId,
+      if (_isNotBlank(draft.accountHolderName))
+        'account_holder_name': draft.accountHolderName!.trim(),
+      if (_isNotBlank(draft.iban)) 'iban': draft.iban!.trim(),
+      if (_isNotBlank(draft.tckn)) ..._identityOrTaxNumber(draft.tckn!.trim()),
+    }, onConflict: 'profile_id');
+  }
+
+  bool _hasPaymentDetails(ProviderProfileDraft draft) {
+    return _isNotBlank(draft.accountHolderName) ||
+        _isNotBlank(draft.iban) ||
+        _isNotBlank(draft.tckn);
+  }
+
+  bool _isNotBlank(String? value) {
+    return value != null && value.trim().isNotEmpty;
+  }
+
+  Map<String, dynamic> _identityOrTaxNumber(String value) {
+    return value.length == 10
+        ? {'tax_number': value}
+        : {'identity_number': value};
   }
 
   Future<String?> _resolveCategoryId(String? value) async {
@@ -145,5 +207,18 @@ class SupabaseProfileRepository implements ProfileRepository {
         .eq('name', trimmed)
         .maybeSingle();
     return response?['id'] as String?;
+  }
+
+  ProfileFailure _mapPostgrestFailure(PostgrestException error) {
+    debugPrint(
+      'Supabase profile error: ${error.message}'
+      '${error.details == null ? '' : ' | ${error.details}'}',
+    );
+    return ProfileFailure.database('Profil kaydedilemedi: ${error.message}');
+  }
+
+  void _logUnexpectedError(Object error, StackTrace stackTrace) {
+    debugPrint('Unexpected profile error: $error');
+    debugPrintStack(stackTrace: stackTrace);
   }
 }

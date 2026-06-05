@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/review.dart';
 
 class ReviewRepository {
@@ -8,20 +9,27 @@ class ReviewRepository {
   final SupabaseClient _supabase;
 
   Future<Review> createReview(Review review) async {
-    final response = await _supabase
-        .from('reviews')
-        .insert(review.toJson())
-        .select()
-        .single();
-    return Review.fromJson(response);
+    return SupabaseErrorMapper.guard('ReviewRepository.createReview', () async {
+      final response = await _supabase
+          .from('reviews')
+          .insert(review.toJson())
+          .select()
+          .single();
+      return Review.fromJson(response);
+    });
   }
 
   Future<List<Review>> getProviderReviews(String providerId) async {
-    final response = await _supabase
-        .from('reviews')
-        .select()
-        .eq('provider_id', providerId)
-        .order('created_at', ascending: false);
-    return response.map(Review.fromJson).toList();
+    return SupabaseErrorMapper.guard(
+      'ReviewRepository.getProviderReviews',
+      () async {
+        final response = await _supabase
+            .from('reviews')
+            .select()
+            .eq('provider_id', providerId)
+            .order('created_at', ascending: false);
+        return response.map(Review.fromJson).toList();
+      },
+    );
   }
 }
