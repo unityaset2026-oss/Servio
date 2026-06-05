@@ -304,7 +304,7 @@ Map<String, dynamic> registrationProfilePayload({
     'id': userId,
     'full_name': fullName,
     'phone': phone,
-    'email': email,
+    'email': email.trim().toLowerCase(),
     'role': role.value,
     'customer_type': role == UserRole.provider ? null : 'individual',
     'is_profile_completed': false,
