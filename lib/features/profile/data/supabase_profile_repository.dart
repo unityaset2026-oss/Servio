@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/repository_exception.dart';
+import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_failure.dart';
@@ -16,100 +17,87 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<Profile?>> getCurrentProfile(String userId) async {
-    try {
-      final response = await _supabase
-          .from('profiles')
-          .select()
-          .eq('id', userId)
-          .maybeSingle();
-      return ProfileResult.success(
-        response == null ? null : Profile.fromJson(response),
-      );
-    } on PostgrestException catch (error) {
-      return ProfileResult.failure(_mapPostgrestFailure(error));
-    } catch (error, stackTrace) {
-      _logUnexpectedError(error, stackTrace);
-      return const ProfileResult.failure(ProfileFailure.unknown());
-    }
+    return _guardProfile(
+      'SupabaseProfileRepository.getCurrentProfile',
+      () async {
+        final response = await _supabase
+            .from('profiles')
+            .select()
+            .eq('id', userId)
+            .maybeSingle();
+        return response == null ? null : Profile.fromJson(response);
+      },
+    );
   }
 
   @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
-    try {
+    return _guardProfile('SupabaseProfileRepository.upsertProfile', () async {
       final response = await _supabase
           .from('profiles')
           .upsert(_profileDraftToMap(draft))
           .select()
           .single();
-      return ProfileResult.success(Profile.fromJson(response));
-    } on PostgrestException catch (error) {
-      return ProfileResult.failure(_mapPostgrestFailure(error));
-    } catch (error, stackTrace) {
-      _logUnexpectedError(error, stackTrace);
-      return const ProfileResult.failure(ProfileFailure.unknown());
-    }
+      return Profile.fromJson(response);
+    });
   }
 
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   ) async {
-    try {
-      final response = await _supabase
-          .from('provider_profiles')
-          .select()
-          .eq('profile_id', userId)
-          .maybeSingle();
-      return ProfileResult.success(
-        response == null ? null : ProviderProfile.fromJson(response),
-      );
-    } on PostgrestException catch (error) {
-      return ProfileResult.failure(_mapPostgrestFailure(error));
-    } catch (error, stackTrace) {
-      _logUnexpectedError(error, stackTrace);
-      return const ProfileResult.failure(ProfileFailure.unknown());
-    }
+    return _guardProfile(
+      'SupabaseProfileRepository.getProviderProfileByUserId',
+      () async {
+        final response = await _supabase
+            .from('provider_profiles')
+            .select()
+            .eq('profile_id', userId)
+            .maybeSingle();
+        return response == null ? null : ProviderProfile.fromJson(response);
+      },
+    );
   }
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft,
   ) async {
-    try {
-      await _supabase
-          .from('profiles')
-          .upsert(_providerDraftToProfileMap(draft))
-          .select()
-          .single();
+    return _guardProfile(
+      'SupabaseProfileRepository.upsertProviderProfile',
+      () async {
+        await _supabase
+            .from('profiles')
+            .upsert(_providerDraftToProfileMap(draft))
+            .select()
+            .single();
 
-      final categoryId = await _resolveCategoryId(draft.categoryId);
-      if (categoryId == null) {
-        return const ProfileResult.failure(
-          ProfileFailure.validation('Geçerli bir hizmet kategorisi seçiniz.'),
+        final categoryId = await _resolveCategoryId(draft.categoryId);
+        if (categoryId == null) {
+          throw const RepositoryException(
+            RepositoryFailureType.validation,
+            'Geçerli bir hizmet kategorisi seçiniz.',
+            code: 'invalid_category',
+          );
+        }
+
+        final response = await _supabase
+            .from('provider_profiles')
+            .upsert(
+              _providerDraftToMap(draft, categoryId: categoryId),
+              onConflict: 'profile_id',
+            )
+            .select()
+            .single();
+
+        await _upsertProviderPaymentDetails(
+          draft,
+          providerProfileId: response['id'] as String,
         );
-      }
 
-      final response = await _supabase
-          .from('provider_profiles')
-          .upsert(
-            _providerDraftToMap(draft, categoryId: categoryId),
-            onConflict: 'profile_id',
-          )
-          .select()
-          .single();
-
-      await _upsertProviderPaymentDetails(
-        draft,
-        providerProfileId: response['id'] as String,
-      );
-
-      return ProfileResult.success(ProviderProfile.fromJson(response));
-    } on PostgrestException catch (error) {
-      return ProfileResult.failure(_mapPostgrestFailure(error));
-    } catch (error, stackTrace) {
-      _logUnexpectedError(error, stackTrace);
-      return const ProfileResult.failure(ProfileFailure.unknown());
-    }
+        return ProviderProfile.fromJson(response);
+      },
+    );
   }
 
   Map<String, dynamic> _profileDraftToMap(ProfileDraft draft) {
@@ -209,16 +197,32 @@ class SupabaseProfileRepository implements ProfileRepository {
     return response?['id'] as String?;
   }
 
-  ProfileFailure _mapPostgrestFailure(PostgrestException error) {
-    debugPrint(
-      'Supabase profile error: ${error.message}'
-      '${error.details == null ? '' : ' | ${error.details}'}',
-    );
-    return ProfileFailure.database('Profil kaydedilemedi: ${error.message}');
+  Future<ProfileResult<T>> _guardProfile<T>(
+    String context,
+    Future<T> Function() operation,
+  ) async {
+    try {
+      final data = await SupabaseErrorMapper.guard(context, operation);
+      return ProfileResult.success(data);
+    } on RepositoryException catch (error) {
+      return ProfileResult.failure(
+        profileFailureFromRepositoryException(error),
+      );
+    }
   }
+}
 
-  void _logUnexpectedError(Object error, StackTrace stackTrace) {
-    debugPrint('Unexpected profile error: $error');
-    debugPrintStack(stackTrace: stackTrace);
-  }
+ProfileFailure profileFailureFromRepositoryException(
+  RepositoryException error,
+) {
+  return switch (error.type) {
+    RepositoryFailureType.network => const ProfileFailure.network(),
+    RepositoryFailureType.validation => ProfileFailure.validation(
+      error.message,
+    ),
+    RepositoryFailureType.database => ProfileFailure.database(error.message),
+    RepositoryFailureType.permission => ProfileFailure.database(error.message),
+    RepositoryFailureType.notFound => ProfileFailure.database(error.message),
+    RepositoryFailureType.unknown => const ProfileFailure.unknown(),
+  };
 }
