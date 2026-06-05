@@ -69,11 +69,12 @@ PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdı
 
 1. R2 → Manage R2 API Tokens
 2. Upload/delete için sınırlı yetkili token oluştur
-3. Aşağıdaki değerleri `.env` ve Supabase Edge Function secrets tarafında sakla:
+3. Aşağıdaki değerleri `server-secrets.example` şablonuna göre Supabase Edge Function secrets tarafında sakla:
    - `R2_ACCOUNT_ID`
    - `R2_ACCESS_KEY_ID`
    - `R2_SECRET_ACCESS_KEY`
    - `R2_BUCKET`
+4. Flutter client tarafında sadece public medya adresini kullan:
    - `R2_PUBLIC_BASE_URL`
 
 > **Not:** R2 secret değerleri Flutter client'a konmaz. Client, Supabase Edge Function'dan kısa süreli signed upload URL alır ve dosyayı doğrudan R2'ye yükler.
