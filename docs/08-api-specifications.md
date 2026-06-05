@@ -87,6 +87,12 @@ class ProfileService {
   /// Hizmet veren profilini günceller
   Future<ProviderProfile> updateProviderProfile(String providerId, Map<String, dynamic> updates);
 
+  /// Profil kurulumu ve hizmet veren başvuru durumunu getirir
+  Future<ProfileSetupStatus> loadProfileSetupStatus(String profileId);
+
+  /// Revizyon istenen hizmet veren başvurusunu tekrar admin incelemesine gönderir
+  Future<ProviderProfile> resubmitProviderApplication(String providerId);
+
   /// Kurumsal profil oluşturur
   Future<CorporateProfile> createCorporateProfile(CorporateProfile profile);
 
@@ -104,6 +110,46 @@ class ProfileService {
   });
 }
 ```
+
+---
+
+### Hizmet Veren Başvuru Sözleşmesi
+
+Hizmet veren profil kurulumu tamamlandıktan sonra kullanıcı admin onayı bekleyen bir
+başvuru durumuna alınır. Client bu duruma göre ekran ve yetki davranışını belirler;
+nihai yetki kontrolü Supabase RLS ve güvenli Edge Function/RPC kontrollerinde kalır.
+
+```dart
+enum ProviderVerificationStatus {
+  pending,
+  approved,
+  needsRevision,
+  rejected,
+}
+
+class ProfileSetupStatus {
+  final bool hasProfile;
+  final bool hasProviderProfile;
+  final bool hasCorporateProfile;
+  final ProviderVerificationStatus? providerVerificationStatus;
+  final String? verificationNote;
+}
+```
+
+| Durum | Route Davranışı | Yetki Davranışı |
+|---|---|---|
+| `pending` | Hizmet veren durum ekranı | Teklif verme, public liste görünürlüğü ve acil çağrı kabulü kapalı |
+| `approved` | Hizmet veren ana sayfası | Hizmet veren işlevleri açık |
+| `needsRevision` | Profil kurulum/düzenleme ekranı | Eksik alanlar düzeltilip tekrar gönderilebilir |
+| `rejected` | Red/destek yönlendirme ekranı | Hizmet veren işlevleri kapalı |
+
+Mevcut şemada yalnızca `provider_profiles.is_verified` varsa geçici eşleme:
+
+- `is_verified = false` -> `pending`
+- `is_verified = true` -> `approved`
+
+`needsRevision` ve `rejected` için hedef şema `provider_profiles.verification_status`,
+`verification_note`, `verified_at` ve `verified_by` alanlarını içermelidir.
 
 ---
 
@@ -560,6 +606,10 @@ class AdminService {
 
   /// Hizmet veren doğrulama
   Future<List<ProviderProfile>> getPendingProviders();
+  Future<ProviderApplicationDetail> getProviderApplicationDetail(String providerId);
+  Future<void> approveProviderApplication(String providerId, {String? note});
+  Future<void> rejectProviderApplication(String providerId, {required String note});
+  Future<void> requestProviderRevision(String providerId, {required String note});
   Future<void> verifyProvider(String providerId, bool isVerified);
   Future<List<ProviderDocument>> getProviderDocuments(String providerId);
   Future<void> reviewProviderDocument(String documentId, bool isApproved, {String? note});

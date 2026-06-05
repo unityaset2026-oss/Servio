@@ -6,6 +6,9 @@ enum RouteAccess { public, authenticated, admin }
 class RouteGuards {
   const RouteGuards._();
 
+  // TODO(profile-setup): Disable this before production and require auth again.
+  static const allowProfileSetupDevAccess = true;
+
   static const _authRoutes = {
     RoutePaths.welcome,
     RoutePaths.login,
@@ -15,9 +18,21 @@ class RouteGuards {
     RoutePaths.resetPassword,
   };
 
+  static const _profileSetupRoutes = {
+    RoutePaths.profileSetup,
+    RoutePaths.customerProfileSetup,
+    RoutePaths.providerProfileSetup,
+    RoutePaths.applicationSuccess,
+  };
+
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
-    if (location == RoutePaths.home || location == RoutePaths.providerHome) {
+    if (allowProfileSetupDevAccess && isProfileSetupRoute(location)) {
+      return RouteAccess.public;
+    }
+    if (location == RoutePaths.home ||
+        location == RoutePaths.providerHome ||
+        isProfileSetupRoute(location)) {
       return RouteAccess.authenticated;
     }
     return RouteAccess.public;
@@ -25,6 +40,10 @@ class RouteGuards {
 
   static bool isGuestOnly(String location) {
     return _authRoutes.contains(location);
+  }
+
+  static bool isProfileSetupRoute(String location) {
+    return _profileSetupRoutes.contains(location);
   }
 
   static String homeForRole(UserRole role) {

@@ -22,23 +22,20 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailFocus = FocusNode();
   final _emailController = TextEditingController();
   var _isSubmitted = false;
-  var _emailError = '';
 
   @override
   void dispose() {
+    _emailFocus.dispose();
     _emailController.dispose();
     super.dispose();
   }
 
   Future<void> _handleSubmit() async {
-    final error = Validators.compose([Validators.required, Validators.email])(
-      _emailController.text,
-    );
-
-    setState(() => _emailError = error ?? '');
-    if (error != null) return;
+    if (!_formKey.currentState!.validate()) return;
 
     final success = await ref
         .read(authControllerProvider.notifier)
@@ -70,52 +67,52 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.login,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AuthScreenHeader(
-            title: 'Şifremi Unuttum',
-            subtitle:
-                'E-posta adresinizi girin, şifre sıfırlama bağlantısını gönderelim.',
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AuthTextField(
-            label: 'E-posta',
-            hintText: 'ornek@servio.com',
-            prefixIcon: Icons.mail_rounded,
-            keyboardType: TextInputType.emailAddress,
-            controller: _emailController,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            validator: Validators.compose([
-              Validators.required,
-              Validators.email,
-            ]),
-            errorText: _emailError.isEmpty ? null : _emailError,
-            onChanged: (_) => setState(() {
-              _emailError = '';
-              _isSubmitted = false;
-            }),
-            onSubmitted: (_) => _handleSubmit(),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AuthLoadingButton(
-            label: 'Sıfırlama Bağlantısı Gönder',
-            isLoading: authState.isLoading,
-            onPressed: _handleSubmit,
-          ),
-          if (_isSubmitted) ...[
-            const SizedBox(height: AppSpacing.md),
-            const _SuccessPreview(),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go(RoutePaths.login),
-              child: const Text('Giriş ekranına dön'),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AuthScreenHeader(
+              title: 'Şifremi Unuttum',
+              subtitle:
+                  'E-posta adresinizi girin, şifre sıfırlama bağlantısını gönderelim.',
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.xl),
+            AuthTextField(
+              label: 'E-posta',
+              hintText: 'ornek@servio.com',
+              prefixIcon: Icons.mail_rounded,
+              keyboardType: TextInputType.emailAddress,
+              controller: _emailController,
+              focusNode: _emailFocus,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              validator: Validators.compose([
+                Validators.required,
+                Validators.email,
+              ]),
+              onChanged: (_) => setState(() => _isSubmitted = false),
+              onSubmitted: (_) => _handleSubmit(),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AuthLoadingButton(
+              label: 'Sıfırlama Bağlantısı Gönder',
+              isLoading: authState.isLoading,
+              onPressed: _handleSubmit,
+            ),
+            if (_isSubmitted) ...[
+              const SizedBox(height: AppSpacing.md),
+              const _SuccessPreview(),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.login),
+                child: const Text('Giriş ekranına dön'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

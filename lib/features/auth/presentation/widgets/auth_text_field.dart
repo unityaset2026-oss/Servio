@@ -21,6 +21,8 @@ class AuthTextField extends StatefulWidget {
     this.onSubmitted,
     this.textCapitalization = TextCapitalization.none,
     this.inputFormatters,
+    this.enabled = true,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
   });
 
   final String label;
@@ -40,6 +42,8 @@ class AuthTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final TextCapitalization textCapitalization;
   final List<TextInputFormatter>? inputFormatters;
+  final bool enabled;
+  final AutovalidateMode autovalidateMode;
 
   @override
   State<AuthTextField> createState() => AuthTextFieldState();
@@ -47,17 +51,20 @@ class AuthTextField extends StatefulWidget {
 
 class AuthTextFieldState extends State<AuthTextField> {
   late final TextEditingController _controller;
-  String? _errorText;
 
   TextEditingController get controller => _controller;
 
   void validate() {
-    if (widget.validator != null) {
-      setState(() => _errorText = widget.validator!(_controller.text));
-    }
+    setState(() {
+      // Rebuild to pick up Form.validate() result via TextFormField
+    });
   }
 
-  void clearError() => setState(() => _errorText = null);
+  void clearError() {
+    setState(() {
+      // Clear external error so Form state takes over
+    });
+  }
 
   void clear() {
     _controller.clear();
@@ -78,7 +85,7 @@ class AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       controller: _controller,
       autofocus: widget.autofocus,
       focusNode: widget.focusNode,
@@ -88,20 +95,15 @@ class AuthTextFieldState extends State<AuthTextField> {
       textInputAction: widget.textInputAction,
       textCapitalization: widget.textCapitalization,
       inputFormatters: widget.inputFormatters,
-      onChanged: (value) {
-        if (_errorText != null) {
-          validate();
-        }
-        widget.onChanged?.call(value);
-      },
-      onSubmitted: (value) {
-        validate();
-        widget.onSubmitted?.call(value);
-      },
+      enabled: widget.enabled,
+      autovalidateMode: widget.autovalidateMode,
+      validator: widget.validator,
+      onChanged: widget.onChanged,
+      onFieldSubmitted: widget.onSubmitted,
       decoration: InputDecoration(
         labelText: widget.label,
         hintText: widget.hintText,
-        errorText: widget.errorText ?? _errorText,
+        errorText: widget.errorText,
         prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: widget.suffixIcon,
       ),

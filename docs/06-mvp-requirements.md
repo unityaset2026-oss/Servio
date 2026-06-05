@@ -79,6 +79,10 @@ minimum çalışan ürün.
 ### Hizmet Veren Akışı (Happy Path)
 - [ ] Hizmet veren profili oluşturulabiliyor (kategori, deneyim, çalışma bölgesi)
 - [ ] Hizmet veren evrakları yüklenebiliyor ve admin onayına düşüyor
+- [ ] Başvuru sonrası hizmet veren `pending` durum ekranına yönlendiriliyor
+- [ ] Onay bekleyen hizmet veren teklif veremiyor ve public listelerde görünmüyor
+- [ ] Admin başvuruyu onaylayabiliyor, reddedebiliyor veya revizyon isteyebiliyor
+- [ ] Red/revizyon durumunda hizmet veren gerekçeyi görüp başvuruyu güncelleyebiliyor
 - [ ] Portfolyo eklenebiliyor
 - [ ] Ana sayfada kendi kategorisindeki açık talepler görünüyor
 - [ ] Acil çağrılar mesafe önceliğiyle görünüyor
@@ -134,6 +138,37 @@ minimum çalışan ürün.
 - [ ] Yorum/şikayet moderasyonu yapılabiliyor
 
 ---
+
+## Hizmet Veren Başvuru ve Onay Akışı
+
+Hizmet veren profil kurulumu tamamlandığında kullanıcı doğrudan aktif pazaryeri
+akışına alınmaz. Başvuru admin incelemesine düşer ve bu süre boyunca hesap sınırlı
+çalışır.
+
+### Durumlar
+
+| Durum | Anlamı | Uygulama Davranışı |
+|---|---|---|
+| `pending` | Başvuru alındı, admin incelemesi bekleniyor | Durum ekranı gösterilir; teklif verme, acil çağrı kabulü ve public liste görünürlüğü kapalıdır |
+| `approved` | Admin başvuruyu onayladı | Hizmet veren ana sayfası, teklif verme ve public profil görünürlüğü açılır |
+| `needs_revision` | Admin eksik/hatalı bilgi için revizyon istedi | Gerekçe gösterilir; kullanıcı profil/evrak adımlarını düzenleyip tekrar gönderebilir |
+| `rejected` | Başvuru reddedildi | Red gerekçesi gösterilir; ürün kararına göre yeni başvuru veya destek yönlendirmesi açılır |
+
+### İş Kuralları
+
+- Admin onayı gelmeden hizmet veren hiçbir müşteriye teklif veremez.
+- Admin onayı gelmeden hizmet veren acil çağrı havuzuna dahil edilmez.
+- Admin onayı gelmeden public hizmet veren listelerinde görünmez.
+- Kullanıcı başvuru beklerken profil bilgilerini ve evraklarını güncelleyebilir.
+- Her admin kararı kullanıcıya push notification ve uygulama içi bildirim olarak düşmelidir.
+- `needs_revision` ve `rejected` kararlarında admin notu kullanıcıya anlaşılır şekilde gösterilir.
+
+### Veri Modeli Notu
+
+Mevcut MVP şemasında `provider_profiles.is_verified` alanı onay bilgisini taşır. Bu alan
+geriye dönük uyumluluk için korunabilir; ancak başvuru sürecini yönetmek için ayrıca
+`verification_status`, `verification_note`, `verified_at` ve `verified_by` alanları
+eklenmelidir.
 
 ## Teknik Doğrulama
 

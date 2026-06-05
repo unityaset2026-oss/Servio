@@ -23,6 +23,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailFocus = FocusNode();
   final _passwordFocus = FocusNode();
 
@@ -30,8 +31,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
 
   var _obscurePassword = true;
-  var _emailError = '';
-  var _passwordError = '';
 
   @override
   void dispose() {
@@ -42,23 +41,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  bool _validate() {
-    var valid = true;
-    setState(() {
-      _emailError =
-          Validators.compose([Validators.required, Validators.email])(
-            _emailController.text,
-          ) ??
-          '';
-      _passwordError =
-          Validators.required(_passwordController.text, 'Şifre') ?? '';
-      if (_emailError.isNotEmpty || _passwordError.isNotEmpty) valid = false;
-    });
-    return valid;
-  }
-
   Future<void> _handleSubmit() async {
-    if (!_validate()) return;
+    if (!_formKey.currentState!.validate()) return;
 
     final success = await ref
         .read(authControllerProvider.notifier)
@@ -94,91 +78,90 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthShell(
       showLogoInAppBar: true,
       fallbackRoute: RoutePaths.welcome,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AuthScreenHeader(
-            title: 'Giriş Yap',
-            subtitle:
-                'Talep oluşturmak ve tekliflerinizi takip etmek için hesabınıza erişin.',
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AuthSegmentedTabs<UserRole>(
-            selected: authState.selectedRole,
-            onChanged: ref.read(authControllerProvider.notifier).selectRole,
-            items: const [
-              AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
-              AuthSegmentItem(label: 'Hizmet Veren', value: UserRole.provider),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AuthTextField(
-            label: 'E-posta',
-            hintText: 'ornek@servio.com',
-            prefixIcon: Icons.mail_rounded,
-            keyboardType: TextInputType.emailAddress,
-            controller: _emailController,
-            focusNode: _emailFocus,
-            autofocus: true,
-            textInputAction: TextInputAction.next,
-            validator: Validators.compose([
-              Validators.required,
-              Validators.email,
-            ]),
-            errorText: _emailError.isEmpty ? null : _emailError,
-            onChanged: (_) => setState(() => _emailError = ''),
-            onSubmitted: (_) => _passwordFocus.requestFocus(),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AuthTextField(
-            label: 'Şifre',
-            hintText: 'Şifrenizi girin',
-            prefixIcon: Icons.lock_rounded,
-            obscureText: _obscurePassword,
-            controller: _passwordController,
-            focusNode: _passwordFocus,
-            textInputAction: TextInputAction.done,
-            validator: Validators.required,
-            errorText: _passwordError.isEmpty ? null : _passwordError,
-            onChanged: (_) => setState(() => _passwordError = ''),
-            onSubmitted: (_) => _handleSubmit(),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_rounded
-                    : Icons.visibility_off_rounded,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AuthScreenHeader(
+              title: 'Giriş Yap',
+              subtitle:
+                  'Talep oluşturmak ve tekliflerinizi takip etmek için hesabınıza erişin.',
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AuthSegmentedTabs<UserRole>(
+              selected: authState.selectedRole,
+              onChanged: ref.read(authControllerProvider.notifier).selectRole,
+              items: const [
+                AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
+                AuthSegmentItem(label: 'Hizmet Veren', value: UserRole.provider),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AuthTextField(
+              label: 'E-posta',
+              hintText: 'ornek@servio.com',
+              prefixIcon: Icons.mail_rounded,
+              keyboardType: TextInputType.emailAddress,
+              controller: _emailController,
+              focusNode: _emailFocus,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              validator: Validators.compose([
+                Validators.required,
+                Validators.email,
+              ]),
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AuthTextField(
+              label: 'Şifre',
+              hintText: 'Şifrenizi girin',
+              prefixIcon: Icons.lock_rounded,
+              obscureText: _obscurePassword,
+              controller: _passwordController,
+              focusNode: _passwordFocus,
+              textInputAction: TextInputAction.done,
+              validator: Validators.required,
+              onSubmitted: (_) => _handleSubmit(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_rounded,
+                ),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
               ),
-              onPressed: () {
-                setState(() => _obscurePassword = !_obscurePassword);
-              },
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => context.go(RoutePaths.forgotPassword),
-              child: const Text('Şifremi Unuttum'),
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.forgotPassword),
+                child: const Text('Şifremi Unuttum'),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AuthLoadingButton(
-            label: 'Giriş Yap',
-            isLoading: authState.isLoading,
-            onPressed: _handleSubmit,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const SocialAuthButtons(),
-          const SizedBox(height: AppSpacing.lg),
-          LoginHintCard(isProvider: isProvider),
-          const SizedBox(height: AppSpacing.md),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go(RoutePaths.register),
-              child: const Text('Hesabınız yok mu? Hesap Oluştur'),
+            const SizedBox(height: AppSpacing.md),
+            AuthLoadingButton(
+              label: 'Giriş Yap',
+              isLoading: authState.isLoading,
+              onPressed: _handleSubmit,
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            const SocialAuthButtons(),
+            const SizedBox(height: AppSpacing.lg),
+            LoginHintCard(isProvider: isProvider),
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.register),
+                child: const Text('Hesabınız yok mu? Hesap Oluştur'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
