@@ -26,12 +26,11 @@ class ServioLogo extends StatelessWidget {
           height: 1,
         ),
         children: [
-          const TextSpan(text: 'S'),
+          const TextSpan(text: 'SERV'),
           TextSpan(
-            text: 'E',
+            text: 'IO',
             style: TextStyle(color: accentColor),
           ),
-          const TextSpan(text: 'RVIO'),
         ],
       ),
     );
