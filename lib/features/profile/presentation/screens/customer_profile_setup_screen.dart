@@ -65,6 +65,20 @@ class _CustomerProfileSetupScreenState
   }
 
   void _prefillFromAuthSession() {
+    final draft = ref.read(profileSetupControllerProvider).customerDraft;
+    if (draft != null) {
+      _nameCtrl.text = draft.fullName;
+      _phoneCtrl.text = draft.phone;
+      _emailCtrl.text = draft.email ?? '';
+      _cityCtrl.text = draft.city ?? '';
+      _districtCtrl.text = draft.district ?? '';
+      _addressCtrl.text = draft.address ?? '';
+      _selectedCategories
+        ..clear()
+        ..addAll(draft.preferredCategories);
+      return;
+    }
+
     final user = ref.read(authControllerProvider).session?.user;
     if (user == null) return;
 

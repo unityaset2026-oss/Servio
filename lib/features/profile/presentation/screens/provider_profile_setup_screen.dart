@@ -124,6 +124,16 @@ class _ProviderProfileSetupScreenState
   }
 
   void _prefillFromAuthSession() {
+    final draft = ref.read(profileSetupControllerProvider).providerDraft;
+    if (draft != null) {
+      _nameCtrl.text = draft.fullName;
+      _phoneCtrl.text = draft.phone;
+      _titleCtrl.text = draft.title;
+      _selectedCity = draft.city.isEmpty ? _selectedCity : draft.city;
+      if (draft.district.isNotEmpty) _districts.add(draft.district);
+      return;
+    }
+
     final user = ref.read(authControllerProvider).session?.user;
     if (user == null) return;
 
