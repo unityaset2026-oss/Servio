@@ -351,7 +351,16 @@ ALTER TABLE public.disputes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.commission_rules ENABLE ROW LEVEL SECURITY;
 
 -- Legal consent kayıtları kullanıcı tarafından sadece kendi hesabı için insert/read yapılabilir.
--- Admin tüm consent kayıtlarını audit amaçlı okuyabilir, client update/delete yapamaz.
+-- Kullanıcı kendi kvkk/user_agreement/marketing consent kayıtlarını okuyabilir,
+-- insert/update edebilir. Admin tüm consent kayıtlarını audit amaçlı yönetebilir.
+CREATE POLICY "Users can read own legal consents" ON public.legal_consents
+    FOR SELECT USING (user_id = auth.uid() OR is_admin());
+
+CREATE POLICY "Users can insert own legal consents" ON public.legal_consents
+    FOR INSERT WITH CHECK (user_id = auth.uid());
+
+CREATE POLICY "Users can update own legal consents" ON public.legal_consents
+    FOR UPDATE USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
 
 -- Kurumsal profil sadece ilgili profile sahibi ve admin tarafından okunur/yönetilir.
 

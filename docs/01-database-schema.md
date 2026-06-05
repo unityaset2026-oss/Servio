@@ -52,6 +52,7 @@ CREATE TABLE public.profiles (
   city TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  is_profile_completed BOOLEAN DEFAULT false,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -385,13 +386,14 @@ CREATE INDEX idx_media_files_created_at ON public.media_files(created_at DESC);
 -- ============================================================
 CREATE TABLE public.legal_consents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'privacy_policy', 'commercial_electronic_message')),
-  document_version TEXT NOT NULL,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'marketing')),
+  accepted BOOLEAN NOT NULL DEFAULT false,
+  document_version TEXT NOT NULL DEFAULT '1.0',
   accepted_at TIMESTAMPTZ DEFAULT NOW(),
-  ip_address INET,
-  user_agent TEXT,
-  UNIQUE(profile_id, consent_type, document_version)
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, consent_type)
 );
 
 -- ============================================================
