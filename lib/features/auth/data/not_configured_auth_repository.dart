@@ -37,7 +37,7 @@ class NotConfiguredAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthResult<void>> signUp({
+  Future<AuthResult<AuthSession?>> signUp({
     required String fullName,
     required String phone,
     required String email,

@@ -84,7 +84,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthResult<void>> signUp({
+  Future<AuthResult<AuthSession?>> signUp({
     required String fullName,
     required String phone,
     required String email,
@@ -95,7 +95,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required bool acceptedMarketing,
   }) async {
     try {
-      await _supabase.auth.signUp(
+      final response = await _supabase.auth.signUp(
         email: email,
         password: password,
         data: {
@@ -107,7 +107,10 @@ class SupabaseAuthRepository implements AuthRepository {
           'accepted_marketing': acceptedMarketing,
         },
       );
-      return const AuthResult.success(null);
+      final session = response.session;
+      return AuthResult.success(
+        session == null ? null : _mapSession(session, role),
+      );
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
     } catch (_) {

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
+import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_segmented_tabs.dart';
@@ -72,7 +73,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
 
     if (success) {
-      context.go(RoutePaths.otp, extra: phone);
+      final didRedirect = await AuthRedirector.goAfterAuth(
+        context: context,
+        ref: ref,
+        forceProfileSetup: true,
+      );
+      if (!mounted) return;
+      if (!didRedirect) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Hesabınız oluşturuldu. Devam etmek için e-posta doğrulamasını '
+              'tamamlayın.',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        context.go(RoutePaths.login);
+      }
       return;
     }
     _showAuthFailure();
@@ -111,7 +129,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               onChanged: ref.read(authControllerProvider.notifier).selectRole,
               items: const [
                 AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
-                AuthSegmentItem(label: 'Hizmet Veren', value: UserRole.provider),
+                AuthSegmentItem(
+                  label: 'Hizmet Veren',
+                  value: UserRole.provider,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),

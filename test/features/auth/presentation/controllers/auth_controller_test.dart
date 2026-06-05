@@ -60,6 +60,32 @@ void main() {
       controller.dispose();
     });
 
+    test('stores session when email sign up returns a session', () async {
+      final session = _session();
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: const AuthResult.failure(AuthFailure.notConfigured()),
+          signUpResult: AuthResult.success(session),
+        ),
+      );
+
+      final success = await controller.signUp(
+        fullName: 'Mehmet Akif',
+        phone: '5321234567',
+        email: 'test@servio.com',
+        password: 'password123',
+        acceptedKvkk: true,
+        acceptedAgreement: true,
+        acceptedMarketing: false,
+      );
+
+      expect(success, isTrue);
+      expect(controller.state.session, session);
+      expect(controller.state.isAuthenticated, isTrue);
+
+      controller.dispose();
+    });
+
     test('clears session when sign out succeeds', () async {
       final controller = AuthController(
         _FakeAuthRepository(
@@ -112,11 +138,13 @@ class _FakeAuthRepository implements AuthRepository {
   const _FakeAuthRepository({
     required this.signInResult,
     this.signOutResult = const AuthResult.success(null),
+    this.signUpResult = const AuthResult.success(null),
     this.initialSession,
   });
 
   final AuthResult<AuthSession> signInResult;
   final AuthResult<void> signOutResult;
+  final AuthResult<AuthSession?> signUpResult;
   final AuthSession? initialSession;
 
   @override
@@ -153,7 +181,7 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthResult<void>> signUp({
+  Future<AuthResult<AuthSession?>> signUp({
     required String fullName,
     required String phone,
     required String email,
@@ -163,7 +191,7 @@ class _FakeAuthRepository implements AuthRepository {
     required bool acceptedAgreement,
     required bool acceptedMarketing,
   }) async {
-    return const AuthResult.success(null);
+    return signUpResult;
   }
 
   @override

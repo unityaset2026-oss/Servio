@@ -161,8 +161,10 @@ class AuthController extends StateNotifier<AuthControllerState> {
       acceptedMarketing: acceptedMarketing,
     );
     return result.when(
-      success: (_) {
-        state = state.copyWith(isSubmitting: false);
+      success: (session) {
+        state = session == null
+            ? state.copyWith(isSubmitting: false)
+            : state.copyWith(isSubmitting: false, session: session);
         return true;
       },
       failure: (failure) {
