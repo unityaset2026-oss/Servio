@@ -95,6 +95,11 @@ class SupabaseAuthRepository implements AuthRepository {
     required bool acceptedMarketing,
   }) async {
     try {
+      final currentUser = _supabase.auth.currentUser;
+      if (currentUser?.email?.toLowerCase() == email.toLowerCase()) {
+        return const AuthResult.failure(AuthFailure.emailAlreadyExists());
+      }
+
       final response = await _supabase.auth.signUp(
         email: email,
         password: password,
@@ -107,6 +112,10 @@ class SupabaseAuthRepository implements AuthRepository {
           'accepted_marketing': acceptedMarketing,
         },
       );
+      if (_isDuplicateSignUpResponse(response)) {
+        return const AuthResult.failure(AuthFailure.emailAlreadyExists());
+      }
+
       final session = response.session;
       // TODO(auth): Enable Supabase email confirmation before production and
       // route confirmed users back through the login/deep-link flow.
@@ -118,6 +127,11 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (_) {
       return const AuthResult.failure(AuthFailure.unknown());
     }
+  }
+
+  bool _isDuplicateSignUpResponse(AuthResponse response) {
+    final identities = response.user?.identities;
+    return response.user != null && identities != null && identities.isEmpty;
   }
 
   @override

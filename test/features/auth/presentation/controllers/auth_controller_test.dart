@@ -86,6 +86,36 @@ void main() {
       controller.dispose();
     });
 
+    test('stores failure when email sign up fails', () async {
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: const AuthResult.failure(AuthFailure.notConfigured()),
+          signUpResult: const AuthResult.failure(
+            AuthFailure.emailAlreadyExists(),
+          ),
+        ),
+      );
+
+      final success = await controller.signUp(
+        fullName: 'Mehmet Akif',
+        phone: '5321234567',
+        email: 'test@servio.com',
+        password: 'password123',
+        acceptedKvkk: true,
+        acceptedAgreement: true,
+        acceptedMarketing: false,
+      );
+
+      expect(success, isFalse);
+      expect(controller.state.session, isNull);
+      expect(
+        controller.state.failure?.type,
+        AuthFailureType.emailAlreadyExists,
+      );
+
+      controller.dispose();
+    });
+
     test('clears session when sign out succeeds', () async {
       final controller = AuthController(
         _FakeAuthRepository(
