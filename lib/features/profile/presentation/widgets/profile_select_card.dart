@@ -64,6 +64,7 @@ class _ProfileSelectCardState extends State<ProfileSelectCard> {
             ],
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (widget.icon != null) ...[
                 AnimatedContainer(
@@ -87,32 +88,34 @@ class _ProfileSelectCardState extends State<ProfileSelectCard> {
                 const SizedBox(width: AppSpacing.md),
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.text,
-                        letterSpacing: -0.2,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.title,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text,
+                          letterSpacing: -0.2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs + 2),
-                    Text(
-                      widget.description,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.textSecondary,
-                        height: 1.4,
+                      const SizedBox(height: AppSpacing.xxs + 2),
+                      Text(
+                        widget.description,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
                 width: 24,
