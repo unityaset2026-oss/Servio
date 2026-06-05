@@ -96,6 +96,10 @@ refactor: extract location picker to shared widget
 - **Tüm merge'ler PR üzerinden yapılır.** Lokal `git merge` kullanılmaz.
 - `develop`'a merge için PR zorunlu
 - `main`'e merge sadece `develop`'tan, release sonrası, PR ile
+- PR başlığı ve açıklaması **İngilizce** yazılır.
+- PR açıklamasında kısa özet, ana değişiklikler ve doğrulama adımları yer alır.
+- PR açmadan önce branch remote'a push edilir ve hedef branch'in doğru olduğu
+  kontrol edilir.
 
 ---
 
