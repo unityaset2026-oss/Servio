@@ -15,7 +15,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Stream<AuthSession?> authStateChanges() {
-    return _supabase.auth.onAuthStateChange.asyncMap((event) async {
+    return _supabase.auth.onAuthStateChange.map((event) {
       final session = event.session;
       if (session == null) return null;
       return _mapSession(session, UserRole.customer);
@@ -37,7 +37,7 @@ class SupabaseAuthRepository implements AuthRepository {
       if (session == null) {
         return const AuthResult.failure(AuthFailure.invalidCredentials());
       }
-      return AuthResult.success(await _mapSession(session, role));
+      return AuthResult.success(_mapSession(session, role));
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
     } catch (_) {
@@ -83,7 +83,7 @@ class SupabaseAuthRepository implements AuthRepository {
       if (session == null) {
         return const AuthResult.failure(AuthFailure.otpInvalid());
       }
-      return AuthResult.success(await _mapSession(session, role));
+      return AuthResult.success(_mapSession(session, role));
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
     } catch (_) {
@@ -144,7 +144,7 @@ class SupabaseAuthRepository implements AuthRepository {
       // TODO(auth): Enable Supabase email confirmation before production and
       // route confirmed users back through the login/deep-link flow.
       return AuthResult.success(
-        session == null ? null : await _mapSession(session, role),
+        session == null ? null : _mapSession(session, role),
       );
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
@@ -239,34 +239,11 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
-  Future<AuthSession> _mapSession(
-    Session session,
-    UserRole fallbackRole,
-  ) async {
+  AuthSession _mapSession(Session session, UserRole fallbackRole) {
     final user = session.user;
-    final metadataRole = user.userMetadata?['role'] as String?;
-    final metadataFullName = user.userMetadata?['full_name'] as String?;
-    final profile = await _profileDataForUser(user.id);
-    final profileRole = profile?['role'] as String?;
-    final role = UserRoleX.fromValue(
-      profileRole ?? metadataRole ?? fallbackRole.value,
-    );
-    final profileFullName = profile?['full_name'] as String?;
-    final profileEmail = profile?['email'] as String?;
-    final profilePhone = profile?['phone'] as String?;
 
     return AuthSession(
-      user: AuthUser(
-        id: user.id,
-        fullName: profileFullName ?? metadataFullName,
-        email: profileEmail ?? user.email,
-        phone:
-            profilePhone ??
-            user.phone ??
-            user.userMetadata?['phone'] as String?,
-        role: role,
-        isPhoneVerified: user.phoneConfirmedAt != null,
-      ),
+      user: authUserFromSupabaseUser(user, fallbackRole: fallbackRole),
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,
       expiresAt: session.expiresAt == null
@@ -274,22 +251,29 @@ class SupabaseAuthRepository implements AuthRepository {
           : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000),
     );
   }
+}
 
-  Future<Map<String, dynamic>?> _profileDataForUser(String userId) async {
-    try {
-      return await _supabase
-          .from('profiles')
-          .select('role, full_name, phone, email')
-          .eq('id', userId)
-          .maybeSingle();
-    } on PostgrestException catch (error) {
-      debugPrint(
-        'Supabase auth profile lookup error: ${error.message}'
-        '${error.details == null ? '' : ' | ${error.details}'}',
-      );
-      return null;
-    }
-  }
+@visibleForTesting
+AuthUser authUserFromSupabaseUser(User user, {required UserRole fallbackRole}) {
+  final metadata = user.userMetadata;
+
+  return AuthUser(
+    id: user.id,
+    fullName: metadata?['full_name'] as String?,
+    email: user.email,
+    phone: user.phone ?? metadata?['phone'] as String?,
+    role: _roleFromMetadata(user, fallbackRole),
+    isPhoneVerified: user.phoneConfirmedAt != null,
+  );
+}
+
+UserRole _roleFromMetadata(User user, UserRole fallbackRole) {
+  final appMetadataRole = user.appMetadata['role'] as String?;
+  if (appMetadataRole == UserRole.admin.value) return UserRole.admin;
+
+  final userMetadataRole = user.userMetadata?['role'] as String?;
+  final role = UserRoleX.fromValue(userMetadataRole ?? fallbackRole.value);
+  return role == UserRole.admin ? fallbackRole : role;
 }
 
 @visibleForTesting
