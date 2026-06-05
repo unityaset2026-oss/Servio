@@ -21,6 +21,7 @@ class AuthTextField extends StatefulWidget {
     this.onSubmitted,
     this.textCapitalization = TextCapitalization.none,
     this.inputFormatters,
+    this.enabled = true,
   });
 
   final String label;
@@ -40,6 +41,7 @@ class AuthTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final TextCapitalization textCapitalization;
   final List<TextInputFormatter>? inputFormatters;
+  final bool enabled;
 
   @override
   State<AuthTextField> createState() => AuthTextFieldState();
@@ -88,6 +90,7 @@ class AuthTextFieldState extends State<AuthTextField> {
       textInputAction: widget.textInputAction,
       textCapitalization: widget.textCapitalization,
       inputFormatters: widget.inputFormatters,
+      enabled: widget.enabled,
       onChanged: (value) {
         if (_errorText != null) {
           validate();

@@ -24,7 +24,9 @@ class RouteGuards {
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
-    if (location == RoutePaths.home || location == RoutePaths.providerHome) {
+    if (location == RoutePaths.home ||
+        location == RoutePaths.providerHome ||
+        isProfileSetupRoute(location)) {
       return RouteAccess.authenticated;
     }
     return RouteAccess.public;

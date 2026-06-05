@@ -56,8 +56,7 @@ class ProfileSetupState {
 }
 
 class ProfileSetupController extends StateNotifier<ProfileSetupState> {
-  ProfileSetupController(this._repository)
-      : super(const ProfileSetupState());
+  ProfileSetupController(this._repository) : super(const ProfileSetupState());
 
   final ProfileRepository _repository;
 
@@ -106,6 +105,47 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(clearFailure: true);
   }
 
+  Future<void> loadProfileSetupStatus({
+    required String userId,
+    required UserRole role,
+  }) async {
+    state = state.copyWith(selectedRole: role, clearFailure: true);
+
+    final profileResult = await _repository.getCurrentProfile(userId);
+    await profileResult.when(
+      success: (profile) async {
+        if (profile == null) {
+          state = state.copyWith(isCompleted: false);
+          return;
+        }
+
+        if (role != UserRole.provider) {
+          state = state.copyWith(isCompleted: true);
+          return;
+        }
+
+        final providerResult = await _repository.getProviderProfileByUserId(
+          userId,
+        );
+        providerResult.when(
+          success: (providerProfile) {
+            state = state.copyWith(isCompleted: providerProfile != null);
+          },
+          failure: (failure) {
+            state = state.copyWith(failure: failure, isCompleted: false);
+          },
+        );
+      },
+      failure: (failure) async {
+        if (failure.type == ProfileFailureType.notConfigured) {
+          state = state.copyWith(isCompleted: false);
+          return;
+        }
+        state = state.copyWith(failure: failure, isCompleted: false);
+      },
+    );
+  }
+
   Future<bool> submitCustomerProfile() async {
     final draft = state.customerDraft;
     if (draft == null) return false;
@@ -145,5 +185,5 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
 final profileSetupControllerProvider =
     StateNotifierProvider<ProfileSetupController, ProfileSetupState>((ref) {
-  return ProfileSetupController(ref.watch(profileRepositoryProvider));
-});
+      return ProfileSetupController(ref.watch(profileRepositoryProvider));
+    });

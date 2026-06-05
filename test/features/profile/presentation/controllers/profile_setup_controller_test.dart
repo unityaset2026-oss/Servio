@@ -14,9 +14,11 @@ void main() {
   group('ProfileSetupController', () {
     test('default state uses customer role', () {
       final controller = ProfileSetupController(
-        _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-          ProfileFailure.notConfigured(),
-        )),
+        _FakeProfileRepository(
+          upsertResult: const ProfileResult.failure(
+            ProfileFailure.notConfigured(),
+          ),
+        ),
       );
 
       expect(controller.state.selectedRole, UserRole.customer);
@@ -31,9 +33,11 @@ void main() {
     group('account type selection', () {
       test('selectAccountType updates role and account type', () {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
         controller.selectAccountType(AccountType.provider);
@@ -51,12 +55,15 @@ void main() {
     group('customer draft', () {
       test('updateCustomerDraft stores draft', () {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
         final draft = const ProfileDraft(
+          userId: 'user-1',
           fullName: 'Mehmet',
           phone: '5551234567',
           city: 'Istanbul',
@@ -74,12 +81,15 @@ void main() {
     group('provider draft', () {
       test('updateProviderDraft stores draft', () {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
         final draft = const ProviderProfileDraft(
+          userId: 'user-1',
           fullName: 'Ahmet',
           phone: '5559876543',
           title: 'Kombi Ustasi',
@@ -98,9 +108,11 @@ void main() {
     group('provider steps', () {
       test('nextStep advances to next step', () {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
         controller.selectAccountType(AccountType.provider);
@@ -123,9 +135,11 @@ void main() {
 
       test('previousStep goes back', () {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
         controller.selectAccountType(AccountType.provider);
@@ -147,9 +161,11 @@ void main() {
 
       test('nextStep does not advance for customer', () {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
         controller.nextStep();
@@ -162,23 +178,31 @@ void main() {
     group('submit', () {
       test('submitCustomerProfile stores not-configured failure', () async {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
-        controller.updateCustomerDraft(const ProfileDraft(
-          fullName: 'Test',
-          phone: '5551234567',
-          city: 'Istanbul',
-          district: 'Kadikoy',
-        ));
+        controller.updateCustomerDraft(
+          const ProfileDraft(
+            userId: 'user-1',
+            fullName: 'Test',
+            phone: '5551234567',
+            city: 'Istanbul',
+            district: 'Kadikoy',
+          ),
+        );
 
         final success = await controller.submitCustomerProfile();
 
         expect(success, isFalse);
         expect(controller.state.isSubmitting, isFalse);
-        expect(controller.state.failure?.type, ProfileFailureType.notConfigured);
+        expect(
+          controller.state.failure?.type,
+          ProfileFailureType.notConfigured,
+        );
         expect(controller.state.isCompleted, isFalse);
 
         controller.dispose();
@@ -196,17 +220,18 @@ void main() {
         });
 
         final controller = ProfileSetupController(
-          _FakeProfileRepository(
-            upsertResult: ProfileResult.success(profile),
-          ),
+          _FakeProfileRepository(upsertResult: ProfileResult.success(profile)),
         );
 
-        controller.updateCustomerDraft(const ProfileDraft(
-          fullName: 'Test',
-          phone: '5551234567',
-          city: 'Istanbul',
-          district: 'Kadikoy',
-        ));
+        controller.updateCustomerDraft(
+          const ProfileDraft(
+            userId: 'user-1',
+            fullName: 'Test',
+            phone: '5551234567',
+            city: 'Istanbul',
+            district: 'Kadikoy',
+          ),
+        );
 
         final success = await controller.submitCustomerProfile();
 
@@ -226,18 +251,24 @@ void main() {
           ),
         );
 
-        controller.updateProviderDraft(const ProviderProfileDraft(
-          fullName: 'Test Usta',
-          phone: '5551234567',
-          title: 'Usta',
-          city: 'Istanbul',
-          district: 'Kadikoy',
-        ));
+        controller.updateProviderDraft(
+          const ProviderProfileDraft(
+            userId: 'user-1',
+            fullName: 'Test Usta',
+            phone: '5551234567',
+            title: 'Usta',
+            city: 'Istanbul',
+            district: 'Kadikoy',
+          ),
+        );
 
         final success = await controller.submitProviderProfile();
 
         expect(success, isFalse);
-        expect(controller.state.failure?.type, ProfileFailureType.notConfigured);
+        expect(
+          controller.state.failure?.type,
+          ProfileFailureType.notConfigured,
+        );
         expect(controller.state.isCompleted, isFalse);
 
         controller.dispose();
@@ -262,17 +293,22 @@ void main() {
     group('failure', () {
       test('clearFailure removes failure from state', () async {
         final controller = ProfileSetupController(
-          _FakeProfileRepository(upsertResult: const ProfileResult.failure(
-            ProfileFailure.notConfigured(),
-          )),
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+          ),
         );
 
-        controller.updateCustomerDraft(const ProfileDraft(
-          fullName: 'Test',
-          phone: '555',
-          city: 'Istanbul',
-          district: 'Kadikoy',
-        ));
+        controller.updateCustomerDraft(
+          const ProfileDraft(
+            userId: 'user-1',
+            fullName: 'Test',
+            phone: '555',
+            city: 'Istanbul',
+            district: 'Kadikoy',
+          ),
+        );
         await controller.submitCustomerProfile();
 
         expect(controller.state.failure, isNotNull);
@@ -282,17 +318,128 @@ void main() {
         controller.dispose();
       });
     });
+
+    group('profile status', () {
+      test(
+        'loadProfileSetupStatus marks customer completed when profile exists',
+        () async {
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '5551234567',
+                'full_name': 'Test',
+                'role': 'customer',
+                'city': 'Istanbul',
+                'district': 'Kadikoy',
+                'is_active': true,
+              }),
+            ),
+          );
+
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.customer,
+          );
+
+          expect(controller.state.isCompleted, isTrue);
+
+          controller.dispose();
+        },
+      );
+
+      test('loadProfileSetupStatus waits for provider profile', () async {
+        final controller = ProfileSetupController(
+          _FakeProfileRepository(
+            upsertResult: const ProfileResult.failure(
+              ProfileFailure.notConfigured(),
+            ),
+            currentProfile: Profile.fromJson({
+              'id': 'user-1',
+              'phone': '5551234567',
+              'full_name': 'Test',
+              'role': 'provider',
+              'city': 'Istanbul',
+              'district': 'Kadikoy',
+              'is_active': true,
+            }),
+          ),
+        );
+
+        await controller.loadProfileSetupStatus(
+          userId: 'user-1',
+          role: UserRole.provider,
+        );
+
+        expect(controller.state.isCompleted, isFalse);
+
+        controller.dispose();
+      });
+
+      test(
+        'loadProfileSetupStatus marks provider completed when profile exists',
+        () async {
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '5551234567',
+                'full_name': 'Test',
+                'role': 'provider',
+                'city': 'Istanbul',
+                'district': 'Kadikoy',
+                'is_active': true,
+              }),
+              providerProfile: ProviderProfile.fromJson({
+                'id': 'provider-1',
+                'profile_id': 'user-1',
+                'category_id': 'category-1',
+                'title': 'Kombi Ustası',
+                'experience_years': 5,
+                'is_verified': false,
+                'avg_rating': 0,
+                'total_jobs': 0,
+                'total_reviews': 0,
+                'is_available': true,
+                'working_districts': ['Kadikoy'],
+              }),
+            ),
+          );
+
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.provider,
+          );
+
+          expect(controller.state.isCompleted, isTrue);
+
+          controller.dispose();
+        },
+      );
+    });
   });
 }
 
 class _FakeProfileRepository implements ProfileRepository {
-  const _FakeProfileRepository({required this.upsertResult});
+  const _FakeProfileRepository({
+    required this.upsertResult,
+    this.currentProfile,
+    this.providerProfile,
+  });
 
   final ProfileResult<Profile> upsertResult;
+  final Profile? currentProfile;
+  final ProviderProfile? providerProfile;
 
   @override
   Future<ProfileResult<Profile?>> getCurrentProfile(String userId) async {
-    return const ProfileResult.success(null);
+    return ProfileResult.success(currentProfile);
   }
 
   @override
@@ -307,7 +454,7 @@ class _FakeProfileRepository implements ProfileRepository {
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   ) async {
-    return const ProfileResult.success(null);
+    return ProfileResult.success(providerProfile);
   }
 
   @override

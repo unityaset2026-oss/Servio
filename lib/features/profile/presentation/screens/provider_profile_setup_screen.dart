@@ -6,7 +6,9 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validators/validators.dart';
 
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../domain/profile_setup_step.dart';
 import '../../domain/provider_profile_draft.dart';
@@ -27,11 +29,13 @@ class _ProviderProfileSetupScreenState
   final _formKey = GlobalKey<FormState>();
 
   final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   final _titleCtrl = TextEditingController();
   final _experienceCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
+  final _cityCtrl = TextEditingController();
+  final _districtCtrl = TextEditingController();
 
-  String _city = '';
   final _districts = <String>{};
 
   final _ibanCtrl = TextEditingController();
@@ -48,13 +52,24 @@ class _ProviderProfileSetupScreenState
   final _selectedCategories = <String>{};
   bool _emergencyService = false;
   double? _emergencyRadius;
+  String? _nameError;
+  String? _phoneError;
+  String? _titleError;
+  String? _experienceError;
+  String? _descriptionError;
+  String? _categoryError;
+  String? _cityError;
+  String? _districtError;
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _phoneCtrl.dispose();
     _titleCtrl.dispose();
     _experienceCtrl.dispose();
     _descCtrl.dispose();
+    _cityCtrl.dispose();
+    _districtCtrl.dispose();
     _ibanCtrl.dispose();
     _tcknCtrl.dispose();
     _accountNameCtrl.dispose();
@@ -62,9 +77,15 @@ class _ProviderProfileSetupScreenState
   }
 
   void _onNext() {
+    if (ref.read(authControllerProvider).session == null) {
+      context.go(RoutePaths.welcome);
+      return;
+    }
+
     final controller = ref.read(profileSetupControllerProvider.notifier);
     final step = ref.read(profileSetupControllerProvider).currentStep;
 
+    if (!_validateStep(step)) return;
     _saveStepToDraft(step);
 
     if (step == ProfileSetupStep.paymentInfo) {
@@ -81,51 +102,137 @@ class _ProviderProfileSetupScreenState
 
   void _saveStepToDraft(ProfileSetupStep step) {
     final controller = ref.read(profileSetupControllerProvider.notifier);
-    final currentDraft =
-        ref.read(profileSetupControllerProvider).providerDraft;
+    final currentDraft = ref.read(profileSetupControllerProvider).providerDraft;
+    final userId = ref.read(authControllerProvider).session?.user.id;
+    if (userId == null) {
+      context.go(RoutePaths.welcome);
+      return;
+    }
+    _syncDistrictsFromText();
 
-    final draft = (currentDraft ??
-            const ProviderProfileDraft(
-              fullName: '',
-              phone: '',
-              title: '',
-              city: '',
-              district: '',
-            ))
-        .copyWith(
-          fullName: _nameCtrl.text.isNotEmpty
-              ? _nameCtrl.text.trim()
-              : currentDraft?.fullName,
-          title: _titleCtrl.text.isNotEmpty
-              ? _titleCtrl.text.trim()
-              : currentDraft?.title,
-          experienceYears: _experienceCtrl.text.isNotEmpty
-              ? int.tryParse(_experienceCtrl.text.trim()) ?? 0
-              : currentDraft?.experienceYears,
-          description: _descCtrl.text.trim().isNotEmpty
-              ? _descCtrl.text.trim()
-              : currentDraft?.description,
-          city: _city.isNotEmpty ? _city : currentDraft?.city,
-          workingDistricts: _districts.isNotEmpty
-              ? _districts.toList()
-              : currentDraft?.workingDistricts,
-          categoryId: _selectedCategories.isNotEmpty
-              ? _selectedCategories.first
-              : currentDraft?.categoryId,
-          emergencyService: _emergencyService,
-          emergencyRadius: _emergencyRadius,
-          iban: _ibanCtrl.text.trim().isNotEmpty
-              ? _ibanCtrl.text.trim()
-              : currentDraft?.iban,
-          tckn: _tcknCtrl.text.trim().isNotEmpty
-              ? _tcknCtrl.text.trim()
-              : currentDraft?.tckn,
-          accountHolderName: _accountNameCtrl.text.trim().isNotEmpty
-              ? _accountNameCtrl.text.trim()
-              : currentDraft?.accountHolderName,
-        );
+    final draft =
+        (currentDraft ??
+                ProviderProfileDraft(
+                  userId: userId,
+                  fullName: '',
+                  phone: '',
+                  title: '',
+                  city: '',
+                  district: '',
+                ))
+            .copyWith(
+              userId: userId,
+              fullName: _nameCtrl.text.isNotEmpty
+                  ? _nameCtrl.text.trim()
+                  : currentDraft?.fullName,
+              phone: _phoneCtrl.text.isNotEmpty
+                  ? _phoneCtrl.text.trim()
+                  : currentDraft?.phone,
+              title: _titleCtrl.text.isNotEmpty
+                  ? _titleCtrl.text.trim()
+                  : currentDraft?.title,
+              experienceYears: _experienceCtrl.text.isNotEmpty
+                  ? int.tryParse(_experienceCtrl.text.trim()) ?? 0
+                  : currentDraft?.experienceYears,
+              description: _descCtrl.text.trim().isNotEmpty
+                  ? _descCtrl.text.trim()
+                  : currentDraft?.description,
+              city: _cityCtrl.text.trim().isNotEmpty
+                  ? _cityCtrl.text.trim()
+                  : currentDraft?.city,
+              district: _districts.isNotEmpty
+                  ? _districts.first
+                  : currentDraft?.district,
+              workingDistricts: _districts.isNotEmpty
+                  ? _districts.toList()
+                  : currentDraft?.workingDistricts,
+              categoryId: _selectedCategories.isNotEmpty
+                  ? _selectedCategories.first
+                  : currentDraft?.categoryId,
+              emergencyService: _emergencyService,
+              emergencyRadius: _emergencyRadius,
+              iban: _ibanCtrl.text.trim().isNotEmpty
+                  ? _ibanCtrl.text.trim()
+                  : currentDraft?.iban,
+              tckn: _tcknCtrl.text.trim().isNotEmpty
+                  ? _tcknCtrl.text.trim()
+                  : currentDraft?.tckn,
+              accountHolderName: _accountNameCtrl.text.trim().isNotEmpty
+                  ? _accountNameCtrl.text.trim()
+                  : currentDraft?.accountHolderName,
+            );
 
     controller.updateProviderDraft(draft);
+  }
+
+  bool _validateStep(ProfileSetupStep step) {
+    return switch (step) {
+      ProfileSetupStep.personalInfo => _validatePersonalInfo(),
+      ProfileSetupStep.serviceAreas => _validateServiceAreas(),
+      ProfileSetupStep.documents => true,
+      ProfileSetupStep.paymentInfo => true,
+    };
+  }
+
+  bool _validatePersonalInfo() {
+    setState(() {
+      _nameError =
+          Validators.required(_nameCtrl.text, 'Ad soyad') ??
+          Validators.minLength(3, 'Ad soyad')(_nameCtrl.text);
+      _phoneError =
+          Validators.required(_phoneCtrl.text, 'Telefon') ??
+          Validators.phone(_phoneCtrl.text);
+      _titleError =
+          Validators.required(_titleCtrl.text, 'Unvan') ??
+          Validators.minLength(3, 'Unvan')(_titleCtrl.text);
+      _experienceError = _validateExperience(_experienceCtrl.text);
+      _descriptionError = _descCtrl.text.trim().length > 500
+          ? 'Açıklama en fazla 500 karakter olabilir'
+          : null;
+    });
+    return [
+      _nameError,
+      _phoneError,
+      _titleError,
+      _experienceError,
+      _descriptionError,
+    ].every((error) => error == null);
+  }
+
+  bool _validateServiceAreas() {
+    _syncDistrictsFromText();
+    setState(() {
+      _categoryError = _selectedCategories.isEmpty
+          ? 'En az bir hizmet alanı seçiniz'
+          : null;
+      _cityError = Validators.required(_cityCtrl.text, 'Hizmet şehri');
+      _districtError = _districts.isEmpty
+          ? 'En az bir hizmet ilçesi giriniz'
+          : null;
+    });
+    return [
+      _categoryError,
+      _cityError,
+      _districtError,
+    ].every((error) => error == null);
+  }
+
+  String? _validateExperience(String value) {
+    if (value.trim().isEmpty) return null;
+    final parsed = int.tryParse(value.trim());
+    if (parsed == null) return 'Tecrübe yılı tam sayı olmalıdır';
+    if (parsed < 0) return 'Tecrübe yılı negatif olamaz';
+    return null;
+  }
+
+  void _syncDistrictsFromText() {
+    final values = _districtCtrl.text
+        .split(',')
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty);
+    _districts
+      ..clear()
+      ..addAll(values);
   }
 
   Future<void> _onSubmit() async {
@@ -143,8 +250,9 @@ class _ProviderProfileSetupScreenState
         SnackBar(
           content: Text(failure.message),
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
       return;
@@ -176,8 +284,9 @@ class _ProviderProfileSetupScreenState
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   style: IconButton.styleFrom(
-                    backgroundColor:
-                        AppColors.surfaceVariant.withValues(alpha: 0.5),
+                    backgroundColor: AppColors.surfaceVariant.withValues(
+                      alpha: 0.5,
+                    ),
                   ),
                 ),
               ),
@@ -268,14 +377,11 @@ class _ProviderProfileSetupScreenState
             ),
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton.icon(
-              onPressed: () {},
+              onPressed: null,
               icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
               label: const Text(
-                'Fotoğraf Seç',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+                'Fotoğraf Yükleme Yakında',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
@@ -302,6 +408,17 @@ class _ProviderProfileSetupScreenState
               controller: _nameCtrl,
               hintText: 'Örn: Ahmet Yılmaz veya ABC Tesisat',
               textCapitalization: TextCapitalization.words,
+              errorText: _nameError,
+              onChanged: (_) => setState(() => _nameError = null),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AuthTextField(
+              label: 'Telefon',
+              controller: _phoneCtrl,
+              hintText: '5XX XXX XX XX',
+              keyboardType: TextInputType.phone,
+              errorText: _phoneError,
+              onChanged: (_) => setState(() => _phoneError = null),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
@@ -309,6 +426,8 @@ class _ProviderProfileSetupScreenState
               controller: _titleCtrl,
               hintText: 'Örn: Kombi Ustası, Çekici',
               textCapitalization: TextCapitalization.words,
+              errorText: _titleError,
+              onChanged: (_) => setState(() => _titleError = null),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
@@ -316,6 +435,8 @@ class _ProviderProfileSetupScreenState
               controller: _experienceCtrl,
               hintText: 'Örn: 5',
               keyboardType: TextInputType.number,
+              errorText: _experienceError,
+              onChanged: (_) => setState(() => _experienceError = null),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
@@ -325,6 +446,8 @@ class _ProviderProfileSetupScreenState
                   'Kendinizden, uzmanlık alanlarınızdan ve sunduğunuz hizmetlerden kısaca bahsedin.',
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
+              errorText: _descriptionError,
+              onChanged: (_) => setState(() => _descriptionError = null),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Align(
@@ -397,6 +520,7 @@ class _ProviderProfileSetupScreenState
                       } else {
                         _selectedCategories.remove(category);
                       }
+                      _categoryError = null;
                     });
                   },
                   backgroundColor: AppColors.surfaceVariant,
@@ -413,6 +537,17 @@ class _ProviderProfileSetupScreenState
                 );
               }).toList(),
             ),
+            if (_categoryError != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                _categoryError!,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -424,9 +559,19 @@ class _ProviderProfileSetupScreenState
             AuthTextField(
               label: 'Hizmet Şehri',
               hintText: 'Şehir Seçin',
-              controller: TextEditingController(text: _city),
+              controller: _cityCtrl,
               textCapitalization: TextCapitalization.words,
-              onChanged: (value) => _city = value,
+              errorText: _cityError,
+              onChanged: (_) => setState(() => _cityError = null),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AuthTextField(
+              label: 'Hizmet İlçeleri',
+              hintText: 'Kadıköy, Üsküdar, Beşiktaş',
+              controller: _districtCtrl,
+              textCapitalization: TextCapitalization.words,
+              errorText: _districtError,
+              onChanged: (_) => setState(() => _districtError = null),
             ),
           ],
         ),
@@ -477,14 +622,14 @@ class _ProviderProfileSetupScreenState
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color:
-                            isSelected ? AppColors.surface : AppColors.text,
+                        color: isSelected ? AppColors.surface : AppColors.text,
                       ),
                     ),
                     selected: isSelected,
                     onSelected: (selected) {
                       setState(
-                          () => _emergencyRadius = selected ? radius : null);
+                        () => _emergencyRadius = selected ? radius : null,
+                      );
                     },
                     backgroundColor: AppColors.surfaceVariant,
                     selectedColor: AppColors.secondary,
@@ -518,10 +663,7 @@ class _ProviderProfileSetupScreenState
                 ),
                 child: const Text(
                   'Geri',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -559,8 +701,11 @@ class _ProviderProfileSetupScreenState
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.info_outline,
-                  color: AppColors.secondary, size: 18),
+              const Icon(
+                Icons.info_outline,
+                color: AppColors.secondary,
+                size: 18,
+              ),
               const SizedBox(width: AppSpacing.sm),
               const Expanded(
                 child: Text(
@@ -582,38 +727,33 @@ class _ProviderProfileSetupScreenState
           icon: Icons.credit_card_rounded,
           title: 'Kimlik / Yetkili Belgesi',
           subtitle: 'Kimlik kartınızın ön ve arka yüzü',
-          status: 'Bekliyor',
-          onUpload: () {},
+          status: 'Yakında',
         ),
         _buildDocTile(
           icon: Icons.description_outlined,
           title: 'Vergi Levhası',
           subtitle: 'Güncel vergi levhası kopyası',
-          status: 'Bekliyor',
-          onUpload: () {},
+          status: 'Yakında',
         ),
         _buildDocTile(
           icon: Icons.workspace_premium_outlined,
           title: 'Mesleki Belge',
           subtitle: 'Ustalık veya yeterlilik belgesi',
-          status: 'Bekliyor',
-          onUpload: () {},
+          status: 'Yakında',
         ),
         _buildDocTile(
           icon: Icons.directions_car_outlined,
           title: 'Araç Ruhsatı',
           subtitle: 'Araç hizmetleri için gerekli',
-          status: 'Bekliyor',
+          status: 'Yakında',
           isOptional: true,
-          onUpload: () {},
         ),
         _buildDocTile(
           icon: Icons.shield_outlined,
           title: 'Sigorta Poliçesi',
           subtitle: 'Mesleki sorumluluk sigortası',
-          status: 'Bekliyor',
+          status: 'Yakında',
           isOptional: true,
-          onUpload: () {},
         ),
         const SizedBox(height: AppSpacing.lg),
         Row(
@@ -649,7 +789,6 @@ class _ProviderProfileSetupScreenState
     required String title,
     required String subtitle,
     required String status,
-    required VoidCallback onUpload,
     bool isOptional = false,
   }) {
     return Padding(
@@ -659,9 +798,7 @@ class _ProviderProfileSetupScreenState
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
@@ -698,8 +835,7 @@ class _ProviderProfileSetupScreenState
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceVariant,
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.xs),
+                            borderRadius: BorderRadius.circular(AppRadius.xs),
                           ),
                           child: const Text(
                             'İsteğe Bağlı',
@@ -727,7 +863,7 @@ class _ProviderProfileSetupScreenState
             ),
             const SizedBox(width: AppSpacing.sm),
             OutlinedButton(
-              onPressed: onUpload,
+              onPressed: null,
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.secondary,
                 side: const BorderSide(color: AppColors.secondary),
@@ -740,7 +876,7 @@ class _ProviderProfileSetupScreenState
                 ),
               ),
               child: const Text(
-                'Yükle',
+                'Yakında',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
@@ -774,10 +910,11 @@ class _ProviderProfileSetupScreenState
               controller: _accountNameCtrl,
               hintText: 'Adınız Soyadınız',
               textCapitalization: TextCapitalization.words,
+              enabled: false,
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Banka hesabınızdaki adınızla birebir aynı olmalıdır.',
+              'Ödeme bilgileri Iyzico entegrasyonu sırasında ayrıca alınacaktır.',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -790,6 +927,7 @@ class _ProviderProfileSetupScreenState
               controller: _ibanCtrl,
               hintText: 'TR00 0000 0000 0000 0000 0000 00',
               textCapitalization: TextCapitalization.characters,
+              enabled: false,
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
@@ -797,6 +935,7 @@ class _ProviderProfileSetupScreenState
               controller: _tcknCtrl,
               hintText: '11 Haneli TCKN veya Vergi No',
               keyboardType: TextInputType.number,
+              enabled: false,
             ),
           ],
         ),
@@ -820,15 +959,17 @@ class _ProviderProfileSetupScreenState
                   color: AppColors.tertiary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.lock_outline,
-                    color: AppColors.tertiary, size: 20),
+                child: const Icon(
+                  Icons.lock_outline,
+                  color: AppColors.tertiary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               const Expanded(
                 child: Text(
-                  'Güvenli İşlem: Ödeme bilgileriniz güvenli şekilde doğrulanır '
-                  've kazançlarınız bu hesaba aktarılır. Bilgileriniz 3. '
-                  'şahıslarla paylaşılmaz.',
+                  'Ödeme ve alt işletme bilgileri bu başvurudan sonra ayrı '
+                  'bir doğrulama adımında tamamlanacaktır.',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -896,8 +1037,7 @@ class _ProviderProfileSetupScreenState
   }
 
   Widget _buildSubmitButton() {
-    final isSubmitting =
-        ref.watch(profileSetupControllerProvider).isSubmitting;
+    final isSubmitting = ref.watch(profileSetupControllerProvider).isSubmitting;
     return SizedBox(
       width: double.infinity,
       height: 52,
@@ -973,13 +1113,13 @@ class _ProviderProfileSetupScreenState
                 child: Text(
                   title,
                   style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text,
-                  letterSpacing: -0.2,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.text,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
-            ),
             ],
           ),
           ...children,

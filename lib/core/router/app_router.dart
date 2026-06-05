@@ -136,9 +136,7 @@ String? _redirect(Ref ref, GoRouterState state) {
     return RouteGuards.homeForRole(authState.session!.user.role);
   }
 
-  if (!authState.isAuthenticated &&
-      access != RouteAccess.public &&
-      !RouteGuards.isProfileSetupRoute(location)) {
+  if (!authState.isAuthenticated && access != RouteAccess.public) {
     return RoutePaths.welcome;
   }
 
@@ -155,13 +153,16 @@ String? _redirect(Ref ref, GoRouterState state) {
     final profileState = ref.read(profileSetupControllerProvider);
     final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
 
-    if (!profileState.isCompleted && !onProfileSetup &&
+    if (!profileState.isCompleted &&
+        !onProfileSetup &&
         location != RoutePaths.onboarding &&
         location != RoutePaths.splash) {
       return RoutePaths.profileSetup;
     }
 
-    if (profileState.isCompleted && onProfileSetup) {
+    if (profileState.isCompleted &&
+        onProfileSetup &&
+        location != RoutePaths.applicationSuccess) {
       return RouteGuards.homeForRole(authState.session!.user.role);
     }
   }

@@ -2,6 +2,7 @@ import '../../auth/domain/user_role.dart';
 
 class ProfileDraft {
   const ProfileDraft({
+    required this.userId,
     required this.fullName,
     required this.phone,
     this.email,
@@ -12,6 +13,7 @@ class ProfileDraft {
     this.preferredCategories = const <String>[],
   });
 
+  final String userId;
   final String fullName;
   final String phone;
   final String? email;
@@ -22,6 +24,7 @@ class ProfileDraft {
   final List<String> preferredCategories;
 
   ProfileDraft copyWith({
+    String? userId,
     String? fullName,
     String? phone,
     String? email,
@@ -32,6 +35,7 @@ class ProfileDraft {
     List<String>? preferredCategories,
   }) {
     return ProfileDraft(
+      userId: userId ?? this.userId,
       fullName: fullName ?? this.fullName,
       phone: phone ?? this.phone,
       email: email ?? this.email,

@@ -13,6 +13,21 @@ void main() {
       );
     });
 
+    test('marks profile setup routes as authenticated', () {
+      expect(
+        RouteGuards.accessFor(RoutePaths.profileSetup),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.customerProfileSetup),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.providerProfileSetup),
+        RouteAccess.authenticated,
+      );
+    });
+
     test('marks admin route as admin only', () {
       expect(RouteGuards.accessFor(RoutePaths.admin), RouteAccess.admin);
     });

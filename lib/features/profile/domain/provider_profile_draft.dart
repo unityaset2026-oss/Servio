@@ -1,5 +1,6 @@
 class ProviderProfileDraft {
   const ProviderProfileDraft({
+    required this.userId,
     required this.fullName,
     required this.phone,
     required this.title,
@@ -18,6 +19,7 @@ class ProviderProfileDraft {
     this.accountHolderName,
   });
 
+  final String userId;
   final String fullName;
   final String phone;
   final String? email;
@@ -36,6 +38,7 @@ class ProviderProfileDraft {
   final String? accountHolderName;
 
   ProviderProfileDraft copyWith({
+    String? userId,
     String? fullName,
     String? phone,
     String? email,
@@ -54,6 +57,7 @@ class ProviderProfileDraft {
     String? accountHolderName,
   }) {
     return ProviderProfileDraft(
+      userId: userId ?? this.userId,
       fullName: fullName ?? this.fullName,
       phone: phone ?? this.phone,
       email: email ?? this.email,

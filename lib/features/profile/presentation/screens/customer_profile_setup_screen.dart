@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../domain/profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
@@ -59,9 +60,11 @@ class _CustomerProfileSetupScreenState
   bool _validate() {
     var valid = true;
     setState(() {
-      _nameError = Validators.required(_nameCtrl.text, 'Ad soyad') ??
+      _nameError =
+          Validators.required(_nameCtrl.text, 'Ad soyad') ??
           Validators.minLength(3, 'Ad soyad')(_nameCtrl.text);
-      _phoneError = Validators.required(_phoneCtrl.text, 'Telefon') ??
+      _phoneError =
+          Validators.required(_phoneCtrl.text, 'Telefon') ??
           Validators.phone(_phoneCtrl.text);
       _cityError = Validators.required(_cityCtrl.text, 'Şehir');
       _districtError = Validators.required(_districtCtrl.text, 'İlçe');
@@ -79,16 +82,24 @@ class _CustomerProfileSetupScreenState
   Future<void> _onSave() async {
     if (!_validate()) return;
 
+    final authState = ref.read(authControllerProvider);
+    final userId = authState.session?.user.id;
+    if (userId == null) {
+      context.go(RoutePaths.welcome);
+      return;
+    }
+
     final setupState = ref.read(profileSetupControllerProvider);
     final draft = ProfileDraft(
+      userId: userId,
       fullName: _nameCtrl.text.trim(),
       phone: _phoneCtrl.text.trim(),
-      email:
-          _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
+      email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
       city: _cityCtrl.text.trim(),
       district: _districtCtrl.text.trim(),
-      address:
-          _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
+      address: _addressCtrl.text.trim().isEmpty
+          ? null
+          : _addressCtrl.text.trim(),
       role: setupState.selectedRole,
       preferredCategories: _selectedCategories.toList(),
     );
@@ -109,8 +120,9 @@ class _CustomerProfileSetupScreenState
         SnackBar(
           content: Text(failure.message),
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
       return;
@@ -125,8 +137,9 @@ class _CustomerProfileSetupScreenState
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
     final isCorporate = setupState.accountType == AccountType.corporate;
-    final title =
-        isCorporate ? 'Kurumsal Profilini Tamamla' : 'Profilini Tamamla';
+    final title = isCorporate
+        ? 'Kurumsal Profilini Tamamla'
+        : 'Profilini Tamamla';
     final subtitle = isCorporate
         ? 'İşletmenizin bilgilerini tamamlayarak teklif almaya başlayın.'
         : 'Size en uygun hizmetleri sunabilmemiz için\nbilgilerinizi tamamlayın.';
@@ -170,8 +183,9 @@ class _CustomerProfileSetupScreenState
                 AuthTextField(
                   label: 'Ad Soyad',
                   controller: _nameCtrl,
-                  hintText:
-                      isCorporate ? 'Resmi Şirket Unvanı' : 'Adınız Soyadınız',
+                  hintText: isCorporate
+                      ? 'Resmi Şirket Unvanı'
+                      : 'Adınız Soyadınız',
                   textCapitalization: TextCapitalization.words,
                   errorText: _nameError,
                 ),
@@ -252,8 +266,9 @@ class _CustomerProfileSetupScreenState
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color:
-                              isSelected ? AppColors.surface : AppColors.text,
+                          color: isSelected
+                              ? AppColors.surface
+                              : AppColors.text,
                         ),
                       ),
                       selected: isSelected,
@@ -330,10 +345,7 @@ class _CustomerProfileSetupScreenState
                 ),
                 child: const Text(
                   'Daha Sonra',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
