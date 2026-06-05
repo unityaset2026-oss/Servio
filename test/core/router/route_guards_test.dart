@@ -5,13 +5,16 @@ import 'package:servio/features/auth/domain/user_role.dart';
 
 void main() {
   group('RouteGuards', () {
-    test('marks customer and provider home as authenticated', () {
-      expect(RouteGuards.accessFor(RoutePaths.home), RouteAccess.authenticated);
-      expect(
-        RouteGuards.accessFor(RoutePaths.providerHome),
-        RouteAccess.authenticated,
-      );
-    });
+    test(
+      'marks customer and provider home as public while dev access is enabled',
+      () {
+        expect(RouteGuards.accessFor(RoutePaths.home), RouteAccess.public);
+        expect(
+          RouteGuards.accessFor(RoutePaths.providerHome),
+          RouteAccess.public,
+        );
+      },
+    );
 
     test(
       'marks profile setup routes as public while dev access is enabled',
