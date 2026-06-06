@@ -28,6 +28,7 @@ class RouteGuards {
     RoutePaths.customerProfileSetup,
     RoutePaths.providerProfileSetup,
     RoutePaths.applicationSuccess,
+    RoutePaths.providerApplicationStatus,
   };
 
   static RouteAccess accessFor(String location) {

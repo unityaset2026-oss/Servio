@@ -98,6 +98,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required UserRole role,
+    required String? customerType,
     required bool acceptedKvkk,
     required bool acceptedAgreement,
     required bool acceptedMarketing,
@@ -115,6 +116,7 @@ class SupabaseAuthRepository implements AuthRepository {
           'full_name': fullName,
           'phone': phone,
           'role': role.value,
+          'customer_type': customerType,
           'accepted_kvkk': acceptedKvkk,
           'accepted_agreement': acceptedAgreement,
           'accepted_marketing': acceptedMarketing,
@@ -132,6 +134,7 @@ class SupabaseAuthRepository implements AuthRepository {
           phone: phone,
           email: email,
           role: role,
+          customerType: customerType,
         );
         await _upsertLegalConsents(
           session.user.id,
@@ -165,6 +168,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required String phone,
     required String email,
     required UserRole role,
+    required String? customerType,
   }) async {
     await _supabase
         .from('profiles')
@@ -175,6 +179,7 @@ class SupabaseAuthRepository implements AuthRepository {
             phone: phone,
             email: email,
             role: role,
+            customerType: customerType,
           ),
         );
   }
@@ -283,6 +288,7 @@ Map<String, dynamic> registrationProfilePayload({
   required String phone,
   required String email,
   required UserRole role,
+  required String? customerType,
 }) {
   return {
     'id': userId,
@@ -290,7 +296,7 @@ Map<String, dynamic> registrationProfilePayload({
     'phone': phone,
     'email': email.trim().toLowerCase(),
     'role': role.value,
-    'customer_type': role == UserRole.provider ? null : 'individual',
+    'customer_type': role == UserRole.provider ? null : customerType,
     'is_profile_completed': false,
   };
 }

@@ -28,6 +28,7 @@ abstract class AuthRepository {
     required String email,
     required String password,
     required UserRole role,
+    required String? customerType,
     required bool acceptedKvkk,
     required bool acceptedAgreement,
     required bool acceptedMarketing,

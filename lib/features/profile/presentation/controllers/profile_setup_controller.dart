@@ -5,6 +5,7 @@ import '../../data/profile_repository.dart';
 import '../../domain/profile_draft.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_setup_step.dart';
+import '../../domain/provider_verification_status.dart';
 import '../../domain/provider_profile_draft.dart';
 import 'profile_providers.dart';
 
@@ -20,6 +21,8 @@ class ProfileSetupState {
     this.isSubmitting = false,
     this.failure,
     this.isCompleted = false,
+    this.providerVerificationStatus,
+    this.verificationNote,
   });
 
   final UserRole selectedRole;
@@ -30,6 +33,8 @@ class ProfileSetupState {
   final bool isSubmitting;
   final ProfileFailure? failure;
   final bool isCompleted;
+  final ProviderVerificationStatus? providerVerificationStatus;
+  final String? verificationNote;
 
   ProfileSetupState copyWith({
     UserRole? selectedRole,
@@ -41,6 +46,10 @@ class ProfileSetupState {
     ProfileFailure? failure,
     bool clearFailure = false,
     bool? isCompleted,
+    ProviderVerificationStatus? providerVerificationStatus,
+    bool clearProviderVerificationStatus = false,
+    String? verificationNote,
+    bool clearVerificationNote = false,
   }) {
     return ProfileSetupState(
       selectedRole: selectedRole ?? this.selectedRole,
@@ -51,6 +60,12 @@ class ProfileSetupState {
       isSubmitting: isSubmitting ?? this.isSubmitting,
       failure: clearFailure ? null : failure ?? this.failure,
       isCompleted: isCompleted ?? this.isCompleted,
+      providerVerificationStatus: clearProviderVerificationStatus
+          ? null
+          : providerVerificationStatus ?? this.providerVerificationStatus,
+      verificationNote: clearVerificationNote
+          ? null
+          : verificationNote ?? this.verificationNote,
     );
   }
 }
@@ -115,17 +130,29 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     await profileResult.when(
       success: (profile) async {
         if (profile == null) {
-          state = state.copyWith(isCompleted: false);
+          state = state.copyWith(
+            isCompleted: false,
+            clearProviderVerificationStatus: true,
+            clearVerificationNote: true,
+          );
           return;
         }
 
         if (!profile.isProfileCompleted) {
-          state = state.copyWith(isCompleted: false);
+          state = state.copyWith(
+            isCompleted: false,
+            clearProviderVerificationStatus: true,
+            clearVerificationNote: true,
+          );
           return;
         }
 
         if (role != UserRole.provider) {
-          state = state.copyWith(isCompleted: true);
+          state = state.copyWith(
+            isCompleted: true,
+            clearProviderVerificationStatus: true,
+            clearVerificationNote: true,
+          );
           return;
         }
 
@@ -134,7 +161,14 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         );
         providerResult.when(
           success: (providerProfile) {
-            state = state.copyWith(isCompleted: providerProfile != null);
+            state = state.copyWith(
+              isCompleted:
+                  providerProfile?.verificationStatus.isApproved ?? false,
+              providerVerificationStatus: providerProfile?.verificationStatus,
+              clearProviderVerificationStatus: providerProfile == null,
+              verificationNote: providerProfile?.verificationNote,
+              clearVerificationNote: providerProfile?.verificationNote == null,
+            );
           },
           failure: (failure) {
             state = state.copyWith(failure: failure, isCompleted: false);
@@ -159,7 +193,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     final result = await _repository.upsertProfile(draft);
     return result.when(
       success: (_) {
-        state = state.copyWith(isSubmitting: false, isCompleted: true);
+        state = state.copyWith(
+          isSubmitting: false,
+          isCompleted: true,
+          clearProviderVerificationStatus: true,
+          clearVerificationNote: true,
+        );
         return true;
       },
       failure: (failure) {
@@ -177,7 +216,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     final result = await _repository.upsertProviderProfile(draft);
     return result.when(
       success: (_) {
-        state = state.copyWith(isSubmitting: false, isCompleted: true);
+        state = state.copyWith(
+          isSubmitting: false,
+          isCompleted: false,
+          providerVerificationStatus: ProviderVerificationStatus.pending,
+          clearVerificationNote: true,
+        );
         return true;
       },
       failure: (failure) {

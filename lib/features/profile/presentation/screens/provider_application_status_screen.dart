@@ -1,0 +1,274 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../domain/provider_verification_status.dart';
+import '../controllers/profile_setup_controller.dart';
+import '../widgets/profile_setup_shell.dart';
+
+class ProviderApplicationStatusScreen extends ConsumerWidget {
+  const ProviderApplicationStatusScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(profileSetupControllerProvider);
+    final status =
+        state.providerVerificationStatus ?? ProviderVerificationStatus.pending;
+    final viewData = _StatusViewData.fromStatus(status);
+
+    return ProfileSetupShell(
+      showBackButton: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: AppSpacing.xxl),
+          _StatusIcon(viewData: viewData),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            viewData.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
+              letterSpacing: -0.5,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _StatusCard(
+            viewData: viewData,
+            verificationNote: state.verificationNote,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          if (status == ProviderVerificationStatus.approved)
+            _PrimaryActionButton(
+              label: 'Hizmet Vermeye Başla',
+              onPressed: () => context.go(RoutePaths.providerHome),
+            )
+          else if (status == ProviderVerificationStatus.needsRevision)
+            _PrimaryActionButton(
+              label: 'Başvuruyu Güncelle',
+              onPressed: () => context.go(RoutePaths.providerProfileSetup),
+            )
+          else
+            _PrimaryActionButton(
+              label: 'Ana Sayfaya Dön',
+              onPressed: () => context.go(RoutePaths.providerApplicationStatus),
+            ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusIcon extends StatelessWidget {
+  const _StatusIcon({required this.viewData});
+
+  final _StatusViewData viewData;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: viewData.color.withValues(alpha: 0.08),
+          ),
+        ),
+        Container(
+          width: 88,
+          height: 88,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: viewData.color,
+            boxShadow: [
+              BoxShadow(
+                color: viewData.color.withValues(alpha: 0.25),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Icon(viewData.icon, color: AppColors.surface, size: 42),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({required this.viewData, required this.verificationNote});
+
+  final _StatusViewData viewData;
+  final String? verificationNote;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        children: [
+          Icon(viewData.cardIcon, size: 28, color: viewData.color),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            viewData.description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
+              color: AppColors.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          if (verificationNote != null && verificationNote!.trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceVariant.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Text(
+                  verificationNote!.trim(),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: viewData.color.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Text(
+              viewData.badge,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: viewData.color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrimaryActionButton extends StatelessWidget {
+  const _PrimaryActionButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusViewData {
+  const _StatusViewData({
+    required this.title,
+    required this.description,
+    required this.badge,
+    required this.icon,
+    required this.cardIcon,
+    required this.color,
+  });
+
+  final String title;
+  final String description;
+  final String badge;
+  final IconData icon;
+  final IconData cardIcon;
+  final Color color;
+
+  factory _StatusViewData.fromStatus(ProviderVerificationStatus status) {
+    return switch (status) {
+      ProviderVerificationStatus.pending => const _StatusViewData(
+        title: 'Başvurunuz İncelemede',
+        description:
+            'Bilgileriniz ve evraklarınız admin ekibimiz tarafından inceleniyor. Onay tamamlanmadan teklif verme, acil çağrı kabulü ve public profil görünürlüğü kapalı kalır.',
+        badge: 'Ortalama değerlendirme süresi: 24-48 saat',
+        icon: Icons.schedule_rounded,
+        cardIcon: Icons.verified_user_rounded,
+        color: AppColors.secondary,
+      ),
+      ProviderVerificationStatus.approved => const _StatusViewData(
+        title: 'Başvurunuz Onaylandı',
+        description:
+            'Hizmet veren hesabınız aktif. Artık uygun talepleri görebilir, teklif verebilir ve hizmet vermeye başlayabilirsiniz.',
+        badge: 'Hesabınız aktif',
+        icon: Icons.check_rounded,
+        cardIcon: Icons.verified_rounded,
+        color: AppColors.success,
+      ),
+      ProviderVerificationStatus.needsRevision => const _StatusViewData(
+        title: 'Revizyon Gerekli',
+        description:
+            'Başvurunuzda güncellenmesi gereken bilgiler var. Admin notunu kontrol edip bilgilerinizi düzenleyerek tekrar incelemeye gönderebilirsiniz.',
+        badge: 'Güncelleme bekleniyor',
+        icon: Icons.edit_note_rounded,
+        cardIcon: Icons.info_outline_rounded,
+        color: AppColors.warning,
+      ),
+      ProviderVerificationStatus.rejected => const _StatusViewData(
+        title: 'Başvuru Reddedildi',
+        description:
+            'Başvurunuz şu anda onaylanmadı. Gerekçe varsa aşağıdaki admin notunu inceleyebilir ve destek ekibiyle iletişime geçebilirsiniz.',
+        badge: 'Hizmet veren işlevleri kapalı',
+        icon: Icons.close_rounded,
+        cardIcon: Icons.report_gmailerrorred_rounded,
+        color: AppColors.error,
+      ),
+    };
+  }
+}

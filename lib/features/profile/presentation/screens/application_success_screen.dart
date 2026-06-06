@@ -38,10 +38,7 @@ class ApplicationSuccessScreen extends ConsumerWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFFFE8C3E),
-                      AppColors.secondary,
-                    ],
+                    colors: [Color(0xFFFE8C3E), AppColors.secondary],
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -142,7 +139,7 @@ class ApplicationSuccessScreen extends ConsumerWidget {
             width: double.infinity,
             height: 52,
             child: ElevatedButton(
-              onPressed: () => context.go(RoutePaths.providerHome),
+              onPressed: () => context.go(RoutePaths.providerApplicationStatus),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.surface,

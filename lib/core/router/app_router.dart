@@ -24,6 +24,7 @@ import '../../features/profile/presentation/screens/profile_setup_select_screen.
 import '../../features/profile/presentation/screens/customer_profile_setup_screen.dart';
 import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
 import '../../features/profile/presentation/screens/application_success_screen.dart';
+import '../../features/profile/presentation/screens/provider_application_status_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -112,6 +113,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'application-success',
         builder: (context, state) => const ApplicationSuccessScreen(),
       ),
+      GoRoute(
+        path: RoutePaths.providerApplicationStatus,
+        name: 'provider-application-status',
+        builder: (context, state) => const ProviderApplicationStatusScreen(),
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Servio')),
@@ -153,6 +159,13 @@ String? _redirect(Ref ref, GoRouterState state) {
   if (authState.isAuthenticated) {
     final profileState = ref.read(profileSetupControllerProvider);
     final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
+
+    if (role == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted &&
+        location == RoutePaths.providerHome) {
+      return RoutePaths.providerApplicationStatus;
+    }
 
     if (!profileState.isCompleted &&
         !onProfileSetup &&

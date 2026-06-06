@@ -93,9 +93,14 @@ CREATE POLICY "Anyone can read provider document types" ON public.provider_docum
 ```sql
 ALTER TABLE public.provider_profiles ENABLE ROW LEVEL SECURITY;
 
--- Herkes hizmet veren profillerini okuyabilir
+-- Herkes sadece onaylı hizmet veren profillerini okuyabilir.
+-- Hizmet veren kendi pending/revizyon/red profilini, admin tüm profilleri okuyabilir.
 CREATE POLICY "Anyone can read provider profiles" ON public.provider_profiles
-  FOR SELECT USING (true);
+  FOR SELECT USING (
+    verification_status = 'approved'
+    OR profile_id = auth.uid()
+    OR is_admin()
+  );
 
 -- Hizmet veren kendi profilini oluşturabilir
 CREATE POLICY "Provider can insert own profile" ON public.provider_profiles
@@ -147,13 +152,14 @@ ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Customer can read own jobs" ON public.jobs
   FOR SELECT USING (customer_id = auth.uid());
 
--- Hizmet verenler kendi kategorisindeki ve bölgesindeki açık talepleri görebilir
+-- Sadece onaylı hizmet verenler kendi kategorisindeki açık talepleri görebilir
 CREATE POLICY "Providers can read relevant jobs" ON public.jobs
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM public.provider_profiles pp
       WHERE pp.profile_id = auth.uid()
       AND pp.category_id = jobs.category_id
+      AND pp.verification_status = 'approved'
     )
     AND status IN ('pending', 'offered')
   );
@@ -193,10 +199,15 @@ CREATE POLICY "Provider can read own offers" ON public.offers
     EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
   );
 
--- Hizmet veren teklif verebilir
+-- Sadece onaylı hizmet veren teklif verebilir
 CREATE POLICY "Provider can insert offers" ON public.offers
   FOR INSERT WITH CHECK (
-    EXISTS (SELECT 1 FROM public.provider_profiles WHERE id = provider_id AND profile_id = auth.uid())
+    EXISTS (
+      SELECT 1 FROM public.provider_profiles
+      WHERE id = provider_id
+      AND profile_id = auth.uid()
+      AND verification_status = 'approved'
+    )
   );
 
 -- Müşteri kendi talebine gelen teklifin durumunu güncelleyebilir (accept/reject)

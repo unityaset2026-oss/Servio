@@ -145,6 +145,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     required String phone,
     required String email,
     required String password,
+    String? customerType,
     required bool acceptedKvkk,
     required bool acceptedAgreement,
     required bool acceptedMarketing,
@@ -156,6 +157,9 @@ class AuthController extends StateNotifier<AuthControllerState> {
       email: email,
       password: password,
       role: state.selectedRole,
+      customerType: state.selectedRole == UserRole.provider
+          ? null
+          : customerType ?? 'individual',
       acceptedKvkk: acceptedKvkk,
       acceptedAgreement: acceptedAgreement,
       acceptedMarketing: acceptedMarketing,

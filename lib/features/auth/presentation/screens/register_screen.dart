@@ -42,6 +42,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   var _acceptedKvkk = false;
   var _acceptedAgreement = false;
   var _obscurePassword = true;
+  var _selectedCustomerType = AccountType.individual;
 
   bool get _canContinue => _acceptedKvkk && _acceptedAgreement;
 
@@ -69,6 +70,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           phone: phone,
           email: _emailController.text.trim(),
           password: _passwordController.text,
+          customerType: _selectedCustomerType == AccountType.corporate
+              ? 'corporate'
+              : 'individual',
           acceptedKvkk: _acceptedKvkk,
           acceptedAgreement: _acceptedAgreement,
           acceptedMarketing: false,
@@ -124,12 +128,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return;
     }
 
+    final customerType = _selectedCustomerType == AccountType.corporate
+        ? 'corporate'
+        : 'individual';
+    profileController.selectAccountType(_selectedCustomerType);
     profileController.updateCustomerDraft(
       ProfileDraft(
         userId: session.user.id,
         fullName: fullName,
         phone: phone,
         email: email,
+        customerType: customerType,
         role: UserRole.customer,
       ),
     );
@@ -165,7 +174,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: AppSpacing.xl),
             AuthSegmentedTabs<UserRole>(
               selected: authState.selectedRole,
-              onChanged: ref.read(authControllerProvider.notifier).selectRole,
+              onChanged: (role) {
+                ref.read(authControllerProvider.notifier).selectRole(role);
+                if (role == UserRole.provider) {
+                  ref
+                      .read(profileSetupControllerProvider.notifier)
+                      .selectAccountType(AccountType.provider);
+                }
+              },
               items: const [
                 AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
                 AuthSegmentItem(
@@ -174,6 +190,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               ],
             ),
+            if (authState.selectedRole == UserRole.customer) ...[
+              const SizedBox(height: AppSpacing.md),
+              AuthSegmentedTabs<AccountType>(
+                selected: _selectedCustomerType,
+                onChanged: (type) {
+                  if (type == AccountType.provider) return;
+                  setState(() => _selectedCustomerType = type);
+                },
+                items: const [
+                  AuthSegmentItem(
+                    label: 'Bireysel',
+                    value: AccountType.individual,
+                  ),
+                  AuthSegmentItem(
+                    label: 'Kurumsal',
+                    value: AccountType.corporate,
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             AuthTextField(
               label: 'Ad Soyad',

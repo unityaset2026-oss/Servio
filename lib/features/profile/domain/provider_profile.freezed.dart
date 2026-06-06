@@ -28,6 +28,11 @@ mixin _$ProviderProfile {
   String? get description => throw _privateConstructorUsedError;
   int get experienceYears => throw _privateConstructorUsedError;
   bool get isVerified => throw _privateConstructorUsedError;
+  ProviderVerificationStatus get verificationStatus =>
+      throw _privateConstructorUsedError;
+  String? get verificationNote => throw _privateConstructorUsedError;
+  DateTime? get verifiedAt => throw _privateConstructorUsedError;
+  String? get verifiedBy => throw _privateConstructorUsedError;
   double get avgRating => throw _privateConstructorUsedError;
   int get totalJobs => throw _privateConstructorUsedError;
   int get totalReviews => throw _privateConstructorUsedError;
@@ -61,6 +66,10 @@ abstract class $ProviderProfileCopyWith<$Res> {
     String? description,
     int experienceYears,
     bool isVerified,
+    ProviderVerificationStatus verificationStatus,
+    String? verificationNote,
+    DateTime? verifiedAt,
+    String? verifiedBy,
     double avgRating,
     int totalJobs,
     int totalReviews,
@@ -93,6 +102,10 @@ class _$ProviderProfileCopyWithImpl<$Res, $Val extends ProviderProfile>
     Object? description = freezed,
     Object? experienceYears = null,
     Object? isVerified = null,
+    Object? verificationStatus = null,
+    Object? verificationNote = freezed,
+    Object? verifiedAt = freezed,
+    Object? verifiedBy = freezed,
     Object? avgRating = null,
     Object? totalJobs = null,
     Object? totalReviews = null,
@@ -131,6 +144,22 @@ class _$ProviderProfileCopyWithImpl<$Res, $Val extends ProviderProfile>
                 ? _value.isVerified
                 : isVerified // ignore: cast_nullable_to_non_nullable
                       as bool,
+            verificationStatus: null == verificationStatus
+                ? _value.verificationStatus
+                : verificationStatus // ignore: cast_nullable_to_non_nullable
+                      as ProviderVerificationStatus,
+            verificationNote: freezed == verificationNote
+                ? _value.verificationNote
+                : verificationNote // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            verifiedAt: freezed == verifiedAt
+                ? _value.verifiedAt
+                : verifiedAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            verifiedBy: freezed == verifiedBy
+                ? _value.verifiedBy
+                : verifiedBy // ignore: cast_nullable_to_non_nullable
+                      as String?,
             avgRating: null == avgRating
                 ? _value.avgRating
                 : avgRating // ignore: cast_nullable_to_non_nullable
@@ -182,6 +211,10 @@ abstract class _$$ProviderProfileImplCopyWith<$Res>
     String? description,
     int experienceYears,
     bool isVerified,
+    ProviderVerificationStatus verificationStatus,
+    String? verificationNote,
+    DateTime? verifiedAt,
+    String? verifiedBy,
     double avgRating,
     int totalJobs,
     int totalReviews,
@@ -213,6 +246,10 @@ class __$$ProviderProfileImplCopyWithImpl<$Res>
     Object? description = freezed,
     Object? experienceYears = null,
     Object? isVerified = null,
+    Object? verificationStatus = null,
+    Object? verificationNote = freezed,
+    Object? verifiedAt = freezed,
+    Object? verifiedBy = freezed,
     Object? avgRating = null,
     Object? totalJobs = null,
     Object? totalReviews = null,
@@ -251,6 +288,22 @@ class __$$ProviderProfileImplCopyWithImpl<$Res>
             ? _value.isVerified
             : isVerified // ignore: cast_nullable_to_non_nullable
                   as bool,
+        verificationStatus: null == verificationStatus
+            ? _value.verificationStatus
+            : verificationStatus // ignore: cast_nullable_to_non_nullable
+                  as ProviderVerificationStatus,
+        verificationNote: freezed == verificationNote
+            ? _value.verificationNote
+            : verificationNote // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        verifiedAt: freezed == verifiedAt
+            ? _value.verifiedAt
+            : verifiedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        verifiedBy: freezed == verifiedBy
+            ? _value.verifiedBy
+            : verifiedBy // ignore: cast_nullable_to_non_nullable
+                  as String?,
         avgRating: null == avgRating
             ? _value.avgRating
             : avgRating // ignore: cast_nullable_to_non_nullable
@@ -296,6 +349,10 @@ class _$ProviderProfileImpl implements _ProviderProfile {
     this.description,
     this.experienceYears = 0,
     this.isVerified = false,
+    this.verificationStatus = ProviderVerificationStatus.pending,
+    this.verificationNote,
+    this.verifiedAt,
+    this.verifiedBy,
     this.avgRating = 0,
     this.totalJobs = 0,
     this.totalReviews = 0,
@@ -326,6 +383,15 @@ class _$ProviderProfileImpl implements _ProviderProfile {
   final bool isVerified;
   @override
   @JsonKey()
+  final ProviderVerificationStatus verificationStatus;
+  @override
+  final String? verificationNote;
+  @override
+  final DateTime? verifiedAt;
+  @override
+  final String? verifiedBy;
+  @override
+  @JsonKey()
   final double avgRating;
   @override
   @JsonKey()
@@ -353,7 +419,7 @@ class _$ProviderProfileImpl implements _ProviderProfile {
 
   @override
   String toString() {
-    return 'ProviderProfile(id: $id, profileId: $profileId, categoryId: $categoryId, title: $title, description: $description, experienceYears: $experienceYears, isVerified: $isVerified, avgRating: $avgRating, totalJobs: $totalJobs, totalReviews: $totalReviews, isAvailable: $isAvailable, workingDistricts: $workingDistricts, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ProviderProfile(id: $id, profileId: $profileId, categoryId: $categoryId, title: $title, description: $description, experienceYears: $experienceYears, isVerified: $isVerified, verificationStatus: $verificationStatus, verificationNote: $verificationNote, verifiedAt: $verifiedAt, verifiedBy: $verifiedBy, avgRating: $avgRating, totalJobs: $totalJobs, totalReviews: $totalReviews, isAvailable: $isAvailable, workingDistricts: $workingDistricts, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -373,6 +439,14 @@ class _$ProviderProfileImpl implements _ProviderProfile {
                 other.experienceYears == experienceYears) &&
             (identical(other.isVerified, isVerified) ||
                 other.isVerified == isVerified) &&
+            (identical(other.verificationStatus, verificationStatus) ||
+                other.verificationStatus == verificationStatus) &&
+            (identical(other.verificationNote, verificationNote) ||
+                other.verificationNote == verificationNote) &&
+            (identical(other.verifiedAt, verifiedAt) ||
+                other.verifiedAt == verifiedAt) &&
+            (identical(other.verifiedBy, verifiedBy) ||
+                other.verifiedBy == verifiedBy) &&
             (identical(other.avgRating, avgRating) ||
                 other.avgRating == avgRating) &&
             (identical(other.totalJobs, totalJobs) ||
@@ -402,6 +476,10 @@ class _$ProviderProfileImpl implements _ProviderProfile {
     description,
     experienceYears,
     isVerified,
+    verificationStatus,
+    verificationNote,
+    verifiedAt,
+    verifiedBy,
     avgRating,
     totalJobs,
     totalReviews,
@@ -437,6 +515,10 @@ abstract class _ProviderProfile implements ProviderProfile {
     final String? description,
     final int experienceYears,
     final bool isVerified,
+    final ProviderVerificationStatus verificationStatus,
+    final String? verificationNote,
+    final DateTime? verifiedAt,
+    final String? verifiedBy,
     final double avgRating,
     final int totalJobs,
     final int totalReviews,
@@ -463,6 +545,14 @@ abstract class _ProviderProfile implements ProviderProfile {
   int get experienceYears;
   @override
   bool get isVerified;
+  @override
+  ProviderVerificationStatus get verificationStatus;
+  @override
+  String? get verificationNote;
+  @override
+  DateTime? get verifiedAt;
+  @override
+  String? get verifiedBy;
   @override
   double get avgRating;
   @override

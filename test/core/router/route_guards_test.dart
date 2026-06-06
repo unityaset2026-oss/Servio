@@ -33,6 +33,10 @@ void main() {
           RouteGuards.accessFor(RoutePaths.providerProfileSetup),
           RouteAccess.public,
         );
+        expect(
+          RouteGuards.accessFor(RoutePaths.providerApplicationStatus),
+          RouteAccess.public,
+        );
       },
     );
 

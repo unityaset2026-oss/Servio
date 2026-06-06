@@ -13,6 +13,7 @@ void main() {
         phone: '5321234567',
         email: 'test@servio.com',
         role: UserRole.customer,
+        customerType: 'individual',
       );
 
       expect(payload, {
@@ -26,6 +27,21 @@ void main() {
       });
     });
 
+    test('stores corporate customer type for customer registration', () {
+      final payload = registrationProfilePayload(
+        userId: 'corporate-1',
+        fullName: 'Servio Ltd',
+        phone: '5321234567',
+        email: 'kurumsal@servio.com',
+        role: UserRole.customer,
+        customerType: 'corporate',
+      );
+
+      expect(payload['role'], 'customer');
+      expect(payload['customer_type'], 'corporate');
+      expect(payload['is_profile_completed'], isFalse);
+    });
+
     test('does not assign customer type for provider registration', () {
       final payload = registrationProfilePayload(
         userId: 'provider-1',
@@ -33,6 +49,7 @@ void main() {
         phone: '5321234567',
         email: 'provider@servio.com',
         role: UserRole.provider,
+        customerType: 'individual',
       );
 
       expect(payload['role'], 'provider');

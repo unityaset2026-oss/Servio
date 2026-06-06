@@ -140,6 +140,8 @@ class SupabaseProfileRepository implements ProfileRepository {
       'experience_years': draft.experienceYears,
       if (draft.description != null) 'description': draft.description,
       'category_id': categoryId,
+      'verification_status': 'pending',
+      'is_verified': false,
       'working_districts': draft.workingDistricts,
       'emergency_service': draft.emergencyService,
       if (draft.emergencyRadius != null)
