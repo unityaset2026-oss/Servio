@@ -9,9 +9,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../../../auth/presentation/widgets/phone_formatter.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/profile_draft.dart';
+import '../../domain/profile_setup_metadata.dart';
 import '../controllers/profile_setup_controller.dart';
+import '../controllers/profile_setup_metadata_providers.dart';
 import '../widgets/profile_setup_shell.dart';
 
 class CustomerProfileSetupScreen extends ConsumerStatefulWidget {
@@ -154,10 +157,23 @@ class _CustomerProfileSetupScreenState
     }
   }
 
+  List<String> _customerDistricts(List<ServiceRegion> regions) {
+    final selectedCity = _cityCtrl.text.trim();
+    if (selectedCity.isEmpty) return const <String>[];
+    return (regions
+        .where((region) => region.cityName == selectedCity)
+        .map((region) => region.districtName)
+        .toSet()
+        .toList()
+      ..sort());
+  }
+
   @override
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
     final categoriesAsync = ref.watch(activeCategoriesProvider);
+    final citiesAsync = ref.watch(activeServiceCitiesProvider);
+    final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
     final isCorporate = setupState.accountType == AccountType.corporate;
     final title = isCorporate
         ? 'Kurumsal Profilini Tamamla'
@@ -223,6 +239,7 @@ class _CustomerProfileSetupScreenState
                   hintText: '5XX XXX XX XX',
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
+                  inputFormatters: [PhoneFormatter()],
                   validator: Validators.compose([
                     Validators.required,
                     Validators.phone,
@@ -247,26 +264,96 @@ class _CustomerProfileSetupScreenState
               title: 'Adres & Konum',
               children: [
                 const SizedBox(height: AppSpacing.md),
-                AuthTextField(
-                  label: 'Şehir',
-                  controller: _cityCtrl,
-                  focusNode: _cityFocus,
-                  hintText: 'İstanbul',
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  validator: Validators.required,
-                  onSubmitted: (_) => _districtFocus.requestFocus(),
+                citiesAsync.when(
+                  data: (cities) {
+                    if (cities.isEmpty) {
+                      return const Text(
+                        'Şehir listesi yüklenemedi.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      );
+                    }
+                    final cityNames = cities.map((city) => city.name).toSet();
+                    final selectedCity = cityNames.contains(_cityCtrl.text)
+                        ? _cityCtrl.text
+                        : null;
+                    return DropdownButtonFormField<String>(
+                      initialValue: selectedCity,
+                      focusNode: _cityFocus,
+                      decoration: const InputDecoration(
+                        labelText: 'Şehir',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: cities
+                          .map(
+                            (city) => DropdownMenuItem(
+                              value: city.name,
+                              child: Text(city.name),
+                            ),
+                          )
+                          .toList(),
+                      validator: Validators.required,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() {
+                          _cityCtrl.text = value;
+                          _districtCtrl.clear();
+                        });
+                      },
+                    );
+                  },
+                  loading: () => const LinearProgressIndicator(minHeight: 2),
+                  error: (_, _) => const Text(
+                    'Şehirler yüklenemedi. Daha sonra tekrar deneyin.',
+                    style: TextStyle(fontSize: 13, color: AppColors.error),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AuthTextField(
-                  label: 'İlçe',
-                  controller: _districtCtrl,
-                  focusNode: _districtFocus,
-                  hintText: 'Kadıköy',
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  validator: Validators.required,
-                  onSubmitted: (_) => _addressFocus.requestFocus(),
+                serviceRegionsAsync.when(
+                  data: (regions) {
+                    final districts = _customerDistricts(regions);
+                    if (districts.isEmpty) {
+                      return const Text(
+                        'Seçili şehir için aktif ilçe bulunamadı.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      );
+                    }
+                    final selectedDistrict =
+                        districts.contains(_districtCtrl.text)
+                        ? _districtCtrl.text
+                        : null;
+                    return DropdownButtonFormField<String>(
+                      initialValue: selectedDistrict,
+                      focusNode: _districtFocus,
+                      decoration: const InputDecoration(
+                        labelText: 'İlçe',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: districts
+                          .map(
+                            (district) => DropdownMenuItem(
+                              value: district,
+                              child: Text(district),
+                            ),
+                          )
+                          .toList(),
+                      validator: Validators.required,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _districtCtrl.text = value);
+                      },
+                    );
+                  },
+                  loading: () => const LinearProgressIndicator(minHeight: 2),
+                  error: (_, _) => const Text(
+                    'İlçeler yüklenemedi. Daha sonra tekrar deneyin.',
+                    style: TextStyle(fontSize: 13, color: AppColors.error),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthTextField(
@@ -299,7 +386,7 @@ class _CustomerProfileSetupScreenState
                   data: (categories) {
                     if (categories.isEmpty) {
                       return const Text(
-                        'Kategori listesi Supabase bağlantısı sonrası gösterilecek.',
+                        'Gösterilecek hizmet alanı bulunamadı.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,

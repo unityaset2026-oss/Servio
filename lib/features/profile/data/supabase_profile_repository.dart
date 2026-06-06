@@ -189,12 +189,19 @@ class SupabaseProfileRepository implements ProfileRepository {
       return trimmed;
     }
 
-    final response = await _supabase
+    final slugResponse = await _supabase
+        .from('categories')
+        .select('id')
+        .eq('slug', trimmed)
+        .maybeSingle();
+    if (slugResponse != null) return slugResponse['id'] as String?;
+
+    final nameResponse = await _supabase
         .from('categories')
         .select('id')
         .eq('name', trimmed)
         .maybeSingle();
-    return response?['id'] as String?;
+    return nameResponse?['id'] as String?;
   }
 
   Future<ProfileResult<T>> _guardProfile<T>(

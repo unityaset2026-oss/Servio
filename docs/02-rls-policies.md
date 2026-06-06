@@ -63,6 +63,31 @@ CREATE POLICY "Admin can delete categories" ON public.categories
   );
 ```
 
+## 2A. setup reference data
+
+```sql
+ALTER TABLE public.cities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.districts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.service_regions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_document_types ENABLE ROW LEVEL SECURITY;
+
+-- Client uygulaması aktif şehir/ilçe/servis bölgesi ve belge türü listelerini okuyabilir.
+CREATE POLICY "Anyone can read cities" ON public.cities
+  FOR SELECT USING (true);
+
+CREATE POLICY "Anyone can read districts" ON public.districts
+  FOR SELECT USING (true);
+
+CREATE POLICY "Anyone can read service regions" ON public.service_regions
+  FOR SELECT USING (true);
+
+CREATE POLICY "Anyone can read provider document types" ON public.provider_document_types
+  FOR SELECT USING (true);
+
+-- Referans veri değişiklikleri sadece admin tarafından yapılır.
+-- Admin insert/update/delete politikaları migration içinde public.is_admin() ile tanımlanır.
+```
+
 ## 3. provider_profiles
 
 ```sql

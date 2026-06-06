@@ -10,9 +10,12 @@ import '../../../../core/validators/validators.dart';
 
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../../../auth/presentation/widgets/phone_formatter.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/profile_setup_step.dart';
+import '../../domain/profile_setup_metadata.dart';
 import '../../domain/provider_profile_draft.dart';
+import '../controllers/profile_setup_metadata_providers.dart';
 import '../controllers/profile_setup_controller.dart';
 import 'profile_setup_shell.dart';
 import 'profile_step_header.dart';
@@ -38,48 +41,6 @@ class _ProviderProfileSetupScreenState
   final _tcknCtrl = TextEditingController();
   final _accountNameCtrl = TextEditingController();
   final _districtSearchCtrl = TextEditingController();
-
-  static const _istanbulDistricts = [
-    'Adalar',
-    'Arnavutköy',
-    'Ataşehir',
-    'Avcılar',
-    'Bağcılar',
-    'Bahçelievler',
-    'Bakırköy',
-    'Başakşehir',
-    'Bayrampaşa',
-    'Beşiktaş',
-    'Beykoz',
-    'Beylikdüzü',
-    'Beyoğlu',
-    'Büyükçekmece',
-    'Çatalca',
-    'Çekmeköy',
-    'Esenler',
-    'Esenyurt',
-    'Eyüpsultan',
-    'Fatih',
-    'Gaziosmanpaşa',
-    'Güngören',
-    'Kadıköy',
-    'Kağıthane',
-    'Kartal',
-    'Küçükçekmece',
-    'Maltepe',
-    'Pendik',
-    'Sancaktepe',
-    'Sarıyer',
-    'Silivri',
-    'Sultanbeyli',
-    'Sultangazi',
-    'Şile',
-    'Şişli',
-    'Tuzla',
-    'Ümraniye',
-    'Üsküdar',
-    'Zeytinburnu',
-  ];
 
   String _selectedCity = 'İstanbul';
   final _districts = <String>{};
@@ -273,11 +234,18 @@ class _ProviderProfileSetupScreenState
     );
   }
 
-  List<String> get _filteredDistricts {
+  List<String> _filteredDistricts(List<ServiceRegion> regions) {
     final query = _districtSearchCtrl.text.toLowerCase().trim();
-    if (query.isEmpty) return _istanbulDistricts;
-    return _istanbulDistricts
-        .where((d) => d.toLowerCase().contains(query))
+    final districts =
+        regions
+            .where((region) => region.cityName == _selectedCity)
+            .map((region) => region.districtName)
+            .toSet()
+            .toList()
+          ..sort();
+    if (query.isEmpty) return districts;
+    return districts
+        .where((district) => district.toLowerCase().contains(query))
         .toList();
   }
 
@@ -468,6 +436,7 @@ class _ProviderProfileSetupScreenState
               hintText: '5XX XXX XX XX',
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
+              inputFormatters: [PhoneFormatter()],
               validator: Validators.compose([
                 Validators.required,
                 Validators.phone,
@@ -545,6 +514,8 @@ class _ProviderProfileSetupScreenState
 
   Widget _buildServiceAreasStep() {
     final categoriesAsync = ref.watch(activeCategoriesProvider);
+    final citiesAsync = ref.watch(activeServiceCitiesProvider);
+    final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,7 +547,7 @@ class _ProviderProfileSetupScreenState
               data: (categories) {
                 if (categories.isEmpty) {
                   return const Text(
-                    'Kategori listesi Supabase bağlantısı sonrası gösterilecek.',
+                    'Gösterilecek hizmet alanı bulunamadı.',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -652,23 +623,58 @@ class _ProviderProfileSetupScreenState
           title: 'Hizmet Bölgesi',
           children: [
             const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCity,
-              decoration: const InputDecoration(
-                labelText: 'Hizmet Şehri',
-                border: OutlineInputBorder(),
-              ),
-              items: const [
-                DropdownMenuItem(value: 'İstanbul', child: Text('İstanbul')),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    _selectedCity = value;
-                    _cityError = null;
+            citiesAsync.when(
+              data: (cities) {
+                if (cities.isEmpty) {
+                  return const Text(
+                    'Hizmet şehri listesi yüklenemedi.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  );
+                }
+                final cityNames = cities.map((city) => city.name).toSet();
+                final selectedCity = cityNames.contains(_selectedCity)
+                    ? _selectedCity
+                    : cities.first.name;
+                if (selectedCity != _selectedCity) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    setState(() => _selectedCity = selectedCity);
                   });
                 }
+                return DropdownButtonFormField<String>(
+                  initialValue: selectedCity,
+                  decoration: const InputDecoration(
+                    labelText: 'Hizmet Şehri',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: cities
+                      .map(
+                        (city) => DropdownMenuItem(
+                          value: city.name,
+                          child: Text(city.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _selectedCity = value;
+                        _districts.clear();
+                        _cityError = null;
+                        _districtError = null;
+                      });
+                    }
+                  },
+                );
               },
+              loading: () => const LinearProgressIndicator(minHeight: 2),
+              error: (_, _) => const Text(
+                'Hizmet şehirleri yüklenemedi. Daha sonra tekrar deneyin.',
+                style: TextStyle(fontSize: 13, color: AppColors.error),
+              ),
             ),
             if (_cityError != null)
               Padding(
@@ -759,41 +765,60 @@ class _ProviderProfileSetupScreenState
               const Divider(),
               const SizedBox(height: AppSpacing.xs),
             ],
-            SizedBox(
-              height: 200,
-              child: ListView(
-                children: _filteredDistricts.map((district) {
-                  final isSelected = _districts.contains(district);
-                  return CheckboxListTile(
-                    visualDensity: VisualDensity.compact,
-                    title: Text(
-                      district,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: isSelected
-                            ? AppColors.secondary
-                            : AppColors.text,
-                      ),
+            serviceRegionsAsync.when(
+              data: (regions) {
+                final districts = _filteredDistricts(regions);
+                if (districts.isEmpty) {
+                  return const Text(
+                    'Bu şehir için aktif hizmet bölgesi bulunamadı.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
                     ),
-                    value: isSelected,
-                    activeColor: AppColors.secondary,
-                    onChanged: (selected) {
-                      setState(() {
-                        if (selected == true) {
-                          _districts.add(district);
-                        } else {
-                          _districts.remove(district);
-                        }
-                        _districtError = null;
-                      });
-                    },
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
                   );
-                }).toList(),
+                }
+                return SizedBox(
+                  height: 200,
+                  child: ListView(
+                    children: districts.map((district) {
+                      final isSelected = _districts.contains(district);
+                      return CheckboxListTile(
+                        visualDensity: VisualDensity.compact,
+                        title: Text(
+                          district,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: isSelected
+                                ? AppColors.secondary
+                                : AppColors.text,
+                          ),
+                        ),
+                        value: isSelected,
+                        activeColor: AppColors.secondary,
+                        onChanged: (selected) {
+                          setState(() {
+                            if (selected == true) {
+                              _districts.add(district);
+                            } else {
+                              _districts.remove(district);
+                            }
+                            _districtError = null;
+                          });
+                        },
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                      );
+                    }).toList(),
+                  ),
+                );
+              },
+              loading: () => const LinearProgressIndicator(minHeight: 2),
+              error: (_, _) => const Text(
+                'Hizmet bölgeleri yüklenemedi. Daha sonra tekrar deneyin.',
+                style: TextStyle(fontSize: 13, color: AppColors.error),
               ),
             ),
             if (_districtError != null)
@@ -908,6 +933,8 @@ class _ProviderProfileSetupScreenState
   }
 
   Widget _buildDocumentsStep() {
+    final documentTypesAsync = ref.watch(activeProviderDocumentTypesProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -954,37 +981,31 @@ class _ProviderProfileSetupScreenState
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        _buildDocTile(
-          icon: Icons.credit_card_rounded,
-          title: 'Kimlik / Yetkili Belgesi',
-          subtitle: 'Kimlik kartınızın ön ve arka yüzü',
-          status: 'Yakında',
-        ),
-        _buildDocTile(
-          icon: Icons.description_outlined,
-          title: 'Vergi Levhası',
-          subtitle: 'Güncel vergi levhası kopyası',
-          status: 'Yakında',
-        ),
-        _buildDocTile(
-          icon: Icons.workspace_premium_outlined,
-          title: 'Mesleki Belge',
-          subtitle: 'Ustalık veya yeterlilik belgesi',
-          status: 'Yakında',
-        ),
-        _buildDocTile(
-          icon: Icons.directions_car_outlined,
-          title: 'Araç Ruhsatı',
-          subtitle: 'Araç hizmetleri için gerekli',
-          status: 'Yakında',
-          isOptional: true,
-        ),
-        _buildDocTile(
-          icon: Icons.shield_outlined,
-          title: 'Sigorta Poliçesi',
-          subtitle: 'Mesleki sorumluluk sigortası',
-          status: 'Yakında',
-          isOptional: true,
+        documentTypesAsync.when(
+          data: (documentTypes) {
+            if (documentTypes.isEmpty) {
+              return const Text(
+                'Belge türleri yüklenemedi.',
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              );
+            }
+            return Column(
+              children: documentTypes.map((documentType) {
+                return _buildDocTile(
+                  icon: _documentIcon(documentType.icon),
+                  title: documentType.title,
+                  subtitle: documentType.description ?? '',
+                  status: 'Yakında',
+                  isOptional: !documentType.isRequired,
+                );
+              }).toList(),
+            );
+          },
+          loading: () => const LinearProgressIndicator(minHeight: 2),
+          error: (_, _) => const Text(
+            'Belge türleri yüklenemedi. Daha sonra tekrar deneyin.',
+            style: TextStyle(fontSize: 13, color: AppColors.error),
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         Row(
@@ -1013,6 +1034,17 @@ class _ProviderProfileSetupScreenState
         const SizedBox(height: AppSpacing.lg),
       ],
     );
+  }
+
+  IconData _documentIcon(String? icon) {
+    return switch (icon) {
+      'credit_card' => Icons.credit_card_rounded,
+      'description' => Icons.description_outlined,
+      'workspace_premium' => Icons.workspace_premium_outlined,
+      'directions_car' => Icons.directions_car_outlined,
+      'shield' => Icons.shield_outlined,
+      _ => Icons.insert_drive_file_outlined,
+    };
   }
 
   Widget _buildDocTile({
