@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/repository_exception.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
+import '../../../core/utils/phone_number.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_failure.dart';
@@ -104,7 +105,7 @@ class SupabaseProfileRepository implements ProfileRepository {
     return {
       'id': draft.userId,
       'full_name': draft.fullName,
-      'phone': draft.phone,
+      'phone': normalizeTurkishMobileNumber(draft.phone),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
       if (draft.city != null) 'city': draft.city,
       if (draft.district != null) 'district': draft.district,
@@ -120,7 +121,7 @@ class SupabaseProfileRepository implements ProfileRepository {
     return {
       'id': draft.userId,
       'full_name': draft.fullName,
-      'phone': draft.phone,
+      'phone': normalizeTurkishMobileNumber(draft.phone),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
       if (draft.address != null) 'address': draft.address,
       'city': draft.city,

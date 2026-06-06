@@ -23,6 +23,7 @@ class ProfileSetupState {
     this.isCompleted = false,
     this.providerVerificationStatus,
     this.verificationNote,
+    this.isStatusLoading = false,
   });
 
   final UserRole selectedRole;
@@ -35,6 +36,7 @@ class ProfileSetupState {
   final bool isCompleted;
   final ProviderVerificationStatus? providerVerificationStatus;
   final String? verificationNote;
+  final bool isStatusLoading;
 
   ProfileSetupState copyWith({
     UserRole? selectedRole,
@@ -50,6 +52,7 @@ class ProfileSetupState {
     bool clearProviderVerificationStatus = false,
     String? verificationNote,
     bool clearVerificationNote = false,
+    bool? isStatusLoading,
   }) {
     return ProfileSetupState(
       selectedRole: selectedRole ?? this.selectedRole,
@@ -66,6 +69,7 @@ class ProfileSetupState {
       verificationNote: clearVerificationNote
           ? null
           : verificationNote ?? this.verificationNote,
+      isStatusLoading: isStatusLoading ?? this.isStatusLoading,
     );
   }
 }
@@ -124,7 +128,11 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     required String userId,
     required UserRole role,
   }) async {
-    state = state.copyWith(selectedRole: role, clearFailure: true);
+    state = state.copyWith(
+      selectedRole: role,
+      clearFailure: true,
+      isStatusLoading: true,
+    );
 
     final profileResult = await _repository.getCurrentProfile(userId);
     await profileResult.when(
@@ -132,6 +140,7 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         if (profile == null) {
           state = state.copyWith(
             isCompleted: false,
+            isStatusLoading: false,
             clearProviderVerificationStatus: true,
             clearVerificationNote: true,
           );
@@ -141,6 +150,7 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         if (!profile.isProfileCompleted) {
           state = state.copyWith(
             isCompleted: false,
+            isStatusLoading: false,
             clearProviderVerificationStatus: true,
             clearVerificationNote: true,
           );
@@ -150,6 +160,7 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         if (role != UserRole.provider) {
           state = state.copyWith(
             isCompleted: true,
+            isStatusLoading: false,
             clearProviderVerificationStatus: true,
             clearVerificationNote: true,
           );
@@ -164,6 +175,7 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
             state = state.copyWith(
               isCompleted:
                   providerProfile?.verificationStatus.isApproved ?? false,
+              isStatusLoading: false,
               providerVerificationStatus: providerProfile?.verificationStatus,
               clearProviderVerificationStatus: providerProfile == null,
               verificationNote: providerProfile?.verificationNote,
@@ -171,16 +183,24 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
             );
           },
           failure: (failure) {
-            state = state.copyWith(failure: failure, isCompleted: false);
+            state = state.copyWith(
+              failure: failure,
+              isCompleted: false,
+              isStatusLoading: false,
+            );
           },
         );
       },
       failure: (failure) async {
         if (failure.type == ProfileFailureType.notConfigured) {
-          state = state.copyWith(isCompleted: false);
+          state = state.copyWith(isCompleted: false, isStatusLoading: false);
           return;
         }
-        state = state.copyWith(failure: failure, isCompleted: false);
+        state = state.copyWith(
+          failure: failure,
+          isCompleted: false,
+          isStatusLoading: false,
+        );
       },
     );
   }

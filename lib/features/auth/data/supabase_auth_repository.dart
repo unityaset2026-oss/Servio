@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'auth_repository.dart';
+import '../../../core/utils/phone_number.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_result.dart';
 import '../domain/auth_session.dart';
@@ -58,7 +59,8 @@ class SupabaseAuthRepository implements AuthRepository {
     required UserRole role,
   }) async {
     try {
-      await _supabase.auth.signInWithOtp(phone: '+90$phone');
+      final normalizedPhone = normalizeTurkishMobileNumber(phone);
+      await _supabase.auth.signInWithOtp(phone: '+90$normalizedPhone');
       return const AuthResult.success(null);
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
@@ -75,7 +77,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }) async {
     try {
       final response = await _supabase.auth.verifyOTP(
-        phone: '+90$phone',
+        phone: '+90${normalizeTurkishMobileNumber(phone)}',
         token: token,
         type: OtpType.sms,
       );
@@ -293,7 +295,7 @@ Map<String, dynamic> registrationProfilePayload({
   return {
     'id': userId,
     'full_name': fullName,
-    'phone': phone,
+    'phone': normalizeTurkishMobileNumber(phone),
     'email': email.trim().toLowerCase(),
     'role': role.value,
     'customer_type': role == UserRole.provider ? null : customerType,

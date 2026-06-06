@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
 
 import '../../../auth/presentation/controllers/auth_providers.dart';
@@ -146,7 +147,7 @@ class _ProviderProfileSetupScreenState
                   ? _nameCtrl.text.trim()
                   : currentDraft?.fullName,
               phone: _phoneCtrl.text.isNotEmpty
-                  ? _phoneCtrl.text.trim()
+                  ? normalizeTurkishMobileNumber(_phoneCtrl.text)
                   : currentDraft?.phone,
               title: _titleCtrl.text.isNotEmpty
                   ? _titleCtrl.text.trim()

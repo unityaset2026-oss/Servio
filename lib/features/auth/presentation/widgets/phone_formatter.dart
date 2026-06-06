@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../../../../core/utils/phone_number.dart';
+
 class PhoneFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -8,10 +10,7 @@ class PhoneFormatter extends TextInputFormatter {
   ) {
     if (newValue.text.isEmpty) return newValue;
 
-    final rawDigits = newValue.text.replaceAll(RegExp(r'\D'), '');
-    final digits = rawDigits.startsWith('0')
-        ? rawDigits.substring(1)
-        : rawDigits;
+    final digits = normalizeTurkishMobileNumber(newValue.text);
 
     // Max 10 digits (5XXXXXXXXX).
     if (digits.length > 10) return oldValue;

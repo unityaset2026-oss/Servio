@@ -1,3 +1,5 @@
+import '../utils/phone_number.dart';
+
 typedef ValidatorFn = String? Function(String? value);
 
 class Validators {
@@ -55,11 +57,7 @@ class Validators {
   /// Türkiye cep telefonu numarası: 5xx xxx xx xx.
   static String? phone(String? value) {
     if (value == null || value.isEmpty) return null;
-    final cleaned = value.replaceAll(RegExp(r'\D'), '');
-    final localNumber = cleaned.length == 11 && cleaned.startsWith('0')
-        ? cleaned.substring(1)
-        : cleaned;
-    if (!RegExp(r'^5\d{9}$').hasMatch(localNumber)) {
+    if (!isValidTurkishMobileNumber(value)) {
       return 'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)';
     }
     return null;

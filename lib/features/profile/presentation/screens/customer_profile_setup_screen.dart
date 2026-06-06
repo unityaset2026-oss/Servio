@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
@@ -114,7 +115,7 @@ class _CustomerProfileSetupScreenState
     final draft = ProfileDraft(
       userId: userId,
       fullName: _nameCtrl.text.trim(),
-      phone: _phoneCtrl.text.trim(),
+      phone: normalizeTurkishMobileNumber(_phoneCtrl.text),
       email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
       city: _cityCtrl.text.trim(),
       district: _districtCtrl.text.trim(),

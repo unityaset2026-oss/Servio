@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
 import 'route_guards.dart';
+import '../../features/auth/domain/auth_session.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/controllers/auth_providers.dart';
@@ -160,6 +163,8 @@ String? _redirect(Ref ref, GoRouterState state) {
     final profileState = ref.read(profileSetupControllerProvider);
     final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
 
+    if (profileState.isStatusLoading) return null;
+
     if (role == UserRole.provider &&
         profileState.providerVerificationStatus != null &&
         !profileState.isCompleted &&
@@ -192,14 +197,48 @@ UserRole roleForAuthState(AuthControllerState authState) {
 class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(this._ref) {
     _subscriptions = [
-      _ref.listen(authControllerProvider, (_, _) => notifyListeners()),
+      _ref.listen<AuthControllerState>(authControllerProvider, (
+        previous,
+        next,
+      ) {
+        final previousUserId = previous?.session?.user.id;
+        final nextSession = next.session;
+        if (nextSession == null) {
+          _lastProfileStatusUserId = '';
+          notifyListeners();
+          return;
+        }
+        if (previousUserId != nextSession.user.id) {
+          _loadProfileStatus(nextSession);
+        }
+        notifyListeners();
+      }),
       _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners()),
       _ref.listen(profileSetupControllerProvider, (_, _) => notifyListeners()),
     ];
+
+    final session = _ref.read(authControllerProvider).session;
+    if (session != null) {
+      _loadProfileStatus(session);
+    }
   }
 
   final Ref _ref;
   late final List<ProviderSubscription<Object?>> _subscriptions;
+  var _lastProfileStatusUserId = '';
+
+  void _loadProfileStatus(AuthSession session) {
+    if (_lastProfileStatusUserId == session.user.id) return;
+    _lastProfileStatusUserId = session.user.id;
+    unawaited(
+      _ref
+          .read(profileSetupControllerProvider.notifier)
+          .loadProfileSetupStatus(
+            userId: session.user.id,
+            role: session.user.role,
+          ),
+    );
+  }
 
   @override
   void dispose() {

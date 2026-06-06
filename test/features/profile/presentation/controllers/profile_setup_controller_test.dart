@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
 import 'package:servio/features/profile/data/profile_repository.dart';
@@ -371,6 +373,27 @@ void main() {
     });
 
     group('profile status', () {
+      test('loadProfileSetupStatus tracks loading state', () async {
+        final completer = Completer<ProfileResult<Profile?>>();
+        final controller = ProfileSetupController(
+          _PendingProfileRepository(profileResult: completer.future),
+        );
+
+        final future = controller.loadProfileSetupStatus(
+          userId: 'user-1',
+          role: UserRole.customer,
+        );
+
+        expect(controller.state.isStatusLoading, isTrue);
+
+        completer.complete(const ProfileResult.success(null));
+        await future;
+
+        expect(controller.state.isStatusLoading, isFalse);
+
+        controller.dispose();
+      });
+
       test(
         'loadProfileSetupStatus marks customer completed when profile is completed',
         () async {
@@ -563,6 +586,36 @@ void main() {
       );
     });
   });
+}
+
+class _PendingProfileRepository implements ProfileRepository {
+  const _PendingProfileRepository({required this.profileResult});
+
+  final Future<ProfileResult<Profile?>> profileResult;
+
+  @override
+  Future<ProfileResult<Profile?>> getCurrentProfile(String userId) {
+    return profileResult;
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
+    ProviderProfileDraft draft,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
 }
 
 class _FakeProfileRepository implements ProfileRepository {
