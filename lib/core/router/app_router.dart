@@ -122,18 +122,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ProviderApplicationStatusScreen(),
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('Servio')),
-      body: const Center(child: Text('Sayfa bulunamadi')),
-    ),
+    errorBuilder: (context, state) {
+      debugPrint('Router error at ${state.uri}: ${state.error}');
+      return _RouteErrorScreen(fallbackLocation: _fallbackLocation(ref));
+    },
   );
 });
+
+String _fallbackLocation(Ref ref) {
+  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+  if (!hasSeenOnboarding) return RoutePaths.onboarding;
+
+  final authState = ref.read(authControllerProvider);
+  if (!authState.isAuthenticated) return RoutePaths.welcome;
+
+  final profileState = ref.read(profileSetupControllerProvider);
+  if (profileState.isStatusLoading) return RoutePaths.welcome;
+
+  final role = profileState.selectedRole;
+  if (role == UserRole.provider &&
+      profileState.providerVerificationStatus != null &&
+      !profileState.isCompleted) {
+    return RoutePaths.providerApplicationStatus;
+  }
+
+  if (!profileState.isCompleted) return RoutePaths.profileSetup;
+
+  return RouteGuards.homeForRole(role);
+}
 
 String? _redirect(Ref ref, GoRouterState state) {
   final location = state.uri.path;
   final hasSeenOnboarding = ref.read(onboardingControllerProvider);
   final authState = ref.read(authControllerProvider);
-  final role = roleForAuthState(authState);
+  var role = roleForAuthState(authState);
   final access = RouteGuards.accessFor(location);
 
   if (location == RoutePaths.splash) return null;
@@ -151,24 +173,32 @@ String? _redirect(Ref ref, GoRouterState state) {
     return RoutePaths.welcome;
   }
 
-  if (authState.isAuthenticated && RouteGuards.isGuestOnly(location)) {
-    return RouteGuards.homeForRole(role);
-  }
-
-  if (access == RouteAccess.admin && role != UserRole.admin) {
-    return RouteGuards.homeForRole(role);
-  }
-
   if (authState.isAuthenticated) {
     final profileState = ref.read(profileSetupControllerProvider);
+    role = profileState.selectedRole;
     final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
 
     if (profileState.isStatusLoading) return null;
 
+    if (RouteGuards.isGuestOnly(location)) {
+      if (role == UserRole.provider &&
+          profileState.providerVerificationStatus != null &&
+          !profileState.isCompleted) {
+        return RoutePaths.providerApplicationStatus;
+      }
+      if (!profileState.isCompleted) return RoutePaths.profileSetup;
+      return RouteGuards.homeForRole(role);
+    }
+
+    if (access == RouteAccess.admin && role != UserRole.admin) {
+      return RouteGuards.homeForRole(role);
+    }
+
     if (role == UserRole.provider &&
         profileState.providerVerificationStatus != null &&
         !profileState.isCompleted &&
-        location == RoutePaths.providerHome) {
+        location != RoutePaths.providerApplicationStatus &&
+        location != RoutePaths.applicationSuccess) {
       return RoutePaths.providerApplicationStatus;
     }
 
@@ -246,5 +276,44 @@ class _RouterRefreshNotifier extends ChangeNotifier {
       subscription.close();
     }
     super.dispose();
+  }
+}
+
+class _RouteErrorScreen extends StatelessWidget {
+  const _RouteErrorScreen({required this.fallbackLocation});
+
+  final String fallbackLocation;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Servio')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.route_outlined, size: 40),
+              const SizedBox(height: 16),
+              const Text(
+                'Sayfa açılamadı',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Güvenli başlangıç ekranına dönebilirsiniz.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () => context.go(fallbackLocation),
+                child: const Text('Devam Et'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -31,8 +31,12 @@ lib/
 flutter pub get
 flutter analyze
 flutter test
-flutter run
+./scripts/flutter_run_dev.sh
 ```
+
+VS Code üzerinden çalıştırmak için Run and Debug panelinden `Servio (dev)`
+konfigürasyonunu seçin. Bu konfigürasyon `.env.local` dosyasını
+`--dart-define-from-file` ile Flutter'a geçirir.
 
 ## Dokümantasyon
 

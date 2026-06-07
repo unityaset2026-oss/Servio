@@ -7,38 +7,32 @@ import 'package:servio/features/auth/domain/user_role.dart';
 
 void main() {
   group('RouteGuards', () {
-    test(
-      'marks customer and provider home as public while dev access is enabled',
-      () {
-        expect(RouteGuards.accessFor(RoutePaths.home), RouteAccess.public);
-        expect(
-          RouteGuards.accessFor(RoutePaths.providerHome),
-          RouteAccess.public,
-        );
-      },
-    );
+    test('marks customer and provider home as authenticated', () {
+      expect(RouteGuards.accessFor(RoutePaths.home), RouteAccess.authenticated);
+      expect(
+        RouteGuards.accessFor(RoutePaths.providerHome),
+        RouteAccess.authenticated,
+      );
+    });
 
-    test(
-      'marks profile setup routes as public while dev access is enabled',
-      () {
-        expect(
-          RouteGuards.accessFor(RoutePaths.profileSetup),
-          RouteAccess.public,
-        );
-        expect(
-          RouteGuards.accessFor(RoutePaths.customerProfileSetup),
-          RouteAccess.public,
-        );
-        expect(
-          RouteGuards.accessFor(RoutePaths.providerProfileSetup),
-          RouteAccess.public,
-        );
-        expect(
-          RouteGuards.accessFor(RoutePaths.providerApplicationStatus),
-          RouteAccess.public,
-        );
-      },
-    );
+    test('marks profile setup routes as authenticated', () {
+      expect(
+        RouteGuards.accessFor(RoutePaths.profileSetup),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.customerProfileSetup),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.providerProfileSetup),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.providerApplicationStatus),
+        RouteAccess.authenticated,
+      );
+    });
 
     test('marks admin route as admin only', () {
       expect(RouteGuards.accessFor(RoutePaths.admin), RouteAccess.admin);

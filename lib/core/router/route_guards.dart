@@ -6,12 +6,6 @@ enum RouteAccess { public, authenticated, admin }
 class RouteGuards {
   const RouteGuards._();
 
-  // Production checklist: set both dev access flags to false before release.
-  // They are kept enabled only for local UI preview while the MVP screens settle.
-  static const allowProfileSetupDevAccess = true;
-
-  static const allowHomeDevAccess = true;
-
   static const _authRoutes = {
     RoutePaths.welcome,
     RoutePaths.login,
@@ -20,8 +14,6 @@ class RouteGuards {
     RoutePaths.forgotPassword,
     RoutePaths.resetPassword,
   };
-
-  static const _homeRoutes = {RoutePaths.home, RoutePaths.providerHome};
 
   static const _profileSetupRoutes = {
     RoutePaths.profileSetup,
@@ -33,12 +25,6 @@ class RouteGuards {
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
-    if (allowHomeDevAccess && _homeRoutes.contains(location)) {
-      return RouteAccess.public;
-    }
-    if (allowProfileSetupDevAccess && isProfileSetupRoute(location)) {
-      return RouteAccess.public;
-    }
     if (location == RoutePaths.home ||
         location == RoutePaths.providerHome ||
         isProfileSetupRoute(location)) {

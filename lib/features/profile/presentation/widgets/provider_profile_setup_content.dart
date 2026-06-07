@@ -96,6 +96,15 @@ class _ProviderProfileSetupScreenState
       return;
     }
 
+    final customerDraft = ref
+        .read(profileSetupControllerProvider)
+        .customerDraft;
+    if (customerDraft != null) {
+      _nameCtrl.text = customerDraft.fullName;
+      _phoneCtrl.text = customerDraft.phone;
+      return;
+    }
+
     final user = ref.read(authControllerProvider).session?.user;
     if (user == null) return;
 
@@ -127,10 +136,15 @@ class _ProviderProfileSetupScreenState
 
   void _saveStepToDraft(ProfileSetupStep step) {
     final controller = ref.read(profileSetupControllerProvider.notifier);
-    final currentDraft = ref.read(profileSetupControllerProvider).providerDraft;
-    final userId =
-        ref.read(authControllerProvider).session?.user.id ??
-        _devProfileSetupUserId;
+    final setupState = ref.read(profileSetupControllerProvider);
+    final currentDraft = setupState.providerDraft;
+    final customerDraft = setupState.customerDraft;
+    final session = ref.read(authControllerProvider).session;
+    if (session == null) {
+      context.go(RoutePaths.login);
+      return;
+    }
+    final userId = session.user.id;
     final draft =
         (currentDraft ??
                 ProviderProfileDraft(
@@ -140,6 +154,7 @@ class _ProviderProfileSetupScreenState
                   title: '',
                   city: '',
                   district: '',
+                  email: customerDraft?.email ?? session.user.email,
                 ))
             .copyWith(
               userId: userId,
@@ -149,6 +164,10 @@ class _ProviderProfileSetupScreenState
               phone: _phoneCtrl.text.isNotEmpty
                   ? normalizeTurkishMobileNumber(_phoneCtrl.text)
                   : currentDraft?.phone,
+              email:
+                  currentDraft?.email ??
+                  customerDraft?.email ??
+                  session.user.email,
               title: _titleCtrl.text.isNotEmpty
                   ? _titleCtrl.text.trim()
                   : currentDraft?.title,
@@ -1400,6 +1419,3 @@ class _ProviderProfileSetupScreenState
     );
   }
 }
-
-// TODO(profile-setup): Remove this dev fallback before production.
-const _devProfileSetupUserId = 'dev-profile-setup-user';

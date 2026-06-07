@@ -536,6 +536,58 @@ void main() {
       );
 
       test(
+        'loadProfileSetupStatus uses profile role when auth role is stale',
+        () async {
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '5551234567',
+                'full_name': 'Test',
+                'role': 'provider',
+                'city': 'Istanbul',
+                'district': 'Kadikoy',
+                'is_active': true,
+                'is_profile_completed': true,
+              }),
+              providerProfile: ProviderProfile.fromJson({
+                'id': 'provider-1',
+                'profile_id': 'user-1',
+                'category_id': 'category-1',
+                'title': 'Kombi Ustası',
+                'experience_years': 5,
+                'is_verified': false,
+                'verification_status': 'pending',
+                'avg_rating': 0,
+                'total_jobs': 0,
+                'total_reviews': 0,
+                'is_available': true,
+                'working_districts': ['Kadikoy'],
+              }),
+            ),
+          );
+
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.customer,
+          );
+
+          expect(controller.state.selectedRole, UserRole.provider);
+          expect(controller.state.accountType, AccountType.provider);
+          expect(controller.state.isCompleted, isFalse);
+          expect(
+            controller.state.providerVerificationStatus,
+            ProviderVerificationStatus.pending,
+          );
+
+          controller.dispose();
+        },
+      );
+
+      test(
         'loadProfileSetupStatus marks provider completed when approved',
         () async {
           final controller = ProfileSetupController(

@@ -26,6 +26,7 @@ mixin _$Profile {
   String get fullName => throw _privateConstructorUsedError;
   String? get avatarUrl => throw _privateConstructorUsedError;
   UserRole get role => throw _privateConstructorUsedError;
+  String? get customerType => throw _privateConstructorUsedError;
   String? get district => throw _privateConstructorUsedError;
   String? get city => throw _privateConstructorUsedError;
   double? get latitude => throw _privateConstructorUsedError;
@@ -55,6 +56,7 @@ abstract class $ProfileCopyWith<$Res> {
     String fullName,
     String? avatarUrl,
     UserRole role,
+    String? customerType,
     String? district,
     String? city,
     double? latitude,
@@ -86,6 +88,7 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
     Object? fullName = null,
     Object? avatarUrl = freezed,
     Object? role = null,
+    Object? customerType = freezed,
     Object? district = freezed,
     Object? city = freezed,
     Object? latitude = freezed,
@@ -117,6 +120,10 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
                 ? _value.role
                 : role // ignore: cast_nullable_to_non_nullable
                       as UserRole,
+            customerType: freezed == customerType
+                ? _value.customerType
+                : customerType // ignore: cast_nullable_to_non_nullable
+                      as String?,
             district: freezed == district
                 ? _value.district
                 : district // ignore: cast_nullable_to_non_nullable
@@ -169,6 +176,7 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
     String fullName,
     String? avatarUrl,
     UserRole role,
+    String? customerType,
     String? district,
     String? city,
     double? latitude,
@@ -199,6 +207,7 @@ class __$$ProfileImplCopyWithImpl<$Res>
     Object? fullName = null,
     Object? avatarUrl = freezed,
     Object? role = null,
+    Object? customerType = freezed,
     Object? district = freezed,
     Object? city = freezed,
     Object? latitude = freezed,
@@ -230,6 +239,10 @@ class __$$ProfileImplCopyWithImpl<$Res>
             ? _value.role
             : role // ignore: cast_nullable_to_non_nullable
                   as UserRole,
+        customerType: freezed == customerType
+            ? _value.customerType
+            : customerType // ignore: cast_nullable_to_non_nullable
+                  as String?,
         district: freezed == district
             ? _value.district
             : district // ignore: cast_nullable_to_non_nullable
@@ -277,6 +290,7 @@ class _$ProfileImpl implements _Profile {
     required this.fullName,
     this.avatarUrl,
     this.role = UserRole.customer,
+    this.customerType,
     this.district,
     this.city,
     this.latitude,
@@ -302,6 +316,8 @@ class _$ProfileImpl implements _Profile {
   @JsonKey()
   final UserRole role;
   @override
+  final String? customerType;
+  @override
   final String? district;
   @override
   final String? city;
@@ -322,7 +338,7 @@ class _$ProfileImpl implements _Profile {
 
   @override
   String toString() {
-    return 'Profile(id: $id, phone: $phone, fullName: $fullName, avatarUrl: $avatarUrl, role: $role, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, isProfileCompleted: $isProfileCompleted, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Profile(id: $id, phone: $phone, fullName: $fullName, avatarUrl: $avatarUrl, role: $role, customerType: $customerType, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, isProfileCompleted: $isProfileCompleted, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -337,6 +353,8 @@ class _$ProfileImpl implements _Profile {
             (identical(other.avatarUrl, avatarUrl) ||
                 other.avatarUrl == avatarUrl) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.customerType, customerType) ||
+                other.customerType == customerType) &&
             (identical(other.district, district) ||
                 other.district == district) &&
             (identical(other.city, city) || other.city == city) &&
@@ -363,6 +381,7 @@ class _$ProfileImpl implements _Profile {
     fullName,
     avatarUrl,
     role,
+    customerType,
     district,
     city,
     latitude,
@@ -394,6 +413,7 @@ abstract class _Profile implements Profile {
     required final String fullName,
     final String? avatarUrl,
     final UserRole role,
+    final String? customerType,
     final String? district,
     final String? city,
     final double? latitude,
@@ -416,6 +436,8 @@ abstract class _Profile implements Profile {
   String? get avatarUrl;
   @override
   UserRole get role;
+  @override
+  String? get customerType;
   @override
   String? get district;
   @override

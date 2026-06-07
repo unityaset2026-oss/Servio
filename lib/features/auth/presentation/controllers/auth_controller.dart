@@ -160,7 +160,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
       role: state.selectedRole,
       customerType: state.selectedRole == UserRole.provider
           ? null
-          : customerType ?? 'individual',
+          : customerType,
       acceptedKvkk: acceptedKvkk,
       acceptedAgreement: acceptedAgreement,
       acceptedMarketing: acceptedMarketing,

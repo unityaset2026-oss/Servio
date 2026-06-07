@@ -109,7 +109,12 @@ class _CustomerProfileSetupScreenState
     }
 
     final authState = ref.read(authControllerProvider);
-    final userId = authState.session?.user.id ?? _devProfileSetupUserId;
+    final session = authState.session;
+    if (session == null) {
+      context.go(RoutePaths.login);
+      return;
+    }
+    final userId = session.user.id;
 
     final setupState = ref.read(profileSetupControllerProvider);
     final draft = ProfileDraft(
@@ -557,5 +562,3 @@ class _CustomerProfileSetupScreenState
     );
   }
 }
-
-const _devProfileSetupUserId = 'dev-profile-setup-user';

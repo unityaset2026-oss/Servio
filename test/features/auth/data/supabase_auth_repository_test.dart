@@ -13,7 +13,7 @@ void main() {
         phone: '5321234567',
         email: 'test@servio.com',
         role: UserRole.customer,
-        customerType: 'individual',
+        customerType: null,
       );
 
       expect(payload, {
@@ -22,12 +22,12 @@ void main() {
         'phone': '5321234567',
         'email': 'test@servio.com',
         'role': 'customer',
-        'customer_type': 'individual',
+        'customer_type': null,
         'is_profile_completed': false,
       });
     });
 
-    test('stores corporate customer type for customer registration', () {
+    test('can store corporate customer type for customer profile updates', () {
       final payload = registrationProfilePayload(
         userId: 'corporate-1',
         fullName: 'Servio Ltd',

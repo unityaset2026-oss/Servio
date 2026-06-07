@@ -156,22 +156,43 @@ class _StatusCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: AppSpacing.md),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: viewData.color.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
+          _StatusBadge(viewData: viewData),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.viewData});
+
+  final _StatusViewData viewData;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: viewData.color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(viewData.badgeIcon, size: 18, color: viewData.color),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
             child: Text(
               viewData.badge,
-              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: viewData.color,
+                height: 1.3,
               ),
             ),
           ),
@@ -221,6 +242,7 @@ class _StatusViewData {
     required this.badge,
     required this.icon,
     required this.cardIcon,
+    required this.badgeIcon,
     required this.color,
   });
 
@@ -229,6 +251,7 @@ class _StatusViewData {
   final String badge;
   final IconData icon;
   final IconData cardIcon;
+  final IconData badgeIcon;
   final Color color;
 
   factory _StatusViewData.fromStatus(ProviderVerificationStatus status) {
@@ -240,6 +263,7 @@ class _StatusViewData {
         badge: 'Ortalama değerlendirme süresi: 24-48 saat',
         icon: Icons.schedule_rounded,
         cardIcon: Icons.verified_user_rounded,
+        badgeIcon: Icons.schedule_rounded,
         color: AppColors.secondary,
       ),
       ProviderVerificationStatus.approved => const _StatusViewData(
@@ -249,6 +273,7 @@ class _StatusViewData {
         badge: 'Hesabınız aktif',
         icon: Icons.check_rounded,
         cardIcon: Icons.verified_rounded,
+        badgeIcon: Icons.check_circle_rounded,
         color: AppColors.success,
       ),
       ProviderVerificationStatus.needsRevision => const _StatusViewData(
@@ -258,6 +283,7 @@ class _StatusViewData {
         badge: 'Güncelleme bekleniyor',
         icon: Icons.edit_note_rounded,
         cardIcon: Icons.info_outline_rounded,
+        badgeIcon: Icons.edit_rounded,
         color: AppColors.warning,
       ),
       ProviderVerificationStatus.rejected => const _StatusViewData(
@@ -267,6 +293,7 @@ class _StatusViewData {
         badge: 'Hizmet veren işlevleri kapalı',
         icon: Icons.close_rounded,
         cardIcon: Icons.report_gmailerrorred_rounded,
+        badgeIcon: Icons.block_rounded,
         color: AppColors.error,
       ),
     };

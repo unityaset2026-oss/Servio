@@ -147,8 +147,16 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           return;
         }
 
+        final effectiveRole = profile.role;
+        final effectiveAccountType = _accountTypeForProfile(
+          effectiveRole,
+          profile.customerType,
+        );
+
         if (!profile.isProfileCompleted) {
           state = state.copyWith(
+            selectedRole: effectiveRole,
+            accountType: effectiveAccountType,
             isCompleted: false,
             isStatusLoading: false,
             clearProviderVerificationStatus: true,
@@ -157,8 +165,10 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           return;
         }
 
-        if (role != UserRole.provider) {
+        if (effectiveRole != UserRole.provider) {
           state = state.copyWith(
+            selectedRole: effectiveRole,
+            accountType: effectiveAccountType,
             isCompleted: true,
             isStatusLoading: false,
             clearProviderVerificationStatus: true,
@@ -173,6 +183,8 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         providerResult.when(
           success: (providerProfile) {
             state = state.copyWith(
+              selectedRole: effectiveRole,
+              accountType: effectiveAccountType,
               isCompleted:
                   providerProfile?.verificationStatus.isApproved ?? false,
               isStatusLoading: false,
@@ -250,6 +262,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
       },
     );
   }
+}
+
+AccountType _accountTypeForProfile(UserRole role, String? customerType) {
+  if (role == UserRole.provider) return AccountType.provider;
+  if (customerType == 'corporate') return AccountType.corporate;
+  return AccountType.individual;
 }
 
 final profileSetupControllerProvider =
