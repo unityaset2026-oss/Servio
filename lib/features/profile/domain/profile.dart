@@ -14,6 +14,7 @@ class Profile with _$Profile {
     required String fullName,
     String? avatarUrl,
     @Default(UserRole.customer) UserRole role,
+    String? customerType,
     String? district,
     String? city,
     double? latitude,

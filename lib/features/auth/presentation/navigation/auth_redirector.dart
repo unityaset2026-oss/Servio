@@ -30,6 +30,13 @@ class AuthRedirector {
     if (!context.mounted) return true;
 
     final profileState = ref.read(profileSetupControllerProvider);
+    if (role == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted) {
+      context.go(RoutePaths.providerApplicationStatus);
+      return true;
+    }
+
     if (forceProfileSetup || !profileState.isCompleted) {
       _goToProfileSetup(context, profileController, role);
       return true;

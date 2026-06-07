@@ -15,6 +15,7 @@ _$ProfileImpl _$$ProfileImplFromJson(Map<String, dynamic> json) =>
       role:
           $enumDecodeNullable(_$UserRoleEnumMap, json['role']) ??
           UserRole.customer,
+      customerType: json['customer_type'] as String?,
       district: json['district'] as String?,
       city: json['city'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
@@ -36,6 +37,7 @@ Map<String, dynamic> _$$ProfileImplToJson(_$ProfileImpl instance) =>
       'full_name': instance.fullName,
       'avatar_url': instance.avatarUrl,
       'role': _$UserRoleEnumMap[instance.role]!,
+      'customer_type': instance.customerType,
       'district': instance.district,
       'city': instance.city,
       'latitude': instance.latitude,

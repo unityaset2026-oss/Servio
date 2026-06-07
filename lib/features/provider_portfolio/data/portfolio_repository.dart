@@ -1,10 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/portfolio_item.dart';
 
 class PortfolioRepository {
   const PortfolioRepository(this._supabase);
+
+  static const _portfolioColumns =
+      'id, provider_id, image_url, title, description, sort_order, created_at';
 
   final SupabaseClient _supabase;
 
@@ -15,22 +19,26 @@ class PortfolioRepository {
         final response = await _supabase
             .from('portfolio_items')
             .insert(item.toJson())
-            .select()
+            .select(_portfolioColumns)
             .single();
         return PortfolioItem.fromJson(response);
       },
     );
   }
 
-  Future<List<PortfolioItem>> getProviderPortfolio(String providerId) async {
+  Future<List<PortfolioItem>> getProviderPortfolio(
+    String providerId, {
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard(
       'PortfolioRepository.getProviderPortfolio',
       () async {
         final response = await _supabase
             .from('portfolio_items')
-            .select()
+            .select(_portfolioColumns)
             .eq('provider_id', providerId)
-            .order('sort_order', ascending: true);
+            .order('sort_order', ascending: true)
+            .range(page.from, page.to);
         return response.map(PortfolioItem.fromJson).toList();
       },
     );

@@ -16,6 +16,17 @@ _$ProviderProfileImpl _$$ProviderProfileImplFromJson(
   description: json['description'] as String?,
   experienceYears: (json['experience_years'] as num?)?.toInt() ?? 0,
   isVerified: json['is_verified'] as bool? ?? false,
+  verificationStatus:
+      $enumDecodeNullable(
+        _$ProviderVerificationStatusEnumMap,
+        json['verification_status'],
+      ) ??
+      ProviderVerificationStatus.pending,
+  verificationNote: json['verification_note'] as String?,
+  verifiedAt: json['verified_at'] == null
+      ? null
+      : DateTime.parse(json['verified_at'] as String),
+  verifiedBy: json['verified_by'] as String?,
   avgRating: (json['avg_rating'] as num?)?.toDouble() ?? 0,
   totalJobs: (json['total_jobs'] as num?)?.toInt() ?? 0,
   totalReviews: (json['total_reviews'] as num?)?.toInt() ?? 0,
@@ -43,6 +54,11 @@ Map<String, dynamic> _$$ProviderProfileImplToJson(
   'description': instance.description,
   'experience_years': instance.experienceYears,
   'is_verified': instance.isVerified,
+  'verification_status':
+      _$ProviderVerificationStatusEnumMap[instance.verificationStatus]!,
+  'verification_note': instance.verificationNote,
+  'verified_at': instance.verifiedAt?.toIso8601String(),
+  'verified_by': instance.verifiedBy,
   'avg_rating': instance.avgRating,
   'total_jobs': instance.totalJobs,
   'total_reviews': instance.totalReviews,
@@ -50,4 +66,11 @@ Map<String, dynamic> _$$ProviderProfileImplToJson(
   'working_districts': instance.workingDistricts,
   'created_at': instance.createdAt?.toIso8601String(),
   'updated_at': instance.updatedAt?.toIso8601String(),
+};
+
+const _$ProviderVerificationStatusEnumMap = {
+  ProviderVerificationStatus.pending: 'pending',
+  ProviderVerificationStatus.approved: 'approved',
+  ProviderVerificationStatus.needsRevision: 'needs_revision',
+  ProviderVerificationStatus.rejected: 'rejected',
 };

@@ -4,20 +4,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
 import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
 import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
-import '../widgets/auth_segmented_tabs.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/consent_tile.dart';
 import '../widgets/phone_formatter.dart';
 import '../widgets/social_auth_buttons.dart';
 import '../../../profile/domain/profile_draft.dart';
-import '../../../profile/domain/provider_profile_draft.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -61,7 +60,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final phone = _phoneController.text.replaceAll(RegExp(r'\s+'), '');
+    final phone = normalizeTurkishMobileNumber(_phoneController.text);
+    ref.read(authControllerProvider.notifier).selectRole(UserRole.customer);
     final success = await ref
         .read(authControllerProvider.notifier)
         .signUp(
@@ -109,28 +109,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final email = _emailController.text.trim();
     final profileController = ref.read(profileSetupControllerProvider.notifier);
 
-    if (authState.selectedRole == UserRole.provider) {
-      profileController.updateProviderDraft(
-        ProviderProfileDraft(
-          userId: session.user.id,
-          fullName: fullName,
-          phone: phone,
-          email: email,
-          title: '',
-          city: '',
-          district: '',
-        ),
-      );
-      return;
-    }
-
     profileController.updateCustomerDraft(
       ProfileDraft(
         userId: session.user.id,
         fullName: fullName,
         phone: phone,
         email: email,
-        role: UserRole.customer,
       ),
     );
   }
@@ -163,18 +147,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               subtitle: 'Servio hesabınızı oluşturun.',
             ),
             const SizedBox(height: AppSpacing.xl),
-            AuthSegmentedTabs<UserRole>(
-              selected: authState.selectedRole,
-              onChanged: ref.read(authControllerProvider.notifier).selectRole,
-              items: const [
-                AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
-                AuthSegmentItem(
-                  label: 'Hizmet Veren',
-                  value: UserRole.provider,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
             AuthTextField(
               label: 'Ad Soyad',
               prefixIcon: Icons.person_rounded,

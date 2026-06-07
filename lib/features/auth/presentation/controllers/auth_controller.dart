@@ -6,6 +6,7 @@ import '../../data/auth_repository.dart';
 import '../../domain/auth_failure.dart';
 import '../../domain/auth_session.dart';
 import '../../domain/user_role.dart';
+import '../../../../core/utils/phone_number.dart';
 
 class AuthControllerState {
   const AuthControllerState({
@@ -99,7 +100,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
       clearFailure: true,
     );
     final result = await _repository.requestPhoneOtp(
-      phone: phone,
+      phone: normalizeTurkishMobileNumber(phone),
       role: state.selectedRole,
     );
     return result.when(
@@ -124,7 +125,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
   }) async {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.verifyPhoneOtp(
-      phone: phone,
+      phone: normalizeTurkishMobileNumber(phone),
       token: token,
       role: state.selectedRole,
     );
@@ -145,6 +146,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     required String phone,
     required String email,
     required String password,
+    String? customerType,
     required bool acceptedKvkk,
     required bool acceptedAgreement,
     required bool acceptedMarketing,
@@ -152,10 +154,13 @@ class AuthController extends StateNotifier<AuthControllerState> {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.signUp(
       fullName: fullName,
-      phone: phone,
+      phone: normalizeTurkishMobileNumber(phone),
       email: email,
       password: password,
       role: state.selectedRole,
+      customerType: state.selectedRole == UserRole.provider
+          ? null
+          : customerType,
       acceptedKvkk: acceptedKvkk,
       acceptedAgreement: acceptedAgreement,
       acceptedMarketing: acceptedMarketing,

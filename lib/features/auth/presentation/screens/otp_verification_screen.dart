@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/phone_number.dart';
 import '../controllers/auth_providers.dart';
 import '../widgets/auth_info_card.dart';
 import '../widgets/auth_loading_button.dart';
@@ -42,12 +43,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   bool get _canResend => _remainingSeconds == 0;
 
   String get _displayPhoneNumber {
-    final digits = widget.phoneNumber.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 11 && digits.startsWith('0')) {
-      final local = digits.substring(1);
-      return '${local.substring(0, 3)} ${local.substring(3, 6)} ${local.substring(6, 8)} ${local.substring(8)}';
-    }
-    return widget.phoneNumber;
+    return formatTurkishMobileNumber(widget.phoneNumber);
   }
 
   String get _formattedTime {
@@ -118,7 +114,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     final success = await ref
         .read(authControllerProvider.notifier)
         .verifyPhoneOtp(
-          phone: widget.phoneNumber.replaceAll(RegExp(r'\s+'), ''),
+          phone: normalizeTurkishMobileNumber(widget.phoneNumber),
           token: code,
         );
     if (!mounted) return;
@@ -136,7 +132,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     final success = await ref
         .read(authControllerProvider.notifier)
         .requestPhoneOtp(
-          phone: widget.phoneNumber.replaceAll(RegExp(r'\s+'), ''),
+          phone: normalizeTurkishMobileNumber(widget.phoneNumber),
           isResend: true,
         );
     if (!mounted) return;

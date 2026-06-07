@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/auth/data/supabase_auth_repository.dart';
 import 'package:servio/features/auth/domain/auth_failure.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 void main() {
   group('registrationProfilePayload', () {
@@ -12,6 +13,7 @@ void main() {
         phone: '5321234567',
         email: 'test@servio.com',
         role: UserRole.customer,
+        customerType: null,
       );
 
       expect(payload, {
@@ -20,9 +22,24 @@ void main() {
         'phone': '5321234567',
         'email': 'test@servio.com',
         'role': 'customer',
-        'customer_type': 'individual',
+        'customer_type': null,
         'is_profile_completed': false,
       });
+    });
+
+    test('can store corporate customer type for customer profile updates', () {
+      final payload = registrationProfilePayload(
+        userId: 'corporate-1',
+        fullName: 'Servio Ltd',
+        phone: '5321234567',
+        email: 'kurumsal@servio.com',
+        role: UserRole.customer,
+        customerType: 'corporate',
+      );
+
+      expect(payload['role'], 'customer');
+      expect(payload['customer_type'], 'corporate');
+      expect(payload['is_profile_completed'], isFalse);
     });
 
     test('does not assign customer type for provider registration', () {
@@ -32,6 +49,7 @@ void main() {
         phone: '5321234567',
         email: 'provider@servio.com',
         role: UserRole.provider,
+        customerType: 'individual',
       );
 
       expect(payload['role'], 'provider');
@@ -99,4 +117,66 @@ void main() {
       expect(failure.type, AuthFailureType.unknown);
     });
   });
+
+  group('authUserFromSupabaseUser', () {
+    test('maps auth user metadata without requiring a profile lookup', () {
+      final user = _supabaseUser(
+        userMetadata: {
+          'full_name': 'Servio Usta',
+          'phone': '5321234567',
+          'role': 'provider',
+        },
+      );
+
+      final authUser = authUserFromSupabaseUser(
+        user,
+        fallbackRole: UserRole.customer,
+      );
+
+      expect(authUser.id, 'user-1');
+      expect(authUser.fullName, 'Servio Usta');
+      expect(authUser.email, 'user@servio.com');
+      expect(authUser.phone, '5321234567');
+      expect(authUser.role, UserRole.provider);
+    });
+
+    test('does not trust admin role from user metadata', () {
+      final user = _supabaseUser(userMetadata: {'role': 'admin'});
+
+      final authUser = authUserFromSupabaseUser(
+        user,
+        fallbackRole: UserRole.customer,
+      );
+
+      expect(authUser.role, UserRole.customer);
+    });
+
+    test('allows admin role only from app metadata', () {
+      final user = _supabaseUser(
+        appMetadata: {'role': 'admin'},
+        userMetadata: {'role': 'customer'},
+      );
+
+      final authUser = authUserFromSupabaseUser(
+        user,
+        fallbackRole: UserRole.customer,
+      );
+
+      expect(authUser.role, UserRole.admin);
+    });
+  });
+}
+
+User _supabaseUser({
+  Map<String, dynamic> appMetadata = const {},
+  Map<String, dynamic>? userMetadata,
+}) {
+  return User(
+    id: 'user-1',
+    appMetadata: appMetadata,
+    userMetadata: userMetadata,
+    aud: 'authenticated',
+    email: 'user@servio.com',
+    createdAt: DateTime(2026).toIso8601String(),
+  );
 }

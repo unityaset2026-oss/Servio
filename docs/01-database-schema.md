@@ -28,6 +28,10 @@
 | 22 | live_locations | Acil servis/canlı konum paylaşımı |
 | 23 | disputes | İtiraz/anlaşmazlık yönetimi |
 | 24 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
+| 25 | cities | Hizmet verilen şehir referansları |
+| 26 | districts | Şehre bağlı ilçe referansları |
+| 27 | service_regions | Aktif servis bölgesi tanımları |
+| 28 | provider_document_types | Hizmet veren belge türü referansları |
 
 ---
 
@@ -94,6 +98,10 @@ CREATE TABLE public.provider_profiles (
   emergency_service BOOLEAN DEFAULT false,
   emergency_radius_km NUMERIC(5,2) DEFAULT 5.00,
   is_verified BOOLEAN DEFAULT false,
+  verification_status TEXT NOT NULL CHECK (verification_status IN ('pending', 'approved', 'needs_revision', 'rejected')) DEFAULT 'pending',
+  verification_note TEXT,
+  verified_at TIMESTAMPTZ,
+  verified_by UUID REFERENCES public.profiles(id),
   avg_rating NUMERIC(3,2) DEFAULT 0,
   total_jobs INT DEFAULT 0,
   total_reviews INT DEFAULT 0,
@@ -440,18 +448,76 @@ CREATE TABLE public.provider_payment_details (
 );
 
 -- ============================================================
--- 21. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
+-- 21A. PROVIDER_DOCUMENT_TYPES (Hizmet Veren Belge Türleri)
+-- Admin tarafından yönetilir, client tarafından okunur.
+-- ============================================================
+CREATE TABLE public.provider_document_types (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  icon TEXT,
+  is_required BOOLEAN DEFAULT true,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21B. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
 -- ============================================================
 CREATE TABLE public.provider_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id UUID NOT NULL REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
-  document_type TEXT NOT NULL CHECK (document_type IN ('identity', 'tax_certificate', 'trade_registry', 'professional_certificate', 'vehicle_license', 'insurance', 'other')),
+  document_type_id UUID REFERENCES public.provider_document_types(id) ON DELETE SET NULL,
+  document_type TEXT,
   file_url TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')) DEFAULT 'pending',
   admin_note TEXT,
   reviewed_by UUID REFERENCES public.profiles(id),
   reviewed_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CHECK (document_type_id IS NOT NULL OR document_type IS NOT NULL)
+);
+
+-- ============================================================
+-- 21C. SERVICE GEOGRAPHY (Şehir / İlçe / Servis Bölgeleri)
+-- Admin tarafından yönetilir, client tarafından okunur.
+-- ============================================================
+CREATE TABLE public.cities (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  plate_code TEXT,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE public.districts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  city_id UUID NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(city_id, slug)
+);
+
+CREATE TABLE public.service_regions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  city_id UUID NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
+  district_id UUID REFERENCES public.districts(id) ON DELETE CASCADE,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(city_id, district_id)
 );
 
 -- ============================================================

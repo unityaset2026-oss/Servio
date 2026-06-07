@@ -9,6 +9,10 @@ import '../domain/media_file.dart';
 class MediaRepository {
   const MediaRepository(this._supabase);
 
+  static const _mediaColumns =
+      'id, owner_id, entity_type, entity_id, object_key, url, mime_type, '
+      'size_bytes, width, height, duration_seconds, created_at';
+
   final SupabaseClient _supabase;
 
   Future<Map<String, dynamic>> createSignedUploadUrl({
@@ -41,7 +45,7 @@ class MediaRepository {
       final response = await _supabase
           .from('media_files')
           .insert(mediaFile.toJson())
-          .select()
+          .select(_mediaColumns)
           .single();
       return MediaFile.fromJson(response);
     });

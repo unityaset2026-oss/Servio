@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -52,9 +53,18 @@ class HomeServiceCard extends StatelessWidget {
             // Image placeholder
             Container(
               height: 100,
+              width: double.infinity,
               color: AppColors.surfaceVariant,
               child: imageUrl != null
-                  ? Image.network(imageUrl!, fit: BoxFit.cover)
+                  ? CachedNetworkImage(
+                      imageUrl: imageUrl!,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      placeholder: (context, url) =>
+                          const _ServiceImagePlaceholder(),
+                      errorWidget: (context, url, error) =>
+                          const _ServiceImagePlaceholder(),
+                    )
                   : Center(
                       child: Icon(
                         Icons.home_repair_service_rounded,
@@ -119,6 +129,21 @@ class HomeServiceCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ServiceImagePlaceholder extends StatelessWidget {
+  const _ServiceImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Icon(
+        Icons.home_repair_service_rounded,
+        size: 32,
+        color: AppColors.textMuted.withValues(alpha: 0.4),
       ),
     );
   }

@@ -1,11 +1,15 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/notification_item.dart';
 import '../domain/notification_token.dart';
 
 class NotificationRepository {
   const NotificationRepository(this._supabase);
+
+  static const _notificationColumns =
+      'id, profile_id, title, body, data, is_read, created_at';
 
   final SupabaseClient _supabase;
 
@@ -18,15 +22,19 @@ class NotificationRepository {
     );
   }
 
-  Future<List<NotificationItem>> getNotifications(String profileId) async {
+  Future<List<NotificationItem>> getNotifications(
+    String profileId, {
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard(
       'NotificationRepository.getNotifications',
       () async {
         final response = await _supabase
             .from('notifications')
-            .select()
+            .select(_notificationColumns)
             .eq('profile_id', profileId)
-            .order('created_at', ascending: false);
+            .order('created_at', ascending: false)
+            .range(page.from, page.to);
         return response.map(NotificationItem.fromJson).toList();
       },
     );

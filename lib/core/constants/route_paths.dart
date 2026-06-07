@@ -16,4 +16,5 @@ class RoutePaths {
   static const customerProfileSetup = '/profile/setup/customer';
   static const providerProfileSetup = '/profile/setup/provider';
   static const applicationSuccess = '/profile/setup/success';
+  static const providerApplicationStatus = '/profile/setup/status';
 }

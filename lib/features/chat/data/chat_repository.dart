@@ -1,11 +1,18 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/conversation.dart';
 import '../domain/message.dart';
 
 class ChatRepository {
   const ChatRepository(this._supabase);
+
+  static const _conversationColumns =
+      'id, job_id, customer_id, provider_id, last_message_text, '
+      'last_message_at, created_at';
+  static const _messageColumns =
+      'id, conversation_id, sender_id, text, image_url, is_read, created_at';
 
   final SupabaseClient _supabase;
 
@@ -16,36 +23,44 @@ class ChatRepository {
         final response = await _supabase
             .from('conversations')
             .insert(conversation.toJson())
-            .select()
+            .select(_conversationColumns)
             .single();
         return Conversation.fromJson(response);
       },
     );
   }
 
-  Future<List<Conversation>> getCustomerConversations(String customerId) async {
+  Future<List<Conversation>> getCustomerConversations(
+    String customerId, {
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard(
       'ChatRepository.getCustomerConversations',
       () async {
         final response = await _supabase
             .from('conversations')
-            .select()
+            .select(_conversationColumns)
             .eq('customer_id', customerId)
-            .order('last_message_at', ascending: false);
+            .order('last_message_at', ascending: false)
+            .range(page.from, page.to);
         return response.map(Conversation.fromJson).toList();
       },
     );
   }
 
-  Future<List<Conversation>> getProviderConversations(String providerId) async {
+  Future<List<Conversation>> getProviderConversations(
+    String providerId, {
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard(
       'ChatRepository.getProviderConversations',
       () async {
         final response = await _supabase
             .from('conversations')
-            .select()
+            .select(_conversationColumns)
             .eq('provider_id', providerId)
-            .order('last_message_at', ascending: false);
+            .order('last_message_at', ascending: false)
+            .range(page.from, page.to);
         return response.map(Conversation.fromJson).toList();
       },
     );
@@ -56,7 +71,7 @@ class ChatRepository {
       final response = await _supabase
           .from('messages')
           .insert(message.toJson())
-          .select()
+          .select(_messageColumns)
           .single();
       return Message.fromJson(response);
     });
@@ -64,15 +79,15 @@ class ChatRepository {
 
   Future<List<Message>> getMessages(
     String conversationId, {
-    int limit = 50,
+    PageRequest page = const PageRequest(pageSize: 50),
   }) async {
     return SupabaseErrorMapper.guard('ChatRepository.getMessages', () async {
       final response = await _supabase
           .from('messages')
-          .select()
+          .select(_messageColumns)
           .eq('conversation_id', conversationId)
           .order('created_at', ascending: false)
-          .limit(limit);
+          .range(page.from, page.to);
       return response.map(Message.fromJson).toList();
     });
   }

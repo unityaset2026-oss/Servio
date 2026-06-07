@@ -1,10 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/review.dart';
 
 class ReviewRepository {
   const ReviewRepository(this._supabase);
+
+  static const _reviewColumns =
+      'id, job_id, reviewer_id, provider_id, rating, comment, created_at';
 
   final SupabaseClient _supabase;
 
@@ -13,21 +17,25 @@ class ReviewRepository {
       final response = await _supabase
           .from('reviews')
           .insert(review.toJson())
-          .select()
+          .select(_reviewColumns)
           .single();
       return Review.fromJson(response);
     });
   }
 
-  Future<List<Review>> getProviderReviews(String providerId) async {
+  Future<List<Review>> getProviderReviews(
+    String providerId, {
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard(
       'ReviewRepository.getProviderReviews',
       () async {
         final response = await _supabase
             .from('reviews')
-            .select()
+            .select(_reviewColumns)
             .eq('provider_id', providerId)
-            .order('created_at', ascending: false);
+            .order('created_at', ascending: false)
+            .range(page.from, page.to);
         return response.map(Review.fromJson).toList();
       },
     );
