@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
@@ -91,6 +93,10 @@ class ProviderHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navIndex = ref.watch(_providerNavIndexProvider);
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isUnderReview =
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -102,31 +108,51 @@ class ProviderHomeScreen extends ConsumerWidget {
               onRefresh: () async =>
                   Future<void>.delayed(const Duration(milliseconds: 350)),
               child: CustomScrollView(
-                slivers: const [
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-                  SliverToBoxAdapter(child: _StatsRow()),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-                  SliverToBoxAdapter(
+                slivers: [
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  if (isUnderReview) ...const [
+                    SliverToBoxAdapter(child: _ProviderReviewBanner()),
+                    SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                  ],
+                  const SliverToBoxAdapter(child: _StatsRow()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
                     child: HomeSectionHeader(title: 'Aktif İşler'),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-                  _ProviderJobList(items: _activeJobs),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-                  SliverToBoxAdapter(
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const _ProviderJobList(items: _activeJobs),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
                     child: HomeSectionHeader(
                       title: 'Yakındaki Talepler',
                       actionLabel: 'Tümünü Gör',
                     ),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-                  _ProviderJobList(items: _nearbyRequests),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-                  SliverToBoxAdapter(
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const _ProviderJobList(items: _nearbyRequests),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
                     child: HomeSectionHeader(title: 'Son Teklifler'),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-                  _ProviderJobList(items: _recentOffers),
-                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const _ProviderJobList(items: _recentOffers),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.lg),
+                  ),
                 ],
               ),
             ),
@@ -136,6 +162,17 @@ class ProviderHomeScreen extends ConsumerWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
         onDestinationSelected: (index) {
+          if (isUnderReview && (index == 1 || index == 2)) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Onay tamamlanmadan talep ve teklif işlemleri kapalıdır.',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            return;
+          }
           ref.read(_providerNavIndexProvider.notifier).state = index;
         },
         destinations: _navItems.map((item) {
@@ -145,6 +182,44 @@ class ProviderHomeScreen extends ConsumerWidget {
             label: item.label,
           );
         }).toList(),
+      ),
+    );
+  }
+}
+
+class _ProviderReviewBanner extends StatelessWidget {
+  const _ProviderReviewBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.secondary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.schedule_rounded, color: AppColors.secondary),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                'Başvurunuz incelemede. Onay tamamlanmadan talep ve teklif '
+                'işlemleri kapalı kalır.',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

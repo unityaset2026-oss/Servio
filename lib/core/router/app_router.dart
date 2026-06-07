@@ -124,7 +124,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
     errorBuilder: (context, state) {
       debugPrint('Router error at ${state.uri}: ${state.error}');
-      return _RouteErrorScreen(fallbackLocation: _fallbackLocation(ref));
+      return _RouteErrorScreen(
+        fallbackLocation: _fallbackLocation(ref),
+        isAuthenticated: ref.read(authControllerProvider).isAuthenticated,
+      );
     },
   );
 });
@@ -143,7 +146,7 @@ String _fallbackLocation(Ref ref) {
   if (role == UserRole.provider &&
       profileState.providerVerificationStatus != null &&
       !profileState.isCompleted) {
-    return RoutePaths.providerApplicationStatus;
+    return RoutePaths.providerHome;
   }
 
   if (!profileState.isCompleted) return RoutePaths.profileSetup;
@@ -180,26 +183,34 @@ String? _redirect(Ref ref, GoRouterState state) {
 
     if (profileState.isStatusLoading) return null;
 
+    final hasProviderApplication =
+        role == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
+
     if (RouteGuards.isGuestOnly(location)) {
-      if (role == UserRole.provider &&
-          profileState.providerVerificationStatus != null &&
-          !profileState.isCompleted) {
+      if (hasProviderApplication) {
         return RoutePaths.providerApplicationStatus;
       }
       if (!profileState.isCompleted) return RoutePaths.profileSetup;
       return RouteGuards.homeForRole(role);
     }
 
+    if (role == UserRole.provider && location == RoutePaths.home) {
+      return RoutePaths.providerHome;
+    }
+
     if (access == RouteAccess.admin && role != UserRole.admin) {
       return RouteGuards.homeForRole(role);
     }
 
-    if (role == UserRole.provider &&
-        profileState.providerVerificationStatus != null &&
-        !profileState.isCompleted &&
-        location != RoutePaths.providerApplicationStatus &&
-        location != RoutePaths.applicationSuccess) {
-      return RoutePaths.providerApplicationStatus;
+    if (hasProviderApplication) {
+      if (location == RoutePaths.providerApplicationStatus ||
+          location == RoutePaths.applicationSuccess ||
+          location == RoutePaths.providerHome) {
+        return null;
+      }
+      return RoutePaths.providerHome;
     }
 
     if (!profileState.isCompleted &&
@@ -227,24 +238,38 @@ UserRole roleForAuthState(AuthControllerState authState) {
 class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(this._ref) {
     _subscriptions = [
-      _ref.listen<AuthControllerState>(authControllerProvider, (
-        previous,
-        next,
-      ) {
-        final previousUserId = previous?.session?.user.id;
-        final nextSession = next.session;
-        if (nextSession == null) {
-          _lastProfileStatusUserId = '';
+      _ref.listen<_RouterAuthSnapshot>(
+        authControllerProvider.select<_RouterAuthSnapshot>(
+          (state) => _RouterAuthSnapshot(
+            userId: state.session?.user.id,
+            role: state.session?.user.role,
+          ),
+        ),
+        (previous, next) {
+          final nextSession = _ref.read(authControllerProvider).session;
+          if (nextSession == null) {
+            _lastProfileStatusUserId = '';
+            notifyListeners();
+            return;
+          }
+          if (previous?.userId != next.userId) {
+            _loadProfileStatus(nextSession);
+          }
           notifyListeners();
-          return;
-        }
-        if (previousUserId != nextSession.user.id) {
-          _loadProfileStatus(nextSession);
-        }
-        notifyListeners();
-      }),
+        },
+      ),
       _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners()),
-      _ref.listen(profileSetupControllerProvider, (_, _) => notifyListeners()),
+      _ref.listen(
+        profileSetupControllerProvider.select(
+          (state) => (
+            selectedRole: state.selectedRole,
+            isCompleted: state.isCompleted,
+            providerVerificationStatus: state.providerVerificationStatus,
+            isStatusLoading: state.isStatusLoading,
+          ),
+        ),
+        (_, _) => notifyListeners(),
+      ),
     ];
 
     final session = _ref.read(authControllerProvider).session;
@@ -279,10 +304,31 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   }
 }
 
+class _RouterAuthSnapshot {
+  const _RouterAuthSnapshot({required this.userId, required this.role});
+
+  final String? userId;
+  final UserRole? role;
+
+  @override
+  bool operator ==(Object other) {
+    return other is _RouterAuthSnapshot &&
+        other.userId == userId &&
+        other.role == role;
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, role);
+}
+
 class _RouteErrorScreen extends StatelessWidget {
-  const _RouteErrorScreen({required this.fallbackLocation});
+  const _RouteErrorScreen({
+    required this.fallbackLocation,
+    required this.isAuthenticated,
+  });
 
   final String fallbackLocation;
+  final bool isAuthenticated;
 
   @override
   Widget build(BuildContext context) {
@@ -307,7 +353,7 @@ class _RouteErrorScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () => context.go(fallbackLocation),
+                onPressed: () => _recover(context),
                 child: const Text('Devam Et'),
               ),
             ],
@@ -315,5 +361,17 @@ class _RouteErrorScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _recover(BuildContext context) async {
+    if (isAuthenticated) {
+      final container = ProviderScope.containerOf(context, listen: false);
+      await container.read(authControllerProvider.notifier).signOut();
+      if (!context.mounted) return;
+      context.go(RoutePaths.welcome);
+      return;
+    }
+
+    context.go(fallbackLocation);
   }
 }

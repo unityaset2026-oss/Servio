@@ -37,7 +37,7 @@ class ApplicationSuccessScreen extends ConsumerWidget {
                 ),
               ),
               child: const Text(
-                'Ana Sayfaya Dön',
+                'Başvuru Durumuna Git',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,

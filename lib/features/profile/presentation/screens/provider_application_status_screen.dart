@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../domain/provider_verification_status.dart';
 import '../controllers/profile_setup_controller.dart';
 import '../widgets/profile_setup_shell.dart';
@@ -50,18 +51,59 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
               label: 'Hizmet Vermeye Başla',
               onPressed: () => context.go(RoutePaths.providerHome),
             )
-          else if (status == ProviderVerificationStatus.needsRevision)
+          else if (status == ProviderVerificationStatus.needsRevision ||
+              status == ProviderVerificationStatus.rejected)
             _PrimaryActionButton(
               label: 'Başvuruyu Güncelle',
               onPressed: () => context.go(RoutePaths.providerProfileSetup),
             )
           else
-            _PrimaryActionButton(
-              label: 'Ana Sayfaya Dön',
-              onPressed: () => context.go(RoutePaths.providerApplicationStatus),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _PrimaryActionButton(
+                  label: 'Ana Sayfaya Dön',
+                  onPressed: () => context.go(RoutePaths.providerHome),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(
+                  onPressed: () => _refreshStatus(context, ref),
+                  child: const Text('Durumu Yenile'),
+                ),
+              ],
             ),
           const SizedBox(height: AppSpacing.lg),
         ],
+      ),
+    );
+  }
+
+  Future<void> _refreshStatus(BuildContext context, WidgetRef ref) async {
+    final session = ref.read(authControllerProvider).session;
+    if (session == null) {
+      context.go(RoutePaths.welcome);
+      return;
+    }
+
+    await ref
+        .read(profileSetupControllerProvider.notifier)
+        .loadProfileSetupStatus(
+          userId: session.user.id,
+          role: session.user.role,
+        );
+
+    if (!context.mounted) return;
+
+    final state = ref.read(profileSetupControllerProvider);
+    if (state.isCompleted) {
+      context.go(RoutePaths.providerHome);
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Başvuru durumunuz güncel. İnceleme devam ediyor.'),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }

@@ -77,28 +77,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   void _start() {
     final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-    debugPrint('Splash start tapped. hasSeenOnboarding=$hasSeenOnboarding');
     if (!hasSeenOnboarding) {
       context.go(RoutePaths.onboarding);
       return;
     }
 
     final authState = ref.read(authControllerProvider);
-    debugPrint(
-      'Splash auth state. isAuthenticated=${authState.isAuthenticated}',
-    );
     if (!authState.isAuthenticated) {
       context.go(RoutePaths.welcome);
       return;
     }
 
     final profileState = ref.read(profileSetupControllerProvider);
-    debugPrint(
-      'Splash profile state. loading=${profileState.isStatusLoading}, '
-      'completed=${profileState.isCompleted}, '
-      'role=${profileState.selectedRole}, '
-      'verification=${profileState.providerVerificationStatus}',
-    );
     if (profileState.isStatusLoading) {
       context.go(RoutePaths.welcome);
       return;
