@@ -10,6 +10,7 @@ import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../domain/profile.dart';
 import '../../domain/provider_profile.dart';
 import '../controllers/profile_view_providers.dart';
+import 'placeholder_page.dart';
 
 // ─── PUBLIC WIDGETS ───────────────────────────────────
 
@@ -62,6 +63,12 @@ Future<void> _logout(BuildContext context, WidgetRef ref) async {
   if (context.mounted) r.go(RoutePaths.welcome);
 }
 
+void _openPlaceholder(BuildContext context, String title) {
+  Navigator.of(context).push(
+    MaterialPageRoute(builder: (_) => PlaceholderPage(title: title)),
+  );
+}
+
 // ═══════════════════════════════════════════════════════
 // CUSTOMER BODY
 // ═══════════════════════════════════════════════════════
@@ -73,8 +80,10 @@ class _CustomerBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final initials = _initials(profile.fullName);
+
     return _ProfileShell(
-      hero: _buildHero(context),
+      hero: _CustomerHero(initials: initials, name: profile.fullName, phone: profile.phone),
       children: [
         _StatsRow(items: const [
           (Icons.receipt_long_rounded, '12', 'Talepler', AppColors.primary),
@@ -85,38 +94,153 @@ class _CustomerBody extends StatelessWidget {
         const _EditButton(),
         const SizedBox(height: AppSpacing.lg),
         _Section(icon: Icons.person_rounded, title: 'Hesabım', children: [
-          _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('2 Aktif')),
+          _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('2 Aktif'),
+            onTap: () => _openPlaceholder(context, 'Taleplerim')),
           const _Divider(),
-          _MenuRow(title: 'Ödemelerim'),
+          _MenuRow(title: 'Ödemelerim',
+            onTap: () => _openPlaceholder(context, 'Ödemelerim')),
           const _Divider(),
-          _MenuRow(title: 'Favorilerim'),
+          _MenuRow(title: 'Favorilerim',
+            onTap: () => _openPlaceholder(context, 'Favorilerim')),
         ]),
         const SizedBox(height: AppSpacing.md),
         _Section(icon: Icons.settings_rounded, title: 'Uygulama', children: [
-          _MenuRow(title: 'Bildirim Ayarları'),
+          _MenuRow(title: 'Bildirim Ayarları',
+            onTap: () => _openPlaceholder(context, 'Bildirim Ayarları')),
           const _Divider(),
-          _MenuRow(title: 'Sözleşmeler'),
+          _MenuRow(title: 'Sözleşmeler',
+            onTap: () => _openPlaceholder(context, 'Sözleşmeler')),
           const _Divider(),
-          _MenuRow(title: 'Yardım & Destek'),
+          _MenuRow(title: 'Yardım & Destek',
+            onTap: () => _openPlaceholder(context, 'Yardım & Destek')),
         ]),
         const SizedBox(height: AppSpacing.xl),
         _LogoutButton(onTap: onLogout),
       ],
     );
   }
+}
 
-  Widget _buildHero(BuildContext context) {
-    return _HeroBase(
-      initials: _initials(profile.fullName),
-      name: profile.fullName,
-      pills: [
-        _Pill.white('BİREYSEL'),
-        _Pill.green('Doğrulanmış'),
-      ],
-      extra: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.md),
-        child: Text(profile.phone,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF8A97B0))),
+// ─── CUSTOMER HERO ────────────────────────────────────
+
+class _CustomerHero extends StatelessWidget {
+  const _CustomerHero({required this.initials, required this.name, required this.phone});
+  final String initials;
+  final String name;
+  final String phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    final screenW = MediaQuery.of(context).size.width;
+    final compact = screenW < 360;
+    final avatarSize = compact ? 72.0 : 88.0;
+    final nameSize = compact ? 20.0 : 22.0;
+    final initSize = compact ? 24.0 : 30.0;
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, Color(0xFF162942), Color(0xFF0F1F38)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          // Decorative shapes
+          Positioned(
+            top: -60, right: -80,
+            child: Container(
+              width: 240, height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.04), width: 40),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 20, right: 40,
+            child: Container(
+              width: 80, height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [AppColors.secondary.withValues(alpha: 0.15), Colors.transparent],
+                ),
+              ),
+            ),
+          ),
+          // Content
+          Padding(
+            padding: EdgeInsets.only(top: top + AppSpacing.lg + 8, bottom: AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Avatar
+                Container(
+                  width: avatarSize, height: avatarSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 3),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: avatarSize / 2,
+                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    child: Text(initials,
+                      style: TextStyle(fontSize: initSize, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                // Name
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: Text(name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: nameSize,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -0.3,
+                      height: 1.2,
+                    )),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // Phone
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.phone_rounded, size: 14, color: Colors.white.withValues(alpha: 0.5)),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(phone,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.65))),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                // Pills
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: const [
+                    _Pill.white('BİREYSEL'),
+                    _Pill.green('Doğrulanmış'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -134,26 +258,7 @@ class _CorporateBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ProfileShell(
-      hero: _HeroBase(
-        initials: profile.fullName.isNotEmpty ? profile.fullName[0].toUpperCase() : '?',
-        name: profile.fullName,
-        pills: [
-          const _Pill.white('KURUMSAL'),
-          _Pill.green('Doğrulanmış İşletme'),
-        ],
-        extra: Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.md),
-          child: Column(
-            children: [
-              Text(profile.phone,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF8A97B0))),
-              const SizedBox(height: 2),
-              const Text('Metal İşleme ve Üretim',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF8A97B0))),
-            ],
-          ),
-        ),
-      ),
+      hero: _CorporateHero(name: profile.fullName, phone: profile.phone),
       children: [
         _StatsRow(items: const [
           (Icons.receipt_long_rounded, '24', 'Talepler', AppColors.primary),
@@ -173,12 +278,31 @@ class _CorporateBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Container(
-            height: 110,
+            height: 120,
             decoration: BoxDecoration(
               color: AppColors.surfaceVariant,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Center(child: Icon(Icons.map_rounded, color: AppColors.textMuted, size: 36)),
+            child: Stack(
+              children: [
+                const Center(child: Icon(Icons.map_rounded, color: AppColors.textMuted, size: 36)),
+                Positioned(
+                  right: AppSpacing.sm, bottom: AppSpacing.sm,
+                  child: FilledButton.tonalIcon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                    label: const Text('Haritada Gör', style: TextStyle(fontSize: 12)),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.primary,
+                      minimumSize: const Size(0, 34),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           const _InfoRow(label: 'Belgelerim'),
@@ -189,17 +313,22 @@ class _CorporateBody extends StatelessWidget {
         ]),
         const SizedBox(height: AppSpacing.md),
         _Section(icon: Icons.admin_panel_settings_rounded, title: 'Yönetim', children: [
-          _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('5 Aktif')),
+          _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('5 Aktif'),
+            onTap: () => _openPlaceholder(context, 'Taleplerim')),
           const _Divider(),
-          _MenuRow(title: 'Ödemelerim'),
+          _MenuRow(title: 'Ödemelerim',
+            onTap: () => _openPlaceholder(context, 'Ödemelerim')),
           const _Divider(),
-          _MenuRow(title: 'İş Ortaklarım'),
+          _MenuRow(title: 'İş Ortaklarım',
+            onTap: () => _openPlaceholder(context, 'İş Ortaklarım')),
         ]),
         const SizedBox(height: AppSpacing.md),
         _Section(icon: Icons.support_rounded, title: 'Destek', children: [
-          _MenuRow(title: 'Yardım Merkezi'),
+          _MenuRow(title: 'Yardım Merkezi',
+            onTap: () => _openPlaceholder(context, 'Yardım Merkezi')),
           const _Divider(),
-          _MenuRow(title: 'Sözleşmeler'),
+          _MenuRow(title: 'Sözleşmeler',
+            onTap: () => _openPlaceholder(context, 'Sözleşmeler')),
         ]),
         const SizedBox(height: AppSpacing.xl),
         _LogoutButton(onTap: onLogout),
@@ -207,6 +336,129 @@ class _CorporateBody extends StatelessWidget {
     );
   }
 }
+
+// ─── CORPORATE HERO ───────────────────────────────────
+
+class _CorporateHero extends StatelessWidget {
+  const _CorporateHero({required this.name, required this.phone});
+  final String name;
+  final String phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    final screenW = MediaQuery.of(context).size.width;
+    final compact = screenW < 360;
+    final logoSize = compact ? 64.0 : 80.0;
+    final nameSize = compact ? 18.0 : 20.0;
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, Color(0xFF162942), Color(0xFF0F1F38)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -60, right: -80,
+            child: Container(
+              width: 240, height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.04), width: 40),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 20, right: 40,
+            child: Container(
+              width: 80, height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [AppColors.secondary.withValues(alpha: 0.15), Colors.transparent],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: top + AppSpacing.lg + 8, bottom: AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Company logo placeholder
+                Container(
+                  width: logoSize, height: logoSize,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Icon(Icons.business_rounded, color: Colors.white.withValues(alpha: 0.8), size: logoSize * 0.45),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                // Company name
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: Text(name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: nameSize,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -0.3,
+                      height: 1.2,
+                    )),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                // Sector
+                const Text('Metal İşleme ve Üretim',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF8A97B0))),
+                const SizedBox(height: AppSpacing.sm),
+                // Phone
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.phone_rounded, size: 13, color: Colors.white.withValues(alpha: 0.45)),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(phone,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.6))),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                // Pills
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: const [
+                    _Pill.white('KURUMSAL'),
+                    _Pill.green('Doğrulanmış İşletme'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── DOC ROW ──────────────────────────────────────────
 
 class _DocRow extends StatelessWidget {
   const _DocRow({required this.icon, required this.title, required this.subtitle});
@@ -421,13 +673,11 @@ class _HeroBase extends StatelessWidget {
     required this.initials,
     required this.name,
     required this.pills,
-    this.extra,
   });
 
   final String initials;
   final String name;
   final List<Widget> pills;
-  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -437,14 +687,13 @@ class _HeroBase extends StatelessWidget {
     final avatarSize = isCompact ? 72.0 : 88.0;
     final nameSize = isCompact ? 20.0 : 22.0;
     final initSize = isCompact ? 24.0 : 30.0;
-    final heroH = extra != null ? 270.0 : 250.0;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         // Background
         Container(
-          height: heroH,
+          height: 250,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -453,24 +702,26 @@ class _HeroBase extends StatelessWidget {
             ),
           ),
         ),
-        // Decorative blurs
+        // Decorative elements
         Positioned(
-          top: -40, right: -60,
+          top: -60, right: -80,
           child: Container(
-            width: 200, height: 200,
+            width: 240, height: 240,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.secondary.withValues(alpha: 0.08),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.04), width: 40),
             ),
           ),
         ),
         Positioned(
-          bottom: 60, left: -50,
+          top: 20, right: 40,
           child: Container(
-            width: 140, height: 140,
+            width: 80, height: 80,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surface.withValues(alpha: 0.05),
+              gradient: RadialGradient(
+                colors: [AppColors.secondary.withValues(alpha: 0.15), Colors.transparent],
+              ),
             ),
           ),
         ),
@@ -527,7 +778,6 @@ class _HeroBase extends StatelessWidget {
                 runSpacing: AppSpacing.xs,
                 children: pills,
               ),
-              if (extra != null) extra!,
             ],
           ),
         ),
@@ -558,7 +808,9 @@ class _AvailabilityCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
             color: available ? AppColors.tertiary.withValues(alpha: 0.2) : AppColors.border.withValues(alpha: 0.4)),
-          boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 10, offset: const Offset(0, 4))],
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+          ],
         ),
         child: Row(children: [
           Icon(available ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, color: color, size: 22),
@@ -594,23 +846,21 @@ class _StatsRow extends StatelessWidget {
         final wide = constraints.maxWidth >= 380;
         final gap = wide ? AppSpacing.sm : AppSpacing.xs;
         final hPad = wide ? AppSpacing.lg : AppSpacing.md;
+        final children = <Widget>[];
+        for (var i = 0; i < items.length; i++) {
+          if (i > 0) children.add(SizedBox(width: gap));
+          children.add(Expanded(
+            child: _StatCard(
+              icon: items[i].$1,
+              value: values != null ? values![i] : items[i].$2,
+              label: items[i].$3,
+              color: items[i].$4,
+            ),
+          ));
+        }
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: hPad),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) SizedBox(width: gap),
-                Expanded(
-                  child: _StatCard(
-                    icon: items[i].$1,
-                    value: values != null ? values![i] : items[i].$2,
-                    label: items[i].$3,
-                    color: items[i].$4,
-                  ),
-                ),
-              ],
-            ],
-          ),
+          child: Row(children: children),
         );
       },
     );
@@ -626,38 +876,49 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isCompact = MediaQuery.of(context).size.width < 360;
-
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: isCompact ? AppSpacing.md : AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
-        boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 3))],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: isCompact ? 20 : 22),
-          const SizedBox(height: AppSpacing.sm),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(value,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: AppColors.text,
-                height: 1.2,
-              )),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tiny = constraints.maxWidth < 100;
+        final iconSize = tiny ? 18.0 : 22.0;
+        final valSize = tiny ? 15.0 : 18.0;
+        final labelSize = tiny ? 10.0 : 11.0;
+        return Container(
+          padding: EdgeInsets.symmetric(vertical: tiny ? AppSpacing.sm : AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            boxShadow: [
+              BoxShadow(color: color.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4)),
+              BoxShadow(color: AppColors.shadow, blurRadius: 4, offset: const Offset(0, 1)),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: AppColors.textMuted,
-              height: 1.2,
-            )),
-        ],
-      ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: iconSize),
+              const SizedBox(height: AppSpacing.sm),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(value,
+                  style: TextStyle(
+                    fontSize: valSize,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                    height: 1.2,
+                  )),
+              ),
+              const SizedBox(height: 2),
+              Text(label,
+                style: TextStyle(
+                  fontSize: labelSize,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textMuted,
+                  height: 1.2,
+                )),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -706,8 +967,9 @@ class _Section extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
-                  border: Border.all(color: AppColors.border.withValues(alpha: 0.35)),
-                  boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 3))],
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+                  ],
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
               ),
@@ -724,29 +986,39 @@ class _Section extends StatelessWidget {
 // ═══════════════════════════════════════════════════════
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow({required this.title, this.trailing});
+  const _MenuRow({required this.title, this.trailing, this.onTap});
   final String title;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-      child: Row(children: [
-        Expanded(
-          child: Text(title,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w500,
-              color: AppColors.text,
-              height: 1.35,
-            )),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          child: Row(children: [
+            Expanded(
+              child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.text,
+                  height: 1.35,
+                )),
+            ),
+            if (trailing != null)
+              Flexible(child: trailing!)
+            else
+              const Icon(Icons.chevron_right_rounded, color: Color(0x20000000), size: 20),
+          ]),
         ),
-        if (trailing != null)
-          trailing!
-        else
-          const Icon(Icons.chevron_right_rounded, color: Color(0x20000000), size: 20),
-      ]),
+      ),
     );
   }
 }
@@ -865,23 +1137,29 @@ class _EditButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: SizedBox(
-        width: double.infinity,
-        height: 46,
-        child: OutlinedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.edit_rounded, size: 18),
-          label: const Text('Profili Düzenle'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-            textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(height: 1.2),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hPad = constraints.maxWidth > 400 ? AppSpacing.lg : AppSpacing.md;
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad),
+          child: SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: FilledButton.tonalIcon(
+              onPressed: () {},
+              icon: const Icon(Icons.edit_rounded, size: 18),
+              label: const Text('Profili Düzenle'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary.withValues(alpha: 0.08),
+                foregroundColor: AppColors.primary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(height: 1.2),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
