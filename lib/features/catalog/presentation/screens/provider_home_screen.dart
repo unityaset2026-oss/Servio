@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/widgets/profile_tab_body.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
@@ -100,65 +101,67 @@ class ProviderHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          const _ProviderHeader(),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async =>
-                  Future<void>.delayed(const Duration(milliseconds: 350)),
-              child: CustomScrollView(
-                slivers: [
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  if (isUnderReview) ...const [
-                    SliverToBoxAdapter(child: _ProviderReviewBanner()),
-                    SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-                  ],
-                  const SliverToBoxAdapter(child: _StatsRow()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(title: 'Aktif İşler'),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const _ProviderJobList(items: _activeJobs),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(
-                      title: 'Yakındaki Talepler',
-                      actionLabel: 'Tümünü Gör',
+      body: navIndex == 4
+          ? const ProviderProfileTab()
+          : Column(
+              children: [
+                const _ProviderHeader(),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async =>
+                        Future<void>.delayed(const Duration(milliseconds: 350)),
+                    child: CustomScrollView(
+                      slivers: [
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.md),
+                        ),
+                        if (isUnderReview) ...const [
+                          SliverToBoxAdapter(child: _ProviderReviewBanner()),
+                          SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                        ],
+                        const SliverToBoxAdapter(child: _StatsRow()),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.xl),
+                        ),
+                        const SliverToBoxAdapter(
+                          child: HomeSectionHeader(title: 'Aktif İşler'),
+                        ),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.md),
+                        ),
+                        const _ProviderJobList(items: _activeJobs),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.xl),
+                        ),
+                        const SliverToBoxAdapter(
+                          child: HomeSectionHeader(
+                            title: 'Yakındaki Talepler',
+                            actionLabel: 'Tümünü Gör',
+                          ),
+                        ),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.md),
+                        ),
+                        const _ProviderJobList(items: _nearbyRequests),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.xl),
+                        ),
+                        const SliverToBoxAdapter(
+                          child: HomeSectionHeader(title: 'Son Teklifler'),
+                        ),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.md),
+                        ),
+                        const _ProviderJobList(items: _recentOffers),
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: AppSpacing.lg),
+                        ),
+                      ],
                     ),
                   ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const _ProviderJobList(items: _nearbyRequests),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(title: 'Son Teklifler'),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const _ProviderJobList(items: _recentOffers),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.lg),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
         onDestinationSelected: (index) {

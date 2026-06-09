@@ -9,6 +9,8 @@ import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/widgets/profile_tab_body.dart';
 
 final _selectedNavIndexProvider = StateProvider<int>((ref) => 0);
 
@@ -26,39 +28,45 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navIndex = ref.watch(_selectedNavIndexProvider);
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final showProfile = navIndex == 4 && !profileState.isStatusLoading;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: RefreshIndicator(
-        onRefresh: () async =>
-            Future<void>.delayed(const Duration(milliseconds: 350)),
-        child: ListView(
-          children: const [
-            _CustomerHeader(),
-            SizedBox(height: AppSpacing.md),
-            _SearchEntry(),
-            SizedBox(height: AppSpacing.xl),
-            _EmergencyBanner(),
-            SizedBox(height: AppSpacing.xl),
-            _CategorySection(),
-            SizedBox(height: AppSpacing.xl),
-            HomeSectionHeader(
-              title: 'Popüler Hizmetler',
-              actionLabel: 'Tümünü Gör',
+      body: showProfile
+          ? (profileState.accountType == AccountType.corporate
+              ? const CustomerProfileTab(isCorporate: true)
+              : const CustomerProfileTab())
+          : RefreshIndicator(
+              onRefresh: () async =>
+                  Future<void>.delayed(const Duration(milliseconds: 350)),
+              child: ListView(
+                children: const [
+                  _CustomerHeader(),
+                  SizedBox(height: AppSpacing.md),
+                  _SearchEntry(),
+                  SizedBox(height: AppSpacing.xl),
+                  _EmergencyBanner(),
+                  SizedBox(height: AppSpacing.xl),
+                  _CategorySection(),
+                  SizedBox(height: AppSpacing.xl),
+                  HomeSectionHeader(
+                    title: 'Popüler Hizmetler',
+                    actionLabel: 'Tümünü Gör',
+                  ),
+                  SizedBox(height: AppSpacing.md),
+                  _PopularServices(),
+                  SizedBox(height: AppSpacing.xl),
+                  HomeSectionHeader(
+                    title: 'Yakınındakiler',
+                    actionLabel: 'Tümünü Gör',
+                  ),
+                  SizedBox(height: AppSpacing.md),
+                  _NearbyJobs(),
+                  SizedBox(height: AppSpacing.lg),
+                ],
+              ),
             ),
-            SizedBox(height: AppSpacing.md),
-            _PopularServices(),
-            SizedBox(height: AppSpacing.xl),
-            HomeSectionHeader(
-              title: 'Yakınındakiler',
-              actionLabel: 'Tümünü Gör',
-            ),
-            SizedBox(height: AppSpacing.md),
-            _NearbyJobs(),
-            SizedBox(height: AppSpacing.lg),
-          ],
-        ),
-      ),
       bottomNavigationBar: _CustomerBottomNav(
         currentIndex: navIndex,
         onChanged: (index) {
