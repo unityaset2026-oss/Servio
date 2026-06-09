@@ -1,0 +1,882 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../domain/profile.dart';
+import '../../domain/provider_profile.dart';
+import '../controllers/profile_view_providers.dart';
+
+// ─── PUBLIC WIDGETS ───────────────────────────────────
+
+class CustomerProfileTab extends ConsumerWidget {
+  const CustomerProfileTab({super.key, this.isCorporate = false});
+  final bool isCorporate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    final uid = auth.session?.user.id;
+    if (uid == null) return const _Skeleton();
+
+    final async = ref.watch(profileViewProvider(uid));
+    return async.when(
+      loading: () => const _Skeleton(),
+      error: (_, _) => const _Error(),
+      data: (s) => s.profile != null
+          ? _CustomerBody(profile: s.profile!, onLogout: () => _logout(context, ref))
+          : const _Error(),
+    );
+  }
+}
+
+class ProviderProfileTab extends ConsumerWidget {
+  const ProviderProfileTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    final uid = auth.session?.user.id;
+    if (uid == null) return const _Skeleton();
+
+    final async = ref.watch(profileViewProvider(uid));
+    return async.when(
+      loading: () => const _Skeleton(),
+      error: (_, _) => const _Error(),
+      data: (s) => s.profile != null
+          ? _ProviderBody(profile: s.profile!, pp: s.providerProfile, onLogout: () => _logout(context, ref))
+          : const _Error(),
+    );
+  }
+}
+
+Future<void> _logout(BuildContext context, WidgetRef ref) async {
+  final r = GoRouter.of(context);
+  await ref.read(authControllerProvider.notifier).signOut();
+  if (context.mounted) r.go(RoutePaths.welcome);
+}
+
+// ═══════════════════════════════════════════════════════
+// CUSTOMER BODY
+// ═══════════════════════════════════════════════════════
+
+class _CustomerBody extends StatelessWidget {
+  const _CustomerBody({required this.profile, required this.onLogout});
+  final Profile profile;
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ProfileShell(
+      hero: _buildHero(context),
+      children: [
+        _StatsRow(items: const [
+          (Icons.receipt_long_rounded, '12', 'Talepler', AppColors.primary),
+          (Icons.check_circle_rounded, '8', 'Tamamlanan', AppColors.tertiary),
+          (Icons.star_rounded, '4.9', 'Puan', AppColors.warning),
+        ]),
+        const SizedBox(height: AppSpacing.lg),
+        _Section(icon: Icons.person_rounded, title: 'Hesabım', children: [
+          _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('2 Aktif')),
+          const _Divider(),
+          _MenuRow(title: 'Ödemelerim'),
+          const _Divider(),
+          _MenuRow(title: 'Favorilerim'),
+        ]),
+        const SizedBox(height: AppSpacing.md),
+        _Section(icon: Icons.settings_rounded, title: 'Uygulama', children: [
+          _MenuRow(title: 'Bildirim Ayarları'),
+          const _Divider(),
+          _MenuRow(title: 'Sözleşmeler'),
+          const _Divider(),
+          _MenuRow(title: 'Yardım & Destek'),
+        ]),
+        const SizedBox(height: AppSpacing.xl),
+        _LogoutButton(onTap: onLogout),
+      ],
+    );
+  }
+
+  Widget _buildHero(BuildContext context) {
+    return _HeroBase(
+      initials: _initials(profile.fullName),
+      name: profile.fullName,
+      pills: [
+        _Pill.white('BİREYSEL'),
+        _Pill.green('Doğrulanmış'),
+      ],
+      extra: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.md),
+        child: Text(profile.phone,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF8A97B0))),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// PROVIDER BODY
+// ═══════════════════════════════════════════════════════
+
+class _ProviderBody extends StatefulWidget {
+  const _ProviderBody({required this.profile, required this.pp, required this.onLogout});
+  final Profile profile;
+  final ProviderProfile? pp;
+  final VoidCallback onLogout;
+
+  @override
+  State<_ProviderBody> createState() => _ProviderBodyState();
+}
+
+class _ProviderBodyState extends State<_ProviderBody> {
+  bool _available = true;
+  static const _categories = ['Kombi Bakımı', 'Tesisat', 'Elektrik'];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.pp;
+    final rating = (p?.avgRating ?? 0).toStringAsFixed(1);
+    final reviews = '${p?.totalReviews ?? 0}';
+    final jobs = '${p?.totalJobs ?? 0}';
+
+    return _ProfileShell(
+      hero: _HeroBase(
+        initials: _initials(widget.profile.fullName),
+        name: widget.profile.fullName,
+        pills: const [_Pill.green('Doğrulanmış Usta')],
+      ),
+      children: [
+        _StatsRow(
+          items: const [
+            (Icons.star_rounded, '', 'Puan', AppColors.warning),
+            (Icons.work_rounded, '', 'İş', AppColors.primary),
+            (Icons.reviews_rounded, '', 'Yorum', AppColors.tertiary),
+          ],
+          values: [rating, jobs, reviews],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _AvailabilityCard(available: _available, onChanged: (v) => setState(() => _available = v)),
+        const SizedBox(height: AppSpacing.lg),
+        _Section(icon: Icons.business_rounded, title: 'İşletme & Yetkinlik', children: [
+          const _InfoRow(label: 'Kategoriler'),
+          const SizedBox(height: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.only(left: 62),
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: _categories.map((c) => _Chip(label: c)).toList(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const _InfoRow(label: 'Hizmet Bölgesi'),
+          const SizedBox(height: AppSpacing.xxs),
+          Padding(
+            padding: const EdgeInsets.only(left: 62),
+            child: Text(
+              widget.profile.district != null && widget.profile.city != null
+                  ? '${widget.profile.district}, ${widget.profile.city}'
+                  : 'Konum belirtilmemiş',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.text),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const Padding(
+            padding: EdgeInsets.only(left: 62),
+            child: Row(children: [
+              Icon(Icons.near_me_rounded, size: 14, color: AppColors.textMuted),
+              SizedBox(width: AppSpacing.xxs),
+              Text('Acil Servis Yarıçapı: 5 km',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: AppSpacing.md),
+        _Section(icon: Icons.account_balance_wallet_rounded, title: 'Finansal Bilgiler', children: [
+          _InfoRow(label: 'Alt Üye İşyeri',
+            trailing: const _Badge.green('Onaylı')),
+          const _Divider(),
+          _InfoRow(label: 'IBAN',
+            trailing: const Padding(
+              padding: EdgeInsets.only(right: AppSpacing.md),
+              child: Text('TR12 **** **** **** 3456 78',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+            )),
+        ]),
+        const SizedBox(height: AppSpacing.md),
+        _Section(icon: Icons.folder_rounded, title: 'Belgeler & Portfolyo', children: [
+          _InfoRow(label: 'Belge Durumu',
+            trailing: const _Badge.green('Onaylı')),
+          const _Divider(),
+          const _InfoRow(label: 'Çalışma Galerisi'),
+          const SizedBox(height: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: List.generate(3, (i) => Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: i < 2 ? AppSpacing.xs : 0),
+                  child: Container(
+                    height: 88,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: const Center(
+                      child: Icon(Icons.image_rounded, color: AppColors.textMuted, size: 24)),
+                  ),
+                ),
+              )),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ]),
+        const SizedBox(height: AppSpacing.xl),
+        _LogoutButton(onTap: widget.onLogout),
+      ],
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// PROFILE SHELL (scroll + bottom padding for nav)
+// ═══════════════════════════════════════════════════════
+
+class _ProfileShell extends StatelessWidget {
+  const _ProfileShell({required this.hero, required this.children});
+  final Widget hero;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // On tablets, center content with max width
+        final isTablet = constraints.maxWidth > 480;
+        final content = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            hero,
+            const SizedBox(height: AppSpacing.lg),
+            ...children,
+            const SizedBox(height: 100),
+          ],
+        );
+        return ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            if (isTablet)
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: content,
+                ),
+              )
+            else
+              content,
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// HERO
+// ═══════════════════════════════════════════════════════
+
+class _HeroBase extends StatelessWidget {
+  const _HeroBase({
+    required this.initials,
+    required this.name,
+    required this.pills,
+    this.extra,
+  });
+
+  final String initials;
+  final String name;
+  final List<Widget> pills;
+  final Widget? extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    final screenW = MediaQuery.of(context).size.width;
+    final isCompact = screenW < 360;
+    final avatarSize = isCompact ? 72.0 : 88.0;
+    final nameSize = isCompact ? 20.0 : 22.0;
+    final initSize = isCompact ? 24.0 : 30.0;
+    final heroH = extra != null ? 270.0 : 250.0;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Background
+        Container(
+          height: heroH,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.primary, Color(0xFF162942), Color(0xFF0F1F38)],
+            ),
+          ),
+        ),
+        // Decorative blurs
+        Positioned(
+          top: -40, right: -60,
+          child: Container(
+            width: 200, height: 200,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.secondary.withValues(alpha: 0.08),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 60, left: -50,
+          child: Container(
+            width: 140, height: 140,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.surface.withValues(alpha: 0.05),
+            ),
+          ),
+        ),
+        // Content
+        Positioned.fill(
+          top: top,
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+              // Avatar
+              Container(
+                width: avatarSize, height: avatarSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 30,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: CircleAvatar(
+                  radius: avatarSize / 2,
+                  backgroundColor: Colors.white.withValues(alpha: 0.1),
+                  child: Text(
+                    initials,
+                    style: TextStyle(fontSize: initSize, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              // Name
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: nameSize,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.3,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              // Pills
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: pills,
+              ),
+              if (extra != null) extra!,
+            ],
+          ),
+        ),
+      ),
+      ],
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// AVAILABILITY CARD
+// ═══════════════════════════════════════════════════════
+
+class _AvailabilityCard extends StatelessWidget {
+  const _AvailabilityCard({required this.available, required this.onChanged});
+  final bool available;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = available ? AppColors.tertiary : AppColors.textMuted;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md + 2),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color: available ? AppColors.tertiary.withValues(alpha: 0.2) : AppColors.border.withValues(alpha: 0.4)),
+          boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 10, offset: const Offset(0, 4))],
+        ),
+        child: Row(children: [
+          Icon(available ? Icons.toggle_on_rounded : Icons.toggle_off_rounded, color: color, size: 22),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Hizmet Durumu', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.text)),
+              const SizedBox(height: 2),
+              Text(available ? 'Taleplere açıksınız' : 'Taleplere kapalısınız',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: color)),
+            ]),
+          ),
+          Switch.adaptive(value: available, activeTrackColor: AppColors.tertiary, onChanged: onChanged),
+        ]),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════════
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.items, this.values});
+  final List<(IconData, String, String, Color)> items;
+  final List<String>? values;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 380;
+        final gap = wide ? AppSpacing.sm : AppSpacing.xs;
+        final hPad = wide ? AppSpacing.lg : AppSpacing.md;
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad),
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) SizedBox(width: gap),
+                Expanded(
+                  child: _StatCard(
+                    icon: items[i].$1,
+                    value: values != null ? values![i] : items[i].$2,
+                    label: items[i].$3,
+                    color: items[i].$4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({required this.icon, required this.value, required this.label, required this.color});
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isCompact = MediaQuery.of(context).size.width < 360;
+
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: isCompact ? AppSpacing.md : AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
+        boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 3))],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: isCompact ? 20 : 22),
+          const SizedBox(height: AppSpacing.sm),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: AppColors.text,
+                height: 1.2,
+              )),
+          ),
+          const SizedBox(height: 2),
+          Text(label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: AppColors.textMuted,
+              height: 1.2,
+            )),
+        ],
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// SECTION CARD
+// ═══════════════════════════════════════════════════════
+
+class _Section extends StatelessWidget {
+  const _Section({this.icon, required this.title, required this.children});
+  final IconData? icon;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hPad = constraints.maxWidth > 400 ? AppSpacing.lg : AppSpacing.md;
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 2, bottom: AppSpacing.sm),
+                child: Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 15, color: AppColors.textSecondary),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                    Text(title,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.6,
+                        height: 1.2,
+                      )),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.border.withValues(alpha: 0.35)),
+                  boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 3))],
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// MENU & INFO ROWS
+// ═══════════════════════════════════════════════════════
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.title, this.trailing});
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      child: Row(children: [
+        Expanded(
+          child: Text(title,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w500,
+              color: AppColors.text,
+              height: 1.35,
+            )),
+        ),
+        if (trailing != null)
+          trailing!
+        else
+          const Icon(Icons.chevron_right_rounded, color: Color(0x20000000), size: 20),
+      ]),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, this.trailing});
+  final String label;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs + 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Text(label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: AppColors.text,
+                height: 1.3,
+              )),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// ATOMS: Chip, Badge, Pill, Divider, Logout
+// ═══════════════════════════════════════════════════════
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xxs + 2),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(label,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge.orange(this.text) : _color = AppColors.secondary;
+  const _Badge.green(this.text) : _color = AppColors.tertiary;
+  final String text;
+  final Color _color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xxs + 2),
+      decoration: BoxDecoration(
+        color: _color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(text,
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _color)),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill.white(this.text)
+    : bgColor = const Color(0x1AFFFFFF),
+      textColor = const Color(0xE6FFFFFF),
+      icon = null;
+  const _Pill.green(this.text)
+    : bgColor = const Color(0xFF1A3D2A),
+      textColor = const Color(0xFF7DE3A4),
+      icon = Icons.verified_rounded;
+
+  final String text;
+  final Color bgColor;
+  final Color textColor;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xxs + 2),
+      decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 12, color: textColor), const SizedBox(width: 4)],
+        Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: textColor)),
+      ]),
+    );
+  }
+}
+
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(left: AppSpacing.lg),
+      child: Divider(height: 1),
+    );
+  }
+}
+
+class _LogoutButton extends StatelessWidget {
+  const _LogoutButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: Material(
+          color: AppColors.error.withValues(alpha: 0.03),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.error.withValues(alpha: 0.12)),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 30, height: 30,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 17),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text('Çıkış Yap',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: AppColors.error,
+                    height: 1.2,
+                  )),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// SKELETON & ERROR
+// ═══════════════════════════════════════════════════════
+
+class _Skeleton extends StatefulWidget {
+  const _Skeleton();
+  @override
+  State<_Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<_Skeleton> with SingleTickerProviderStateMixin {
+  late final _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+  late final _anim = Tween<double>(begin: -2, end: 2).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (_, __) => ListView(
+        padding: EdgeInsets.only(top: top),
+        children: [
+          _block(260),
+          const SizedBox(height: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Row(
+              children: List.generate(3, (_) => Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: _block(76),
+                ),
+              )),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: _block(180),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: _block(180),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _block(double h) {
+    return Container(
+      height: h,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: LinearGradient(
+          colors: const [Color(0xFFECEEF1), Color(0xFFDFE3E8), Color(0xFFECEEF1)],
+          stops: [_anim.value + 2, _anim.value + 3, _anim.value + 4],
+        ),
+      ),
+    );
+  }
+}
+
+class _Error extends StatelessWidget {
+  const _Error();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 72, height: 72,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceVariant,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.textMuted),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const Text('Profil bilgileri yüklenemedi.',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.text)),
+        const SizedBox(height: AppSpacing.xxs),
+        const Text('Lütfen daha sonra tekrar deneyin.',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textMuted)),
+      ]),
+    );
+  }
+}
+
+String _initials(String fullName) {
+  final parts = fullName.trim().split(' ');
+  if (parts.isEmpty) return '?';
+  final first = parts.first.isNotEmpty ? parts.first[0].toUpperCase() : '';
+  final last = parts.length > 1 && parts.last.isNotEmpty ? parts.last[0].toUpperCase() : '';
+  return '$first$last';
+}
