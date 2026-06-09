@@ -28,7 +28,9 @@ class CustomerProfileTab extends ConsumerWidget {
       loading: () => const _Skeleton(),
       error: (_, _) => const _Error(),
       data: (s) => s.profile != null
-          ? _CustomerBody(profile: s.profile!, onLogout: () => _logout(context, ref))
+          ? (isCorporate
+              ? _CorporateBody(profile: s.profile!, onLogout: () => _logout(context, ref))
+              : _CustomerBody(profile: s.profile!, onLogout: () => _logout(context, ref)))
           : const _Error(),
     );
   }
@@ -115,6 +117,126 @@ class _CustomerBody extends StatelessWidget {
         padding: const EdgeInsets.only(top: AppSpacing.md),
         child: Text(profile.phone,
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF8A97B0))),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// CORPORATE BODY
+// ═══════════════════════════════════════════════════════
+
+class _CorporateBody extends StatelessWidget {
+  const _CorporateBody({required this.profile, required this.onLogout});
+  final Profile profile;
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ProfileShell(
+      hero: _HeroBase(
+        initials: profile.fullName.isNotEmpty ? profile.fullName[0].toUpperCase() : '?',
+        name: profile.fullName,
+        pills: [
+          const _Pill.white('KURUMSAL'),
+          _Pill.green('Doğrulanmış İşletme'),
+        ],
+        extra: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: Column(
+            children: [
+              Text(profile.phone,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF8A97B0))),
+              const SizedBox(height: 2),
+              const Text('Metal İşleme ve Üretim',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF8A97B0))),
+            ],
+          ),
+        ),
+      ),
+      children: [
+        _StatsRow(items: const [
+          (Icons.receipt_long_rounded, '24', 'Talepler', AppColors.primary),
+          (Icons.check_circle_rounded, '18', 'Tamamlanan', AppColors.tertiary),
+          (Icons.handshake_rounded, '5', 'Ortak', AppColors.warning),
+        ]),
+        const SizedBox(height: AppSpacing.lg),
+        const _EditButton(),
+        const SizedBox(height: AppSpacing.lg),
+        _Section(icon: Icons.business_rounded, title: 'İşletme Bilgileri', children: [
+          const _InfoRow(label: 'Adres'),
+          const SizedBox(height: AppSpacing.xxs),
+          const Padding(
+            padding: EdgeInsets.only(left: 62),
+            child: Text('Sanayi Mah. Teknoloji Cad. No:42\nKadıköy, İstanbul',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.text, height: 1.5)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            height: 110,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: const Center(child: Icon(Icons.map_rounded, color: AppColors.textMuted, size: 36)),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const _InfoRow(label: 'Belgelerim'),
+          const SizedBox(height: AppSpacing.sm),
+          _DocRow(icon: Icons.article_rounded, title: 'Vergi Levhası', subtitle: 'PDF • 2.4 MB'),
+          const _Divider(),
+          _DocRow(icon: Icons.article_rounded, title: 'Ticaret Sicil Gazetesi', subtitle: 'PDF • 1.8 MB'),
+        ]),
+        const SizedBox(height: AppSpacing.md),
+        _Section(icon: Icons.admin_panel_settings_rounded, title: 'Yönetim', children: [
+          _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('5 Aktif')),
+          const _Divider(),
+          _MenuRow(title: 'Ödemelerim'),
+          const _Divider(),
+          _MenuRow(title: 'İş Ortaklarım'),
+        ]),
+        const SizedBox(height: AppSpacing.md),
+        _Section(icon: Icons.support_rounded, title: 'Destek', children: [
+          _MenuRow(title: 'Yardım Merkezi'),
+          const _Divider(),
+          _MenuRow(title: 'Sözleşmeler'),
+        ]),
+        const SizedBox(height: AppSpacing.xl),
+        _LogoutButton(onTap: onLogout),
+      ],
+    );
+  }
+}
+
+class _DocRow extends StatelessWidget {
+  const _DocRow({required this.icon, required this.title, required this.subtitle});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 62, right: AppSpacing.md),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(children: [
+          Container(
+            width: 36, height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(icon, color: AppColors.textSecondary, size: 18),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text)),
+              Text(subtitle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.textMuted)),
+            ]),
+          ),
+        ]),
       ),
     );
   }
