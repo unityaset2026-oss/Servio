@@ -69,6 +69,16 @@ void _openPlaceholder(BuildContext context, String title) {
   );
 }
 
+// ─── RESPONSIVE HELPERS ──────────────────────────────
+
+double _rw(BuildContext context) => MediaQuery.of(context).size.width;
+
+double _padH(BuildContext context) => _rw(context) > 400 ? AppSpacing.lg : AppSpacing.md;
+
+double _padCardH(BuildContext context) => _rw(context) > 400 ? AppSpacing.lg : AppSpacing.md;
+
+double _indent(BuildContext context) => _rw(context) > 400 ? 62.0 : 48.0;
+
 // ═══════════════════════════════════════════════════════
 // CUSTOMER BODY
 // ═══════════════════════════════════════════════════════
@@ -271,8 +281,7 @@ class _CorporateBody extends StatelessWidget {
         _Section(icon: Icons.business_rounded, title: 'İşletme Bilgileri', children: [
           const _InfoRow(label: 'Adres'),
           const SizedBox(height: AppSpacing.xxs),
-          const Padding(
-            padding: EdgeInsets.only(left: 62),
+          const _Sub(
             child: Text('Sanayi Mah. Teknoloji Cad. No:42\nKadıköy, İstanbul',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.text, height: 1.5)),
           ),
@@ -468,8 +477,9 @@ class _DocRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final indent = _indent(context);
     return Padding(
-      padding: const EdgeInsets.only(left: 62, right: AppSpacing.md),
+      padding: EdgeInsets.only(left: indent, right: AppSpacing.md),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Row(children: [
@@ -542,8 +552,7 @@ class _ProviderBodyState extends State<_ProviderBody> {
         _Section(icon: Icons.business_rounded, title: 'İşletme & Yetkinlik', children: [
           const _InfoRow(label: 'Kategoriler'),
           const SizedBox(height: AppSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.only(left: 62),
+          _Sub(
             child: Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
@@ -553,8 +562,7 @@ class _ProviderBodyState extends State<_ProviderBody> {
           const SizedBox(height: AppSpacing.lg),
           const _InfoRow(label: 'Hizmet Bölgesi'),
           const SizedBox(height: AppSpacing.xxs),
-          Padding(
-            padding: const EdgeInsets.only(left: 62),
+          _Sub(
             child: Text(
               widget.profile.district != null && widget.profile.city != null
                   ? '${widget.profile.district}, ${widget.profile.city}'
@@ -563,8 +571,7 @@ class _ProviderBodyState extends State<_ProviderBody> {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          const Padding(
-            padding: EdgeInsets.only(left: 62),
+          const _Sub(
             child: Row(children: [
               Icon(Icons.near_me_rounded, size: 14, color: AppColors.textMuted),
               SizedBox(width: AppSpacing.xxs),
@@ -799,10 +806,11 @@ class _AvailabilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = available ? AppColors.tertiary : AppColors.textMuted;
+    final hPad = _padCardH(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: hPad),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md + 2),
+        padding: EdgeInsets.symmetric(horizontal: hPad, vertical: AppSpacing.md + 2),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -994,13 +1002,14 @@ class _MenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hPad = _padH(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: AppSpacing.md),
           child: Row(children: [
             Expanded(
               child: Text(title,
@@ -1170,8 +1179,9 @@ class _LogoutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hPad = _padH(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: hPad),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Material(
@@ -1303,6 +1313,23 @@ class _Error extends StatelessWidget {
     );
   }
 }
+
+// ─── RESPONSIVE SUB-CONTENT WRAPPER ─────────────────
+
+class _Sub extends StatelessWidget {
+  const _Sub({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: _indent(context)),
+      child: child,
+    );
+  }
+}
+
+// ─── HELPERS ──────────────────────────────────────────
 
 String _initials(String fullName) {
   final parts = fullName.trim().split(' ');
