@@ -28,6 +28,9 @@ import '../../features/profile/presentation/screens/customer_profile_setup_scree
 import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
 import '../../features/profile/presentation/screens/application_success_screen.dart';
 import '../../features/profile/presentation/screens/provider_application_status_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/provider_profile_screen.dart';
+import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -120,6 +123,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.providerApplicationStatus,
         name: 'provider-application-status',
         builder: (context, state) => const ProviderApplicationStatusScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.profile,
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerProfile,
+        name: 'provider-profile',
+        builder: (context, state) => const ProviderProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.corporateProfile,
+        name: 'corporate-profile',
+        builder: (context, state) => const CorporateProfileScreen(),
       ),
     ],
     errorBuilder: (context, state) {
