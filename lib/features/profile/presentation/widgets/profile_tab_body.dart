@@ -80,6 +80,8 @@ class _CustomerBody extends StatelessWidget {
           (Icons.star_rounded, '4.9', 'Puan', AppColors.warning),
         ]),
         const SizedBox(height: AppSpacing.lg),
+        const _EditButton(),
+        const SizedBox(height: AppSpacing.lg),
         _Section(icon: Icons.person_rounded, title: 'Hesabım', children: [
           _MenuRow(title: 'Taleplerim', trailing: const _Badge.orange('2 Aktif')),
           const _Divider(),
@@ -160,6 +162,8 @@ class _ProviderBodyState extends State<_ProviderBody> {
         ),
         const SizedBox(height: AppSpacing.lg),
         _AvailabilityCard(available: _available, onChanged: (v) => setState(() => _available = v)),
+        const SizedBox(height: AppSpacing.lg),
+        const _EditButton(),
         const SizedBox(height: AppSpacing.lg),
         _Section(icon: Icons.business_rounded, title: 'İşletme & Yetkinlik', children: [
           const _InfoRow(label: 'Kategoriler'),
@@ -566,9 +570,10 @@ class _Section extends StatelessWidget {
                       const SizedBox(width: AppSpacing.xs),
                     ],
                     Text(title,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                        letterSpacing: 0.6,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 14,
+                        color: AppColors.text,
+                        letterSpacing: 0.3,
                         height: 1.2,
                       )),
                   ],
@@ -639,8 +644,8 @@ class _InfoRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: AppColors.text,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: AppColors.textSecondary,
                 height: 1.3,
               )),
           ),
@@ -729,6 +734,32 @@ class _Divider extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.only(left: AppSpacing.lg),
       child: Divider(height: 1),
+    );
+  }
+}
+
+class _EditButton extends StatelessWidget {
+  const _EditButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: SizedBox(
+        width: double.infinity,
+        height: 46,
+        child: OutlinedButton.icon(
+          onPressed: () {},
+          icon: const Icon(Icons.edit_rounded, size: 18),
+          label: const Text('Profili Düzenle'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+            textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(height: 1.2),
+          ),
+        ),
+      ),
     );
   }
 }
