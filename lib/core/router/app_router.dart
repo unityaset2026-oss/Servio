@@ -31,8 +31,10 @@ import '../../features/profile/presentation/screens/provider_application_status_
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/provider_profile_screen.dart';
 import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
+import '../../features/jobs/domain/job.dart';
 import '../../features/jobs/presentation/screens/talep_olusturma_screen.dart';
 import '../../features/jobs/presentation/screens/taleplerim_screen.dart';
+import '../../features/jobs/presentation/screens/talep_detay_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -150,6 +152,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.taleplerim,
         name: 'taleplerim',
         builder: (context, state) => const TaleplerimScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.talepDetay,
+        name: 'talep-detay',
+        builder: (context, state) {
+          final job = state.extra as Job;
+          return TalepDetayScreen(job: job);
+        },
       ),
     ],
     errorBuilder: (context, state) {

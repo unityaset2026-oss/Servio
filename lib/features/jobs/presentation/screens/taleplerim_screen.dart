@@ -244,6 +244,6 @@ class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
   }
 
   void _onJobTap(Job job) {
-    // TODO: Navigate to job detail screen when implemented
+    context.push(RoutePaths.talepDetay, extra: job);
   }
 }
