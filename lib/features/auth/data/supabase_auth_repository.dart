@@ -158,6 +158,13 @@ class SupabaseAuthRepository implements AuthRepository {
         'Supabase registration profile error: ${error.message}'
         '${error.details == null ? '' : ' | ${error.details}'}',
       );
+      // Clean up the auth user that was just created, otherwise the session
+      // stays active and the router redirects the user away from register.
+      try {
+        await _supabase.auth.signOut();
+      } catch (_) {
+        // Best-effort cleanup; ignore sign-out failures.
+      }
       return AuthResult.failure(_mapProfilePersistenceFailure(error));
     } catch (_) {
       return const AuthResult.failure(AuthFailure.unknown());
