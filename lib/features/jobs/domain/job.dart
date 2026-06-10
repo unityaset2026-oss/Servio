@@ -7,7 +7,7 @@ part 'job.g.dart';
 
 @freezed
 class Job with _$Job {
-  @JsonSerializable(fieldRename: FieldRename.snake)
+  @JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
   const factory Job({
     required String id,
     required String customerId,

@@ -34,6 +34,21 @@ void main() {
       );
     });
 
+    test('marks job routes as authenticated', () {
+      expect(
+        RouteGuards.accessFor(RoutePaths.jobCreate),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.myJobs),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.jobDetail),
+        RouteAccess.authenticated,
+      );
+    });
+
     test('marks admin route as admin only', () {
       expect(RouteGuards.accessFor(RoutePaths.admin), RouteAccess.admin);
     });
