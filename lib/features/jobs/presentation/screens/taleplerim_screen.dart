@@ -243,7 +243,8 @@ class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
     return '';
   }
 
-  void _onJobTap(Job job) {
-    context.push(RoutePaths.talepDetay, extra: job);
+  Future<void> _onJobTap(Job job) async {
+    await context.push(RoutePaths.talepDetay, extra: job);
+    _loadJobs();
   }
 }
