@@ -6,7 +6,7 @@ class ProfileResult<T> {
   const ProfileResult.success(T data) : this._(data: data);
 
   const ProfileResult.failure(ProfileFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 
   final T? data;
   final ProfileFailure? failure;

@@ -1,16 +1,41 @@
+import '../domain/corporate_profile.dart';
+import '../domain/corporate_profile_draft.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_result.dart';
+import '../domain/profile_stats.dart';
+import '../domain/provider_document.dart';
+import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
 
 abstract class ProfileRepository {
   Future<ProfileResult<Profile?>> getCurrentProfile(String userId);
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(String userId);
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft);
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  );
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   );
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId);
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  );
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  );
+  Future<ProfileResult<String?>> getCategoryName(String categoryId);
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  });
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft,
+  );
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
   );
 }

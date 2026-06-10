@@ -15,6 +15,8 @@ _$ProviderProfileImpl _$$ProviderProfileImplFromJson(
   title: json['title'] as String,
   description: json['description'] as String?,
   experienceYears: (json['experience_years'] as num?)?.toInt() ?? 0,
+  emergencyService: json['emergency_service'] as bool? ?? false,
+  emergencyRadiusKm: (json['emergency_radius_km'] as num?)?.toDouble() ?? 5,
   isVerified: json['is_verified'] as bool? ?? false,
   verificationStatus:
       $enumDecodeNullable(
@@ -53,6 +55,8 @@ Map<String, dynamic> _$$ProviderProfileImplToJson(
   'title': instance.title,
   'description': instance.description,
   'experience_years': instance.experienceYears,
+  'emergency_service': instance.emergencyService,
+  'emergency_radius_km': instance.emergencyRadiusKm,
   'is_verified': instance.isVerified,
   'verification_status':
       _$ProviderVerificationStatusEnumMap[instance.verificationStatus]!,

@@ -28,6 +28,9 @@ import '../../features/profile/presentation/screens/customer_profile_setup_scree
 import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
 import '../../features/profile/presentation/screens/application_success_screen.dart';
 import '../../features/profile/presentation/screens/provider_application_status_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/provider_profile_screen.dart';
+import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -121,6 +124,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'provider-application-status',
         builder: (context, state) => const ProviderApplicationStatusScreen(),
       ),
+      GoRoute(
+        path: RoutePaths.profile,
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerProfile,
+        name: 'provider-profile',
+        builder: (context, state) => const ProviderProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.corporateProfile,
+        name: 'corporate-profile',
+        builder: (context, state) => const CorporateProfileScreen(),
+      ),
     ],
     errorBuilder: (context, state) {
       debugPrint('Router error at ${state.uri}: ${state.error}');
@@ -163,13 +181,26 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   if (location == RoutePaths.splash) return null;
 
-  if (!hasSeenOnboarding && location != RoutePaths.onboarding) {
-    return RoutePaths.onboarding;
+  // Authenticated users skip onboarding
+  if (authState.isAuthenticated) {
+    if (!hasSeenOnboarding) {
+      ref.read(onboardingControllerProvider.notifier).complete();
+    }
+    if (location == RoutePaths.onboarding) {
+      return RouteGuards.homeForRole(role);
+    }
   }
 
-  if (hasSeenOnboarding && location == RoutePaths.onboarding) {
-    if (!authState.isAuthenticated) return RoutePaths.welcome;
-    return RouteGuards.homeForRole(role);
+  if (!authState.isAuthenticated) {
+    if (!hasSeenOnboarding &&
+        location != RoutePaths.onboarding &&
+        location != RoutePaths.register) {
+      return RoutePaths.onboarding;
+    }
+
+    if (hasSeenOnboarding && location == RoutePaths.onboarding) {
+      return RoutePaths.welcome;
+    }
   }
 
   if (!authState.isAuthenticated && access != RouteAccess.public) {
@@ -189,6 +220,10 @@ String? _redirect(Ref ref, GoRouterState state) {
         !profileState.isCompleted;
 
     if (RouteGuards.isGuestOnly(location)) {
+      // Allow authenticated users to stay on register - registration may
+      // need to continue after a validation error (e.g. phone duplicate).
+      if (location == RoutePaths.register) return null;
+
       if (hasProviderApplication) {
         return RoutePaths.providerApplicationStatus;
       }

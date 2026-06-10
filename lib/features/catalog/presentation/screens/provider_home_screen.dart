@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../profile/presentation/widgets/profile_tab_body.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
@@ -100,15 +103,15 @@ class ProviderHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          const _ProviderHeader(),
-          Expanded(
-            child: RefreshIndicator(
+      body: navIndex == 4
+          ? const ProviderProfileTab()
+          : RefreshIndicator(
               onRefresh: () async =>
                   Future<void>.delayed(const Duration(milliseconds: 350)),
               child: CustomScrollView(
                 slivers: [
+                  const _ProviderSliverHeader(),
+                  const _ProviderGreeting(),
                   const SliverToBoxAdapter(
                     child: SizedBox(height: AppSpacing.md),
                   ),
@@ -156,9 +159,6 @@ class ProviderHomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
-        ],
-      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
         onDestinationSelected: (index) {
@@ -225,62 +225,96 @@ class _ProviderReviewBanner extends StatelessWidget {
   }
 }
 
-class _ProviderHeader extends StatelessWidget {
-  const _ProviderHeader();
+class _ProviderSliverHeader extends StatelessWidget {
+  const _ProviderSliverHeader();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    return SliverAppBar(
+      pinned: true,
+      floating: false,
+      backgroundColor: AppColors.primary,
+      surfaceTintColor: AppColors.primary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      title: const HomeServioWordmark(),
+    );
+  }
+}
 
-    return Container(
-      color: AppColors.primary,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(child: HomeServioWordmark()),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+class _ProviderGreeting extends ConsumerWidget {
+  const _ProviderGreeting();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final auth = ref.watch(authControllerProvider);
+    final uid = auth.session?.user.id;
+
+    String name = '';
+    String location = '';
+
+    if (uid != null) {
+      final view = ref.watch(profileViewProvider(uid)).valueOrNull;
+      if (view?.profile != null) {
+        final p = view!.profile!;
+        name = p.fullName;
+        if (p.district != null && p.city != null) {
+          location = '${p.district}, ${p.city}';
+        }
+      }
+    }
+
+    if (name.isEmpty) name = auth.session?.user.fullName ?? '';
+
+    return SliverToBoxAdapter(
+      child: Container(
+        color: AppColors.primary,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const HomeRolePill(label: 'Hizmet Veren'),
+                IconButton(
+                  tooltip: 'Bildirimler',
+                  color: AppColors.surface,
+                  icon: const Icon(Icons.notifications_outlined),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text.rich(
+              TextSpan(
+                text: name.isNotEmpty ? 'Merhaba, ' : '',
                 children: [
-                  const HomeRolePill(label: 'Hizmet Veren'),
-                  IconButton(
-                    tooltip: 'Bildirimler',
-                    color: AppColors.surface,
-                    icon: const Icon(Icons.notifications_outlined),
-                    onPressed: () {},
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text.rich(
-                TextSpan(
-                  text: 'Merhaba, ',
-                  children: [
+                  if (name.isNotEmpty)
                     TextSpan(
-                      text: 'Mehmet Usta',
+                      text: name,
                       style: theme.textTheme.headlineMedium?.copyWith(
                         color: AppColors.secondary,
                       ),
                     ),
-                  ],
-                ),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: AppColors.surface,
-                ),
+                ],
               ),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: AppColors.surface,
+              ),
+            ),
+            if (location.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Kadıköy, İstanbul',
+                location,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: AppColors.surface.withValues(alpha: 0.75),
                 ),
               ),
             ],
-          ),
+          ],
         ),
       ),
     );

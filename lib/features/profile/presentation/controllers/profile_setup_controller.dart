@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/user_role.dart';
 import '../../data/profile_repository.dart';
+import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile_draft.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_setup_step.dart';
@@ -17,6 +18,7 @@ class ProfileSetupState {
     this.accountType = AccountType.individual,
     this.currentStep = ProfileSetupStep.personalInfo,
     this.customerDraft,
+    this.corporateDraft,
     this.providerDraft,
     this.isSubmitting = false,
     this.failure,
@@ -30,6 +32,7 @@ class ProfileSetupState {
   final AccountType accountType;
   final ProfileSetupStep currentStep;
   final ProfileDraft? customerDraft;
+  final CorporateProfileDraft? corporateDraft;
   final ProviderProfileDraft? providerDraft;
   final bool isSubmitting;
   final ProfileFailure? failure;
@@ -43,6 +46,8 @@ class ProfileSetupState {
     AccountType? accountType,
     ProfileSetupStep? currentStep,
     ProfileDraft? customerDraft,
+    CorporateProfileDraft? corporateDraft,
+    bool clearCorporateDraft = false,
     ProviderProfileDraft? providerDraft,
     bool? isSubmitting,
     ProfileFailure? failure,
@@ -59,6 +64,9 @@ class ProfileSetupState {
       accountType: accountType ?? this.accountType,
       currentStep: currentStep ?? this.currentStep,
       customerDraft: customerDraft ?? this.customerDraft,
+      corporateDraft: clearCorporateDraft
+          ? null
+          : corporateDraft ?? this.corporateDraft,
       providerDraft: providerDraft ?? this.providerDraft,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       failure: clearFailure ? null : failure ?? this.failure,
@@ -96,6 +104,10 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
   void updateCustomerDraft(ProfileDraft draft) {
     state = state.copyWith(customerDraft: draft);
+  }
+
+  void updateCorporateDraft(CorporateProfileDraft draft) {
+    state = state.copyWith(corporateDraft: draft);
   }
 
   void updateProviderDraft(ProviderProfileDraft draft) {
@@ -232,6 +244,45 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           clearVerificationNote: true,
         );
         return true;
+      },
+      failure: (failure) {
+        state = state.copyWith(isSubmitting: false, failure: failure);
+        return false;
+      },
+    );
+  }
+
+  Future<bool> submitCorporateProfile() async {
+    final customerDraft = state.customerDraft;
+    final corporateDraft = state.corporateDraft;
+    if (customerDraft == null || corporateDraft == null) return false;
+
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
+
+    final profileResult = await _repository.upsertProfile(
+      customerDraft.copyWith(customerType: 'corporate'),
+    );
+
+    return profileResult.when(
+      success: (_) async {
+        final corporateResult = await _repository.upsertCorporateProfile(
+          corporateDraft,
+        );
+        return corporateResult.when(
+          success: (_) {
+            state = state.copyWith(
+              isSubmitting: false,
+              isCompleted: true,
+              clearProviderVerificationStatus: true,
+              clearVerificationNote: true,
+            );
+            return true;
+          },
+          failure: (failure) {
+            state = state.copyWith(isSubmitting: false, failure: failure);
+            return false;
+          },
+        );
       },
       failure: (failure) {
         state = state.copyWith(isSubmitting: false, failure: failure);

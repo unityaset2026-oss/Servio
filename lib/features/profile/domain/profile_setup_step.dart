@@ -1,6 +1,1 @@
-enum ProfileSetupStep {
-  personalInfo,
-  serviceAreas,
-  documents,
-  paymentInfo,
-}
+enum ProfileSetupStep { personalInfo, serviceAreas, documents, paymentInfo }

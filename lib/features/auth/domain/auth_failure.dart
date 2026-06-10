@@ -2,42 +2,51 @@ class AuthFailure {
   const AuthFailure._(this.type, this.message);
 
   const AuthFailure.invalidCredentials()
-    : this._(AuthFailureType.invalidCredentials, 'E-posta veya şifre hatalı.');
+    : this._(
+        AuthFailureType.invalidCredentials,
+        'E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.',
+      );
 
   const AuthFailure.network()
     : this._(
         AuthFailureType.network,
-        'Bağlantı sorunu oluştu. Lütfen tekrar deneyin.',
+        'Bağlantı sorunu oluştu. İnternet bağlantınızı kontrol edip tekrar deneyin.',
       );
 
   const AuthFailure.otpExpired()
-    : this._(AuthFailureType.otpExpired, 'Doğrulama kodunun süresi doldu.');
+    : this._(
+        AuthFailureType.otpExpired,
+        'Doğrulama kodunun süresi doldu. Yeni bir kod isteyip tekrar deneyin.',
+      );
 
   const AuthFailure.otpInvalid()
-    : this._(AuthFailureType.otpInvalid, 'Doğrulama kodu hatalı.');
+    : this._(
+        AuthFailureType.otpInvalid,
+        'Doğrulama kodu hatalı. Kodu kontrol edip tekrar deneyin.',
+      );
 
   const AuthFailure.emailAlreadyExists()
     : this._(
         AuthFailureType.emailAlreadyExists,
-        'Bu e-posta adresiyle kayıtlı bir hesap var.',
+        'Bu e-posta adresiyle kayıtlı bir hesap bulunuyor. Giriş yapabilir veya şifrenizi sıfırlayabilirsiniz.',
       );
 
   const AuthFailure.phoneAlreadyExists()
     : this._(
         AuthFailureType.phoneAlreadyExists,
-        'Bu telefon numarasıyla kayıtlı bir hesap var.',
+        'Bu telefon numarası zaten kullanımda. Giriş yapmayı deneyin veya farklı bir numara girin.',
       );
 
   const AuthFailure.notConfigured()
     : this._(
         AuthFailureType.notConfigured,
-        'Supabase yapılandırması henüz tamamlanmadı.',
+        'Uygulama yapılandırması henüz tamamlanmadı.',
       );
 
   const AuthFailure.unknown()
     : this._(
         AuthFailureType.unknown,
-        'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.',
+        'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
       );
 
   final AuthFailureType type;

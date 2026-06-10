@@ -3,11 +3,16 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
 import 'package:servio/features/profile/data/profile_repository.dart';
+import 'package:servio/features/profile/domain/corporate_profile.dart';
+import 'package:servio/features/profile/domain/corporate_profile_draft.dart';
 import 'package:servio/features/profile/domain/profile.dart';
 import 'package:servio/features/profile/domain/profile_draft.dart';
 import 'package:servio/features/profile/domain/profile_failure.dart';
 import 'package:servio/features/profile/domain/profile_result.dart';
 import 'package:servio/features/profile/domain/profile_setup_step.dart';
+import 'package:servio/features/profile/domain/profile_stats.dart';
+import 'package:servio/features/profile/domain/provider_document.dart';
+import 'package:servio/features/profile/domain/provider_payment_details.dart';
 import 'package:servio/features/profile/domain/provider_verification_status.dart';
 import 'package:servio/features/profile/domain/provider_profile.dart';
 import 'package:servio/features/profile/domain/provider_profile_draft.dart';
@@ -651,10 +656,57 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
+    String userId,
+  ) async {
+    return const ProfileResult.success(ProfileStats());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   ) async {
     return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<ProviderDocument>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<String>[]);
+  }
+
+  @override
+  Future<ProfileResult<String?>> getCategoryName(String categoryId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 
   @override
@@ -665,6 +717,13 @@ class _PendingProfileRepository implements ProfileRepository {
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
   ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
@@ -689,6 +748,20 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
+    String userId,
+  ) async {
+    return const ProfileResult.success(ProfileStats());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
     if (upsertResult.data != null) {
       return ProfileResult.success(upsertResult.data!);
@@ -704,10 +777,54 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<ProviderDocument>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<String>[]);
+  }
+
+  @override
+  Future<ProfileResult<String?>> getCategoryName(String categoryId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  }) async {
+    final profile = providerProfile;
+    if (profile == null) {
+      return const ProfileResult.failure(ProfileFailure.notConfigured());
+    }
+    return ProfileResult.success(profile.copyWith(isAvailable: isAvailable));
+  }
+
+  @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft,
   ) async {
     if (providerUpsertResult != null) return providerUpsertResult!;
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
+  ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 }

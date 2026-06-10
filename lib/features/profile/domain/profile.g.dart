@@ -11,11 +11,18 @@ _$ProfileImpl _$$ProfileImplFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       phone: json['phone'] as String,
       fullName: json['full_name'] as String,
+      email: json['email'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       role:
           $enumDecodeNullable(_$UserRoleEnumMap, json['role']) ??
           UserRole.customer,
       customerType: json['customer_type'] as String?,
+      address: json['address'] as String?,
+      preferredCategoryIds:
+          (json['preferred_category_ids'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
       district: json['district'] as String?,
       city: json['city'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
@@ -35,9 +42,12 @@ Map<String, dynamic> _$$ProfileImplToJson(_$ProfileImpl instance) =>
       'id': instance.id,
       'phone': instance.phone,
       'full_name': instance.fullName,
+      'email': instance.email,
       'avatar_url': instance.avatarUrl,
       'role': _$UserRoleEnumMap[instance.role]!,
       'customer_type': instance.customerType,
+      'address': instance.address,
+      'preferred_category_ids': instance.preferredCategoryIds,
       'district': instance.district,
       'city': instance.city,
       'latitude': instance.latitude,

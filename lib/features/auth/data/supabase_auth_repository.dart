@@ -111,6 +111,14 @@ class SupabaseAuthRepository implements AuthRepository {
         return const AuthResult.failure(AuthFailure.emailAlreadyExists());
       }
 
+      // Check for duplicate phone before creating an auth user.
+      // Uses an RPC function so anon users can query without direct table access.
+      final phoneCheck = await _supabase
+          .rpc('check_phone_exists', params: {'phone_number': phone});
+      if (phoneCheck is bool && phoneCheck) {
+        return const AuthResult.failure(AuthFailure.phoneAlreadyExists());
+      }
+
       final response = await _supabase.auth.signUp(
         email: email,
         password: password,
@@ -158,6 +166,13 @@ class SupabaseAuthRepository implements AuthRepository {
         'Supabase registration profile error: ${error.message}'
         '${error.details == null ? '' : ' | ${error.details}'}',
       );
+      // Clean up the auth user that was just created so the router
+      // does not treat this as a completed login.
+      try {
+        await _supabase.auth.signOut();
+      } catch (_) {
+        // Best-effort cleanup; ignore sign-out failures.
+      }
       return AuthResult.failure(_mapProfilePersistenceFailure(error));
     } catch (_) {
       return const AuthResult.failure(AuthFailure.unknown());

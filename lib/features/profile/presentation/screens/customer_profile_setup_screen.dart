@@ -12,6 +12,7 @@ import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../auth/presentation/widgets/phone_formatter.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile_draft.dart';
 import '../../domain/profile_setup_metadata.dart';
 import '../controllers/profile_setup_controller.dart';
@@ -45,6 +46,19 @@ class _CustomerProfileSetupScreenState
 
   final _selectedCategories = <String>{};
 
+  // --- corporate controllers ---
+  final _sectorCtrl = TextEditingController();
+  final _authorizedPersonCtrl = TextEditingController();
+  final _authorizedTitleCtrl = TextEditingController();
+  final _taxOfficeCtrl = TextEditingController();
+  final _taxNumberCtrl = TextEditingController();
+
+  final _sectorFocus = FocusNode();
+  final _authorizedPersonFocus = FocusNode();
+  final _authorizedTitleFocus = FocusNode();
+  final _taxOfficeFocus = FocusNode();
+  final _taxNumberFocus = FocusNode();
+
   @override
   void initState() {
     super.initState();
@@ -59,17 +73,28 @@ class _CustomerProfileSetupScreenState
     _cityFocus.dispose();
     _districtFocus.dispose();
     _addressFocus.dispose();
+    _sectorFocus.dispose();
+    _authorizedPersonFocus.dispose();
+    _authorizedTitleFocus.dispose();
+    _taxOfficeFocus.dispose();
+    _taxNumberFocus.dispose();
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
     _cityCtrl.dispose();
     _districtCtrl.dispose();
     _addressCtrl.dispose();
+    _sectorCtrl.dispose();
+    _authorizedPersonCtrl.dispose();
+    _authorizedTitleCtrl.dispose();
+    _taxOfficeCtrl.dispose();
+    _taxNumberCtrl.dispose();
     super.dispose();
   }
 
   void _prefillFromAuthSession() {
-    final draft = ref.read(profileSetupControllerProvider).customerDraft;
+    final setupState = ref.read(profileSetupControllerProvider);
+    final draft = setupState.customerDraft;
     if (draft != null) {
       _nameCtrl.text = draft.fullName;
       _phoneCtrl.text = draft.phone;
@@ -80,15 +105,25 @@ class _CustomerProfileSetupScreenState
       _selectedCategories
         ..clear()
         ..addAll(draft.preferredCategories);
-      return;
+    } else {
+      final user = ref.read(authControllerProvider).session?.user;
+      if (user != null) {
+        _nameCtrl.text = user.fullName ?? '';
+        _phoneCtrl.text = user.phone ?? '';
+        _emailCtrl.text = user.email ?? '';
+      }
     }
 
-    final user = ref.read(authControllerProvider).session?.user;
-    if (user == null) return;
-
-    _nameCtrl.text = user.fullName ?? '';
-    _phoneCtrl.text = user.phone ?? '';
-    _emailCtrl.text = user.email ?? '';
+    final corporateDraft = setupState.corporateDraft;
+    if (corporateDraft != null) {
+      _sectorCtrl.text = corporateDraft.sector ?? '';
+      _authorizedPersonCtrl.text =
+          corporateDraft.authorizedPersonName ?? '';
+      _authorizedTitleCtrl.text =
+          corporateDraft.authorizedPersonTitle ?? '';
+      _taxOfficeCtrl.text = corporateDraft.taxOffice ?? '';
+      _taxNumberCtrl.text = corporateDraft.taxNumber ?? '';
+    }
   }
 
   void _scrollToFirstError() {
@@ -117,6 +152,9 @@ class _CustomerProfileSetupScreenState
     final userId = session.user.id;
 
     final setupState = ref.read(profileSetupControllerProvider);
+    final isCorporate = setupState.accountType == AccountType.corporate;
+    final controller = ref.read(profileSetupControllerProvider.notifier);
+
     final draft = ProfileDraft(
       userId: userId,
       fullName: _nameCtrl.text.trim(),
@@ -127,20 +165,44 @@ class _CustomerProfileSetupScreenState
       address: _addressCtrl.text.trim().isEmpty
           ? null
           : _addressCtrl.text.trim(),
-      customerType: setupState.accountType == AccountType.corporate
-          ? 'corporate'
-          : 'individual',
+      customerType: isCorporate ? 'corporate' : 'individual',
       role: setupState.selectedRole,
       preferredCategories: _selectedCategories.toList(),
     );
 
-    ref
-        .read(profileSetupControllerProvider.notifier)
-        .updateCustomerDraft(draft);
+    controller.updateCustomerDraft(draft);
 
-    final success = await ref
-        .read(profileSetupControllerProvider.notifier)
-        .submitCustomerProfile();
+    if (isCorporate) {
+      final corporateDraft = CorporateProfileDraft(
+        userId: userId,
+        companyName: _nameCtrl.text.trim(),
+        sector: _sectorCtrl.text.trim().isEmpty
+            ? null
+            : _sectorCtrl.text.trim(),
+        authorizedPersonName: _authorizedPersonCtrl.text.trim().isEmpty
+            ? null
+            : _authorizedPersonCtrl.text.trim(),
+        authorizedPersonTitle: _authorizedTitleCtrl.text.trim().isEmpty
+            ? null
+            : _authorizedTitleCtrl.text.trim(),
+        taxOffice: _taxOfficeCtrl.text.trim().isEmpty
+            ? null
+            : _taxOfficeCtrl.text.trim(),
+        taxNumber: _taxNumberCtrl.text.trim().isEmpty
+            ? null
+            : _taxNumberCtrl.text.trim(),
+        address: _addressCtrl.text.trim().isEmpty
+            ? null
+            : _addressCtrl.text.trim(),
+        district: _districtCtrl.text.trim(),
+        city: _cityCtrl.text.trim(),
+      );
+      controller.updateCorporateDraft(corporateDraft);
+    }
+
+    final success = isCorporate
+        ? await controller.submitCorporateProfile()
+        : await controller.submitCustomerProfile();
 
     if (!mounted) return;
 
@@ -264,6 +326,67 @@ class _CustomerProfileSetupScreenState
                 ),
               ],
             ),
+            const SizedBox(height: AppSpacing.lg),
+            if (isCorporate)
+              _buildSectionCard(
+                icon: Icons.business_rounded,
+                title: 'Şirket Bilgileri',
+                children: [
+                  const SizedBox(height: AppSpacing.md),
+                  AuthTextField(
+                    label: 'Sektör',
+                    controller: _sectorCtrl,
+                    focusNode: _sectorFocus,
+                    hintText: 'Örn: İnşaat, Tekstil, Gıda',
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (_) =>
+                        _authorizedPersonFocus.requestFocus(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AuthTextField(
+                    label: 'Yetkili Kişi Ad Soyad',
+                    controller: _authorizedPersonCtrl,
+                    focusNode: _authorizedPersonFocus,
+                    hintText: 'Şirket adına işlem yapacak kişi',
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (_) =>
+                        _authorizedTitleFocus.requestFocus(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AuthTextField(
+                    label: 'Yetkili Kişi Unvanı',
+                    controller: _authorizedTitleCtrl,
+                    focusNode: _authorizedTitleFocus,
+                    hintText: 'Örn: Genel Müdür, Şirket Yetkilisi',
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (_) => _taxOfficeFocus.requestFocus(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AuthTextField(
+                    label: 'Vergi Dairesi',
+                    controller: _taxOfficeCtrl,
+                    focusNode: _taxOfficeFocus,
+                    hintText: 'Örn: Ankara Kurumlar',
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (_) =>
+                        _taxNumberFocus.requestFocus(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AuthTextField(
+                    label: 'Vergi Numarası',
+                    controller: _taxNumberCtrl,
+                    focusNode: _taxNumberFocus,
+                    hintText: '10 haneli vergi numarası',
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (_) => _cityFocus.requestFocus(),
+                  ),
+                ],
+              ),
             const SizedBox(height: AppSpacing.lg),
             _buildSectionCard(
               icon: Icons.location_on_outlined,

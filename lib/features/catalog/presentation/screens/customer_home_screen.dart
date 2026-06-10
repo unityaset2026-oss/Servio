@@ -9,6 +9,10 @@ import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../profile/presentation/widgets/profile_tab_body.dart';
 
 final _selectedNavIndexProvider = StateProvider<int>((ref) => 0);
 
@@ -26,39 +30,64 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navIndex = ref.watch(_selectedNavIndexProvider);
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final showProfile = navIndex == 4 && !profileState.isStatusLoading;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: RefreshIndicator(
-        onRefresh: () async =>
-            Future<void>.delayed(const Duration(milliseconds: 350)),
-        child: ListView(
-          children: const [
-            _CustomerHeader(),
-            SizedBox(height: AppSpacing.md),
-            _SearchEntry(),
-            SizedBox(height: AppSpacing.xl),
-            _EmergencyBanner(),
-            SizedBox(height: AppSpacing.xl),
-            _CategorySection(),
-            SizedBox(height: AppSpacing.xl),
-            HomeSectionHeader(
-              title: 'Popüler Hizmetler',
-              actionLabel: 'Tümünü Gör',
+      body: showProfile
+          ? const CustomerProfileTab()
+          : RefreshIndicator(
+              onRefresh: () async =>
+                  Future<void>.delayed(const Duration(milliseconds: 350)),
+              child: CustomScrollView(
+                slivers: [
+                  _CustomerSliverHeader(),
+                  const _CustomerGreeting(),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const SliverToBoxAdapter(child: _SearchEntry()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(child: _EmergencyBanner()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(child: _CategorySection()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: HomeSectionHeader(
+                      title: 'Popüler Hizmetler',
+                      actionLabel: 'Tümünü Gör',
+                    ),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const SliverToBoxAdapter(child: _PopularServices()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: HomeSectionHeader(
+                      title: 'Yakınındakiler',
+                      actionLabel: 'Tümünü Gör',
+                    ),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const SliverToBoxAdapter(child: _NearbyJobs()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.lg),
+                  ),
+                ],
+              ),
             ),
-            SizedBox(height: AppSpacing.md),
-            _PopularServices(),
-            SizedBox(height: AppSpacing.xl),
-            HomeSectionHeader(
-              title: 'Yakınındakiler',
-              actionLabel: 'Tümünü Gör',
-            ),
-            SizedBox(height: AppSpacing.md),
-            _NearbyJobs(),
-            SizedBox(height: AppSpacing.lg),
-          ],
-        ),
-      ),
       bottomNavigationBar: _CustomerBottomNav(
         currentIndex: navIndex,
         onChanged: (index) {
@@ -69,62 +98,98 @@ class CustomerHomeScreen extends ConsumerWidget {
   }
 }
 
-class _CustomerHeader extends StatelessWidget {
-  const _CustomerHeader();
+class _CustomerSliverHeader extends StatelessWidget {
+  const _CustomerSliverHeader();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    return SliverAppBar(
+      pinned: true,
+      floating: false,
+      backgroundColor: AppColors.primary,
+      surfaceTintColor: AppColors.primary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      title: const HomeServioWordmark(),
+    );
+  }
+}
 
-    return Container(
-      color: AppColors.primary,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(child: HomeServioWordmark()),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+class _CustomerGreeting extends ConsumerWidget {
+  const _CustomerGreeting();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final auth = ref.watch(authControllerProvider);
+    final uid = auth.session?.user.id;
+
+    String label = 'Bireysel';
+    String name = '';
+    String location = '';
+
+    if (uid != null) {
+      final view = ref.watch(profileViewProvider(uid)).valueOrNull;
+      if (view?.profile != null) {
+        final p = view!.profile!;
+        label = p.customerType == 'corporate' ? 'Kurumsal' : 'Bireysel';
+        name = p.fullName;
+        if (p.district != null && p.city != null) {
+          location = '${p.district}, ${p.city}';
+        }
+      }
+    }
+
+    if (name.isEmpty) name = auth.session?.user.fullName ?? '';
+
+    return SliverToBoxAdapter(
+      child: Container(
+        color: AppColors.primary,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                HomeRolePill(label: label),
+                IconButton(
+                  tooltip: 'Bildirimler',
+                  color: AppColors.surface,
+                  icon: const Icon(Icons.notifications_outlined),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text.rich(
+              TextSpan(
+                text: name.isNotEmpty ? 'Merhaba, ' : '',
                 children: [
-                  const HomeRolePill(label: 'Bireysel'),
-                  IconButton(
-                    tooltip: 'Bildirimler',
-                    color: AppColors.surface,
-                    icon: const Icon(Icons.notifications_outlined),
-                    onPressed: () {},
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text.rich(
-                TextSpan(
-                  text: 'Merhaba, ',
-                  children: [
+                  if (name.isNotEmpty)
                     TextSpan(
-                      text: 'Mehmet',
+                      text: name,
                       style: theme.textTheme.headlineMedium?.copyWith(
                         color: AppColors.secondary,
                       ),
                     ),
-                  ],
-                ),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: AppColors.surface,
-                ),
+                ],
               ),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: AppColors.surface,
+              ),
+            ),
+            if (location.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Kadıköy, İstanbul',
+                location,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: AppColors.surface.withValues(alpha: 0.75),
                 ),
               ),
             ],
-          ),
+          ],
         ),
       ),
     );

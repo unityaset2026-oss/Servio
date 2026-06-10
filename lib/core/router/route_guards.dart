@@ -23,11 +23,18 @@ class RouteGuards {
     RoutePaths.providerApplicationStatus,
   };
 
+  static const _profileViewRoutes = {
+    RoutePaths.profile,
+    RoutePaths.providerProfile,
+    RoutePaths.corporateProfile,
+  };
+
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
     if (location == RoutePaths.home ||
         location == RoutePaths.providerHome ||
-        isProfileSetupRoute(location)) {
+        isProfileSetupRoute(location) ||
+        _profileViewRoutes.contains(location)) {
       return RouteAccess.authenticated;
     }
     return RouteAccess.public;
