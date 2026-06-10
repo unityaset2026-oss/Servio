@@ -34,20 +34,23 @@ class CustomerProfileTab extends ConsumerWidget {
     return async.when(
       loading: () => const _Skeleton(),
       error: (_, _) => const _Error(),
-      data: (s) => s.profile != null
-          ? (isCorporate
-                ? _CorporateBody(
-                    profile: s.profile!,
-                    corporateProfile: s.corporateProfile,
-                    stats: s.customerStats,
-                    onLogout: () => _logout(context, ref),
-                  )
-                : _CustomerBody(
-                    profile: s.profile!,
-                    stats: s.customerStats,
-                    onLogout: () => _logout(context, ref),
-                  ))
-          : const _Error(),
+      data: (s) {
+        if (s.profile == null) return const _Error();
+        final showCorporate = isCorporate ||
+            s.profile!.customerType == 'corporate';
+        return showCorporate
+            ? _CorporateBody(
+                profile: s.profile!,
+                corporateProfile: s.corporateProfile,
+                stats: s.customerStats,
+                onLogout: () => _logout(context, ref),
+              )
+            : _CustomerBody(
+                profile: s.profile!,
+                stats: s.customerStats,
+                onLogout: () => _logout(context, ref),
+              );
+      },
     );
   }
 }

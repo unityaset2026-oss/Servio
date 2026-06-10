@@ -34,9 +34,7 @@ class CustomerHomeScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: showProfile
-          ? (profileState.accountType == AccountType.corporate
-              ? const CustomerProfileTab(isCorporate: true)
-              : const CustomerProfileTab())
+          ? const CustomerProfileTab()
           : RefreshIndicator(
               onRefresh: () async =>
                   Future<void>.delayed(const Duration(milliseconds: 350)),
