@@ -6,15 +6,15 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../catalog/domain/category.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
-import '../controllers/talep_olusturma_controller.dart';
+import '../controllers/job_create_controller.dart';
 
-class TalepKategoriSecimi extends ConsumerWidget {
-  const TalepKategoriSecimi({super.key});
+class JobCategorySelection extends ConsumerWidget {
+  const JobCategorySelection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(
-      talepOlusturmaControllerProvider.select((s) => s.draft),
+      jobCreateControllerProvider.select((s) => s.draft),
     );
     final selectedCategoryId = draft?.categoryId;
     final categoriesAsync = ref.watch(activeCategoriesProvider);
@@ -22,28 +22,12 @@ class TalepKategoriSecimi extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Kategori Seç',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppColors.text,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        const Text(
-          'Hangi alanda hizmete ihtiyacınız var?',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w400,
-            color: AppColors.textSecondary,
-          ),
-        ),
         const SizedBox(height: AppSpacing.lg),
         categoriesAsync.when(
           data: (categories) {
-            final activeCategories =
-                categories.where((c) => c.isActive).toList();
+            final activeCategories = categories
+                .where((c) => c.isActive)
+                .toList();
             if (activeCategories.isEmpty) {
               return const Center(
                 child: Text(
@@ -56,7 +40,8 @@ class TalepKategoriSecimi extends ConsumerWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: activeCategories.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final category = activeCategories[index];
                 final isSelected = category.id == selectedCategoryId;
@@ -65,7 +50,7 @@ class TalepKategoriSecimi extends ConsumerWidget {
                   isSelected: isSelected,
                   onTap: () {
                     final notifier = ref.read(
-                      talepOlusturmaControllerProvider.notifier,
+                      jobCreateControllerProvider.notifier,
                     );
                     notifier.updateDraft(
                       (d) => d.copyWith(
@@ -79,13 +64,12 @@ class TalepKategoriSecimi extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error:
-              (_, __) => const Center(
-                child: Text(
-                  'Kategoriler yüklenemedi.',
-                  style: TextStyle(color: AppColors.error),
-                ),
-              ),
+          error: (_, _) => const Center(
+            child: Text(
+              'Kategoriler yüklenemedi.',
+              style: TextStyle(color: AppColors.error),
+            ),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (selectedCategoryId == null)
@@ -128,8 +112,7 @@ class _CategoryCard extends StatelessWidget {
               : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-            color:
-                isSelected ? AppColors.secondary : AppColors.border,
+            color: isSelected ? AppColors.secondary : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: [
@@ -155,7 +138,9 @@ class _CategoryCard extends StatelessWidget {
                 child: Icon(
                   _iconForCategory(category.slug),
                   size: 22,
-                  color: isSelected ? AppColors.secondary : AppColors.primary,
+                  color: isSelected
+                      ? AppColors.secondary
+                      : AppColors.primary,
                 ),
               ),
             ),
@@ -165,7 +150,9 @@ class _CategoryCard extends StatelessWidget {
                 category.name,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight: isSelected
+                      ? FontWeight.w700
+                      : FontWeight.w600,
                   color: isSelected ? AppColors.secondary : AppColors.text,
                 ),
               ),
@@ -178,7 +165,11 @@ class _CategoryCard extends StatelessWidget {
                   color: AppColors.secondary,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, size: 16, color: Colors.white),
+                child: const Icon(
+                  Icons.check,
+                  size: 16,
+                  color: Colors.white,
+                ),
               ),
           ],
         ),
@@ -199,7 +190,8 @@ class _CategoryCard extends StatelessWidget {
       'televizyon' => Icons.tv_rounded,
       'bilgisayar' => Icons.computer_rounded,
       'beyaz-esya' || 'beyaz_esya' => Icons.kitchen_rounded,
-      'camasir-makinesi' || 'camasir_makinesi' => Icons.local_laundry_service_rounded,
+      'camasir-makinesi' ||
+      'camasir_makinesi' => Icons.local_laundry_service_rounded,
       'bulasik-makinesi' || 'bulasik_makinesi' => Icons.local_cafe_rounded,
       'kombi' => Icons.whatshot_rounded,
       'bahce' => Icons.yard_rounded,

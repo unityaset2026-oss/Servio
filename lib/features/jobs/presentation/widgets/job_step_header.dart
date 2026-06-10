@@ -4,8 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-class TalepStepHeader extends StatelessWidget {
-  const TalepStepHeader({
+class JobStepHeader extends StatelessWidget {
+  const JobStepHeader({
     super.key,
     required this.currentStep,
     required this.totalSteps,

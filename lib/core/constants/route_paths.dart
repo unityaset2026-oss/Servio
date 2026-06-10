@@ -21,7 +21,7 @@ class RoutePaths {
   static const providerProfile = '/profile/provider';
   static const corporateProfile = '/profile/corporate';
   static const profileEdit = '/profile/edit';
-  static const talepOlustur = '/talep/olustur';
-  static const taleplerim = '/talep/liste';
-  static const talepDetay = '/talep/detay';
+  static const jobCreate = '/jobs/create';
+  static const myJobs = '/jobs/list';
+  static const jobDetail = '/jobs/detail';
 }

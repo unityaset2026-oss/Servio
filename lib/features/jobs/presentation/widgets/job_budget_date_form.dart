@@ -6,16 +6,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../controllers/talep_olusturma_controller.dart';
+import '../controllers/job_create_controller.dart';
 
-class TalepButceTarih extends ConsumerStatefulWidget {
-  const TalepButceTarih({super.key});
+class JobBudgetDateForm extends ConsumerStatefulWidget {
+  const JobBudgetDateForm({super.key});
 
   @override
-  ConsumerState<TalepButceTarih> createState() => _TalepButceTarihState();
+  ConsumerState<JobBudgetDateForm> createState() => _JobBudgetDateFormState();
 }
 
-class _TalepButceTarihState extends ConsumerState<TalepButceTarih> {
+class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
   final _budgetMinCtrl = TextEditingController();
   final _budgetMaxCtrl = TextEditingController();
   DateTime? _selectedDate;
@@ -24,7 +24,7 @@ class _TalepButceTarihState extends ConsumerState<TalepButceTarih> {
   void initState() {
     super.initState();
     final draft = ref.read(
-      talepOlusturmaControllerProvider.select((s) => s.draft),
+      jobCreateControllerProvider.select((s) => s.draft),
     );
     if (draft != null) {
       if (draft.budgetMin != null) {
@@ -211,7 +211,7 @@ class _TalepButceTarihState extends ConsumerState<TalepButceTarih> {
   void _updateDraft() {
     final minText = _budgetMinCtrl.text.trim();
     final maxText = _budgetMaxCtrl.text.trim();
-    ref.read(talepOlusturmaControllerProvider.notifier).updateDraft(
+    ref.read(jobCreateControllerProvider.notifier).updateDraft(
       (d) => d.copyWith(
         budgetMin: minText.isEmpty ? null : double.tryParse(minText),
         budgetMax: maxText.isEmpty ? null : double.tryParse(maxText),

@@ -8,42 +8,42 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
-import '../../domain/talep_step.dart';
+import '../../domain/job_step.dart';
 import '../controllers/job_providers.dart';
-import '../controllers/talep_olusturma_controller.dart';
-import '../widgets/talep_butce_tarih.dart';
-import '../widgets/talep_detaylar.dart';
-import '../widgets/talep_kategori_secimi.dart';
-import '../widgets/talep_konum.dart';
-import '../widgets/talep_medya_yukleme.dart';
-import '../widgets/talep_ozet_onay.dart';
-import '../widgets/talep_shell.dart';
-import '../widgets/talep_step_header.dart';
+import '../controllers/job_create_controller.dart';
+import '../widgets/job_budget_date_form.dart';
+import '../widgets/job_details_form.dart';
+import '../widgets/job_category_selection.dart';
+import '../widgets/job_location_form.dart';
+import '../widgets/job_media_upload.dart';
+import '../widgets/job_summary_review.dart';
+import '../widgets/job_shell.dart';
+import '../widgets/job_step_header.dart';
 
-class TalepOlusturmaScreen extends ConsumerStatefulWidget {
-  const TalepOlusturmaScreen({super.key});
+class JobCreateScreen extends ConsumerStatefulWidget {
+  const JobCreateScreen({super.key});
 
   @override
-  ConsumerState<TalepOlusturmaScreen> createState() =>
-      _TalepOlusturmaScreenState();
+  ConsumerState<JobCreateScreen> createState() =>
+      _JobCreateScreenState();
 }
 
-class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
+class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(talepOlusturmaControllerProvider);
-    final totalSteps = TalepStep.values.length;
+    final state = ref.watch(jobCreateControllerProvider);
+    final totalSteps = JobStep.values.length;
 
-    return TalepShell(
+    return JobShell(
       fallbackRoute: RoutePaths.home,
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TalepStepHeader(
+            JobStepHeader(
               currentStep: state.currentStep.index + 1,
               totalSteps: totalSteps,
               title: _titleForStep(state.currentStep),
@@ -59,42 +59,42 @@ class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
     );
   }
 
-  String _titleForStep(TalepStep step) {
+  String _titleForStep(JobStep step) {
     return switch (step) {
-      TalepStep.kategori => 'Kategori Seçimi',
-      TalepStep.detaylar => 'İş Detayları',
-      TalepStep.konum => 'Konum Bilgisi',
-      TalepStep.medya => 'Fotoğraf Ekle',
-      TalepStep.butceTarih => 'Bütçe ve Tarih',
-      TalepStep.ozetOnay => 'Özet ve Onay',
+      JobStep.category => 'Kategori Seçimi',
+      JobStep.details => 'İş Detayları',
+      JobStep.location => 'Konum Bilgisi',
+      JobStep.media => 'Fotoğraf Ekle',
+      JobStep.budgetDate => 'Bütçe ve Tarih',
+      JobStep.summaryReview => 'Özet ve Onay',
     };
   }
 
-  String _subtitleForStep(TalepStep step) {
+  String _subtitleForStep(JobStep step) {
     return switch (step) {
-      TalepStep.kategori => 'Hangi alanda hizmete ihtiyacınız var?',
-      TalepStep.detaylar => 'İşinizin başlığını ve detaylarını girin.',
-      TalepStep.konum => 'Hizmetin verileceği konumu belirtin.',
-      TalepStep.medya => 'İşle ilgili fotoğraflar ekleyebilirsiniz.',
-      TalepStep.butceTarih => 'Bütçe aralığı ve tercih ettiğiniz tarihi girin.',
-      TalepStep.ozetOnay => 'Göndermeden önce bilgilerinizi kontrol edin.',
+      JobStep.category => 'Hangi alanda hizmete ihtiyacınız var?',
+      JobStep.details => 'İşinizin başlığını ve detaylarını girin.',
+      JobStep.location => 'Hizmetin verileceği konumu belirtin.',
+      JobStep.media => 'İşle ilgili fotoğraflar ekleyebilirsiniz.',
+      JobStep.budgetDate => 'Bütçe aralığı ve tercih ettiğiniz tarihi girin.',
+      JobStep.summaryReview => 'Göndermeden önce bilgilerinizi kontrol edin.',
     };
   }
 
-  Widget _buildStepContent(TalepStep step) {
+  Widget _buildStepContent(JobStep step) {
     return switch (step) {
-      TalepStep.kategori => const TalepKategoriSecimi(),
-      TalepStep.detaylar => const TalepDetaylar(),
-      TalepStep.konum => const TalepKonum(),
-      TalepStep.medya => const TalepMedyaYukleme(),
-      TalepStep.butceTarih => const TalepButceTarih(),
-      TalepStep.ozetOnay => const TalepOzetOnay(),
+      JobStep.category => const JobCategorySelection(),
+      JobStep.details => const JobDetailsForm(),
+      JobStep.location => const JobLocationForm(),
+      JobStep.media => const JobMediaUpload(),
+      JobStep.budgetDate => const JobBudgetDateForm(),
+      JobStep.summaryReview => const JobSummaryReview(),
     };
   }
 
-  Widget _buildBottomButtons(TalepStep step, bool isSubmitting) {
-    final isFirstStep = step == TalepStep.kategori;
-    final isLastStep = step == TalepStep.ozetOnay;
+  Widget _buildBottomButtons(JobStep step, bool isSubmitting) {
+    final isFirstStep = step == JobStep.category;
+    final isLastStep = step == JobStep.summaryReview;
 
     if (isLastStep) {
       return _buildSubmitButton(isSubmitting);
@@ -112,7 +112,7 @@ class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
   }
 
   Widget _buildNextButton() {
-    final state = ref.read(talepOlusturmaControllerProvider);
+    final state = ref.read(jobCreateControllerProvider);
     final canProceed = _canProceed(state.currentStep, state.draft);
 
     return SizedBox(
@@ -193,23 +193,23 @@ class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
     );
   }
 
-  bool _canProceed(TalepStep step, draft) {
+  bool _canProceed(JobStep step, draft) {
     return switch (step) {
-      TalepStep.kategori => draft?.categoryId != null,
-      TalepStep.detaylar => (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
-      TalepStep.konum => true, // All fields optional
-      TalepStep.medya => true, // All fields optional
-      TalepStep.butceTarih => true, // All fields optional
-      TalepStep.ozetOnay => false, // Uses submit button instead
+      JobStep.category => draft?.categoryId != null,
+      JobStep.details => (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
+      JobStep.location => true, // All fields optional
+      JobStep.media => true, // All fields optional
+      JobStep.budgetDate => true, // All fields optional
+      JobStep.summaryReview => false, // Uses submit button instead
     };
   }
 
   void _onNext() {
-    final controller = ref.read(talepOlusturmaControllerProvider.notifier);
-    final step = ref.read(talepOlusturmaControllerProvider).currentStep;
+    final controller = ref.read(jobCreateControllerProvider.notifier);
+    final step = ref.read(jobCreateControllerProvider).currentStep;
 
     // Validate form fields for detail step
-    if (step == TalepStep.detaylar) {
+    if (step == JobStep.details) {
       if (!_formKey.currentState!.validate()) {
         _scrollToFirstError();
         return;
@@ -220,7 +220,7 @@ class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
   }
 
   void _onBack() {
-    ref.read(talepOlusturmaControllerProvider.notifier).previousStep();
+    ref.read(jobCreateControllerProvider.notifier).previousStep();
   }
 
   Future<void> _onSubmit() async {
@@ -237,12 +237,12 @@ class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
       return;
     }
 
-    final controller = ref.read(talepOlusturmaControllerProvider.notifier);
+    final controller = ref.read(jobCreateControllerProvider.notifier);
     final jobId = await controller.submitJob(userId);
 
     if (!mounted) return;
 
-    final failure = ref.read(talepOlusturmaControllerProvider).failure;
+    final failure = ref.read(jobCreateControllerProvider).failure;
     if (jobId == null && failure != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

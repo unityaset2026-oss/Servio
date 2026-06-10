@@ -30,6 +30,8 @@ kısıtlamalardır:
 - Proje dokümantasyonu ve agent yönergeleri Türkçe olabilir
 - Kullanıcıya gösterilen metinler (UI string'leri) Türkçedir
 - Değişken, fonksiyon, class isimleri İngilizce olur
+- Dosya isimleri İngilizce olur (Türkçe kelime içermez)
+- Branch ve PR isimleri İngilizce olur
 
 ---
 

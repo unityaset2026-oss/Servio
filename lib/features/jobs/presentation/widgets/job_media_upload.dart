@@ -6,16 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../controllers/talep_olusturma_controller.dart';
+import '../controllers/job_create_controller.dart';
 
-class TalepMedyaYukleme extends ConsumerStatefulWidget {
-  const TalepMedyaYukleme({super.key});
+class JobMediaUpload extends ConsumerStatefulWidget {
+  const JobMediaUpload({super.key});
 
   @override
-  ConsumerState<TalepMedyaYukleme> createState() => _TalepMedyaYuklemeState();
+  ConsumerState<JobMediaUpload> createState() => _JobMediaUploadState();
 }
 
-class _TalepMedyaYuklemeState extends ConsumerState<TalepMedyaYukleme> {
+class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
   final List<String> _selectedPaths = [];
 
   @override
@@ -23,7 +23,7 @@ class _TalepMedyaYuklemeState extends ConsumerState<TalepMedyaYukleme> {
     super.initState();
     // Restore from draft
     final draft = ref.read(
-      talepOlusturmaControllerProvider.select((s) => s.draft),
+      jobCreateControllerProvider.select((s) => s.draft),
     );
     if (draft != null && draft.imagePaths.isNotEmpty) {
       _selectedPaths.addAll(draft.imagePaths);
@@ -171,7 +171,7 @@ class _TalepMedyaYuklemeState extends ConsumerState<TalepMedyaYukleme> {
 
   void _updateDraft() {
     final notifier = ref.read(
-      talepOlusturmaControllerProvider.notifier,
+      jobCreateControllerProvider.notifier,
     );
     notifier.updateDraft(
       (d) => d.copyWith(imagePaths: List<String>.from(_selectedPaths)),

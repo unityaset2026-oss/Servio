@@ -4,30 +4,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../data/job_repository.dart';
 import '../../domain/job_draft.dart';
-import '../../domain/talep_step.dart';
+import '../../domain/job_step.dart';
 import 'job_providers.dart';
 
-class TalepOlusturmaState {
-  const TalepOlusturmaState({
-    this.currentStep = TalepStep.kategori,
+class JobCreateState {
+  const JobCreateState({
+    this.currentStep = JobStep.category,
     this.draft,
     this.isSubmitting = false,
     this.failure,
   });
 
-  final TalepStep currentStep;
+  final JobStep currentStep;
   final JobDraft? draft;
   final bool isSubmitting;
   final RepositoryException? failure;
 
-  TalepOlusturmaState copyWith({
-    TalepStep? currentStep,
+  JobCreateState copyWith({
+    JobStep? currentStep,
     JobDraft? draft,
     bool? isSubmitting,
     RepositoryException? failure,
     bool clearFailure = false,
   }) {
-    return TalepOlusturmaState(
+    return JobCreateState(
       currentStep: currentStep ?? this.currentStep,
       draft: draft ?? this.draft,
       isSubmitting: isSubmitting ?? this.isSubmitting,
@@ -36,21 +36,21 @@ class TalepOlusturmaState {
   }
 }
 
-final talepOlusturmaControllerProvider =
-    StateNotifierProvider.autoDispose<TalepOlusturmaController, TalepOlusturmaState>(
+final jobCreateControllerProvider =
+    StateNotifierProvider.autoDispose<JobCreateController, JobCreateState>(
   (ref) {
-    return TalepOlusturmaController(ref.watch(jobRepositoryProvider));
+    return JobCreateController(ref.watch(jobRepositoryProvider));
   },
 );
 
-class TalepOlusturmaController extends StateNotifier<TalepOlusturmaState> {
-  TalepOlusturmaController(this._repository)
-      : super(const TalepOlusturmaState());
+class JobCreateController extends StateNotifier<JobCreateState> {
+  JobCreateController(this._repository)
+      : super(const JobCreateState());
 
   final JobRepository _repository;
 
   void nextStep() {
-    final steps = TalepStep.values;
+    final steps = JobStep.values;
     final currentIndex = steps.indexOf(state.currentStep);
     if (currentIndex < steps.length - 1) {
       state = state.copyWith(currentStep: steps[currentIndex + 1]);
@@ -58,14 +58,14 @@ class TalepOlusturmaController extends StateNotifier<TalepOlusturmaState> {
   }
 
   void previousStep() {
-    final steps = TalepStep.values;
+    final steps = JobStep.values;
     final currentIndex = steps.indexOf(state.currentStep);
     if (currentIndex > 0) {
       state = state.copyWith(currentStep: steps[currentIndex - 1]);
     }
   }
 
-  void goToStep(TalepStep step) {
+  void goToStep(JobStep step) {
     state = state.copyWith(currentStep: step);
   }
 

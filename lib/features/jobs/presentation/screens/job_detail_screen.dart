@@ -17,16 +17,16 @@ import '../../domain/job.dart';
 import '../../domain/job_status.dart';
 import '../controllers/job_providers.dart';
 
-class TalepDetayScreen extends ConsumerStatefulWidget {
-  const TalepDetayScreen({super.key, required this.job});
+class JobDetailScreen extends ConsumerStatefulWidget {
+  const JobDetailScreen({super.key, required this.job});
 
   final Job job;
 
   @override
-  ConsumerState<TalepDetayScreen> createState() => _TalepDetayScreenState();
+  ConsumerState<JobDetailScreen> createState() => _JobDetailScreenState();
 }
 
-class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
+class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   late Job _job;
   bool _isEditing = false;
   bool _isSaving = false;

@@ -7,16 +7,16 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../profile/presentation/controllers/profile_setup_metadata_providers.dart';
-import '../controllers/talep_olusturma_controller.dart';
+import '../controllers/job_create_controller.dart';
 
-class TalepKonum extends ConsumerStatefulWidget {
-  const TalepKonum({super.key});
+class JobLocationForm extends ConsumerStatefulWidget {
+  const JobLocationForm({super.key});
 
   @override
-  ConsumerState<TalepKonum> createState() => _TalepKonumState();
+  ConsumerState<JobLocationForm> createState() => _JobLocationFormState();
 }
 
-class _TalepKonumState extends ConsumerState<TalepKonum> {
+class _JobLocationFormState extends ConsumerState<JobLocationForm> {
   final _addressCtrl = TextEditingController();
   String? _selectedCity;
   String? _selectedDistrict;
@@ -25,7 +25,7 @@ class _TalepKonumState extends ConsumerState<TalepKonum> {
   void initState() {
     super.initState();
     final draft = ref.read(
-      talepOlusturmaControllerProvider.select((s) => s.draft),
+      jobCreateControllerProvider.select((s) => s.draft),
     );
     if (draft != null) {
       _selectedCity = draft.city;
@@ -143,7 +143,7 @@ class _TalepKonumState extends ConsumerState<TalepKonum> {
 
   void _updateDraft() {
     final notifier = ref.read(
-      talepOlusturmaControllerProvider.notifier,
+      jobCreateControllerProvider.notifier,
     );
     notifier.updateDraft(
       (d) => d.copyWith(

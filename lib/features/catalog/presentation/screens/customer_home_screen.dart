@@ -39,7 +39,7 @@ class CustomerHomeScreen extends ConsumerWidget {
     if (showIslerim) {
       // Schedule navigation after build to avoid modifying state during build
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.push(RoutePaths.taleplerim);
+        context.push(RoutePaths.myJobs);
         ref.read(_selectedNavIndexProvider.notifier).state = 0;
       });
     }
@@ -101,7 +101,7 @@ class CustomerHomeScreen extends ConsumerWidget {
             ),
       floatingActionButton: navIndex != 4
           ? FloatingActionButton(
-              onPressed: () => context.go(RoutePaths.talepOlustur),
+              onPressed: () => context.go(RoutePaths.jobCreate),
               backgroundColor: AppColors.secondary,
               child: const Icon(Icons.add_rounded, color: Colors.white),
             )

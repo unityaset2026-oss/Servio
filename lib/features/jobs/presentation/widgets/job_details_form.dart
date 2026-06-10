@@ -6,16 +6,16 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../controllers/talep_olusturma_controller.dart';
+import '../controllers/job_create_controller.dart';
 
-class TalepDetaylar extends ConsumerStatefulWidget {
-  const TalepDetaylar({super.key});
+class JobDetailsForm extends ConsumerStatefulWidget {
+  const JobDetailsForm({super.key});
 
   @override
-  ConsumerState<TalepDetaylar> createState() => _TalepDetaylarState();
+  ConsumerState<JobDetailsForm> createState() => _JobDetailsFormState();
 }
 
-class _TalepDetaylarState extends ConsumerState<TalepDetaylar> {
+class _JobDetailsFormState extends ConsumerState<JobDetailsForm> {
   final _titleCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
   final _isUrgent = ValueNotifier<bool>(false);
@@ -24,7 +24,7 @@ class _TalepDetaylarState extends ConsumerState<TalepDetaylar> {
   void initState() {
     super.initState();
     final draft = ref.read(
-      talepOlusturmaControllerProvider.select((s) => s.draft),
+      jobCreateControllerProvider.select((s) => s.draft),
     );
     if (draft != null) {
       _titleCtrl.text = draft.title;
@@ -117,7 +117,7 @@ class _TalepDetaylarState extends ConsumerState<TalepDetaylar> {
   }
 
   void _updateDraft() {
-    ref.read(talepOlusturmaControllerProvider.notifier).updateDraft(
+    ref.read(jobCreateControllerProvider.notifier).updateDraft(
       (d) => d.copyWith(
         title: _titleCtrl.text,
         description:

@@ -14,14 +14,14 @@ import '../../domain/job.dart';
 import '../../domain/job_status.dart';
 import '../controllers/job_providers.dart';
 
-class TaleplerimScreen extends ConsumerStatefulWidget {
-  const TaleplerimScreen({super.key});
+class MyJobsScreen extends ConsumerStatefulWidget {
+  const MyJobsScreen({super.key});
 
   @override
-  ConsumerState<TaleplerimScreen> createState() => _TaleplerimScreenState();
+  ConsumerState<MyJobsScreen> createState() => _MyJobsScreenState();
 }
 
-class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
+class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
   @override
   void initState() {
     super.initState();
@@ -54,7 +54,7 @@ class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
           IconButton(
             icon: const Icon(Icons.add_rounded),
             tooltip: 'Yeni Talep',
-            onPressed: () => context.go(RoutePaths.talepOlustur),
+            onPressed: () => context.go(RoutePaths.jobCreate),
           ),
         ],
       ),
@@ -156,7 +156,7 @@ class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: () => context.go(RoutePaths.talepOlustur),
+                onPressed: () => context.go(RoutePaths.jobCreate),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                   shape: RoundedRectangleBorder(
@@ -244,7 +244,7 @@ class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
   }
 
   Future<void> _onJobTap(Job job) async {
-    await context.push(RoutePaths.talepDetay, extra: job);
+    await context.push(RoutePaths.jobDetail, extra: job);
     _loadJobs();
   }
 }

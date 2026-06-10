@@ -6,57 +6,39 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/job_draft.dart';
-import '../../domain/talep_step.dart';
-import '../controllers/talep_olusturma_controller.dart';
+import '../../domain/job_step.dart';
+import '../controllers/job_create_controller.dart';
 
-class TalepOzetOnay extends ConsumerStatefulWidget {
-  const TalepOzetOnay({super.key});
+class JobSummaryReview extends ConsumerStatefulWidget {
+  const JobSummaryReview({super.key});
 
   @override
-  ConsumerState<TalepOzetOnay> createState() => _TalepOzetOnayState();
+  ConsumerState<JobSummaryReview> createState() => _JobSummaryReviewState();
 }
 
-class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
+class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
   bool _isConfirmed = false;
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(talepOlusturmaControllerProvider);
+    final state = ref.watch(jobCreateControllerProvider);
     final draft = state.draft;
     final dateFormat = DateFormat('d MMMM yyyy', 'tr');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Talep Özeti',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppColors.text,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        const Text(
-          'Göndermeden önce bilgilerinizi kontrol edin.',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w400,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
         // Category
         _buildSummaryItem(
           title: 'Kategori',
           value: draft?.categoryName ?? 'Seçilmedi',
-          onEdit: () => _goToStep(TalepStep.kategori),
+          onEdit: () => _goToStep(JobStep.category),
         ),
         // Title
         _buildSummaryItem(
           title: 'Başlık',
           value: draft?.title ?? 'Belirtilmedi',
-          onEdit: () => _goToStep(TalepStep.detaylar),
+          onEdit: () => _goToStep(JobStep.details),
         ),
         // Description
         if (draft?.description != null)
@@ -64,64 +46,61 @@ class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
             title: 'Açıklama',
             value: draft!.description!,
             maxLines: 3,
-            onEdit: () => _goToStep(TalepStep.detaylar),
+            onEdit: () => _goToStep(JobStep.details),
           ),
         // Urgent
         _buildSummaryItem(
           title: 'Acil Durum',
           value: (draft?.isUrgent ?? false) ? 'Acil' : 'Normal',
-          onEdit: () => _goToStep(TalepStep.detaylar),
-          valueWidget:
-              (draft?.isUrgent ?? false)
-                  ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 2,
+          onEdit: () => _goToStep(JobStep.details),
+          valueWidget: (draft?.isUrgent ?? false)
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                  ),
+                  child: const Text(
+                    'Acil',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.error,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                    ),
-                    child: const Text(
-                      'Acil',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.error,
-                      ),
-                    ),
-                  )
-                  : null,
+                  ),
+                )
+              : null,
         ),
         // Location
         _buildSummaryItem(
           title: 'Konum',
           value: _formatLocation(draft),
-          onEdit: () => _goToStep(TalepStep.konum),
+          onEdit: () => _goToStep(JobStep.location),
         ),
         // Media
         _buildSummaryItem(
           title: 'Fotoğraflar',
-          value:
-              (draft?.imagePaths.isNotEmpty ?? false)
-                  ? '${draft!.imagePaths.length} fotoğraf'
-                  : 'Eklenmedi',
-          onEdit: () => _goToStep(TalepStep.medya),
+          value: (draft?.imagePaths.isNotEmpty ?? false)
+              ? '${draft!.imagePaths.length} fotoğraf'
+              : 'Eklenmedi',
+          onEdit: () => _goToStep(JobStep.media),
         ),
         // Budget
         _buildSummaryItem(
           title: 'Bütçe',
           value: _formatBudget(draft),
-          onEdit: () => _goToStep(TalepStep.butceTarih),
+          onEdit: () => _goToStep(JobStep.budgetDate),
         ),
         // Date
         _buildSummaryItem(
           title: 'Tercih Edilen Tarih',
-          value:
-              draft?.preferredDate != null
-                  ? dateFormat.format(draft!.preferredDate!)
-                  : 'Belirtilmedi',
-          onEdit: () => _goToStep(TalepStep.butceTarih),
+          value: draft?.preferredDate != null
+              ? dateFormat.format(draft!.preferredDate!)
+              : 'Belirtilmedi',
+          onEdit: () => _goToStep(JobStep.budgetDate),
         ),
         const SizedBox(height: AppSpacing.lg),
         // Confirmation checkbox
@@ -131,7 +110,9 @@ class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+            border: Border.all(
+              color: AppColors.border.withValues(alpha: 0.5),
+            ),
           ),
           child: Row(
             children: [
@@ -141,25 +122,24 @@ class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color:
-                        _isConfirmed ? AppColors.secondary : Colors.transparent,
+                    color: _isConfirmed
+                        ? AppColors.secondary
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                     border: Border.all(
-                      color:
-                          _isConfirmed
-                              ? AppColors.secondary
-                              : AppColors.border,
+                      color: _isConfirmed
+                          ? AppColors.secondary
+                          : AppColors.border,
                       width: 2,
                     ),
                   ),
-                  child:
-                      _isConfirmed
-                          ? const Icon(
-                            Icons.check,
-                            size: 14,
-                            color: Colors.white,
-                          )
-                          : null,
+                  child: _isConfirmed
+                      ? const Icon(
+                          Icons.check,
+                          size: 14,
+                          color: Colors.white,
+                        )
+                      : null,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -185,7 +165,8 @@ class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
     if (draft?.city != null) parts.add(draft!.city!);
     if (draft?.district != null) parts.add(draft!.district!);
     if (parts.isEmpty) return 'Belirtilmedi';
-    if (draft?.address != null) return '${parts.join(' / ')}, ${draft!.address}';
+    if (draft?.address != null)
+      return '${parts.join(' / ')}, ${draft!.address}';
     return parts.join(' / ');
   }
 
@@ -213,7 +194,9 @@ class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
+          border: Border.all(
+            color: AppColors.border.withValues(alpha: 0.4),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +250,7 @@ class _TalepOzetOnayState extends ConsumerState<TalepOzetOnay> {
     );
   }
 
-  void _goToStep(TalepStep step) {
-    ref.read(talepOlusturmaControllerProvider.notifier).goToStep(step);
+  void _goToStep(JobStep step) {
+    ref.read(jobCreateControllerProvider.notifier).goToStep(step);
   }
 }

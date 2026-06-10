@@ -29,10 +29,10 @@ class RouteGuards {
     RoutePaths.corporateProfile,
   };
 
-  static const _talepRoutes = {
-    RoutePaths.talepOlustur,
-    RoutePaths.taleplerim,
-    RoutePaths.talepDetay,
+  static const _jobRoutes = {
+    RoutePaths.jobCreate,
+    RoutePaths.myJobs,
+    RoutePaths.jobDetail,
   };
 
   static RouteAccess accessFor(String location) {
@@ -40,7 +40,7 @@ class RouteGuards {
     if (location == RoutePaths.home ||
         location == RoutePaths.providerHome ||
         isProfileSetupRoute(location) ||
-        _talepRoutes.contains(location) ||
+        _jobRoutes.contains(location) ||
         _profileViewRoutes.contains(location)) {
       return RouteAccess.authenticated;
     }

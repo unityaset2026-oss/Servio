@@ -345,7 +345,7 @@ class _CustomerBody extends StatelessWidget {
               trailing: stats.activeJobs > 0
                   ? _Badge.orange('${stats.activeJobs} Aktif')
                   : null,
-              onTap: () => context.push(RoutePaths.taleplerim),
+              onTap: () => context.push(RoutePaths.myJobs),
             ),
             const _Divider(),
             _MenuRow(
@@ -700,7 +700,7 @@ class _CorporateBody extends StatelessWidget {
               trailing: stats.activeJobs > 0
                   ? _Badge.orange('${stats.activeJobs} Aktif')
                   : null,
-              onTap: () => context.push(RoutePaths.taleplerim),
+              onTap: () => context.push(RoutePaths.myJobs),
             ),
             const _Divider(),
             _MenuRow(

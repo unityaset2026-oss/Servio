@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-class TalepShell extends StatelessWidget {
-  const TalepShell({
+class JobShell extends StatelessWidget {
+  const JobShell({
     super.key,
     required this.child,
     this.showBackButton = true,
