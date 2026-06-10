@@ -126,6 +126,23 @@ class _CustomerProfileSetupScreenState
     }
   }
 
+  void _fillTestCorporateData() {
+    const testData = {
+      'sector': 'İnşaat',
+      'authorizedPerson': 'Ahmet Yılmaz',
+      'authorizedTitle': 'Genel Müdür',
+      'taxOffice': 'Ankara Kurumlar',
+      'taxNumber': '7351284960',
+    };
+    setState(() {
+      _sectorCtrl.text = testData['sector']!;
+      _authorizedPersonCtrl.text = testData['authorizedPerson']!;
+      _authorizedTitleCtrl.text = testData['authorizedTitle']!;
+      _taxOfficeCtrl.text = testData['taxOffice']!;
+      _taxNumberCtrl.text = testData['taxNumber']!;
+    });
+  }
+
   void _scrollToFirstError() {
     final context = _formKey.currentContext;
     if (context == null) return;
@@ -331,6 +348,18 @@ class _CustomerProfileSetupScreenState
               _buildSectionCard(
                 icon: Icons.business_rounded,
                 title: 'Şirket Bilgileri',
+                trailing: TextButton(
+                  onPressed: _fillTestCorporateData,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, 32),
+                    foregroundColor: AppColors.secondary,
+                  ),
+                  child: const Text(
+                    'Test verisi',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                ),
                 children: [
                   const SizedBox(height: AppSpacing.md),
                   AuthTextField(
@@ -635,6 +664,7 @@ class _CustomerProfileSetupScreenState
     required IconData icon,
     required String title,
     required List<Widget> children,
+    Widget? trailing,
   }) {
     return Container(
       width: double.infinity,
@@ -677,6 +707,7 @@ class _CustomerProfileSetupScreenState
                   ),
                 ),
               ),
+              ?trailing,
             ],
           ),
           ...children,
