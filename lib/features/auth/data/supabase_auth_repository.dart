@@ -111,6 +111,16 @@ class SupabaseAuthRepository implements AuthRepository {
         return const AuthResult.failure(AuthFailure.emailAlreadyExists());
       }
 
+      // Check for duplicate phone before creating an auth user.
+      final existingPhone = await _supabase
+          .from('profiles')
+          .select('id')
+          .eq('phone', phone)
+          .maybeSingle();
+      if (existingPhone != null) {
+        return const AuthResult.failure(AuthFailure.phoneAlreadyExists());
+      }
+
       final response = await _supabase.auth.signUp(
         email: email,
         password: password,
