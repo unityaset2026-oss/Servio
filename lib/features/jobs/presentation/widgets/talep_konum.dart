@@ -22,6 +22,19 @@ class _TalepKonumState extends ConsumerState<TalepKonum> {
   String? _selectedDistrict;
 
   @override
+  void initState() {
+    super.initState();
+    final draft = ref.read(
+      talepOlusturmaControllerProvider.select((s) => s.draft),
+    );
+    if (draft != null) {
+      _selectedCity = draft.city;
+      _selectedDistrict = draft.district;
+      _addressCtrl.text = draft.address ?? '';
+    }
+  }
+
+  @override
   void dispose() {
     _addressCtrl.dispose();
     super.dispose();
@@ -29,21 +42,6 @@ class _TalepKonumState extends ConsumerState<TalepKonum> {
 
   @override
   Widget build(BuildContext context) {
-    final draft = ref.watch(
-      talepOlusturmaControllerProvider.select((s) => s.draft),
-    );
-
-    // Initialize from draft
-    if (_selectedCity == null && draft?.city != null) {
-      _selectedCity = draft!.city;
-    }
-    if (_selectedDistrict == null && draft?.district != null) {
-      _selectedDistrict = draft!.district;
-    }
-    if (_addressCtrl.text.isEmpty && draft?.address != null) {
-      _addressCtrl.text = draft!.address!;
-    }
-
     final citiesAsync = ref.watch(activeServiceCitiesProvider);
     final regionsAsync = ref.watch(activeServiceRegionsProvider);
 

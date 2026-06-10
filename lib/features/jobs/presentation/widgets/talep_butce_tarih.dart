@@ -21,6 +21,23 @@ class _TalepButceTarihState extends ConsumerState<TalepButceTarih> {
   DateTime? _selectedDate;
 
   @override
+  void initState() {
+    super.initState();
+    final draft = ref.read(
+      talepOlusturmaControllerProvider.select((s) => s.draft),
+    );
+    if (draft != null) {
+      if (draft.budgetMin != null) {
+        _budgetMinCtrl.text = draft.budgetMin!.toStringAsFixed(0);
+      }
+      if (draft.budgetMax != null) {
+        _budgetMaxCtrl.text = draft.budgetMax!.toStringAsFixed(0);
+      }
+      _selectedDate = draft.preferredDate;
+    }
+  }
+
+  @override
   void dispose() {
     _budgetMinCtrl.dispose();
     _budgetMaxCtrl.dispose();

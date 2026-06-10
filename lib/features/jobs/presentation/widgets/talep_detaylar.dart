@@ -21,6 +21,19 @@ class _TalepDetaylarState extends ConsumerState<TalepDetaylar> {
   final _isUrgent = ValueNotifier<bool>(false);
 
   @override
+  void initState() {
+    super.initState();
+    final draft = ref.read(
+      talepOlusturmaControllerProvider.select((s) => s.draft),
+    );
+    if (draft != null) {
+      _titleCtrl.text = draft.title;
+      _descriptionCtrl.text = draft.description ?? '';
+      _isUrgent.value = draft.isUrgent;
+    }
+  }
+
+  @override
   void dispose() {
     _titleCtrl.dispose();
     _descriptionCtrl.dispose();
