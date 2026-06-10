@@ -192,7 +192,9 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
 
   if (!authState.isAuthenticated) {
-    if (!hasSeenOnboarding && location != RoutePaths.onboarding) {
+    if (!hasSeenOnboarding &&
+        location != RoutePaths.onboarding &&
+        location != RoutePaths.register) {
       return RoutePaths.onboarding;
     }
 
@@ -218,6 +220,10 @@ String? _redirect(Ref ref, GoRouterState state) {
         !profileState.isCompleted;
 
     if (RouteGuards.isGuestOnly(location)) {
+      // Allow authenticated users to stay on register - registration may
+      // need to continue after a validation error (e.g. phone duplicate).
+      if (location == RoutePaths.register) return null;
+
       if (hasProviderApplication) {
         return RoutePaths.providerApplicationStatus;
       }
