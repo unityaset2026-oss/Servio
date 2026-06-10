@@ -338,7 +338,7 @@ class _CustomerBody extends StatelessWidget {
             _MenuRow(
               title: 'Taleplerim',
               trailing: const _Badge.orange('2 Aktif'),
-              onTap: () => _openPlaceholder(context, 'Taleplerim'),
+              onTap: () => context.push(RoutePaths.taleplerim),
             ),
             const _Divider(),
             _MenuRow(
@@ -686,7 +686,7 @@ class _CorporateBody extends StatelessWidget {
             _MenuRow(
               title: 'Taleplerim',
               trailing: const _Badge.orange('5 Aktif'),
-              onTap: () => _openPlaceholder(context, 'Taleplerim'),
+              onTap: () => context.push(RoutePaths.taleplerim),
             ),
             const _Divider(),
             _MenuRow(

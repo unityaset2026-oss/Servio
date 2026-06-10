@@ -34,6 +34,15 @@ class CustomerHomeScreen extends ConsumerWidget {
     final navIndex = ref.watch(_selectedNavIndexProvider);
     final profileState = ref.watch(profileSetupControllerProvider);
     final showProfile = navIndex == 4 && !profileState.isStatusLoading;
+    final showIslerim = navIndex == 2;
+
+    if (showIslerim) {
+      // Schedule navigation after build to avoid modifying state during build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.push(RoutePaths.taleplerim);
+        ref.read(_selectedNavIndexProvider.notifier).state = 0;
+      });
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,

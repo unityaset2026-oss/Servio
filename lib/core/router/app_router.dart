@@ -32,6 +32,7 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/provider_profile_screen.dart';
 import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 import '../../features/jobs/presentation/screens/talep_olusturma_screen.dart';
+import '../../features/jobs/presentation/screens/taleplerim_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -144,6 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.talepOlustur,
         name: 'talep-olustur',
         builder: (context, state) => const TalepOlusturmaScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.taleplerim,
+        name: 'taleplerim',
+        builder: (context, state) => const TaleplerimScreen(),
       ),
     ],
     errorBuilder: (context, state) {
