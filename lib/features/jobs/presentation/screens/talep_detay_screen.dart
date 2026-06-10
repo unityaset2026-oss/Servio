@@ -7,9 +7,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../offers/data/offer_repository.dart';
 import '../../../offers/domain/offer.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
@@ -620,6 +622,7 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
     try {
       await ref.read(jobRepositoryProvider).deleteJob(_job.id);
       if (mounted) {
+        _invalidateProfileStats();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Talep silindi.'),
@@ -638,6 +641,14 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
           ),
         );
       }
+    }
+  }
+
+  void _invalidateProfileStats() {
+    final auth = ref.read(authControllerProvider);
+    final userId = auth.session?.user.id;
+    if (userId != null) {
+      ref.invalidate(profileViewProvider(userId));
     }
   }
 

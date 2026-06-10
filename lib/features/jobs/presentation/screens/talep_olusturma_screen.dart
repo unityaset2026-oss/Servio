@@ -7,7 +7,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/talep_step.dart';
+import '../controllers/job_providers.dart';
 import '../controllers/talep_olusturma_controller.dart';
 import '../widgets/talep_butce_tarih.dart';
 import '../widgets/talep_detaylar.dart';
@@ -253,6 +255,8 @@ class _TalepOlusturmaScreenState extends ConsumerState<TalepOlusturmaScreen> {
     }
 
     if (jobId != null && mounted) {
+      ref.invalidate(profileViewProvider(userId));
+      ref.invalidate(jobControllerProvider);
       context.go(RoutePaths.home);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
