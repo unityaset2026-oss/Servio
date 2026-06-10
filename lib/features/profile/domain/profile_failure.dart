@@ -29,4 +29,10 @@ class ProfileFailure {
   final String message;
 }
 
-enum ProfileFailureType { notConfigured, network, validation, database, unknown }
+enum ProfileFailureType {
+  notConfigured,
+  network,
+  validation,
+  database,
+  unknown,
+}

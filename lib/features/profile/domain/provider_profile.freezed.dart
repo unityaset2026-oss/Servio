@@ -27,6 +27,8 @@ mixin _$ProviderProfile {
   String get title => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   int get experienceYears => throw _privateConstructorUsedError;
+  bool get emergencyService => throw _privateConstructorUsedError;
+  double get emergencyRadiusKm => throw _privateConstructorUsedError;
   bool get isVerified => throw _privateConstructorUsedError;
   ProviderVerificationStatus get verificationStatus =>
       throw _privateConstructorUsedError;
@@ -65,6 +67,8 @@ abstract class $ProviderProfileCopyWith<$Res> {
     String title,
     String? description,
     int experienceYears,
+    bool emergencyService,
+    double emergencyRadiusKm,
     bool isVerified,
     ProviderVerificationStatus verificationStatus,
     String? verificationNote,
@@ -101,6 +105,8 @@ class _$ProviderProfileCopyWithImpl<$Res, $Val extends ProviderProfile>
     Object? title = null,
     Object? description = freezed,
     Object? experienceYears = null,
+    Object? emergencyService = null,
+    Object? emergencyRadiusKm = null,
     Object? isVerified = null,
     Object? verificationStatus = null,
     Object? verificationNote = freezed,
@@ -140,6 +146,14 @@ class _$ProviderProfileCopyWithImpl<$Res, $Val extends ProviderProfile>
                 ? _value.experienceYears
                 : experienceYears // ignore: cast_nullable_to_non_nullable
                       as int,
+            emergencyService: null == emergencyService
+                ? _value.emergencyService
+                : emergencyService // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            emergencyRadiusKm: null == emergencyRadiusKm
+                ? _value.emergencyRadiusKm
+                : emergencyRadiusKm // ignore: cast_nullable_to_non_nullable
+                      as double,
             isVerified: null == isVerified
                 ? _value.isVerified
                 : isVerified // ignore: cast_nullable_to_non_nullable
@@ -210,6 +224,8 @@ abstract class _$$ProviderProfileImplCopyWith<$Res>
     String title,
     String? description,
     int experienceYears,
+    bool emergencyService,
+    double emergencyRadiusKm,
     bool isVerified,
     ProviderVerificationStatus verificationStatus,
     String? verificationNote,
@@ -245,6 +261,8 @@ class __$$ProviderProfileImplCopyWithImpl<$Res>
     Object? title = null,
     Object? description = freezed,
     Object? experienceYears = null,
+    Object? emergencyService = null,
+    Object? emergencyRadiusKm = null,
     Object? isVerified = null,
     Object? verificationStatus = null,
     Object? verificationNote = freezed,
@@ -284,6 +302,14 @@ class __$$ProviderProfileImplCopyWithImpl<$Res>
             ? _value.experienceYears
             : experienceYears // ignore: cast_nullable_to_non_nullable
                   as int,
+        emergencyService: null == emergencyService
+            ? _value.emergencyService
+            : emergencyService // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        emergencyRadiusKm: null == emergencyRadiusKm
+            ? _value.emergencyRadiusKm
+            : emergencyRadiusKm // ignore: cast_nullable_to_non_nullable
+                  as double,
         isVerified: null == isVerified
             ? _value.isVerified
             : isVerified // ignore: cast_nullable_to_non_nullable
@@ -348,6 +374,8 @@ class _$ProviderProfileImpl implements _ProviderProfile {
     required this.title,
     this.description,
     this.experienceYears = 0,
+    this.emergencyService = false,
+    this.emergencyRadiusKm = 5,
     this.isVerified = false,
     this.verificationStatus = ProviderVerificationStatus.pending,
     this.verificationNote,
@@ -378,6 +406,12 @@ class _$ProviderProfileImpl implements _ProviderProfile {
   @override
   @JsonKey()
   final int experienceYears;
+  @override
+  @JsonKey()
+  final bool emergencyService;
+  @override
+  @JsonKey()
+  final double emergencyRadiusKm;
   @override
   @JsonKey()
   final bool isVerified;
@@ -419,7 +453,7 @@ class _$ProviderProfileImpl implements _ProviderProfile {
 
   @override
   String toString() {
-    return 'ProviderProfile(id: $id, profileId: $profileId, categoryId: $categoryId, title: $title, description: $description, experienceYears: $experienceYears, isVerified: $isVerified, verificationStatus: $verificationStatus, verificationNote: $verificationNote, verifiedAt: $verifiedAt, verifiedBy: $verifiedBy, avgRating: $avgRating, totalJobs: $totalJobs, totalReviews: $totalReviews, isAvailable: $isAvailable, workingDistricts: $workingDistricts, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ProviderProfile(id: $id, profileId: $profileId, categoryId: $categoryId, title: $title, description: $description, experienceYears: $experienceYears, emergencyService: $emergencyService, emergencyRadiusKm: $emergencyRadiusKm, isVerified: $isVerified, verificationStatus: $verificationStatus, verificationNote: $verificationNote, verifiedAt: $verifiedAt, verifiedBy: $verifiedBy, avgRating: $avgRating, totalJobs: $totalJobs, totalReviews: $totalReviews, isAvailable: $isAvailable, workingDistricts: $workingDistricts, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -437,6 +471,10 @@ class _$ProviderProfileImpl implements _ProviderProfile {
                 other.description == description) &&
             (identical(other.experienceYears, experienceYears) ||
                 other.experienceYears == experienceYears) &&
+            (identical(other.emergencyService, emergencyService) ||
+                other.emergencyService == emergencyService) &&
+            (identical(other.emergencyRadiusKm, emergencyRadiusKm) ||
+                other.emergencyRadiusKm == emergencyRadiusKm) &&
             (identical(other.isVerified, isVerified) ||
                 other.isVerified == isVerified) &&
             (identical(other.verificationStatus, verificationStatus) ||
@@ -467,7 +505,7 @@ class _$ProviderProfileImpl implements _ProviderProfile {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     profileId,
@@ -475,6 +513,8 @@ class _$ProviderProfileImpl implements _ProviderProfile {
     title,
     description,
     experienceYears,
+    emergencyService,
+    emergencyRadiusKm,
     isVerified,
     verificationStatus,
     verificationNote,
@@ -487,7 +527,7 @@ class _$ProviderProfileImpl implements _ProviderProfile {
     const DeepCollectionEquality().hash(_workingDistricts),
     createdAt,
     updatedAt,
-  );
+  ]);
 
   /// Create a copy of ProviderProfile
   /// with the given fields replaced by the non-null parameter values.
@@ -514,6 +554,8 @@ abstract class _ProviderProfile implements ProviderProfile {
     required final String title,
     final String? description,
     final int experienceYears,
+    final bool emergencyService,
+    final double emergencyRadiusKm,
     final bool isVerified,
     final ProviderVerificationStatus verificationStatus,
     final String? verificationNote,
@@ -543,6 +585,10 @@ abstract class _ProviderProfile implements ProviderProfile {
   String? get description;
   @override
   int get experienceYears;
+  @override
+  bool get emergencyService;
+  @override
+  double get emergencyRadiusKm;
   @override
   bool get isVerified;
   @override

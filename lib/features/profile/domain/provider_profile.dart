@@ -15,6 +15,8 @@ class ProviderProfile with _$ProviderProfile {
     required String title,
     String? description,
     @Default(0) int experienceYears,
+    @Default(false) bool emergencyService,
+    @Default(5) double emergencyRadiusKm,
     @Default(false) bool isVerified,
     @Default(ProviderVerificationStatus.pending)
     ProviderVerificationStatus verificationStatus,
