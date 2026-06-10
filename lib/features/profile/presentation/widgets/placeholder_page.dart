@@ -17,22 +17,37 @@ class PlaceholderPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80, height: 80,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
-              child: const Icon(Icons.construction_rounded, size: 36, color: AppColors.textMuted),
+              child: const Icon(
+                Icons.construction_rounded,
+                size: 36,
+                color: AppColors.textMuted,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
             const SizedBox(height: AppSpacing.xs),
-            const Text('Bu sayfa henüz hazırlanıyor.',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+            const Text(
+              'Bu sayfa henüz hazırlanıyor.',
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            ),
             const SizedBox(height: AppSpacing.xxs),
-            const Text('Çok yakında burada!',
-              style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+            const Text(
+              'Çok yakında burada!',
+              style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+            ),
             const SizedBox(height: AppSpacing.xl),
             OutlinedButton(
               onPressed: () => Navigator.of(context).pop(),

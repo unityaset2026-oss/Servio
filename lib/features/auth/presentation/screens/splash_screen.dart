@@ -8,6 +8,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/screens/profile_screen.dart';
+import '../../../profile/presentation/screens/corporate_profile_screen.dart';
+import '../../../profile/presentation/screens/provider_profile_screen.dart';
 import '../controllers/onboarding_controller.dart';
 import '../controllers/auth_providers.dart';
 import '../widgets/servio_logo.dart';
@@ -58,6 +61,26 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       onPressed: _start,
                       child: const Text('Başla'),
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  // --- TEST BUTTONS (kaldirilacak) ---
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ProfileScreen())),
+                    child: const Text('Test: Bireysel Profil',
+                      style: TextStyle(color: Color(0xFF8A97B0), fontSize: 13)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CorporateProfileScreen())),
+                    child: const Text('Test: Kurumsal Profil',
+                      style: TextStyle(color: Color(0xFF8A97B0), fontSize: 13)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ProviderProfileScreen())),
+                    child: const Text('Test: Hizmet Veren Profil',
+                      style: TextStyle(color: Color(0xFF8A97B0), fontSize: 13)),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(

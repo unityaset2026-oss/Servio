@@ -17,12 +17,17 @@ class ProviderProfileScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Container(
-            width: 36, height: 36,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+            child: const Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
           onPressed: () => context.canPop() ? context.pop() : null,
         ),

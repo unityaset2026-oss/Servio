@@ -153,10 +153,8 @@ class _ProfileSetupSelectScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.surface,
-                disabledBackgroundColor:
-                    AppColors.surfaceVariant,
-                disabledForegroundColor:
-                    AppColors.textMuted,
+                disabledBackgroundColor: AppColors.surfaceVariant,
+                disabledForegroundColor: AppColors.textMuted,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.lg),

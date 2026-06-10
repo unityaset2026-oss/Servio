@@ -45,7 +45,9 @@ class _ProfileSelectCardState extends State<ProfileSelectCard> {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
-              color: widget.isSelected ? AppColors.secondary : Colors.transparent,
+              color: widget.isSelected
+                  ? AppColors.secondary
+                  : Colors.transparent,
               width: 2,
             ),
             boxShadow: [
@@ -133,7 +135,11 @@ class _ProfileSelectCardState extends State<ProfileSelectCard> {
                   ),
                 ),
                 child: widget.isSelected
-                    ? const Icon(Icons.check, color: AppColors.surface, size: 14)
+                    ? const Icon(
+                        Icons.check,
+                        color: AppColors.surface,
+                        size: 14,
+                      )
                     : null,
               ),
             ],
