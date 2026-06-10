@@ -1,7 +1,12 @@
+import '../domain/corporate_profile.dart';
+import '../domain/corporate_profile_draft.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_failure.dart';
 import '../domain/profile_result.dart';
+import '../domain/profile_stats.dart';
+import '../domain/provider_document.dart';
+import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
 import 'profile_repository.dart';
@@ -15,7 +20,21 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
+    String userId,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 
@@ -27,8 +46,48 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<String?>> getCategoryName(String categoryId) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
   ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }

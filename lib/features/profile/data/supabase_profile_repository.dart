@@ -3,16 +3,43 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/repository_exception.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../../../core/utils/phone_number.dart';
+import '../domain/corporate_profile.dart';
+import '../domain/corporate_profile_draft.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_failure.dart';
 import '../domain/profile_result.dart';
+import '../domain/profile_stats.dart';
+import '../domain/provider_document.dart';
+import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
 import 'profile_repository.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
   const SupabaseProfileRepository(this._supabase);
+
+  static const _profileColumns =
+      'id, phone, email, full_name, avatar_url, role, customer_type, address, '
+      'preferred_category_ids, district, city, latitude, longitude, is_active, '
+      'is_profile_completed, created_at, updated_at';
+  static const _providerProfileColumns =
+      'id, profile_id, category_id, title, description, experience_years, '
+      'emergency_service, emergency_radius_km, is_verified, '
+      'verification_status, verification_note, verified_at, verified_by, '
+      'avg_rating, total_jobs, total_reviews, is_available, '
+      'working_districts, created_at, updated_at';
+  static const _corporateProfileColumns =
+      'id, profile_id, company_name, tax_office, tax_number, sector, '
+      'authorized_person_name, authorized_person_title, address, district, '
+      'city, is_verified, created_at, updated_at';
+  static const _providerPaymentDetailsColumns =
+      'id, profile_id, provider_profile_id, account_holder_name, iban, '
+      'identity_number, tax_number, created_at, updated_at';
+  static const _providerDocumentColumns =
+      'id, provider_id, document_type_id, document_type, file_url, status, '
+      'admin_note, reviewed_by, reviewed_at, created_at, updated_at, '
+      'provider_document_types(title)';
 
   final SupabaseClient _supabase;
 
@@ -23,10 +50,46 @@ class SupabaseProfileRepository implements ProfileRepository {
       () async {
         final response = await _supabase
             .from('profiles')
-            .select()
+            .select(_profileColumns)
             .eq('id', userId)
             .maybeSingle();
         return response == null ? null : Profile.fromJson(response);
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
+    String userId,
+  ) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.getCustomerProfileStats',
+      () async {
+        final results = await Future.wait([
+          _supabase.from('jobs').select('id').eq('customer_id', userId).count(),
+          _supabase
+              .from('jobs')
+              .select('id')
+              .eq('customer_id', userId)
+              .eq('status', 'completed')
+              .count(),
+          _supabase
+              .from('jobs')
+              .select('id')
+              .eq('customer_id', userId)
+              .eq('status', 'cancelled')
+              .count(),
+        ]);
+
+        final totalJobs = results[0].count;
+        final completedJobs = results[1].count;
+        final cancelledJobs = results[2].count;
+
+        return ProfileStats(
+          totalJobs: totalJobs,
+          completedJobs: completedJobs,
+          activeJobs: totalJobs - completedJobs - cancelledJobs,
+        );
       },
     );
   }
@@ -37,10 +100,27 @@ class SupabaseProfileRepository implements ProfileRepository {
       final response = await _supabase
           .from('profiles')
           .upsert(_profileDraftToMap(draft))
-          .select()
+          .select(_profileColumns)
           .single();
       return Profile.fromJson(response);
     });
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  ) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.getCorporateProfileByUserId',
+      () async {
+        final response = await _supabase
+            .from('corporate_profiles')
+            .select(_corporateProfileColumns)
+            .eq('profile_id', userId)
+            .maybeSingle();
+        return response == null ? null : CorporateProfile.fromJson(response);
+      },
+    );
   }
 
   @override
@@ -52,10 +132,126 @@ class SupabaseProfileRepository implements ProfileRepository {
       () async {
         final response = await _supabase
             .from('provider_profiles')
-            .select()
+            .select(_providerProfileColumns)
             .eq('profile_id', userId)
             .maybeSingle();
         return response == null ? null : ProviderProfile.fromJson(response);
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.getProviderPaymentDetailsByUserId',
+      () async {
+        final response = await _supabase
+            .from('provider_payment_details')
+            .select(_providerPaymentDetailsColumns)
+            .eq('profile_id', userId)
+            .maybeSingle();
+        return response == null
+            ? null
+            : ProviderPaymentDetails.fromJson(response);
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  ) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.getProviderDocuments',
+      () async {
+        final response = await _supabase
+            .from('provider_documents')
+            .select(_providerDocumentColumns)
+            .eq('provider_id', providerId)
+            .order('created_at', ascending: false);
+
+        return response.map((item) {
+          final document = Map<String, dynamic>.from(item);
+          final type = document.remove('provider_document_types');
+          if (type is Map<String, dynamic>) {
+            document['title'] = type['title'];
+          }
+          return ProviderDocument.fromJson(document);
+        }).toList();
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  ) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.getProviderPortfolioImageUrls',
+      () async {
+        final response = await _supabase
+            .from('portfolio_items')
+            .select('image_url')
+            .eq('provider_id', providerId)
+            .order('sort_order', ascending: true)
+            .limit(3);
+
+        return response
+            .map((item) => item['image_url'])
+            .whereType<String>()
+            .toList();
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<String?>> getCategoryName(String categoryId) async {
+    return _guardProfile('SupabaseProfileRepository.getCategoryName', () async {
+      final response = await _supabase
+          .from('categories')
+          .select('name')
+          .eq('id', categoryId)
+          .maybeSingle();
+      return response?['name'] as String?;
+    });
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  }) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.updateProviderAvailability',
+      () async {
+        final response = await _supabase
+            .from('provider_profiles')
+            .update({'is_available': isAvailable})
+            .eq('id', providerProfileId)
+            .select(_providerProfileColumns)
+            .single();
+        return ProviderProfile.fromJson(response);
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
+  ) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.upsertCorporateProfile',
+      () async {
+        final response = await _supabase
+            .from('corporate_profiles')
+            .upsert(
+              _corporateDraftToMap(draft),
+              onConflict: 'profile_id',
+            )
+            .select(_corporateProfileColumns)
+            .single();
+        return CorporateProfile.fromJson(response);
       },
     );
   }
@@ -88,7 +284,7 @@ class SupabaseProfileRepository implements ProfileRepository {
               _providerDraftToMap(draft, categoryId: categoryId),
               onConflict: 'profile_id',
             )
-            .select()
+            .select(_providerProfileColumns)
             .single();
 
         await _upsertProviderPaymentDetails(
@@ -128,6 +324,23 @@ class SupabaseProfileRepository implements ProfileRepository {
       'district': draft.district,
       'is_profile_completed': true,
       'role': 'provider',
+    };
+  }
+
+  Map<String, dynamic> _corporateDraftToMap(CorporateProfileDraft draft) {
+    return {
+      'profile_id': draft.userId,
+      'company_name': draft.companyName,
+      if (draft.taxOffice != null) 'tax_office': draft.taxOffice,
+      if (draft.taxNumber != null) 'tax_number': draft.taxNumber,
+      if (draft.sector != null) 'sector': draft.sector,
+      if (draft.authorizedPersonName != null)
+        'authorized_person_name': draft.authorizedPersonName,
+      if (draft.authorizedPersonTitle != null)
+        'authorized_person_title': draft.authorizedPersonTitle,
+      if (draft.address != null) 'address': draft.address,
+      if (draft.district != null) 'district': draft.district,
+      if (draft.city != null) 'city': draft.city,
     };
   }
 
