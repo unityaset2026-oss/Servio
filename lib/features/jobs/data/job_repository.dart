@@ -21,11 +21,9 @@ class JobRepository {
 
   Future<Job> createJobFromMap(Map<String, dynamic> data) async {
     return SupabaseErrorMapper.guard('JobRepository.createJob', () async {
-      final response = await _supabase
-          .from('jobs')
-          .insert(data)
-          .select(_jobColumns)
-          .single();
+      final response = await _supabase.rpc('create_job', params: {
+        'payload': data,
+      });
       return Job.fromJson(response);
     });
   }
