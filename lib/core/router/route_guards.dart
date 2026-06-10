@@ -29,11 +29,18 @@ class RouteGuards {
     RoutePaths.corporateProfile,
   };
 
+  static const _talepRoutes = {
+    RoutePaths.talepOlustur,
+    RoutePaths.taleplerim,
+    RoutePaths.talepDetay,
+  };
+
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
     if (location == RoutePaths.home ||
         location == RoutePaths.providerHome ||
         isProfileSetupRoute(location) ||
+        _talepRoutes.contains(location) ||
         _profileViewRoutes.contains(location)) {
       return RouteAccess.authenticated;
     }

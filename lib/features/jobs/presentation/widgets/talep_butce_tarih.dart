@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../controllers/talep_olusturma_controller.dart';
+
+class TalepButceTarih extends ConsumerStatefulWidget {
+  const TalepButceTarih({super.key});
+
+  @override
+  ConsumerState<TalepButceTarih> createState() => _TalepButceTarihState();
+}
+
+class _TalepButceTarihState extends ConsumerState<TalepButceTarih> {
+  final _budgetMinCtrl = TextEditingController();
+  final _budgetMaxCtrl = TextEditingController();
+  DateTime? _selectedDate;
+
+  @override
+  void dispose() {
+    _budgetMinCtrl.dispose();
+    _budgetMaxCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionCard(
+          icon: Icons.payments_outlined,
+          title: 'Bütçe Aralığı',
+          subtitle: 'Opsiyonel',
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: AuthTextField(
+                    label: 'Min Bütçe',
+                    controller: _budgetMinCtrl,
+                    hintText: '0',
+                    keyboardType: TextInputType.number,
+                    suffixIcon: Padding(
+                      padding: const EdgeInsets.only(
+                        top: AppSpacing.md,
+                        right: AppSpacing.sm,
+                      ),
+                      child: Text(
+                        '₺',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onChanged: (_) => _updateDraft(),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: AuthTextField(
+                    label: 'Max Bütçe',
+                    controller: _budgetMaxCtrl,
+                    hintText: '0',
+                    keyboardType: TextInputType.number,
+                    suffixIcon: Padding(
+                      padding: const EdgeInsets.only(
+                        top: AppSpacing.md,
+                        right: AppSpacing.sm,
+                      ),
+                      child: Text(
+                        '₺',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onChanged: (_) => _updateDraft(),
+                  ),
+                ),
+              ],
+            ),
+            if ((_budgetMinCtrl.text.isNotEmpty &&
+                    _budgetMaxCtrl.text.isEmpty) ||
+                (_budgetMinCtrl.text.isEmpty &&
+                    _budgetMaxCtrl.text.isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  'Bütçe aralığı için her iki alanı da doldurun.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.error.withValues(alpha: 0.8),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _buildSectionCard(
+          icon: Icons.calendar_today_outlined,
+          title: 'Tercih Edilen Tarih',
+          subtitle: 'Opsiyonel',
+          children: [
+            GestureDetector(
+              onTap: () => _pickDate(context),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.md + 2,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 20,
+                      color: _selectedDate != null
+                          ? AppColors.secondary
+                          : AppColors.textMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      _selectedDate != null
+                          ? DateFormat('d MMMM yyyy, EEEE', 'tr').format(
+                            _selectedDate!,
+                          )
+                          : 'Tarih seçin',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: _selectedDate != null
+                            ? AppColors.text
+                            : AppColors.textMuted,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (_selectedDate != null)
+                      GestureDetector(
+                        onTap: () {
+                          setState(() => _selectedDate = null);
+                          _updateDraft();
+                        },
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate ?? now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+      helpText: 'Tercih edilen tarihi seçin',
+      cancelText: 'İptal',
+      confirmText: 'Seç',
+    );
+    if (picked != null) {
+      setState(() => _selectedDate = picked);
+      _updateDraft();
+    }
+  }
+
+  void _updateDraft() {
+    final minText = _budgetMinCtrl.text.trim();
+    final maxText = _budgetMaxCtrl.text.trim();
+    ref.read(talepOlusturmaControllerProvider.notifier).updateDraft(
+      (d) => d.copyWith(
+        budgetMin: minText.isEmpty ? null : double.tryParse(minText),
+        budgetMax: maxText.isEmpty ? null : double.tryParse(maxText),
+        preferredDate: _selectedDate,
+        clearBudgetMin: minText.isEmpty,
+        clearBudgetMax: maxText.isEmpty,
+        clearPreferredDate: _selectedDate == null,
+      ),
+    );
+  }
+}
+
+Widget _buildSectionCard({
+  required IconData icon,
+  required String title,
+  String? subtitle,
+  required List<Widget> children,
+}) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.shadow.withValues(alpha: 0.04),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.secondary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(icon, size: 20, color: AppColors.secondary),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Row(
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
+                      ),
+                      child: Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ...children,
+      ],
+    ),
+  );
+}

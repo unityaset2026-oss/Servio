@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../catalog/domain/category.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../controllers/talep_olusturma_controller.dart';
+
+class TalepKategoriSecimi extends ConsumerWidget {
+  const TalepKategoriSecimi({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(
+      talepOlusturmaControllerProvider.select((s) => s.draft),
+    );
+    final selectedCategoryId = draft?.categoryId;
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Kategori Seç',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: AppColors.text,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        const Text(
+          'Hangi alanda hizmete ihtiyacınız var?',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        categoriesAsync.when(
+          data: (categories) {
+            final activeCategories =
+                categories.where((c) => c.isActive).toList();
+            if (activeCategories.isEmpty) {
+              return const Center(
+                child: Text(
+                  'Henüz kategori bulunmuyor.',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+              );
+            }
+            return ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: activeCategories.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                final category = activeCategories[index];
+                final isSelected = category.id == selectedCategoryId;
+                return _CategoryCard(
+                  category: category,
+                  isSelected: isSelected,
+                  onTap: () {
+                    final notifier = ref.read(
+                      talepOlusturmaControllerProvider.notifier,
+                    );
+                    notifier.updateDraft(
+                      (d) => d.copyWith(
+                        categoryId: category.id,
+                        categoryName: category.name,
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error:
+              (_, __) => const Center(
+                child: Text(
+                  'Kategoriler yüklenemedi.',
+                  style: TextStyle(color: AppColors.error),
+                ),
+              ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (selectedCategoryId == null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              'Devam etmek için bir kategori seçin.',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: AppColors.error.withValues(alpha: 0.8),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final Category category;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.secondary.withValues(alpha: 0.08)
+              : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color:
+                isSelected ? AppColors.secondary : AppColors.border,
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadow.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.secondary.withValues(alpha: 0.15)
+                    : AppColors.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Center(
+                child: Icon(
+                  _iconForCategory(category.slug),
+                  size: 22,
+                  color: isSelected ? AppColors.secondary : AppColors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                category.name,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? AppColors.secondary : AppColors.text,
+                ),
+              ),
+            ),
+            if (isSelected)
+              Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(
+                  color: AppColors.secondary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check, size: 16, color: Colors.white),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _iconForCategory(String slug) {
+    return switch (slug) {
+      'temizlik' => Icons.cleaning_services_rounded,
+      'tadilat' => Icons.handyman_rounded,
+      'nakliyat' => Icons.local_shipping_rounded,
+      'elektrik' => Icons.electrical_services_rounded,
+      'tesisat' => Icons.plumbing_rounded,
+      'boya' => Icons.format_paint_rounded,
+      'mobilya' => Icons.chair_rounded,
+      'klima' => Icons.ac_unit_rounded,
+      'televizyon' => Icons.tv_rounded,
+      'bilgisayar' => Icons.computer_rounded,
+      'beyaz-esya' || 'beyaz_esya' => Icons.kitchen_rounded,
+      'camasir-makinesi' || 'camasir_makinesi' => Icons.local_laundry_service_rounded,
+      'bulasik-makinesi' || 'bulasik_makinesi' => Icons.local_cafe_rounded,
+      'kombi' => Icons.whatshot_rounded,
+      'bahce' => Icons.yard_rounded,
+      'cati' => Icons.roofing_rounded,
+      'kamera' => Icons.videocam_rounded,
+      'otomobil' || 'araba' => Icons.directions_car_rounded,
+      'cep-telefonu' || 'telefon' => Icons.phone_android_rounded,
+      'fotograf' || 'fotografci' => Icons.camera_alt_rounded,
+      'evcil-hayvan' || 'pet' => Icons.pets_rounded,
+      'ozel-ders' || 'egitim' => Icons.school_rounded,
+      'saglik' => Icons.medical_services_rounded,
+      'guvenlik' => Icons.security_rounded,
+      _ => Icons.build_circle_rounded,
+    };
+  }
+}

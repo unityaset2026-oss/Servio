@@ -20,4 +20,7 @@ class RoutePaths {
   static const profile = '/profile';
   static const providerProfile = '/profile/provider';
   static const corporateProfile = '/profile/corporate';
+  static const talepOlustur = '/talep/olustur';
+  static const taleplerim = '/talep/liste';
+  static const talepDetay = '/talep/detay';
 }
