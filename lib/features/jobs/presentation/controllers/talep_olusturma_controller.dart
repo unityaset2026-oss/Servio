@@ -79,8 +79,8 @@ class TalepOlusturmaController extends StateNotifier<TalepOlusturmaState> {
 
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     try {
-      final job = draft.toJob(customerId);
-      final created = await _repository.createJob(job);
+      final data = draft.toInsertMap(customerId);
+      final created = await _repository.createJobFromMap(data);
       state = state.copyWith(isSubmitting: false);
       return created.id;
     } on RepositoryException catch (e) {

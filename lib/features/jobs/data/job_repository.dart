@@ -16,10 +16,14 @@ class JobRepository {
   final SupabaseClient _supabase;
 
   Future<Job> createJob(Job job) async {
+    return createJobFromMap(job.toJson());
+  }
+
+  Future<Job> createJobFromMap(Map<String, dynamic> data) async {
     return SupabaseErrorMapper.guard('JobRepository.createJob', () async {
       final response = await _supabase
           .from('jobs')
-          .insert(job.toJson())
+          .insert(data)
           .select(_jobColumns)
           .single();
       return Job.fromJson(response);

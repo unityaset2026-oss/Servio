@@ -1,5 +1,3 @@
-import 'job.dart';
-
 class JobDraft {
   const JobDraft({
     this.categoryId,
@@ -77,23 +75,29 @@ class JobDraft {
     );
   }
 
-  Job toJob(String customerId) {
-    return Job(
-      id: '', // ignored by Supabase (auto-generated UUID)
-      customerId: customerId,
-      categoryId: categoryId!,
-      title: title,
-      description: description,
-      isUrgent: isUrgent,
-      city: city,
-      district: district,
-      address: address,
-      latitude: latitude,
-      longitude: longitude,
-      imageUrls: imagePaths, // paths converted to URLs after upload
-      budgetMin: budgetMin,
-      budgetMax: budgetMax,
-      preferredDate: preferredDate,
-    );
+  /// Returns a clean insert map without server-generated fields
+  /// (id, status, created_at, updated_at are handled by the database).
+  Map<String, dynamic> toInsertMap(String customerId) {
+    final data = <String, dynamic>{
+      'customer_id': customerId,
+      'category_id': categoryId!,
+      'title': title,
+      'is_urgent': isUrgent,
+      'image_urls': imagePaths,
+    };
+
+    if (description != null && description!.isNotEmpty) {
+      data['description'] = description;
+    }
+    if (city != null) data['city'] = city;
+    if (district != null) data['district'] = district;
+    if (address != null) data['address'] = address;
+    if (latitude != null) data['latitude'] = latitude;
+    if (longitude != null) data['longitude'] = longitude;
+    if (budgetMin != null) data['budget_min'] = budgetMin;
+    if (budgetMax != null) data['budget_max'] = budgetMax;
+    if (preferredDate != null) data['preferred_date'] = preferredDate!.toIso8601String().split('T').first;
+
+    return data;
   }
 }
