@@ -112,12 +112,10 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       // Check for duplicate phone before creating an auth user.
-      final existingPhone = await _supabase
-          .from('profiles')
-          .select('id')
-          .eq('phone', phone)
-          .maybeSingle();
-      if (existingPhone != null) {
+      // Uses an RPC function so anon users can query without direct table access.
+      final phoneCheck = await _supabase
+          .rpc('check_phone_exists', params: {'phone_number': phone});
+      if (phoneCheck is bool && phoneCheck) {
         return const AuthResult.failure(AuthFailure.phoneAlreadyExists());
       }
 
