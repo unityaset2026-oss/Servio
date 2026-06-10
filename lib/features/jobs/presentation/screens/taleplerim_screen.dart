@@ -25,7 +25,7 @@ class _TaleplerimScreenState extends ConsumerState<TaleplerimScreen> {
   @override
   void initState() {
     super.initState();
-    _loadJobs();
+    Future.microtask(_loadJobs);
   }
 
   void _loadJobs() {
