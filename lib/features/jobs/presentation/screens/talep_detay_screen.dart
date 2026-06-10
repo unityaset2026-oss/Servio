@@ -28,7 +28,6 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
   late Job _job;
   bool _isEditing = false;
   bool _isSaving = false;
-  bool _isCancelling = false;
   bool _isDeleting = false;
   List<Offer>? _offers;
   bool _isLoadingOffers = false;
@@ -83,8 +82,6 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
     final theme = Theme.of(context);
     final canEdit = _job.status == JobStatus.pending;
     final canDelete = _job.status == JobStatus.pending;
-    final canCancel = _job.status == JobStatus.pending ||
-        _job.status == JobStatus.offered;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -363,42 +360,6 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
                     ),
                   ),
                 ],
-                // Cancel button (pending/offered jobs)
-                if (canCancel) ...[
-                  SizedBox(height: canDelete ? AppSpacing.sm : AppSpacing.xl),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: OutlinedButton.icon(
-                      onPressed:
-                          _isCancelling ? null : _confirmCancel,
-                      icon: _isCancelling
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.cancel_outlined, size: 20),
-                      label: const Text(
-                        'Talebi İptal Et',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.error,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error,
-                        side: const BorderSide(color: AppColors.error),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -621,63 +582,6 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Değişiklikler kaydedilemedi.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _confirmCancel() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Talebi İptal Et'),
-        content: const Text(
-          'Bu talebi iptal etmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('İptal Et'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
-      await _cancelJob();
-    }
-  }
-
-  Future<void> _cancelJob() async {
-    setState(() => _isCancelling = true);
-    try {
-      final updated = await ref
-          .read(jobRepositoryProvider)
-          .updateJobStatus(_job.id, JobStatus.cancelled);
-      if (mounted) {
-        setState(() {
-          _job = updated;
-          _isCancelling = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Talep iptal edildi.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isCancelling = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('İptal işlemi başarısız oldu.'),
             behavior: SnackBarBehavior.floating,
           ),
         );
