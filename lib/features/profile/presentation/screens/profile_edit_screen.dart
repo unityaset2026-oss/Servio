@@ -6,8 +6,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
-import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../../../auth/presentation/widgets/phone_formatter.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/corporate_profile.dart';
 import '../../domain/corporate_profile_draft.dart';
@@ -17,6 +15,10 @@ import '../../domain/profile_setup_metadata.dart';
 import '../controllers/profile_providers.dart';
 import '../controllers/profile_setup_metadata_providers.dart';
 import '../controllers/profile_view_providers.dart';
+import '../widgets/profile_edit_categories.dart';
+import '../widgets/profile_edit_corporate.dart';
+import '../widgets/profile_edit_location.dart';
+import '../widgets/profile_edit_personal_info.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({
@@ -234,249 +236,55 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionCard(
-                icon: Icons.person_rounded,
-                title: 'Kişisel Bilgiler',
-                children: [
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: _isCorporate ? 'Resmi Şirket Unvanı' : 'Ad Soyad',
-                    controller: _nameCtrl,
-                    textCapitalization: TextCapitalization.words,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Telefon',
-                    controller: _phoneCtrl,
-                    hintText: '5XX XXX XX XX',
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [PhoneFormatter()],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'E-posta',
-                    controller: _emailCtrl,
-                    hintText: 'ornek@email.com',
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                ],
+              ProfileEditPersonalInfo(
+                nameController: _nameCtrl,
+                phoneController: _phoneCtrl,
+                emailController: _emailCtrl,
+                isCorporate: _isCorporate,
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (_isCorporate)
-                _buildSectionCard(
-                  icon: Icons.business_rounded,
-                  title: 'Şirket Bilgileri',
-                  children: [
-                    const SizedBox(height: AppSpacing.md),
-                    AuthTextField(
-                      label: 'Firma Adı',
-                      controller: _companyNameCtrl,
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AuthTextField(
-                      label: 'Vergi Dairesi',
-                      controller: _taxOfficeCtrl,
-                      hintText: 'Örn: Ankara Kurumlar',
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AuthTextField(
-                      label: 'Vergi Numarası',
-                      controller: _taxNumberCtrl,
-                      hintText: '10 haneli vergi numarası',
-                      keyboardType: TextInputType.number,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AuthTextField(
-                      label: 'Sektör',
-                      controller: _sectorCtrl,
-                      hintText: 'Örn: İnşaat, Tekstil, Gıda',
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AuthTextField(
-                      label: 'Yetkili Kişi Ad Soyad',
-                      controller: _authorizedPersonCtrl,
-                      hintText: 'Şirket adına işlem yapacak kişi',
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                  ],
+              if (_isCorporate) ...[
+                ProfileEditCorporate(
+                  companyNameController: _companyNameCtrl,
+                  taxOfficeController: _taxOfficeCtrl,
+                  taxNumberController: _taxNumberCtrl,
+                  sectorController: _sectorCtrl,
+                  authorizedPersonController: _authorizedPersonCtrl,
                 ),
-              const SizedBox(height: AppSpacing.lg),
-              _buildSectionCard(
-                icon: Icons.location_on_outlined,
-                title: 'Adres',
-                children: [
-                  const SizedBox(height: AppSpacing.md),
-                  citiesAsync.when(
-                    data: (cities) {
-                      if (cities.isEmpty) {
-                        return const Text(
-                          'Şehir listesi yüklenemedi.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        );
-                      }
-                      final cityNames =
-                          cities.map((city) => city.name).toSet();
-                      final selectedCity = cityNames.contains(_cityCtrl.text)
-                          ? _cityCtrl.text
-                          : null;
-                      return DropdownButtonFormField<String>(
-                        initialValue: selectedCity,
-                        decoration: const InputDecoration(
-                          labelText: 'Şehir',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: cities
-                            .map(
-                              (city) => DropdownMenuItem(
-                                value: city.name,
-                                child: Text(city.name),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value == null) return;
-                          setState(() {
-                            _cityCtrl.text = value;
-                            _districtCtrl.clear();
-                          });
-                        },
-                      );
-                    },
-                    loading: () =>
-                        const LinearProgressIndicator(minHeight: 2),
-                    error: (_, _) => const Text(
-                      'Şehirler yüklenemedi.',
-                      style: TextStyle(fontSize: 13, color: AppColors.error),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  serviceRegionsAsync.when(
-                    data: (regions) {
-                      final districts = _districtOptions(regions);
-                      if (districts.isEmpty) {
-                        return const Text(
-                          'Seçili şehir için aktif ilçe bulunamadı.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        );
-                      }
-                      final selectedDistrict =
-                          districts.contains(_districtCtrl.text)
-                              ? _districtCtrl.text
-                              : null;
-                      return DropdownButtonFormField<String>(
-                        initialValue: selectedDistrict,
-                        decoration: const InputDecoration(
-                          labelText: 'İlçe',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: districts
-                            .map(
-                              (district) => DropdownMenuItem(
-                                value: district,
-                                child: Text(district),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value == null) return;
-                          setState(() => _districtCtrl.text = value);
-                        },
-                      );
-                    },
-                    loading: () =>
-                        const LinearProgressIndicator(minHeight: 2),
-                    error: (_, _) => const Text(
-                      'İlçeler yüklenemedi.',
-                      style: TextStyle(fontSize: 13, color: AppColors.error),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Açık adres',
-                    controller: _addressCtrl,
-                    hintText: 'Mahalle, sokak, bina ve daire no...',
-                    textCapitalization: TextCapitalization.sentences,
-                    maxLines: 2,
-                  ),
-                ],
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              ProfileEditLocation(
+                cityController: _cityCtrl,
+                districtController: _districtCtrl,
+                addressController: _addressCtrl,
+                citiesAsync: citiesAsync,
+                serviceRegionsAsync: serviceRegionsAsync,
+                districtOptions: _districtOptions,
+                onCityChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _cityCtrl.text = value;
+                    _districtCtrl.clear();
+                  });
+                },
+                onDistrictChanged: (value) {
+                  if (value == null) return;
+                  setState(() => _districtCtrl.text = value);
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
-              _buildSectionCard(
-                icon: Icons.category_rounded,
-                title: 'Tercih Edilen Kategoriler',
-                children: [
-                  const SizedBox(height: AppSpacing.md),
-                  categoriesAsync.when(
-                    data: (categories) {
-                      if (categories.isEmpty) {
-                        return const Text(
-                          'Gösterilecek hizmet alanı bulunamadı.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        );
-                      }
-                      return Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: categories.map((category) {
-                          final isSelected =
-                              _selectedCategories.contains(category.id);
-                          return FilterChip(
-                            label: Text(
-                              category.name,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: isSelected
-                                    ? AppColors.surface
-                                    : AppColors.text,
-                              ),
-                            ),
-                            selected: isSelected,
-                            onSelected: (selected) {
-                              setState(() {
-                                if (selected) {
-                                  _selectedCategories.add(category.id);
-                                } else {
-                                  _selectedCategories.remove(category.id);
-                                }
-                              });
-                            },
-                            backgroundColor: AppColors.surfaceVariant,
-                            selectedColor: AppColors.secondary,
-                            checkmarkColor: AppColors.surface,
-                            side: BorderSide.none,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm + 2,
-                              vertical: AppSpacing.xs + 2,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
-                    loading: () =>
-                        const LinearProgressIndicator(minHeight: 2),
-                    error: (_, _) => const Text(
-                      'Kategoriler yüklenemedi.',
-                      style: TextStyle(fontSize: 13, color: AppColors.error),
-                    ),
-                  ),
-                ],
+              ProfileEditCategories(
+                categoriesAsync: categoriesAsync,
+                selectedCategories: _selectedCategories,
+                onCategorySelected: (categoryId, selected) {
+                  setState(() {
+                    if (selected) {
+                      _selectedCategories.add(categoryId);
+                    } else {
+                      _selectedCategories.remove(categoryId);
+                    }
+                  });
+                },
               ),
               const SizedBox(height: AppSpacing.xl),
               SizedBox(
@@ -516,60 +324,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildSectionCard({
-    required IconData icon,
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(icon, size: 20, color: AppColors.secondary),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.text,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          ...children,
-        ],
       ),
     );
   }

@@ -1,0 +1,290 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../domain/profile.dart';
+import '../../domain/profile_stats.dart';
+
+
+import 'profile_tab_shared_shell.dart';
+import 'profile_tab_stats.dart';
+import 'profile_tab_section.dart';
+import 'profile_tab_buttons.dart';
+import 'profile_tab_helpers.dart';
+
+class CustomerBody extends StatelessWidget {
+  const CustomerBody({super.key, 
+    required this.profile,
+    required this.stats,
+    required this.onLogout,
+  });
+  final Profile profile;
+  final ProfileStats stats;
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = getInitials(profile.fullName);
+
+    return ProfileShell(
+      hero: CustomerHero(
+        initials: initials,
+        name: profile.fullName,
+        phone: profile.phone,
+      ),
+      children: [
+        StatsRow(
+          items: [
+            (
+              Icons.receipt_long_rounded,
+              '${stats.totalJobs}',
+              'Talepler',
+              AppColors.primary,
+            ),
+            (
+              Icons.check_circle_rounded,
+              '${stats.completedJobs}',
+              'Tamamlanan',
+              AppColors.tertiary,
+            ),
+            (
+              Icons.pending_actions_rounded,
+              '${stats.activeJobs}',
+              'Aktif',
+              AppColors.warning,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        EditButton(
+          onPressed: () => context.push(
+            RoutePaths.profileEdit,
+            extra: (profile, null),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ProfileSection(
+          icon: Icons.person_rounded,
+          title: 'Hesabım',
+          children: [
+            MenuRow(
+              title: 'Taleplerim',
+              trailing: stats.activeJobs > 0
+                  ? ProfileBadge.orange('${stats.activeJobs} Aktif')
+                  : null,
+              onTap: () => context.push(RoutePaths.myJobs),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Ödemelerim',
+              onTap: () => openPlaceholder(context, 'Ödemelerim'),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Favorilerim',
+              onTap: () => openPlaceholder(context, 'Favorilerim'),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ProfileSection(
+          icon: Icons.settings_rounded,
+          title: 'Uygulama',
+          children: [
+            MenuRow(
+              title: 'Bildirim Ayarları',
+              onTap: () => openPlaceholder(context, 'Bildirim Ayarları'),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Sözleşmeler',
+              onTap: () => openPlaceholder(context, 'Sözleşmeler'),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Yardım & Destek',
+              onTap: () => openPlaceholder(context, 'Yardım & Destek'),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        LogoutButton(onTap: onLogout),
+      ],
+    );
+  }
+}
+
+// ─── CUSTOMER HERO ────────────────────────────────────
+
+
+class CustomerHero extends StatelessWidget {
+  const CustomerHero({super.key, 
+    required this.initials,
+    required this.name,
+    required this.phone,
+  });
+  final String initials;
+  final String name;
+  final String phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    final screenW = MediaQuery.of(context).size.width;
+    final compact = screenW < 360;
+    final avatarSize = compact ? 72.0 : 88.0;
+    final nameSize = compact ? 20.0 : 22.0;
+    final initSize = compact ? 24.0 : 30.0;
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, Color(0xFF162942), Color(0xFF0F1F38)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          // Decorative shapes
+          Positioned(
+            top: -60,
+            right: -80,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  width: 40,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 20,
+            right: 40,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppColors.secondary.withValues(alpha: 0.15),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Content
+          Padding(
+            padding: EdgeInsets.only(
+              top: top + AppSpacing.lg + 8,
+              bottom: AppSpacing.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Avatar
+                Container(
+                  width: avatarSize,
+                  height: avatarSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      width: 3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: avatarSize / 2,
+                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    child: Text(
+                      initials,
+                      style: TextStyle(
+                        fontSize: initSize,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                // Name
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: nameSize,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -0.3,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // Phone
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.phone_rounded,
+                      size: 14,
+                      color: Colors.white.withValues(alpha: 0.5),
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(
+                      phone,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.65),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                // Pills
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: const [
+                    ProfilePill.white('BİREYSEL'),
+                    ProfilePill.green('Doğrulanmış'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// CORPORATE BODY
+// ═══════════════════════════════════════════════════════
+
+

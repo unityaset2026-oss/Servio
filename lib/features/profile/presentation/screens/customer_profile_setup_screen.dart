@@ -7,16 +7,15 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
-import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../../../auth/presentation/widgets/phone_formatter.dart';
-import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile_draft.dart';
-import '../../domain/profile_setup_metadata.dart';
 import '../controllers/profile_setup_controller.dart';
-import '../controllers/profile_setup_metadata_providers.dart';
+import '../widgets/customer_setup_category_chips.dart';
+import '../widgets/customer_setup_corporate_step.dart';
+import '../widgets/customer_setup_location_step.dart';
+import '../widgets/customer_setup_personal_info_step.dart';
+import '../widgets/customer_setup_section_card.dart';
 import '../widgets/profile_setup_shell.dart';
 
 class CustomerProfileSetupScreen extends ConsumerStatefulWidget {
@@ -225,23 +224,9 @@ class _CustomerProfileSetupScreenState
     }
   }
 
-  List<String> _customerDistricts(List<ServiceRegion> regions) {
-    final selectedCity = _cityCtrl.text.trim();
-    if (selectedCity.isEmpty) return const <String>[];
-    return (regions
-        .where((region) => region.cityName == selectedCity)
-        .map((region) => region.districtName)
-        .toSet()
-        .toList()
-      ..sort());
-  }
-
   @override
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
-    final categoriesAsync = ref.watch(activeCategoriesProvider);
-    final citiesAsync = ref.watch(activeServiceCitiesProvider);
-    final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
     final isCorporate = setupState.accountType == AccountType.corporate;
     final title = isCorporate
         ? 'Kurumsal Profilini Tamamla'
@@ -279,224 +264,49 @@ class _CustomerProfileSetupScreenState
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _buildSectionCard(
-              icon: Icons.person_rounded,
-              title: 'Kişisel Bilgiler',
-              children: [
-                const SizedBox(height: AppSpacing.md),
-                AuthTextField(
-                  label: 'Ad Soyad',
-                  controller: _nameCtrl,
-                  focusNode: _nameFocus,
-                  hintText: isCorporate
-                      ? 'Resmi Şirket Unvanı'
-                      : 'Adınız Soyadınız',
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  validator: Validators.compose([
-                    Validators.required,
-                    Validators.minLength(3, 'Ad soyad'),
-                  ]),
-                  onSubmitted: (_) => _phoneFocus.requestFocus(),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AuthTextField(
-                  label: 'Telefon',
-                  controller: _phoneCtrl,
-                  focusNode: _phoneFocus,
-                  hintText: '5XX XXX XX XX',
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [PhoneFormatter()],
-                  validator: Validators.compose([
-                    Validators.required,
-                    Validators.phone,
-                  ]),
-                  onSubmitted: (_) => _emailFocus.requestFocus(),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AuthTextField(
-                  label: 'E-posta',
-                  controller: _emailCtrl,
-                  focusNode: _emailFocus,
-                  hintText: 'ornek@email.com',
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  onSubmitted: (_) => _cityFocus.requestFocus(),
-                ),
-              ],
+            
+            CustomerSetupPersonalInfoStep(
+              isCorporate: isCorporate,
+              nameCtrl: _nameCtrl,
+              phoneCtrl: _phoneCtrl,
+              emailCtrl: _emailCtrl,
+              nameFocus: _nameFocus,
+              phoneFocus: _phoneFocus,
+              emailFocus: _emailFocus,
+              nextFocus: isCorporate ? _sectorFocus : _cityFocus,
             ),
+            
             const SizedBox(height: AppSpacing.lg),
-            if (isCorporate)
-              _buildSectionCard(
-                icon: Icons.business_rounded,
-                title: 'Şirket Bilgileri',
-                children: [
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Sektör',
-                    controller: _sectorCtrl,
-                    focusNode: _sectorFocus,
-                    hintText: 'Örn: İnşaat, Tekstil, Gıda',
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) =>
-                        _authorizedPersonFocus.requestFocus(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Yetkili Kişi Ad Soyad',
-                    controller: _authorizedPersonCtrl,
-                    focusNode: _authorizedPersonFocus,
-                    hintText: 'Şirket adına işlem yapacak kişi',
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) =>
-                        _authorizedTitleFocus.requestFocus(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Yetkili Kişi Unvanı',
-                    controller: _authorizedTitleCtrl,
-                    focusNode: _authorizedTitleFocus,
-                    hintText: 'Örn: Genel Müdür, Şirket Yetkilisi',
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) => _taxOfficeFocus.requestFocus(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Vergi Dairesi',
-                    controller: _taxOfficeCtrl,
-                    focusNode: _taxOfficeFocus,
-                    hintText: 'Örn: Ankara Kurumlar',
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) =>
-                        _taxNumberFocus.requestFocus(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AuthTextField(
-                    label: 'Vergi Numarası',
-                    controller: _taxNumberCtrl,
-                    focusNode: _taxNumberFocus,
-                    hintText: '10 haneli vergi numarası',
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) => _cityFocus.requestFocus(),
-                  ),
-                ],
+            
+            if (isCorporate) ...[
+              CustomerSetupCorporateStep(
+                sectorCtrl: _sectorCtrl,
+                authorizedPersonCtrl: _authorizedPersonCtrl,
+                authorizedTitleCtrl: _authorizedTitleCtrl,
+                taxOfficeCtrl: _taxOfficeCtrl,
+                taxNumberCtrl: _taxNumberCtrl,
+                sectorFocus: _sectorFocus,
+                authorizedPersonFocus: _authorizedPersonFocus,
+                authorizedTitleFocus: _authorizedTitleFocus,
+                taxOfficeFocus: _taxOfficeFocus,
+                taxNumberFocus: _taxNumberFocus,
+                nextFocus: _cityFocus,
               ),
-            const SizedBox(height: AppSpacing.lg),
-            _buildSectionCard(
-              icon: Icons.location_on_outlined,
-              title: 'Adres & Konum',
-              children: [
-                const SizedBox(height: AppSpacing.md),
-                citiesAsync.when(
-                  data: (cities) {
-                    if (cities.isEmpty) {
-                      return const Text(
-                        'Şehir listesi yüklenemedi.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      );
-                    }
-                    final cityNames = cities.map((city) => city.name).toSet();
-                    final selectedCity = cityNames.contains(_cityCtrl.text)
-                        ? _cityCtrl.text
-                        : null;
-                    return DropdownButtonFormField<String>(
-                      initialValue: selectedCity,
-                      focusNode: _cityFocus,
-                      decoration: const InputDecoration(
-                        labelText: 'Şehir',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: cities
-                          .map(
-                            (city) => DropdownMenuItem(
-                              value: city.name,
-                              child: Text(city.name),
-                            ),
-                          )
-                          .toList(),
-                      validator: Validators.required,
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() {
-                          _cityCtrl.text = value;
-                          _districtCtrl.clear();
-                        });
-                      },
-                    );
-                  },
-                  loading: () => const LinearProgressIndicator(minHeight: 2),
-                  error: (_, _) => const Text(
-                    'Şehirler yüklenemedi. Daha sonra tekrar deneyin.',
-                    style: TextStyle(fontSize: 13, color: AppColors.error),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                serviceRegionsAsync.when(
-                  data: (regions) {
-                    final districts = _customerDistricts(regions);
-                    if (districts.isEmpty) {
-                      return const Text(
-                        'Seçili şehir için aktif ilçe bulunamadı.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      );
-                    }
-                    final selectedDistrict =
-                        districts.contains(_districtCtrl.text)
-                        ? _districtCtrl.text
-                        : null;
-                    return DropdownButtonFormField<String>(
-                      initialValue: selectedDistrict,
-                      focusNode: _districtFocus,
-                      decoration: const InputDecoration(
-                        labelText: 'İlçe',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: districts
-                          .map(
-                            (district) => DropdownMenuItem(
-                              value: district,
-                              child: Text(district),
-                            ),
-                          )
-                          .toList(),
-                      validator: Validators.required,
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() => _districtCtrl.text = value);
-                      },
-                    );
-                  },
-                  loading: () => const LinearProgressIndicator(minHeight: 2),
-                  error: (_, _) => const Text(
-                    'İlçeler yüklenemedi. Daha sonra tekrar deneyin.',
-                    style: TextStyle(fontSize: 13, color: AppColors.error),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AuthTextField(
-                  label: 'Açık adres',
-                  controller: _addressCtrl,
-                  focusNode: _addressFocus,
-                  hintText: 'Mahalle, sokak, bina ve daire no...',
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLines: 2,
-                ),
-              ],
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            
+            CustomerSetupLocationStep(
+              cityCtrl: _cityCtrl,
+              districtCtrl: _districtCtrl,
+              addressCtrl: _addressCtrl,
+              cityFocus: _cityFocus,
+              districtFocus: _districtFocus,
+              addressFocus: _addressFocus,
             ),
+            
             const SizedBox(height: AppSpacing.lg),
-            _buildSectionCard(
+            
+            CustomerSetupSectionCard(
               icon: Icons.category_rounded,
               title: 'Tercih ettiğiniz hizmet alanları',
               children: [
@@ -511,65 +321,9 @@ class _CustomerProfileSetupScreenState
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                categoriesAsync.when(
-                  data: (categories) {
-                    if (categories.isEmpty) {
-                      return const Text(
-                        'Gösterilecek hizmet alanı bulunamadı.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      );
-                    }
-                    return Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      children: categories.map((category) {
-                        final isSelected = _selectedCategories.contains(
-                          category.id,
-                        );
-                        return FilterChip(
-                          label: Text(
-                            category.name,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? AppColors.surface
-                                  : AppColors.text,
-                            ),
-                          ),
-                          selected: isSelected,
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                _selectedCategories.add(category.id);
-                              } else {
-                                _selectedCategories.remove(category.id);
-                              }
-                            });
-                          },
-                          backgroundColor: AppColors.surfaceVariant,
-                          selectedColor: AppColors.secondary,
-                          checkmarkColor: AppColors.surface,
-                          side: BorderSide.none,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm + 2,
-                            vertical: AppSpacing.xs + 2,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                        );
-                      }).toList(),
-                    );
-                  },
-                  loading: () => const LinearProgressIndicator(minHeight: 2),
-                  error: (_, _) => const Text(
-                    'Kategoriler yüklenemedi. Daha sonra tekrar deneyin.',
-                    style: TextStyle(fontSize: 13, color: AppColors.error),
-                  ),
+                CustomerSetupCategoryChips(
+                  selectedCategories: _selectedCategories,
+                  onChanged: () => setState(() {}),
                 ),
               ],
             ),
@@ -627,60 +381,6 @@ class _CustomerProfileSetupScreenState
             const SizedBox(height: AppSpacing.lg),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSectionCard({
-    required IconData icon,
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(icon, size: 20, color: AppColors.secondary),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.text,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          ...children,
-        ],
       ),
     );
   }

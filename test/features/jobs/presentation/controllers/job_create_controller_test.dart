@@ -3,7 +3,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:servio/core/errors/repository_exception.dart';
 import 'package:servio/features/jobs/data/job_repository.dart';
 import 'package:servio/features/jobs/domain/job.dart';
-import 'package:servio/features/jobs/domain/job_draft.dart';
 import 'package:servio/features/jobs/domain/job_step.dart';
 import 'package:servio/features/jobs/presentation/controllers/job_create_controller.dart';
 

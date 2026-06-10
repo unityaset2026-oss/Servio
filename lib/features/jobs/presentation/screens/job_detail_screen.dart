@@ -16,6 +16,10 @@ import '../../../../core/services/supabase_provider.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
 import '../controllers/job_providers.dart';
+import '../widgets/job_detail_info_row.dart';
+import '../widgets/job_detail_offer_tile.dart';
+import '../widgets/job_detail_section.dart';
+import '../widgets/job_detail_status_chip.dart';
 
 class JobDetailScreen extends ConsumerStatefulWidget {
   const JobDetailScreen({super.key, required this.job});
@@ -133,7 +137,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
               children: [
                 _buildStatusRow(theme),
                 const SizedBox(height: AppSpacing.lg),
-                _buildSection(
+                JobDetailSection(
                   icon: Icons.description_outlined,
                   title: 'İş Bilgileri',
                   children: [
@@ -180,16 +184,16 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _buildSection(
+                JobDetailSection(
                   icon: Icons.info_outline_rounded,
                   title: 'Detaylar',
                   children: [
-                    _buildInfoRow(
+                    JobDetailInfoRow(
                       'Durum',
-                      _StatusChip(status: _job.status),
+                      JobDetailStatusChip(status: _job.status),
                     ),
                     if (_job.isUrgent)
-                      _buildInfoRow(
+                      JobDetailInfoRow(
                         'Acil Durum',
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -210,7 +214,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           ),
                         ),
                       ),
-                    _buildInfoRow(
+                    JobDetailInfoRow(
                       'Kategori',
                       Text(
                         _job.categoryId,
@@ -221,7 +225,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                         ),
                       ),
                     ),
-                    _buildInfoRow(
+                    JobDetailInfoRow(
                       'Oluşturulma Tarihi',
                       Text(
                         _job.createdAt != null
@@ -238,12 +242,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 ),
                 if (_job.city != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  _buildSection(
+                  JobDetailSection(
                     icon: Icons.location_on_outlined,
                     title: 'Konum',
                     children: [
                       if (_job.city != null)
-                        _buildInfoRow(
+                        JobDetailInfoRow(
                           'Şehir / İlçe',
                           Text(
                             '${_job.city}${_job.district != null ? ' / ${_job.district}' : ''}',
@@ -255,7 +259,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           ),
                         ),
                       if (_job.address != null)
-                        _buildInfoRow(
+                        JobDetailInfoRow(
                           'Adres',
                           Text(
                             _job.address!,
@@ -270,11 +274,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 ],
                 if (_job.budgetMin != null || _job.preferredDate != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  _buildSection(
+                  JobDetailSection(
                     icon: Icons.payments_outlined,
                     title: 'Bütçe ve Tarih',
                     children: [
-                      _buildInfoRow(
+                      JobDetailInfoRow(
                         'Bütçe',
                         Text(
                           _formatBudget(),
@@ -285,7 +289,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           ),
                         ),
                       ),
-                      _buildInfoRow(
+                      JobDetailInfoRow(
                         'Tercih Edilen Tarih',
                         Text(
                           _job.preferredDate != null
@@ -303,7 +307,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 ],
                 // Offers section
                 const SizedBox(height: AppSpacing.md),
-                _buildSection(
+                JobDetailSection(
                   icon: Icons.receipt_long_rounded,
                   title: 'Teklifler',
                   children: [
@@ -323,7 +327,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                         ),
                       )
                     else
-                      ..._offers!.map(_buildOfferTile),
+                      ..._offers!.map(JobDetailOfferTile.new),
                   ],
                 ),
                 // Delete button (pending jobs only)
@@ -418,136 +422,6 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
             child: const Text('İptal'),
           ),
       ],
-    );
-  }
-
-  Widget _buildSection({
-    required IconData icon,
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(icon, size: 20, color: AppColors.secondary),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, Widget trailing) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textMuted,
-              ),
-            ),
-          ),
-          Expanded(child: trailing),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOfferTile(Offer offer) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '₺${offer.price.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.tertiary,
-                ),
-              ),
-              if (offer.estimatedDuration != null)
-                Text(
-                  offer.estimatedDuration!,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-            ],
-          ),
-          if (offer.description != null &&
-              offer.description!.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              offer.description!,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            offer.createdAt != null
-                ? DateFormat('d MMM yyyy, HH:mm', 'tr').format(offer.createdAt!)
-                : '',
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-          ),
-        ],
-      ),
     );
   }
 
@@ -671,55 +545,6 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       JobStatus.inProgress => 'Devam Ediyor',
       JobStatus.completed => 'Tamamlandı',
       JobStatus.cancelled => 'İptal Edildi',
-    };
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
-
-  final JobStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: _bgColor(status).withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Text(
-        _label(status),
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: _bgColor(status),
-        ),
-      ),
-    );
-  }
-
-  Color _bgColor(JobStatus s) {
-    return switch (s) {
-      JobStatus.pending => AppColors.warning,
-      JobStatus.offered => AppColors.secondary,
-      JobStatus.accepted || JobStatus.inProgress => AppColors.primary,
-      JobStatus.completed => AppColors.tertiary,
-      JobStatus.cancelled => AppColors.error,
-    };
-  }
-
-  String _label(JobStatus s) {
-    return switch (s) {
-      JobStatus.pending => 'Bekliyor',
-      JobStatus.offered => 'Teklif var',
-      JobStatus.accepted => 'Onaylandı',
-      JobStatus.inProgress => 'Devam ediyor',
-      JobStatus.completed => 'Tamamlandı',
-      JobStatus.cancelled => 'İptal',
     };
   }
 }
