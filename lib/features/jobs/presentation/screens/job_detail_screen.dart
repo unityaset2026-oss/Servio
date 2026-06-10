@@ -623,6 +623,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       await ref.read(jobRepositoryProvider).deleteJob(_job.id);
       if (mounted) {
         _invalidateProfileStats();
+        ref.invalidate(jobControllerProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Talep silindi.'),
