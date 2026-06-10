@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -28,6 +29,7 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
   bool _isEditing = false;
   bool _isSaving = false;
   bool _isCancelling = false;
+  bool _isDeleting = false;
   List<Offer>? _offers;
   bool _isLoadingOffers = false;
 
@@ -80,6 +82,7 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final canEdit = _job.status == JobStatus.pending;
+    final canDelete = _job.status == JobStatus.pending;
     final canCancel = _job.status == JobStatus.pending ||
         _job.status == JobStatus.offered;
 
@@ -324,9 +327,45 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
                       ..._offers!.map(_buildOfferTile),
                   ],
                 ),
-                // Cancel button
-                if (canCancel) ...[
+                // Delete button (pending jobs only)
+                if (canDelete) ...[
                   const SizedBox(height: AppSpacing.xl),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton.icon(
+                      onPressed:
+                          _isDeleting ? null : _confirmDelete,
+                      icon: _isDeleting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.white),
+                      label: const Text(
+                        'Talebi Sil',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                // Cancel button (pending/offered jobs)
+                if (canCancel) ...[
+                  SizedBox(height: canDelete ? AppSpacing.sm : AppSpacing.xl),
                   SizedBox(
                     width: double.infinity,
                     height: 52,
@@ -639,6 +678,58 @@ class _TalepDetayScreenState extends ConsumerState<TalepDetayScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('İptal işlemi başarısız oldu.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Talebi Sil'),
+        content: const Text(
+          'Bu talebi kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await _deleteJob();
+    }
+  }
+
+  Future<void> _deleteJob() async {
+    setState(() => _isDeleting = true);
+    try {
+      await ref.read(jobRepositoryProvider).deleteJob(_job.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Talep silindi.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        context.pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isDeleting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Silme işlemi başarısız oldu.'),
             behavior: SnackBarBehavior.floating,
           ),
         );

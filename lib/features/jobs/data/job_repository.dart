@@ -95,4 +95,10 @@ class JobRepository {
   Future<Job> updateJobStatus(String jobId, JobStatus status) {
     return updateJob(jobId, {'status': status.value});
   }
+
+  Future<void> deleteJob(String jobId) async {
+    return SupabaseErrorMapper.guard('JobRepository.deleteJob', () async {
+      await _supabase.from('jobs').delete().eq('id', jobId);
+    });
+  }
 }
