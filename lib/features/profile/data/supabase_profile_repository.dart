@@ -65,30 +65,19 @@ class SupabaseProfileRepository implements ProfileRepository {
     return _guardProfile(
       'SupabaseProfileRepository.getCustomerProfileStats',
       () async {
-        final results = await Future.wait([
-          _supabase.from('jobs').select('id').eq('customer_id', userId).count(),
-          _supabase
-              .from('jobs')
-              .select('id')
-              .eq('customer_id', userId)
-              .eq('status', 'completed')
-              .count(),
-          _supabase
-              .from('jobs')
-              .select('id')
-              .eq('customer_id', userId)
-              .eq('status', 'cancelled')
-              .count(),
-        ]);
-
-        final totalJobs = results[0].count;
-        final completedJobs = results[1].count;
-        final cancelledJobs = results[2].count;
+        final json = await _supabase.rpc(
+          'get_customer_job_stats',
+          params: {'customer_id': userId},
+        );
+        final data = json is Map<String, dynamic> ? json : <String, dynamic>{};
+        final total = (data['total'] as num?)?.toInt() ?? 0;
+        final completed = (data['completed'] as num?)?.toInt() ?? 0;
+        final cancelled = (data['cancelled'] as num?)?.toInt() ?? 0;
 
         return ProfileStats(
-          totalJobs: totalJobs,
-          completedJobs: completedJobs,
-          activeJobs: totalJobs - completedJobs - cancelledJobs,
+          totalJobs: total,
+          completedJobs: completed,
+          activeJobs: total - completed - cancelled,
         );
       },
     );
