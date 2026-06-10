@@ -36,10 +36,19 @@
 
 | İşlem | Oran |
 |---|---|
-| Platform komisyonu | %15 |
-| Hizmet verene aktarılan | %85 |
-| Acil servis ek ücreti | +%5 (toplam %20) |
+| Varsayılan platform komisyonu | %15 |
+| Varsayılan hizmet veren aktarımı | %85 |
+| Acil servis varsayılan ek komisyonu | +%5 (toplam %20) |
 | Minimum komisyon | 25 TL |
+
+PRD gereği komisyon oranı admin panelden kategori veya kullanıcı bazlı değiştirilebilir.
+Ödeme anında geçerli oran `commission_rules` tablosundan hesaplanır ve transaction kaydına
+snapshot olarak yazılır. Öncelik sırası:
+
+1. Kullanıcıya özel aktif komisyon kuralı
+2. Kategoriye özel aktif komisyon kuralı
+3. Acil servis varsayılan kuralı
+4. Platform varsayılanı
 
 ---
 
@@ -826,6 +835,8 @@ Admin panelimizden yapılacaklar:
 - Ödeme durumu takibi
 - Manuel para aktarımını tetikleme (iş tamamlandı onayı)
 - İade taleplerini yönetme
+- Dispute/itiraz süreçlerinde iade veya ödeme aktarımı kararını uygulama
+- Kategori/kullanıcı bazlı komisyon kurallarını yönetme
 - Aylık komisyon raporu
 
 ---

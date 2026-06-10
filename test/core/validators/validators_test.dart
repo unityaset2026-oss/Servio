@@ -34,26 +34,26 @@ void main() {
     test('boş → null', () {
       expect(Validators.phone(''), isNull);
     });
-    test('geçerli: 05321234567', () {
+    test('geçerli: 5321234567', () {
+      expect(Validators.phone('5321234567'), isNull);
+    });
+    test('geçerli: 532 123 45 67', () {
+      expect(Validators.phone('532 123 45 67'), isNull);
+    });
+    test('geçerli: 05321234567 normalize edilir', () {
       expect(Validators.phone('05321234567'), isNull);
     });
-    test('geçerli: 05001234567', () {
-      expect(Validators.phone('05001234567'), isNull);
+    test('geçersiz: 532123456 (9 hane)', () {
+      expect(Validators.phone('532123456'), isNotNull);
     });
-    test('geçersiz: 0532123456 (10 hane)', () {
-      expect(Validators.phone('0532123456'), isNotNull);
-    });
-    test('geçersiz: 053212345678 (12 hane)', () {
-      expect(Validators.phone('053212345678'), isNotNull);
+    test('geçersiz: 53212345678 (11 hane)', () {
+      expect(Validators.phone('53212345678'), isNotNull);
     });
     test('geçersiz: harf içeriyor', () {
-      expect(Validators.phone('0532abc4567'), isNotNull);
+      expect(Validators.phone('532abc4567'), isNotNull);
     });
     test('geçersiz: 5 ile başlamıyor', () {
-      expect(Validators.phone('02321234567'), isNotNull);
-    });
-    test('boşlukları temizler', () {
-      expect(Validators.phone('0532 123 45 67'), isNull);
+      expect(Validators.phone('2321234567'), isNotNull);
     });
   });
 
@@ -78,6 +78,24 @@ void main() {
     });
     test('geçersiz: domain yok', () {
       expect(Validators.email('test@'), isNotNull);
+    });
+  });
+
+  group('password', () {
+    test('boş → hata', () {
+      expect(Validators.password(''), isNotNull);
+    });
+    test('8 karakterden kısa → hata', () {
+      expect(Validators.password('abc123'), isNotNull);
+    });
+    test('harf yok → hata', () {
+      expect(Validators.password('12345678'), isNotNull);
+    });
+    test('rakam yok → hata', () {
+      expect(Validators.password('abcdefgh'), isNotNull);
+    });
+    test('geçerli şifre → null', () {
+      expect(Validators.password('abc12345'), isNull);
     });
   });
 
@@ -125,6 +143,12 @@ void main() {
     test('geçersiz: 25 hane', () {
       expect(Validators.iban('TR33000610051978645784132'), isNotNull);
     });
+    test('geçersiz: checksum hatalı', () {
+      expect(Validators.iban('TR330006100519786457841327'), isNotNull);
+    });
+    test('geçersiz: format doğru ama checksum hatalı', () {
+      expect(Validators.iban('TR000000000000000000000000'), isNotNull);
+    });
     test('küçük harfi büyütür', () {
       expect(Validators.iban('tr330006100519786457841326'), isNull);
     });
@@ -140,11 +164,17 @@ void main() {
     test('boş → null', () {
       expect(Validators.taxNumber(''), isNull);
     });
+    test('geçerli vergi numarası', () {
+      expect(Validators.taxNumber('4540536920'), isNull);
+    });
     test('geçersiz: 9 hane', () {
       expect(Validators.taxNumber('123456789'), isNotNull);
     });
     test('geçersiz: harf içeriyor', () {
       expect(Validators.taxNumber('123456789A'), isNotNull);
+    });
+    test('geçersiz: checksum yanlış', () {
+      expect(Validators.taxNumber('4540536921'), isNotNull);
     });
   });
 
@@ -267,8 +297,8 @@ void main() {
       final yesterday = DateTime.now().subtract(const Duration(days: 1));
       expect(Validators.futureDate(yesterday), isNotNull);
     });
-    test('bugün → null (saat farkı önemsiz)', () {
-      expect(Validators.futureDate(DateTime.now()), isNull);
+    test('bugün → hata', () {
+      expect(Validators.futureDate(DateTime.now()), isNotNull);
     });
     test('null → null', () {
       expect(Validators.futureDate(null), isNull);

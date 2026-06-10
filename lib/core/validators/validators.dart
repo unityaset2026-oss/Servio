@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import '../utils/phone_number.dart';
 
 typedef ValidatorFn = String? Function(String? value);
 
@@ -44,19 +44,21 @@ class Validators {
     };
   }
 
-  static ValidatorFn betweenLength(int min, int max,
-      [String label = 'Bu alan']) {
+  static ValidatorFn betweenLength(
+    int min,
+    int max, [
+    String label = 'Bu alan',
+  ]) {
     return compose([minLength(min, label), maxLength(max, label)]);
   }
 
   // -- Telefon -------------------------------------------------------------
 
-  /// Türkiye telefon numarası: 05xx xxx xx xx (boşluksuz 11 hane).
+  /// Türkiye cep telefonu numarası: 5xx xxx xx xx.
   static String? phone(String? value) {
     if (value == null || value.isEmpty) return null;
-    final cleaned = value.replaceAll(RegExp(r'\s+'), '');
-    if (!RegExp(r'^05\d{9}$').hasMatch(cleaned)) {
-      return 'Geçerli bir telefon numarası giriniz (05xxxxxxxxx)';
+    if (!isValidTurkishMobileNumber(value)) {
+      return 'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)';
     }
     return null;
   }
@@ -65,9 +67,24 @@ class Validators {
 
   static String? email(String? value) {
     if (value == null || value.isEmpty) return null;
-    if (!RegExp(r'^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$')
-        .hasMatch(value.trim())) {
+    if (!RegExp(
+      r'^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$',
+    ).hasMatch(value.trim())) {
       return 'Geçerli bir e-posta adresi giriniz';
+    }
+    return null;
+  }
+
+  // -- Password ------------------------------------------------------------
+
+  static String? password(String? value) {
+    if (value == null || value.isEmpty) return 'Şifre zorunludur';
+    if (value.length < 8) return 'Şifre en az 8 karakter olmalıdır';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
+      return 'Şifre en az bir harf içermelidir';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Şifre en az bir rakam içermelidir';
     }
     return null;
   }
@@ -86,8 +103,7 @@ class Validators {
 
     // 1,3,5,7,9. hanelerin toplamının 7 katından 2,4,6,8. haneler çıkarılır,
     // mod 10 → 10. haneyi verir
-    final oddSum =
-        digits[0] + digits[2] + digits[4] + digits[6] + digits[8];
+    final oddSum = digits[0] + digits[2] + digits[4] + digits[6] + digits[8];
     final evenSum = digits[1] + digits[3] + digits[5] + digits[7];
     if ((oddSum * 7 - evenSum) % 10 != digits[9]) {
       return 'Geçerli bir TC Kimlik Numarası giriniz';
@@ -111,6 +127,9 @@ class Validators {
     if (!RegExp(r'^TR\d{24}$').hasMatch(cleaned)) {
       return 'Geçerli bir IBAN giriniz (TR ile başlamalı, 26 haneli)';
     }
+    if (!_hasValidIbanChecksum(cleaned)) {
+      return 'Geçerli bir IBAN giriniz';
+    }
     return null;
   }
 
@@ -128,15 +147,14 @@ class Validators {
     var sum = 0;
     for (var i = 0; i < 9; i++) {
       final digit = (digits[i] + (9 - i)) % 10;
-      final val = (digit * math.pow(512, 9 - i)).toInt();
-      sum += val;
+      var weighted = (digit * (1 << (9 - i))) % 9;
+      if (weighted == 0 && digit != 0) {
+        weighted = 9;
+      }
+      sum += weighted;
     }
-    if (sum % 11 == 0) {
-      sum = 0;
-    } else {
-      sum = (11 - (sum % 11)) % 10;
-    }
-    if (sum != digits[9]) {
+    final checkDigit = (10 - (sum % 10)) % 10;
+    if (checkDigit != digits[9]) {
       return 'Geçerli bir vergi numarası giriniz';
     }
 
@@ -200,7 +218,8 @@ class Validators {
     if (value == null) return null;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    if (value.isBefore(today)) {
+    final date = DateTime(value.year, value.month, value.day);
+    if (!date.isAfter(today)) {
       return '$label bugünden sonraki bir tarih olmalıdır';
     }
     return null;
@@ -210,10 +229,7 @@ class Validators {
 
   /// min <= max olmalı. İki ayrı değer için çapraz validator.
   static String? budgetRange(String? minStr, String? maxStr) {
-    if (minStr == null ||
-        maxStr == null ||
-        minStr.isEmpty ||
-        maxStr.isEmpty) {
+    if (minStr == null || maxStr == null || minStr.isEmpty || maxStr.isEmpty) {
       return null;
     }
     final min = double.tryParse(minStr);
@@ -221,5 +237,23 @@ class Validators {
     if (min == null || max == null) return null;
     if (min > max) return 'Minimum bütçe maksimum bütçeden büyük olamaz';
     return null;
+  }
+
+  static bool _hasValidIbanChecksum(String iban) {
+    final rearranged = '${iban.substring(4)}${iban.substring(0, 4)}';
+    var remainder = 0;
+
+    for (final codeUnit in rearranged.codeUnits) {
+      if (codeUnit >= 48 && codeUnit <= 57) {
+        remainder = (remainder * 10 + codeUnit - 48) % 97;
+      } else if (codeUnit >= 65 && codeUnit <= 90) {
+        final value = codeUnit - 55;
+        remainder = (remainder * 100 + value) % 97;
+      } else {
+        return false;
+      }
+    }
+
+    return remainder == 1;
   }
 }

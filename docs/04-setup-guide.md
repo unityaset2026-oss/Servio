@@ -10,6 +10,15 @@
 | Android Studio | Hedgehog+ | Android Studio → About |
 | VS Code / Cursor | Son sürüm | - |
 
+PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdır:
+
+- Apple Developer Program hesabı
+- Google Play Console hesabı
+- SMS OTP sağlayıcı/Supabase Auth bütçesi
+- Google Maps/Apple Maps API erişimi ve faturalandırma
+- İyzico pazaryeri başvurusu ve canlı ortam bilgileri
+- Cloudflare R2 hesabı ve medya domaini
+
 ## 1. Supabase Projesi Oluşturma
 
 ### 1.1 Supabase Dashboard
@@ -60,11 +69,12 @@
 
 1. R2 → Manage R2 API Tokens
 2. Upload/delete için sınırlı yetkili token oluştur
-3. Aşağıdaki değerleri `.env` ve Supabase Edge Function secrets tarafında sakla:
+3. Aşağıdaki değerleri `server-secrets.example` şablonuna göre Supabase Edge Function secrets tarafında sakla:
    - `R2_ACCOUNT_ID`
    - `R2_ACCESS_KEY_ID`
    - `R2_SECRET_ACCESS_KEY`
    - `R2_BUCKET`
+4. Flutter client tarafında sadece public medya adresini kullan:
    - `R2_PUBLIC_BASE_URL`
 
 > **Not:** R2 secret değerleri Flutter client'a konmaz. Client, Supabase Edge Function'dan kısa süreli signed upload URL alır ve dosyayı doğrudan R2'ye yükler.
@@ -99,6 +109,14 @@
 1. Firebase Console → Cloud Messaging
 2. Cloud Messaging API'sinin aktif olduğundan emin ol
 3. **iOS özel:** Apple Developer hesabından APNs key oluştur ve Firebase'e yükle
+
+### 3.5 Google / Apple Sign-In
+
+1. Supabase Dashboard → Authentication → Providers
+2. Google provider'ı aktif et, OAuth client ID/secret değerlerini gir
+3. Apple provider'ı aktif et, Services ID, Team ID, Key ID ve private key değerlerini gir
+4. iOS bundle ID ve Android package name değerlerinin store hesaplarıyla aynı olduğundan emin ol
+5. Redirect URL'leri Supabase Auth dokümanındaki callback URL ile eşleştir
 
 ---
 
@@ -142,14 +160,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseConfig {
   static Future<void> initialize() async {
     await Supabase.initialize(
-      url: 'SUPABASE_URL',           // Supabase Dashboard → Settings → API → Project URL
-      anonKey: 'SUPABASE_ANON_KEY',  // Supabase Dashboard → Settings → API → anon public key
+      url: AppConfig.supabaseUrl,           // Supabase Dashboard → Settings → API → Project URL
+      anonKey: AppConfig.supabaseAnonKey,   // Supabase Dashboard → Settings → API → anon public key
     );
   }
 }
 ```
 
-> **Not:** Hassas değerleri `.env` dosyasından okumak için `flutter_dotenv` paketi eklenebilir. MVP'de direkt yazmak kabul edilebilir.
+> **Not:** Flutter client sadece `SUPABASE_URL` ve `SUPABASE_ANON_KEY` alır.
+> `SUPABASE_SERVICE_ROLE_KEY` asla client build'e girmez; sadece Edge Function
+> veya CI secret tarafında `server-secrets.example` şablonuyla yönetilir.
 
 ---
 
@@ -279,9 +299,11 @@ Admin erişim akışı:
 # .env (bu dosya .gitignore'a eklenmeli)
 SUPABASE_URL=https://XXXXX.supabase.co
 SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIs...
 
 # Firebase config dosyaları projeye eklenir (google-services.json, GoogleService-Info.plist)
+
+# Maps / third-party
+GOOGLE_MAPS_API_KEY=...
 
 # Admin web
 ADMIN_BASE_URL=https://admin.domain.com
@@ -297,6 +319,9 @@ ADMIN_BASE_URL=https://admin.domain.com
 - [ ] Supabase Dashboard → Table Editor → Tablolar görünüyor
 - [ ] Supabase Dashboard → SQL Editor → `SELECT * FROM categories` çalışıyor
 - [ ] Firebase Console → Cloud Messaging → aktif
+- [ ] Supabase Auth → Google/Apple provider'ları aktif
+- [ ] Maps API key ve faturalandırma aktif
+- [ ] Apple Developer ve Google Play Console hesapları hazır
 - [ ] GitHub repo oluşturuldu ve ilk commit push edildi
 - [ ] `.env` dosyası `.gitignore`'da
 - [ ] RLS policy'leri aktif (her tabloda RLS enabled)

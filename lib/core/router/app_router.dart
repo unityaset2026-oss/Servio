@@ -1,34 +1,412 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../constants/route_paths.dart';
+import 'route_guards.dart';
+import '../../features/auth/domain/auth_session.dart';
+import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/presentation/controllers/auth_controller.dart';
+import '../../features/auth/presentation/controllers/auth_providers.dart';
+import '../../features/auth/presentation/controllers/onboarding_controller.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/otp_verification_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
+import '../../features/catalog/presentation/screens/provider_home_screen.dart';
+import '../../features/profile/presentation/controllers/profile_setup_controller.dart';
+import '../../features/profile/presentation/screens/profile_setup_select_screen.dart';
+import '../../features/profile/presentation/screens/customer_profile_setup_screen.dart';
+import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
+import '../../features/profile/presentation/screens/application_success_screen.dart';
+import '../../features/profile/presentation/screens/provider_application_status_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/provider_profile_screen.dart';
+import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _RouterRefreshNotifier(ref);
+  ref.onDispose(refreshNotifier.dispose);
+
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: RoutePaths.splash,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) => _redirect(ref, state),
     routes: [
       GoRoute(
-        path: '/',
+        path: RoutePaths.home,
         name: 'home',
         builder: (context, state) => const CustomerHomeScreen(),
       ),
       GoRoute(
-        path: '/auth/login',
+        path: RoutePaths.providerHome,
+        name: 'provider-home',
+        builder: (context, state) => const ProviderHomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.splash,
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.onboarding,
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.welcome,
+        name: 'welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.login,
         name: 'login',
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
-        path: '/admin',
+        path: RoutePaths.register,
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.otp,
+        name: 'otp',
+        builder: (context, state) {
+          final phone = state.extra is String ? state.extra as String : null;
+          return OtpVerificationScreen(phoneNumber: phone ?? '5XX XXX XX XX');
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.forgotPassword,
+        name: 'forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.resetPassword,
+        name: 'reset-password',
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.admin,
         name: 'admin',
         builder: (context, state) => const AdminDashboardScreen(),
       ),
+      GoRoute(
+        path: RoutePaths.profileSetup,
+        name: 'profile-setup',
+        builder: (context, state) => const ProfileSetupSelectScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.customerProfileSetup,
+        name: 'customer-profile-setup',
+        builder: (context, state) => const CustomerProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerProfileSetup,
+        name: 'provider-profile-setup',
+        builder: (context, state) => const ProviderProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.applicationSuccess,
+        name: 'application-success',
+        builder: (context, state) => const ApplicationSuccessScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerApplicationStatus,
+        name: 'provider-application-status',
+        builder: (context, state) => const ProviderApplicationStatusScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.profile,
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerProfile,
+        name: 'provider-profile',
+        builder: (context, state) => const ProviderProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.corporateProfile,
+        name: 'corporate-profile',
+        builder: (context, state) => const CorporateProfileScreen(),
+      ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('Servio')),
-      body: const Center(child: Text('Sayfa bulunamadi')),
-    ),
+    errorBuilder: (context, state) {
+      debugPrint('Router error at ${state.uri}: ${state.error}');
+      return _RouteErrorScreen(
+        fallbackLocation: _fallbackLocation(ref),
+        isAuthenticated: ref.read(authControllerProvider).isAuthenticated,
+      );
+    },
   );
 });
+
+String _fallbackLocation(Ref ref) {
+  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+  if (!hasSeenOnboarding) return RoutePaths.onboarding;
+
+  final authState = ref.read(authControllerProvider);
+  if (!authState.isAuthenticated) return RoutePaths.welcome;
+
+  final profileState = ref.read(profileSetupControllerProvider);
+  if (profileState.isStatusLoading) return RoutePaths.welcome;
+
+  final role = profileState.selectedRole;
+  if (role == UserRole.provider &&
+      profileState.providerVerificationStatus != null &&
+      !profileState.isCompleted) {
+    return RoutePaths.providerHome;
+  }
+
+  if (!profileState.isCompleted) return RoutePaths.profileSetup;
+
+  return RouteGuards.homeForRole(role);
+}
+
+String? _redirect(Ref ref, GoRouterState state) {
+  final location = state.uri.path;
+  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+  final authState = ref.read(authControllerProvider);
+  var role = roleForAuthState(authState);
+  final access = RouteGuards.accessFor(location);
+
+  if (location == RoutePaths.splash) return null;
+
+  // Authenticated users skip onboarding
+  if (authState.isAuthenticated) {
+    if (!hasSeenOnboarding) {
+      ref.read(onboardingControllerProvider.notifier).complete();
+    }
+    if (location == RoutePaths.onboarding) {
+      return RouteGuards.homeForRole(role);
+    }
+  }
+
+  if (!authState.isAuthenticated) {
+    if (!hasSeenOnboarding &&
+        location != RoutePaths.onboarding &&
+        location != RoutePaths.register) {
+      return RoutePaths.onboarding;
+    }
+
+    if (hasSeenOnboarding && location == RoutePaths.onboarding) {
+      return RoutePaths.welcome;
+    }
+  }
+
+  if (!authState.isAuthenticated && access != RouteAccess.public) {
+    return RoutePaths.welcome;
+  }
+
+  if (authState.isAuthenticated) {
+    final profileState = ref.read(profileSetupControllerProvider);
+    role = profileState.selectedRole;
+    final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
+
+    if (profileState.isStatusLoading) return null;
+
+    final hasProviderApplication =
+        role == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
+
+    if (RouteGuards.isGuestOnly(location)) {
+      // Allow authenticated users to stay on register - registration may
+      // need to continue after a validation error (e.g. phone duplicate).
+      if (location == RoutePaths.register) return null;
+
+      if (hasProviderApplication) {
+        return RoutePaths.providerApplicationStatus;
+      }
+      if (!profileState.isCompleted) return RoutePaths.profileSetup;
+      return RouteGuards.homeForRole(role);
+    }
+
+    if (role == UserRole.provider && location == RoutePaths.home) {
+      return RoutePaths.providerHome;
+    }
+
+    if (access == RouteAccess.admin && role != UserRole.admin) {
+      return RouteGuards.homeForRole(role);
+    }
+
+    if (hasProviderApplication) {
+      if (location == RoutePaths.providerApplicationStatus ||
+          location == RoutePaths.applicationSuccess ||
+          location == RoutePaths.providerHome) {
+        return null;
+      }
+      return RoutePaths.providerHome;
+    }
+
+    if (!profileState.isCompleted &&
+        !onProfileSetup &&
+        location != RoutePaths.onboarding &&
+        location != RoutePaths.splash) {
+      return RoutePaths.profileSetup;
+    }
+
+    if (profileState.isCompleted &&
+        onProfileSetup &&
+        location != RoutePaths.applicationSuccess) {
+      return RouteGuards.homeForRole(role);
+    }
+  }
+
+  return null;
+}
+
+@visibleForTesting
+UserRole roleForAuthState(AuthControllerState authState) {
+  return authState.session?.user.role ?? UserRole.customer;
+}
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  _RouterRefreshNotifier(this._ref) {
+    _subscriptions = [
+      _ref.listen<_RouterAuthSnapshot>(
+        authControllerProvider.select<_RouterAuthSnapshot>(
+          (state) => _RouterAuthSnapshot(
+            userId: state.session?.user.id,
+            role: state.session?.user.role,
+          ),
+        ),
+        (previous, next) {
+          final nextSession = _ref.read(authControllerProvider).session;
+          if (nextSession == null) {
+            _lastProfileStatusUserId = '';
+            notifyListeners();
+            return;
+          }
+          if (previous?.userId != next.userId) {
+            _loadProfileStatus(nextSession);
+          }
+          notifyListeners();
+        },
+      ),
+      _ref.listen(onboardingControllerProvider, (_, _) => notifyListeners()),
+      _ref.listen(
+        profileSetupControllerProvider.select(
+          (state) => (
+            selectedRole: state.selectedRole,
+            isCompleted: state.isCompleted,
+            providerVerificationStatus: state.providerVerificationStatus,
+            isStatusLoading: state.isStatusLoading,
+          ),
+        ),
+        (_, _) => notifyListeners(),
+      ),
+    ];
+
+    final session = _ref.read(authControllerProvider).session;
+    if (session != null) {
+      _loadProfileStatus(session);
+    }
+  }
+
+  final Ref _ref;
+  late final List<ProviderSubscription<Object?>> _subscriptions;
+  var _lastProfileStatusUserId = '';
+
+  void _loadProfileStatus(AuthSession session) {
+    if (_lastProfileStatusUserId == session.user.id) return;
+    _lastProfileStatusUserId = session.user.id;
+    unawaited(
+      _ref
+          .read(profileSetupControllerProvider.notifier)
+          .loadProfileSetupStatus(
+            userId: session.user.id,
+            role: session.user.role,
+          ),
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final subscription in _subscriptions) {
+      subscription.close();
+    }
+    super.dispose();
+  }
+}
+
+class _RouterAuthSnapshot {
+  const _RouterAuthSnapshot({required this.userId, required this.role});
+
+  final String? userId;
+  final UserRole? role;
+
+  @override
+  bool operator ==(Object other) {
+    return other is _RouterAuthSnapshot &&
+        other.userId == userId &&
+        other.role == role;
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, role);
+}
+
+class _RouteErrorScreen extends StatelessWidget {
+  const _RouteErrorScreen({
+    required this.fallbackLocation,
+    required this.isAuthenticated,
+  });
+
+  final String fallbackLocation;
+  final bool isAuthenticated;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Servio')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.route_outlined, size: 40),
+              const SizedBox(height: 16),
+              const Text(
+                'Sayfa açılamadı',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Güvenli başlangıç ekranına dönebilirsiniz.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () => _recover(context),
+                child: const Text('Devam Et'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _recover(BuildContext context) async {
+    if (isAuthenticated) {
+      final container = ProviderScope.containerOf(context, listen: false);
+      await container.read(authControllerProvider.notifier).signOut();
+      if (!context.mounted) return;
+      context.go(RoutePaths.welcome);
+      return;
+    }
+
+    context.go(fallbackLocation);
+  }
+}

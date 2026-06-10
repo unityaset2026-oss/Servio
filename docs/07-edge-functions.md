@@ -1,6 +1,6 @@
 # Supabase Edge Functions
 
-Supabase Edge Functions, Deno runtime üzerinde çalışan serverless fonksiyonlardır. Bildirim gönderimi, webhook işleme, ödeme entegrasyonu ve Cloudflare R2 signed URL üretimi gibi işlemler için kullanılır.
+Supabase Edge Functions, Deno runtime üzerinde çalışan serverless fonksiyonlardır. Bildirim gönderimi, webhook işleme, ödeme entegrasyonu, acil servis dispatch, canlı konum güvenliği ve Cloudflare R2 signed URL üretimi gibi işlemler için kullanılır.
 
 ---
 
@@ -475,9 +475,13 @@ supabase link --project-ref PROJECT_REF
 supabase functions deploy send-message-notification
 supabase functions deploy send-offer-notification
 supabase functions deploy send-offer-accepted-notification
+supabase functions deploy send-emergency-call-notification
+supabase functions deploy send-provider-en-route-notification
 supabase functions deploy send-appointment-reminder
 supabase functions deploy create-r2-upload-url
 supabase functions deploy delete-r2-object
+supabase functions deploy resolve-dispute
+supabase functions deploy calculate-commission
 
 # Environment variable'ları ayarla
 supabase secrets set FCM_SERVER_KEY=AAAA...
@@ -499,6 +503,20 @@ Supabase Dashboard → Database → Webhooks'tan aşağıdaki tetikleyicileri ol
 | messages | INSERT | send-message-notification |
 | offers | INSERT | send-offer-notification |
 | offers | UPDATE | send-offer-accepted-notification |
+| jobs | INSERT (`is_urgent = true`) | send-emergency-call-notification |
+| appointments/jobs | UPDATE (`in_progress` veya `provider_en_route`) | send-provider-en-route-notification |
+| disputes | UPDATE | resolve-dispute |
+
+## PRD Kaynaklı Ek Fonksiyonlar
+
+| Function | Amaç |
+|---|---|
+| `send-emergency-call-notification` | Acil servis çağrısında kategori, müsaitlik ve radius bilgisine göre yakındaki hizmet verenleri bulur, bildirim gönderir |
+| `send-provider-en-route-notification` | Hizmet veren yola çıktığında müşteriye push notification gönderir |
+| `calculate-commission` | Kategori/kullanıcı bazlı aktif komisyon kuralını bulur ve transaction'a snapshot olarak yazar |
+| `resolve-dispute` | Admin dispute kararını uygular; gerekiyorsa iade/ödeme aktarımı fonksiyonlarını tetikler |
+
+> Acil servis dispatch ve komisyon hesaplama client tarafında güvenilir kabul edilmez. Bu işlemler service role ile Edge Function/RPC katmanında yapılmalıdır.
 
 Randevu hatırlatması için pg_cron kullanılır:
 

@@ -24,13 +24,18 @@ mixin _$Profile {
   String get id => throw _privateConstructorUsedError;
   String get phone => throw _privateConstructorUsedError;
   String get fullName => throw _privateConstructorUsedError;
+  String? get email => throw _privateConstructorUsedError;
   String? get avatarUrl => throw _privateConstructorUsedError;
   UserRole get role => throw _privateConstructorUsedError;
+  String? get customerType => throw _privateConstructorUsedError;
+  String? get address => throw _privateConstructorUsedError;
+  List<String> get preferredCategoryIds => throw _privateConstructorUsedError;
   String? get district => throw _privateConstructorUsedError;
   String? get city => throw _privateConstructorUsedError;
   double? get latitude => throw _privateConstructorUsedError;
   double? get longitude => throw _privateConstructorUsedError;
   bool get isActive => throw _privateConstructorUsedError;
+  bool get isProfileCompleted => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -52,13 +57,18 @@ abstract class $ProfileCopyWith<$Res> {
     String id,
     String phone,
     String fullName,
+    String? email,
     String? avatarUrl,
     UserRole role,
+    String? customerType,
+    String? address,
+    List<String> preferredCategoryIds,
     String? district,
     String? city,
     double? latitude,
     double? longitude,
     bool isActive,
+    bool isProfileCompleted,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -82,13 +92,18 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
     Object? id = null,
     Object? phone = null,
     Object? fullName = null,
+    Object? email = freezed,
     Object? avatarUrl = freezed,
     Object? role = null,
+    Object? customerType = freezed,
+    Object? address = freezed,
+    Object? preferredCategoryIds = null,
     Object? district = freezed,
     Object? city = freezed,
     Object? latitude = freezed,
     Object? longitude = freezed,
     Object? isActive = null,
+    Object? isProfileCompleted = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -106,6 +121,10 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
                 ? _value.fullName
                 : fullName // ignore: cast_nullable_to_non_nullable
                       as String,
+            email: freezed == email
+                ? _value.email
+                : email // ignore: cast_nullable_to_non_nullable
+                      as String?,
             avatarUrl: freezed == avatarUrl
                 ? _value.avatarUrl
                 : avatarUrl // ignore: cast_nullable_to_non_nullable
@@ -114,6 +133,18 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
                 ? _value.role
                 : role // ignore: cast_nullable_to_non_nullable
                       as UserRole,
+            customerType: freezed == customerType
+                ? _value.customerType
+                : customerType // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            address: freezed == address
+                ? _value.address
+                : address // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            preferredCategoryIds: null == preferredCategoryIds
+                ? _value.preferredCategoryIds
+                : preferredCategoryIds // ignore: cast_nullable_to_non_nullable
+                      as List<String>,
             district: freezed == district
                 ? _value.district
                 : district // ignore: cast_nullable_to_non_nullable
@@ -133,6 +164,10 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
             isActive: null == isActive
                 ? _value.isActive
                 : isActive // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            isProfileCompleted: null == isProfileCompleted
+                ? _value.isProfileCompleted
+                : isProfileCompleted // ignore: cast_nullable_to_non_nullable
                       as bool,
             createdAt: freezed == createdAt
                 ? _value.createdAt
@@ -160,13 +195,18 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
     String id,
     String phone,
     String fullName,
+    String? email,
     String? avatarUrl,
     UserRole role,
+    String? customerType,
+    String? address,
+    List<String> preferredCategoryIds,
     String? district,
     String? city,
     double? latitude,
     double? longitude,
     bool isActive,
+    bool isProfileCompleted,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -189,13 +229,18 @@ class __$$ProfileImplCopyWithImpl<$Res>
     Object? id = null,
     Object? phone = null,
     Object? fullName = null,
+    Object? email = freezed,
     Object? avatarUrl = freezed,
     Object? role = null,
+    Object? customerType = freezed,
+    Object? address = freezed,
+    Object? preferredCategoryIds = null,
     Object? district = freezed,
     Object? city = freezed,
     Object? latitude = freezed,
     Object? longitude = freezed,
     Object? isActive = null,
+    Object? isProfileCompleted = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -213,6 +258,10 @@ class __$$ProfileImplCopyWithImpl<$Res>
             ? _value.fullName
             : fullName // ignore: cast_nullable_to_non_nullable
                   as String,
+        email: freezed == email
+            ? _value.email
+            : email // ignore: cast_nullable_to_non_nullable
+                  as String?,
         avatarUrl: freezed == avatarUrl
             ? _value.avatarUrl
             : avatarUrl // ignore: cast_nullable_to_non_nullable
@@ -221,6 +270,18 @@ class __$$ProfileImplCopyWithImpl<$Res>
             ? _value.role
             : role // ignore: cast_nullable_to_non_nullable
                   as UserRole,
+        customerType: freezed == customerType
+            ? _value.customerType
+            : customerType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        address: freezed == address
+            ? _value.address
+            : address // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        preferredCategoryIds: null == preferredCategoryIds
+            ? _value._preferredCategoryIds
+            : preferredCategoryIds // ignore: cast_nullable_to_non_nullable
+                  as List<String>,
         district: freezed == district
             ? _value.district
             : district // ignore: cast_nullable_to_non_nullable
@@ -240,6 +301,10 @@ class __$$ProfileImplCopyWithImpl<$Res>
         isActive: null == isActive
             ? _value.isActive
             : isActive // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isProfileCompleted: null == isProfileCompleted
+            ? _value.isProfileCompleted
+            : isProfileCompleted // ignore: cast_nullable_to_non_nullable
                   as bool,
         createdAt: freezed == createdAt
             ? _value.createdAt
@@ -262,16 +327,21 @@ class _$ProfileImpl implements _Profile {
     required this.id,
     required this.phone,
     required this.fullName,
+    this.email,
     this.avatarUrl,
     this.role = UserRole.customer,
+    this.customerType,
+    this.address,
+    final List<String> preferredCategoryIds = const <String>[],
     this.district,
     this.city,
     this.latitude,
     this.longitude,
     this.isActive = true,
+    this.isProfileCompleted = false,
     this.createdAt,
     this.updatedAt,
-  });
+  }) : _preferredCategoryIds = preferredCategoryIds;
 
   factory _$ProfileImpl.fromJson(Map<String, dynamic> json) =>
       _$$ProfileImplFromJson(json);
@@ -283,10 +353,26 @@ class _$ProfileImpl implements _Profile {
   @override
   final String fullName;
   @override
+  final String? email;
+  @override
   final String? avatarUrl;
   @override
   @JsonKey()
   final UserRole role;
+  @override
+  final String? customerType;
+  @override
+  final String? address;
+  final List<String> _preferredCategoryIds;
+  @override
+  @JsonKey()
+  List<String> get preferredCategoryIds {
+    if (_preferredCategoryIds is EqualUnmodifiableListView)
+      return _preferredCategoryIds;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_preferredCategoryIds);
+  }
+
   @override
   final String? district;
   @override
@@ -299,13 +385,16 @@ class _$ProfileImpl implements _Profile {
   @JsonKey()
   final bool isActive;
   @override
+  @JsonKey()
+  final bool isProfileCompleted;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
 
   @override
   String toString() {
-    return 'Profile(id: $id, phone: $phone, fullName: $fullName, avatarUrl: $avatarUrl, role: $role, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Profile(id: $id, phone: $phone, fullName: $fullName, email: $email, avatarUrl: $avatarUrl, role: $role, customerType: $customerType, address: $address, preferredCategoryIds: $preferredCategoryIds, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, isProfileCompleted: $isProfileCompleted, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -317,9 +406,17 @@ class _$ProfileImpl implements _Profile {
             (identical(other.phone, phone) || other.phone == phone) &&
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
+            (identical(other.email, email) || other.email == email) &&
             (identical(other.avatarUrl, avatarUrl) ||
                 other.avatarUrl == avatarUrl) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.customerType, customerType) ||
+                other.customerType == customerType) &&
+            (identical(other.address, address) || other.address == address) &&
+            const DeepCollectionEquality().equals(
+              other._preferredCategoryIds,
+              _preferredCategoryIds,
+            ) &&
             (identical(other.district, district) ||
                 other.district == district) &&
             (identical(other.city, city) || other.city == city) &&
@@ -329,6 +426,8 @@ class _$ProfileImpl implements _Profile {
                 other.longitude == longitude) &&
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
+            (identical(other.isProfileCompleted, isProfileCompleted) ||
+                other.isProfileCompleted == isProfileCompleted) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -342,13 +441,18 @@ class _$ProfileImpl implements _Profile {
     id,
     phone,
     fullName,
+    email,
     avatarUrl,
     role,
+    customerType,
+    address,
+    const DeepCollectionEquality().hash(_preferredCategoryIds),
     district,
     city,
     latitude,
     longitude,
     isActive,
+    isProfileCompleted,
     createdAt,
     updatedAt,
   );
@@ -372,13 +476,18 @@ abstract class _Profile implements Profile {
     required final String id,
     required final String phone,
     required final String fullName,
+    final String? email,
     final String? avatarUrl,
     final UserRole role,
+    final String? customerType,
+    final String? address,
+    final List<String> preferredCategoryIds,
     final String? district,
     final String? city,
     final double? latitude,
     final double? longitude,
     final bool isActive,
+    final bool isProfileCompleted,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$ProfileImpl;
@@ -392,9 +501,17 @@ abstract class _Profile implements Profile {
   @override
   String get fullName;
   @override
+  String? get email;
+  @override
   String? get avatarUrl;
   @override
   UserRole get role;
+  @override
+  String? get customerType;
+  @override
+  String? get address;
+  @override
+  List<String> get preferredCategoryIds;
   @override
   String? get district;
   @override
@@ -405,6 +522,8 @@ abstract class _Profile implements Profile {
   double? get longitude;
   @override
   bool get isActive;
+  @override
+  bool get isProfileCompleted;
   @override
   DateTime? get createdAt;
   @override

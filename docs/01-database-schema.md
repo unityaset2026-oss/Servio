@@ -21,6 +21,17 @@
 | 15 | payout_requests | Hizmet veren ödeme talepleri |
 | 16 | refund_requests | İade talepleri |
 | 17 | media_files | Cloudflare R2 medya metadata kayıtları |
+| 18 | legal_consents | KVKK ve sözleşme onay kayıtları |
+| 19 | corporate_profiles | Kurumsal kullanıcı firma profilleri |
+| 20 | provider_payment_details | Opsiyonel hassas ödeme bilgileri |
+| 21 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
+| 22 | live_locations | Acil servis/canlı konum paylaşımı |
+| 23 | disputes | İtiraz/anlaşmazlık yönetimi |
+| 24 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
+| 25 | cities | Hizmet verilen şehir referansları |
+| 26 | districts | Şehre bağlı ilçe referansları |
+| 27 | service_regions | Aktif servis bölgesi tanımları |
+| 28 | provider_document_types | Hizmet veren belge türü referansları |
 
 ---
 
@@ -34,17 +45,27 @@
 CREATE TABLE public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   phone TEXT UNIQUE NOT NULL,
+  email TEXT,
   full_name TEXT NOT NULL,
   avatar_url TEXT,
   role TEXT NOT NULL CHECK (role IN ('customer', 'provider', 'admin')) DEFAULT 'customer',
+  customer_type TEXT CHECK (customer_type IN ('individual', 'corporate')),
+  address TEXT,
+  preferred_category_ids UUID[] DEFAULT '{}',
   district TEXT,
   city TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  is_profile_completed BOOLEAN DEFAULT false,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_profiles_role ON public.profiles(role);
+CREATE UNIQUE INDEX idx_profiles_email_unique
+  ON public.profiles(LOWER(email))
+  WHERE email IS NOT NULL;
 
 -- ============================================================
 -- 2. CATEGORIES (Hizmet Kategorileri)
@@ -55,6 +76,8 @@ CREATE TABLE public.categories (
   name TEXT NOT NULL,
   slug TEXT UNIQUE NOT NULL,
   icon TEXT,
+  image_url TEXT,
+  audience_scope TEXT NOT NULL CHECK (audience_scope IN ('individual', 'corporate', 'both')) DEFAULT 'both',
   parent_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
   sort_order INT DEFAULT 0,
   is_active BOOLEAN DEFAULT true,
@@ -72,7 +95,13 @@ CREATE TABLE public.provider_profiles (
   title TEXT NOT NULL,
   description TEXT,
   experience_years INT DEFAULT 0,
+  emergency_service BOOLEAN DEFAULT false,
+  emergency_radius_km NUMERIC(5,2) DEFAULT 5.00,
   is_verified BOOLEAN DEFAULT false,
+  verification_status TEXT NOT NULL CHECK (verification_status IN ('pending', 'approved', 'needs_revision', 'rejected')) DEFAULT 'pending',
+  verification_note TEXT,
+  verified_at TIMESTAMPTZ,
+  verified_by UUID REFERENCES public.profiles(id),
   avg_rating NUMERIC(3,2) DEFAULT 0,
   total_jobs INT DEFAULT 0,
   total_reviews INT DEFAULT 0,
@@ -81,6 +110,8 @@ CREATE TABLE public.provider_profiles (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_provider_profiles_category_id ON public.provider_profiles(category_id);
 
 -- ============================================================
 -- 4. PORTFOLIO_ITEMS (Hizmet Veren Portfolyo)
@@ -122,6 +153,8 @@ CREATE TABLE public.jobs (
   budget_min NUMERIC(10,2),
   budget_max NUMERIC(10,2),
   is_urgent BOOLEAN DEFAULT false,
+  emergency_radius_km NUMERIC(5,2) DEFAULT 5.00,
+  live_location_enabled BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -131,6 +164,7 @@ CREATE INDEX idx_jobs_title_search ON public.jobs USING gin(to_tsvector('turkish
 CREATE INDEX idx_jobs_status ON public.jobs(status);
 CREATE INDEX idx_jobs_category_id ON public.jobs(category_id);
 CREATE INDEX idx_jobs_customer_id ON public.jobs(customer_id);
+CREATE INDEX idx_jobs_urgent_status ON public.jobs(is_urgent, status);
 
 -- ============================================================
 -- 6. OFFERS (Teklifler)
@@ -361,6 +395,185 @@ CREATE TABLE public.media_files (
 CREATE INDEX idx_media_files_owner_id ON public.media_files(owner_id);
 CREATE INDEX idx_media_files_entity ON public.media_files(entity_type, entity_id);
 CREATE INDEX idx_media_files_created_at ON public.media_files(created_at DESC);
+
+-- ============================================================
+-- 18. LEGAL_CONSENTS (KVKK ve Sözleşme Onayları)
+-- ============================================================
+CREATE TABLE public.legal_consents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'marketing')),
+  accepted BOOLEAN NOT NULL DEFAULT false,
+  document_version TEXT NOT NULL DEFAULT '1.0',
+  accepted_at TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, consent_type)
+);
+
+-- ============================================================
+-- 19. CORPORATE_PROFILES (Kurumsal Kullanıcı Profili)
+-- ============================================================
+CREATE TABLE public.corporate_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID UNIQUE NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  company_name TEXT NOT NULL,
+  tax_office TEXT,
+  tax_number TEXT,
+  sector TEXT,
+  authorized_person_name TEXT,
+  authorized_person_title TEXT,
+  address TEXT,
+  district TEXT,
+  city TEXT,
+  is_verified BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 20. PROVIDER_PAYMENT_DETAILS (Opsiyonel Ödeme Bilgileri)
+-- Hassas alanlar public profil tablolarında tutulmaz.
+-- ============================================================
+CREATE TABLE public.provider_payment_details (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID UNIQUE NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  provider_profile_id UUID UNIQUE REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
+  account_holder_name TEXT,
+  iban TEXT,
+  identity_number TEXT,
+  tax_number TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21A. PROVIDER_DOCUMENT_TYPES (Hizmet Veren Belge Türleri)
+-- Admin tarafından yönetilir, client tarafından okunur.
+-- ============================================================
+CREATE TABLE public.provider_document_types (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  icon TEXT,
+  is_required BOOLEAN DEFAULT true,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21B. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
+-- ============================================================
+CREATE TABLE public.provider_documents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_id UUID NOT NULL REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
+  document_type_id UUID REFERENCES public.provider_document_types(id) ON DELETE SET NULL,
+  document_type TEXT,
+  file_url TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')) DEFAULT 'pending',
+  admin_note TEXT,
+  reviewed_by UUID REFERENCES public.profiles(id),
+  reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CHECK (document_type_id IS NOT NULL OR document_type IS NOT NULL)
+);
+
+-- ============================================================
+-- 21C. SERVICE GEOGRAPHY (Şehir / İlçe / Servis Bölgeleri)
+-- Admin tarafından yönetilir, client tarafından okunur.
+-- ============================================================
+CREATE TABLE public.cities (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  plate_code TEXT,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE public.districts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  city_id UUID NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(city_id, slug)
+);
+
+CREATE TABLE public.service_regions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  city_id UUID NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
+  district_id UUID REFERENCES public.districts(id) ON DELETE CASCADE,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(city_id, district_id)
+);
+
+-- ============================================================
+-- 22. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
+-- ============================================================
+CREATE TABLE public.live_locations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES public.jobs(id) ON DELETE CASCADE,
+  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  latitude DOUBLE PRECISION NOT NULL,
+  longitude DOUBLE PRECISION NOT NULL,
+  heading DOUBLE PRECISION,
+  speed DOUBLE PRECISION,
+  accuracy DOUBLE PRECISION,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_live_locations_job_id ON public.live_locations(job_id, created_at DESC);
+CREATE INDEX idx_live_locations_expires_at ON public.live_locations(expires_at);
+
+-- ============================================================
+-- 22. DISPUTES (İtiraz / Anlaşmazlık Yönetimi)
+-- ============================================================
+CREATE TABLE public.disputes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES public.jobs(id),
+  transaction_id UUID REFERENCES public.transactions(id),
+  opened_by UUID NOT NULL REFERENCES public.profiles(id),
+  reason TEXT NOT NULL,
+  description TEXT,
+  status TEXT NOT NULL CHECK (status IN ('open', 'under_review', 'resolved', 'rejected', 'cancelled')) DEFAULT 'open',
+  resolution TEXT,
+  admin_note TEXT,
+  resolved_by UUID REFERENCES public.profiles(id),
+  resolved_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 23. COMMISSION_RULES (Dinamik Komisyon Kuralları)
+-- ============================================================
+CREATE TABLE public.commission_rules (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_id UUID REFERENCES public.categories(id) ON DELETE CASCADE,
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  rate NUMERIC(4,2) NOT NULL CHECK (rate >= 0 AND rate <= 100),
+  min_commission NUMERIC(10,2),
+  is_active BOOLEAN DEFAULT true,
+  starts_at TIMESTAMPTZ DEFAULT NOW(),
+  ends_at TIMESTAMPTZ,
+  created_by UUID REFERENCES public.profiles(id),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  CHECK (category_id IS NOT NULL OR profile_id IS NOT NULL)
+);
 ```
 
 ---
@@ -396,6 +609,12 @@ CREATE TRIGGER update_transactions_updated_at BEFORE UPDATE ON public.transactio
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 CREATE TRIGGER update_provider_sub_merchants_updated_at BEFORE UPDATE ON public.provider_sub_merchants
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_corporate_profiles_updated_at BEFORE UPDATE ON public.corporate_profiles
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_disputes_updated_at BEFORE UPDATE ON public.disputes
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 ```
 
