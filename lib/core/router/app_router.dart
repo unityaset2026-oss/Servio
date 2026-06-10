@@ -31,6 +31,9 @@ import '../../features/profile/presentation/screens/provider_application_status_
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/provider_profile_screen.dart';
 import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
+import '../../features/profile/presentation/screens/profile_edit_screen.dart';
+import '../../features/profile/domain/corporate_profile.dart';
+import '../../features/profile/domain/profile.dart';
 import '../../features/jobs/domain/job.dart';
 import '../../features/jobs/presentation/screens/talep_olusturma_screen.dart';
 import '../../features/jobs/presentation/screens/taleplerim_screen.dart';
@@ -142,6 +145,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.corporateProfile,
         name: 'corporate-profile',
         builder: (context, state) => const CorporateProfileScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.profileEdit,
+        name: 'profile-edit',
+        builder: (context, state) {
+          final (Profile profile, CorporateProfile? corporateProfile) =
+              state.extra as (Profile, CorporateProfile?);
+          return ProfileEditScreen(
+            profile: profile,
+            corporateProfile: corporateProfile,
+          );
+        },
       ),
       GoRoute(
         path: RoutePaths.talepOlustur,

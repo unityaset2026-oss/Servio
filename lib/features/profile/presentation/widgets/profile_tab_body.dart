@@ -329,7 +329,12 @@ class _CustomerBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        const _EditButton(),
+        _EditButton(
+          onPressed: () => context.push(
+            RoutePaths.profileEdit,
+            extra: (profile, null),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         _Section(
           icon: Icons.person_rounded,
@@ -337,7 +342,9 @@ class _CustomerBody extends StatelessWidget {
           children: [
             _MenuRow(
               title: 'Taleplerim',
-              trailing: const _Badge.orange('2 Aktif'),
+              trailing: stats.activeJobs > 0
+                  ? _Badge.orange('${stats.activeJobs} Aktif')
+                  : null,
               onTap: () => context.push(RoutePaths.taleplerim),
             ),
             const _Divider(),
@@ -605,7 +612,12 @@ class _CorporateBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        const _EditButton(),
+        _EditButton(
+          onPressed: () => context.push(
+            RoutePaths.profileEdit,
+            extra: (profile, corporateProfile),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         _Section(
           icon: Icons.business_rounded,
@@ -685,7 +697,9 @@ class _CorporateBody extends StatelessWidget {
           children: [
             _MenuRow(
               title: 'Taleplerim',
-              trailing: const _Badge.orange('5 Aktif'),
+              trailing: stats.activeJobs > 0
+                  ? _Badge.orange('${stats.activeJobs} Aktif')
+                  : null,
               onTap: () => context.push(RoutePaths.taleplerim),
             ),
             const _Divider(),
@@ -1047,7 +1061,12 @@ class _ProviderBodyState extends State<_ProviderBody> {
               : (value) => _setAvailability(value),
         ),
         const SizedBox(height: AppSpacing.lg),
-        const _EditButton(),
+        _EditButton(
+          onPressed: () => context.push(
+            RoutePaths.profileEdit,
+            extra: (widget.profile, null),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         _Section(
           icon: Icons.business_rounded,
@@ -1892,7 +1911,8 @@ class _Divider extends StatelessWidget {
 }
 
 class _EditButton extends StatelessWidget {
-  const _EditButton();
+  const _EditButton({this.onPressed});
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -1905,7 +1925,7 @@ class _EditButton extends StatelessWidget {
             width: double.infinity,
             height: 46,
             child: FilledButton.tonalIcon(
-              onPressed: () {},
+              onPressed: onPressed,
               icon: const Icon(Icons.edit_rounded, size: 18),
               label: const Text('Profili Düzenle'),
               style: FilledButton.styleFrom(
