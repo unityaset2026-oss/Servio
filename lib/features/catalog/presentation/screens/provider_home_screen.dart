@@ -103,64 +103,59 @@ class ProviderHomeScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       body: navIndex == 4
           ? const ProviderProfileTab()
-          : Column(
-              children: [
-                const _ProviderHeader(),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () async =>
-                        Future<void>.delayed(const Duration(milliseconds: 350)),
-                    child: CustomScrollView(
-                      slivers: [
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.md),
-                        ),
-                        if (isUnderReview) ...const [
-                          SliverToBoxAdapter(child: _ProviderReviewBanner()),
-                          SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-                        ],
-                        const SliverToBoxAdapter(child: _StatsRow()),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.xl),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: HomeSectionHeader(title: 'Aktif İşler'),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.md),
-                        ),
-                        const _ProviderJobList(items: _activeJobs),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.xl),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: HomeSectionHeader(
-                            title: 'Yakındaki Talepler',
-                            actionLabel: 'Tümünü Gör',
-                          ),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.md),
-                        ),
-                        const _ProviderJobList(items: _nearbyRequests),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.xl),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: HomeSectionHeader(title: 'Son Teklifler'),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.md),
-                        ),
-                        const _ProviderJobList(items: _recentOffers),
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: AppSpacing.lg),
-                        ),
-                      ],
+          : RefreshIndicator(
+              onRefresh: () async =>
+                  Future<void>.delayed(const Duration(milliseconds: 350)),
+              child: CustomScrollView(
+                slivers: [
+                  const _ProviderSliverHeader(),
+                  const _ProviderGreeting(),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  if (isUnderReview) ...const [
+                    SliverToBoxAdapter(child: _ProviderReviewBanner()),
+                    SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+                  ],
+                  const SliverToBoxAdapter(child: _StatsRow()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: HomeSectionHeader(title: 'Aktif İşler'),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const _ProviderJobList(items: _activeJobs),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: HomeSectionHeader(
+                      title: 'Yakındaki Talepler',
+                      actionLabel: 'Tümünü Gör',
                     ),
                   ),
-                ),
-              ],
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const _ProviderJobList(items: _nearbyRequests),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xl),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: HomeSectionHeader(title: 'Son Teklifler'),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.md),
+                  ),
+                  const _ProviderJobList(items: _recentOffers),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.lg),
+                  ),
+                ],
+              ),
             ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
@@ -228,62 +223,75 @@ class _ProviderReviewBanner extends StatelessWidget {
   }
 }
 
-class _ProviderHeader extends StatelessWidget {
-  const _ProviderHeader();
+class _ProviderSliverHeader extends StatelessWidget {
+  const _ProviderSliverHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverAppBar(
+      pinned: true,
+      floating: false,
+      backgroundColor: AppColors.primary,
+      surfaceTintColor: AppColors.primary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      title: const HomeServioWordmark(),
+    );
+  }
+}
+
+class _ProviderGreeting extends StatelessWidget {
+  const _ProviderGreeting();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      color: AppColors.primary,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(child: HomeServioWordmark()),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return SliverToBoxAdapter(
+      child: Container(
+        color: AppColors.primary,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const HomeRolePill(label: 'Hizmet Veren'),
+                IconButton(
+                  tooltip: 'Bildirimler',
+                  color: AppColors.surface,
+                  icon: const Icon(Icons.notifications_outlined),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text.rich(
+              TextSpan(
+                text: 'Merhaba, ',
                 children: [
-                  const HomeRolePill(label: 'Hizmet Veren'),
-                  IconButton(
-                    tooltip: 'Bildirimler',
-                    color: AppColors.surface,
-                    icon: const Icon(Icons.notifications_outlined),
-                    onPressed: () {},
+                  TextSpan(
+                    text: 'Mehmet Usta',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: AppColors.secondary,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text.rich(
-                TextSpan(
-                  text: 'Merhaba, ',
-                  children: [
-                    TextSpan(
-                      text: 'Mehmet Usta',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: AppColors.secondary,
-                      ),
-                    ),
-                  ],
-                ),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: AppColors.surface,
-                ),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: AppColors.surface,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Kadıköy, İstanbul',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: AppColors.surface.withValues(alpha: 0.75),
-                ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Kadıköy, İstanbul',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: AppColors.surface.withValues(alpha: 0.75),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
