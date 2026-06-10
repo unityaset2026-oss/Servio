@@ -29,6 +29,7 @@ class SupabaseErrorMapper {
   static RepositoryException fromPostgrest(PostgrestException error) {
     final code = error.code;
     final normalized = '${error.message} ${error.details ?? ''}'.toLowerCase();
+    debugPrint('SupabaseErrorMapper: code=$code message=${error.message} details=${error.details} hint=${error.hint}');
 
     if (code == 'PGRST116' || normalized.contains('0 rows')) {
       return RepositoryException(

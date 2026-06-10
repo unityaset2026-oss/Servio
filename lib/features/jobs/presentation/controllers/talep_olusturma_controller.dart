@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/repository_exception.dart';
@@ -84,6 +85,7 @@ class TalepOlusturmaController extends StateNotifier<TalepOlusturmaState> {
       state = state.copyWith(isSubmitting: false);
       return created.id;
     } on RepositoryException catch (e) {
+      debugPrint('submitJob failed: code=${e.code} message=${e.message}');
       state = state.copyWith(isSubmitting: false, failure: e);
       return null;
     }
