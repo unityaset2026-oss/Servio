@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../../profile/presentation/widgets/profile_tab_body.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
@@ -241,12 +243,30 @@ class _ProviderSliverHeader extends StatelessWidget {
   }
 }
 
-class _ProviderGreeting extends StatelessWidget {
+class _ProviderGreeting extends ConsumerWidget {
   const _ProviderGreeting();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final auth = ref.watch(authControllerProvider);
+    final uid = auth.session?.user.id;
+
+    String name = '';
+    String location = '';
+
+    if (uid != null) {
+      final view = ref.watch(profileViewProvider(uid)).valueOrNull;
+      if (view?.profile != null) {
+        final p = view!.profile!;
+        name = p.fullName;
+        if (p.district != null && p.city != null) {
+          location = '${p.district}, ${p.city}';
+        }
+      }
+    }
+
+    if (name.isEmpty) name = auth.session?.user.fullName ?? '';
 
     return SliverToBoxAdapter(
       child: Container(
@@ -270,27 +290,30 @@ class _ProviderGreeting extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text.rich(
               TextSpan(
-                text: 'Merhaba, ',
+                text: name.isNotEmpty ? 'Merhaba, ' : '',
                 children: [
-                  TextSpan(
-                    text: 'Mehmet Usta',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: AppColors.secondary,
+                  if (name.isNotEmpty)
+                    TextSpan(
+                      text: name,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: AppColors.secondary,
+                      ),
                     ),
-                  ),
                 ],
               ),
               style: theme.textTheme.headlineMedium?.copyWith(
                 color: AppColors.surface,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Kadıköy, İstanbul',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: AppColors.surface.withValues(alpha: 0.75),
+            if (location.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                location,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: AppColors.surface.withValues(alpha: 0.75),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

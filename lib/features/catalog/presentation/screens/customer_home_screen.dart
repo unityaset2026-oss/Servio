@@ -9,7 +9,9 @@ import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../../profile/presentation/widgets/profile_tab_body.dart';
 
 final _selectedNavIndexProvider = StateProvider<int>((ref) => 0);
@@ -114,12 +116,32 @@ class _CustomerSliverHeader extends StatelessWidget {
   }
 }
 
-class _CustomerGreeting extends StatelessWidget {
+class _CustomerGreeting extends ConsumerWidget {
   const _CustomerGreeting();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final auth = ref.watch(authControllerProvider);
+    final uid = auth.session?.user.id;
+
+    String label = 'Bireysel';
+    String name = '';
+    String location = '';
+
+    if (uid != null) {
+      final view = ref.watch(profileViewProvider(uid)).valueOrNull;
+      if (view?.profile != null) {
+        final p = view!.profile!;
+        label = p.customerType == 'corporate' ? 'Kurumsal' : 'Bireysel';
+        name = p.fullName;
+        if (p.district != null && p.city != null) {
+          location = '${p.district}, ${p.city}';
+        }
+      }
+    }
+
+    if (name.isEmpty) name = auth.session?.user.fullName ?? '';
 
     return SliverToBoxAdapter(
       child: Container(
@@ -131,7 +153,7 @@ class _CustomerGreeting extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const HomeRolePill(label: 'Bireysel'),
+                HomeRolePill(label: label),
                 IconButton(
                   tooltip: 'Bildirimler',
                   color: AppColors.surface,
@@ -143,27 +165,30 @@ class _CustomerGreeting extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text.rich(
               TextSpan(
-                text: 'Merhaba, ',
+                text: name.isNotEmpty ? 'Merhaba, ' : '',
                 children: [
-                  TextSpan(
-                    text: 'Mehmet',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: AppColors.secondary,
+                  if (name.isNotEmpty)
+                    TextSpan(
+                      text: name,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: AppColors.secondary,
+                      ),
                     ),
-                  ),
                 ],
               ),
               style: theme.textTheme.headlineMedium?.copyWith(
                 color: AppColors.surface,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Kadıköy, İstanbul',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: AppColors.surface.withValues(alpha: 0.75),
+            if (location.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                location,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: AppColors.surface.withValues(alpha: 0.75),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
