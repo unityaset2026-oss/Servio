@@ -181,13 +181,24 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   if (location == RoutePaths.splash) return null;
 
-  if (!hasSeenOnboarding && location != RoutePaths.onboarding) {
-    return RoutePaths.onboarding;
+  // Authenticated users skip onboarding
+  if (authState.isAuthenticated) {
+    if (!hasSeenOnboarding) {
+      ref.read(onboardingControllerProvider.notifier).complete();
+    }
+    if (location == RoutePaths.onboarding) {
+      return RouteGuards.homeForRole(role);
+    }
   }
 
-  if (hasSeenOnboarding && location == RoutePaths.onboarding) {
-    if (!authState.isAuthenticated) return RoutePaths.welcome;
-    return RouteGuards.homeForRole(role);
+  if (!authState.isAuthenticated) {
+    if (!hasSeenOnboarding && location != RoutePaths.onboarding) {
+      return RoutePaths.onboarding;
+    }
+
+    if (hasSeenOnboarding && location == RoutePaths.onboarding) {
+      return RoutePaths.welcome;
+    }
   }
 
   if (!authState.isAuthenticated && access != RouteAccess.public) {

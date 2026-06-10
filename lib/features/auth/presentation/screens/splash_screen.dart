@@ -99,18 +99,28 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   void _start() {
+    final authState = ref.read(authControllerProvider);
+
+    // Authenticated users skip onboarding
+    if (authState.isAuthenticated) {
+      final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+      if (!hasSeenOnboarding) {
+        ref.read(onboardingControllerProvider.notifier).complete();
+      }
+      _goToNext();
+      return;
+    }
+
     final hasSeenOnboarding = ref.read(onboardingControllerProvider);
     if (!hasSeenOnboarding) {
       context.go(RoutePaths.onboarding);
       return;
     }
 
-    final authState = ref.read(authControllerProvider);
-    if (!authState.isAuthenticated) {
-      context.go(RoutePaths.welcome);
-      return;
-    }
+    context.go(RoutePaths.welcome);
+  }
 
+  void _goToNext() {
     final profileState = ref.read(profileSetupControllerProvider);
     if (profileState.isStatusLoading) {
       context.go(RoutePaths.welcome);
