@@ -12,8 +12,9 @@ begin
     is_urgent, city, district, address,
     budget_min, budget_max, preferred_date, image_urls
   )
-  select
-    (payload->>'customer_id')::uuid,
+  values (
+    -- Use auth.uid() directly so it always matches the RLS expectation
+    auth.uid(),
     (payload->>'category_id')::uuid,
     payload->>'title',
     nullif(payload->>'description', ''),
@@ -25,6 +26,7 @@ begin
     case when payload->>'budget_max' is not null then (payload->>'budget_max')::numeric end,
     case when payload->>'preferred_date' is not null then (payload->>'preferred_date')::date end,
     coalesce((payload->'image_urls')::text[], '{}')
+  )
   returning row_to_json(jobs.*) into result;
 
   return result;
