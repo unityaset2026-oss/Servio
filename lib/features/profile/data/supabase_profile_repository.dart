@@ -265,9 +265,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       () async {
         await _supabase
             .from('profiles')
-            .upsert(_providerDraftToProfileMap(draft))
-            .select()
-            .single();
+            .upsert(_providerDraftToProfileMap(draft));
 
         final categoryId = await _resolveCategoryId(draft.categoryId);
         if (categoryId == null) {
