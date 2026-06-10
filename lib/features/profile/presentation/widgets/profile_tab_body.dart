@@ -99,9 +99,75 @@ class ProviderProfileTab extends ConsumerWidget {
 }
 
 Future<void> _logout(BuildContext context, WidgetRef ref) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      title: const Text(
+        'Çıkış Yap',
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+      ),
+      content: const Text(
+        'Hesabınızdan çıkış yapmak istediğinize emin misiniz?',
+        style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
+      ),
+      actionsAlignment: MainAxisAlignment.spaceEvenly,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.textSecondary,
+            minimumSize: const Size(100, 44),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+          ),
+          child: const Text('Vazgeç'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.error,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(100, 44),
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+          ),
+          child: const Text(
+            'Çıkış Yap',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true) return;
+  if (!context.mounted) return;
+
   final r = GoRouter.of(context);
-  await ref.read(authControllerProvider.notifier).signOut();
-  if (context.mounted) r.go(RoutePaths.welcome);
+  final success = await ref.read(authControllerProvider.notifier).signOut();
+
+  if (!context.mounted) return;
+
+  if (success) {
+    r.go(RoutePaths.welcome);
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Çıkış yapılırken bir hata oluştu. Tekrar deneyin.'),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        backgroundColor: AppColors.error,
+      ),
+    );
+  }
 }
 
 void _openPlaceholder(BuildContext context, String title) {
@@ -1768,13 +1834,16 @@ class _EditButton extends StatelessWidget {
   }
 }
 
-class _LogoutButton extends StatelessWidget {
+class _LogoutButton extends ConsumerWidget {
   const _LogoutButton({required this.onTap});
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    final isLoading = auth.isSigningOut;
     final hPad = _padH(context);
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: hPad),
       child: ClipRRect(
@@ -1782,7 +1851,7 @@ class _LogoutButton extends StatelessWidget {
         child: Material(
           color: AppColors.error.withValues(alpha: 0.03),
           child: InkWell(
-            onTap: onTap,
+            onTap: isLoading ? null : onTap,
             borderRadius: BorderRadius.circular(AppRadius.lg),
             child: Container(
               width: double.infinity,
@@ -1797,27 +1866,38 @@ class _LogoutButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                  if (isLoading)
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.error,
+                      ),
+                    )
+                  else ...[
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: const Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.error,
+                        size: 17,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.logout_rounded,
-                      color: AppColors.error,
-                      size: 17,
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      'Çıkış Yap',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: AppColors.error,
+                        height: 1.2,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'Çıkış Yap',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.error,
-                      height: 1.2,
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
