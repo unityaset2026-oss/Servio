@@ -191,9 +191,9 @@ void main() {
     final router = GoRouter(
       initialLocation: '/setup/customer',
       routes: [
-        GoRoute(path: '/setup/customer', builder: (_, __) => const CustomerProfileSetupScreen()),
-        GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: Text('Home'))),
-        GoRoute(path: '/login', builder: (_, __) => const Scaffold(body: Text('Login'))),
+        GoRoute(path: '/setup/customer', builder: (_, _) => const CustomerProfileSetupScreen()),
+        GoRoute(path: '/home', builder: (_, _) => const Scaffold(body: Text('Home'))),
+        GoRoute(path: '/login', builder: (_, _) => const Scaffold(body: Text('Login'))),
       ],
     );
     return UncontrolledProviderScope(
