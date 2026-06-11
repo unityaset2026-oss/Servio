@@ -7,15 +7,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
-import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../../../offers/data/offer_repository.dart';
-import '../../../offers/domain/offer.dart';
-import '../../../profile/presentation/controllers/profile_view_providers.dart';
-import '../../../../core/services/supabase_provider.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
-import '../controllers/job_providers.dart';
+import '../controllers/job_detail_controller.dart';
 import '../widgets/job_detail_info_row.dart';
 import '../widgets/job_detail_offer_tile.dart';
 import '../widgets/job_detail_section.dart';
@@ -31,23 +26,21 @@ class JobDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
-  late Job _job;
-  bool _isEditing = false;
-  bool _isSaving = false;
-  bool _isDeleting = false;
-  List<Offer>? _offers;
-  bool _isLoadingOffers = false;
-
   final _titleCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _job = widget.job;
-    _titleCtrl.text = _job.title;
-    _descriptionCtrl.text = _job.description ?? '';
-    Future.microtask(_loadJobAndOffers);
+    _titleCtrl.text = widget.job.title;
+    _descriptionCtrl.text = widget.job.description ?? '';
+    Future.microtask(() {
+      final controller = ref.read(
+        jobDetailControllerProvider(widget.job).notifier,
+      );
+      controller.loadJob();
+      controller.loadOffers();
+    });
   }
 
   @override
@@ -57,37 +50,21 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _loadJobAndOffers() async {
-    final repo = ref.read(jobRepositoryProvider);
-    final fresh = await repo.getJob(_job.id);
-    if (fresh != null && mounted) {
-      setState(() {
-        _job = fresh;
-        _titleCtrl.text = fresh.title;
-        _descriptionCtrl.text = fresh.description ?? '';
-      });
-    }
-    _loadOffers();
-  }
-
-  Future<void> _loadOffers() async {
-    setState(() => _isLoadingOffers = true);
-    try {
-      final client = ref.read(supabaseClientProvider);
-      final offerRepo = OfferRepository(client);
-      final offers = await offerRepo.getOffersForJob(_job.id);
-      if (mounted) setState(() => _offers = offers);
-    } catch (_) {
-      // Offers are optional, fail silently
-    }
-    if (mounted) setState(() => _isLoadingOffers = false);
+  Future<void> _refresh() async {
+    final controller = ref.read(
+      jobDetailControllerProvider(widget.job).notifier,
+    );
+    await Future.wait([controller.loadJob(), controller.loadOffers()]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final canEdit = _job.status == JobStatus.pending;
-    final canDelete = _job.status == JobStatus.pending;
+    final state = ref.watch(jobDetailControllerProvider(widget.job));
+    final notifier = ref.read(jobDetailControllerProvider(widget.job).notifier);
+    final job = state.job;
+
+    final canEdit = job.status == JobStatus.pending;
+    final canDelete = job.status == JobStatus.pending;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -99,15 +76,19 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         elevation: 0,
         scrolledUnderElevation: 0.5,
         actions: [
-          if (canEdit && !_isEditing)
+          if (canEdit && !state.isEditing)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
               tooltip: 'Düzenle',
-              onPressed: () => setState(() => _isEditing = true),
+              onPressed: () {
+                _titleCtrl.text = job.title;
+                _descriptionCtrl.text = job.description ?? '';
+                notifier.startEdit();
+              },
             ),
-          if (_isEditing)
+          if (state.isEditing)
             IconButton(
-              icon: _isSaving
+              icon: state.isSaving
                   ? const SizedBox(
                       width: 20,
                       height: 20,
@@ -115,13 +96,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     )
                   : const Icon(Icons.check_rounded),
               tooltip: 'Kaydet',
-              onPressed: _isSaving ? null : _saveChanges,
+              onPressed: state.isSaving ? null : () => _saveChanges(notifier),
             ),
         ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: _loadJobAndOffers,
+          onRefresh: _refresh,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(
               parent: BouncingScrollPhysics(),
@@ -135,13 +116,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildStatusRow(theme),
+                _buildStatusRow(state, notifier),
                 const SizedBox(height: AppSpacing.lg),
                 JobDetailSection(
                   icon: Icons.description_outlined,
                   title: 'İş Bilgileri',
                   children: [
-                    if (_isEditing) ...[
+                    if (state.isEditing) ...[
                       AuthTextField(
                         label: 'Başlık',
                         controller: _titleCtrl,
@@ -161,18 +142,18 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                       ),
                     ] else ...[
                       Text(
-                        _job.title,
+                        job.title,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: AppColors.text,
                         ),
                       ),
-                      if (_job.description != null &&
-                          _job.description!.isNotEmpty) ...[
+                      if (job.description != null &&
+                          job.description!.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          _job.description!,
+                          job.description!,
                           style: const TextStyle(
                             fontSize: 15,
                             color: AppColors.textSecondary,
@@ -190,9 +171,9 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   children: [
                     JobDetailInfoRow(
                       'Durum',
-                      JobDetailStatusChip(status: _job.status),
+                      JobDetailStatusChip(status: job.status),
                     ),
-                    if (_job.isUrgent)
+                    if (job.isUrgent)
                       JobDetailInfoRow(
                         'Acil Durum',
                         Container(
@@ -217,7 +198,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     JobDetailInfoRow(
                       'Kategori',
                       Text(
-                        _job.categoryId,
+                        job.categoryId,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
@@ -228,9 +209,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     JobDetailInfoRow(
                       'Oluşturulma Tarihi',
                       Text(
-                        _job.createdAt != null
-                            ? DateFormat('d MMMM yyyy, HH:mm', 'tr')
-                                .format(_job.createdAt!)
+                        job.createdAt != null
+                            ? DateFormat(
+                                'd MMMM yyyy, HH:mm',
+                                'tr',
+                              ).format(job.createdAt!)
                             : '—',
                         style: const TextStyle(
                           fontSize: 15,
@@ -240,17 +223,17 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     ),
                   ],
                 ),
-                if (_job.city != null) ...[
+                if (job.city != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   JobDetailSection(
                     icon: Icons.location_on_outlined,
                     title: 'Konum',
                     children: [
-                      if (_job.city != null)
+                      if (job.city != null)
                         JobDetailInfoRow(
                           'Şehir / İlçe',
                           Text(
-                            '${_job.city}${_job.district != null ? ' / ${_job.district}' : ''}',
+                            '${job.city}${job.district != null ? ' / ${job.district}' : ''}',
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
@@ -258,11 +241,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                             ),
                           ),
                         ),
-                      if (_job.address != null)
+                      if (job.address != null)
                         JobDetailInfoRow(
                           'Adres',
                           Text(
-                            _job.address!,
+                            job.address!,
                             style: const TextStyle(
                               fontSize: 15,
                               color: AppColors.text,
@@ -272,7 +255,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     ],
                   ),
                 ],
-                if (_job.budgetMin != null || _job.preferredDate != null) ...[
+                if (job.budgetMin != null || job.preferredDate != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   JobDetailSection(
                     icon: Icons.payments_outlined,
@@ -281,7 +264,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                       JobDetailInfoRow(
                         'Bütçe',
                         Text(
-                          _formatBudget(),
+                          _formatBudget(job),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
@@ -292,9 +275,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                       JobDetailInfoRow(
                         'Tercih Edilen Tarih',
                         Text(
-                          _job.preferredDate != null
-                              ? DateFormat('d MMMM yyyy, EEEE', 'tr')
-                                  .format(_job.preferredDate!)
+                          job.preferredDate != null
+                              ? DateFormat(
+                                  'd MMMM yyyy, EEEE',
+                                  'tr',
+                                ).format(job.preferredDate!)
                               : 'Belirtilmedi',
                           style: const TextStyle(
                             fontSize: 15,
@@ -311,14 +296,15 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   icon: Icons.receipt_long_rounded,
                   title: 'Teklifler',
                   children: [
-                    if (_isLoadingOffers)
+                    if (state.offers.isLoading)
                       const Center(
                         child: Padding(
                           padding: EdgeInsets.all(AppSpacing.md),
                           child: CircularProgressIndicator(),
                         ),
                       )
-                    else if (_offers == null || _offers!.isEmpty)
+                    else if (state.offers.data == null ||
+                        state.offers.data!.isEmpty)
                       const Padding(
                         padding: EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(
@@ -327,7 +313,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                         ),
                       )
                     else
-                      ..._offers!.map(JobDetailOfferTile.new),
+                      ...state.offers.data!.map(JobDetailOfferTile.new),
                   ],
                 ),
                 // Delete button (pending jobs only)
@@ -337,9 +323,10 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton.icon(
-                      onPressed:
-                          _isDeleting ? null : _confirmDelete,
-                      icon: _isDeleting
+                      onPressed: state.isDeleting
+                          ? null
+                          : () => _confirmDelete(notifier),
+                      icon: state.isDeleting
                           ? const SizedBox(
                               width: 18,
                               height: 18,
@@ -348,7 +335,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.white),
+                          : const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 20,
+                              color: Colors.white,
+                            ),
                       label: const Text(
                         'Talebi Sil',
                         style: TextStyle(
@@ -374,7 +365,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     );
   }
 
-  Widget _buildStatusRow(ThemeData theme) {
+  Widget _buildStatusRow(JobDetailState state, JobDetailController notifier) {
+    final job = state.job;
     return Row(
       children: [
         Container(
@@ -383,7 +375,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
             vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: _statusColor(_job.status).withValues(alpha: 0.1),
+            color: _statusColor(job.status).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           child: Row(
@@ -393,31 +385,29 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: _statusColor(_job.status),
+                  color: _statusColor(job.status),
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                _statusLabel(_job.status),
+                _statusLabel(job.status),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: _statusColor(_job.status),
+                  color: _statusColor(job.status),
                 ),
               ),
             ],
           ),
         ),
         const Spacer(),
-        if (_isEditing)
+        if (state.isEditing)
           TextButton(
             onPressed: () {
-              setState(() {
-                _isEditing = false;
-                _titleCtrl.text = _job.title;
-                _descriptionCtrl.text = _job.description ?? '';
-              });
+              _titleCtrl.text = job.title;
+              _descriptionCtrl.text = job.description ?? '';
+              notifier.cancelEdit();
             },
             child: const Text('İptal'),
           ),
@@ -425,47 +415,38 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     );
   }
 
-  String _formatBudget() {
-    final min = _job.budgetMin;
-    final max = _job.budgetMax;
+  String _formatBudget(Job job) {
+    final min = job.budgetMin;
+    final max = job.budgetMax;
     if (min != null && max != null) {
       return '${min.toStringAsFixed(0)} ₺ - ${max.toStringAsFixed(0)} ₺';
     }
     return 'Belirtilmedi';
   }
 
-  Future<void> _saveChanges() async {
-    setState(() => _isSaving = true);
-    try {
-      final repo = ref.read(jobRepositoryProvider);
-      final updated = await repo.updateJob(_job.id, {
-        'title': _titleCtrl.text.trim(),
-        'description':
-            _descriptionCtrl.text.trim().isEmpty
-                ? null
-                : _descriptionCtrl.text.trim(),
-      });
-      if (mounted) {
-        setState(() {
-          _job = updated;
-          _isEditing = false;
-          _isSaving = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Değişiklikler kaydedilemedi.'),
-            behavior: SnackBarBehavior.floating,
+  Future<void> _saveChanges(JobDetailController notifier) async {
+    final success = await notifier.saveChanges(
+      title: _titleCtrl.text,
+      description: _descriptionCtrl.text,
+    );
+
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ref
+                    .read(jobDetailControllerProvider(widget.job))
+                    .failure
+                    ?.message ??
+                'Değişiklikler kaydedilemedi.',
           ),
-        );
-      }
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
-  Future<void> _confirmDelete() async {
+  Future<void> _confirmDelete(JobDetailController notifier) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -487,17 +468,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       ),
     );
     if (confirmed == true) {
-      await _deleteJob();
-    }
-  }
-
-  Future<void> _deleteJob() async {
-    setState(() => _isDeleting = true);
-    try {
-      await ref.read(jobRepositoryProvider).deleteJob(_job.id);
-      if (mounted) {
-        _invalidateProfileStats();
-        ref.invalidate(jobControllerProvider);
+      final success = await notifier.deleteJob();
+      if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Talep silindi.'),
@@ -505,25 +477,20 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           ),
         );
         context.pop();
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isDeleting = false);
+      } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Silme işlemi başarısız oldu.'),
+          SnackBar(
+            content: Text(
+              ref
+                      .read(jobDetailControllerProvider(widget.job))
+                      .failure
+                      ?.message ??
+                  'Silme işlemi başarısız oldu.',
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
-    }
-  }
-
-  void _invalidateProfileStats() {
-    final auth = ref.read(authControllerProvider);
-    final userId = auth.session?.user.id;
-    if (userId != null) {
-      ref.invalidate(profileViewProvider(userId));
     }
   }
 
