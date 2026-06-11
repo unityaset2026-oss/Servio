@@ -29,10 +29,16 @@ class _ProviderSetupServiceAreasStepState
   bool _emergencyService = false;
   double? _emergencyRadius;
   final _districtSearchCtrl = TextEditingController();
+  bool _submitted = false;
 
-  String? _categoryError;
-  String? _cityError;
-  String? _districtError;
+  String? get _categoryError => _submitted && _selectedCategories.isEmpty
+      ? 'En az bir hizmet alanı seçiniz'
+      : null;
+  String? get _cityError =>
+      _submitted && _selectedCity.isEmpty ? 'Hizmet şehri seçiniz' : null;
+  String? get _districtError => _submitted && _districts.isEmpty
+      ? 'En az bir hizmet ilçesi seçiniz'
+      : null;
 
   @override
   void initState() {
@@ -61,25 +67,12 @@ class _ProviderSetupServiceAreasStepState
     }
   }
 
-  bool _validateServiceAreas() {
-    setState(() {
-      _categoryError = _selectedCategories.isEmpty
-          ? 'En az bir hizmet alanı seçiniz'
-          : null;
-      _cityError = _selectedCity.isEmpty ? 'Hizmet şehri seçiniz' : null;
-      _districtError = _districts.isEmpty
-          ? 'En az bir hizmet ilçesi seçiniz'
-          : null;
-    });
-    return [
-      _categoryError,
-      _cityError,
-      _districtError,
-    ].every((error) => error == null);
-  }
-
   void _onNext() {
-    if (!_validateServiceAreas()) {
+    setState(() => _submitted = true);
+
+    if (_categoryError != null ||
+        _cityError != null ||
+        _districtError != null) {
       return;
     }
 
@@ -92,28 +85,33 @@ class _ProviderSetupServiceAreasStepState
     if (session == null) return;
     final userId = session.user.id;
 
-    final draft = (currentDraft ??
-            ProviderProfileDraft(
-              userId: userId,
-              fullName: '',
-              phone: '',
-              title: '',
-              city: '',
-              district: '',
-              email: customerDraft?.email ?? session.user.email ?? '',
-            ))
-        .copyWith(
-      city: _selectedCity.isNotEmpty ? _selectedCity : currentDraft?.city,
-      district:
-          _districts.isNotEmpty ? _districts.first : currentDraft?.district,
-      workingDistricts:
-          _districts.isNotEmpty ? _districts.toList() : currentDraft?.workingDistricts,
-      categoryId: _selectedCategories.isNotEmpty
-          ? _selectedCategories.first
-          : currentDraft?.categoryId,
-      emergencyService: _emergencyService,
-      emergencyRadius: _emergencyRadius,
-    );
+    final draft =
+        (currentDraft ??
+                ProviderProfileDraft(
+                  userId: userId,
+                  fullName: '',
+                  phone: '',
+                  title: '',
+                  city: '',
+                  district: '',
+                  email: customerDraft?.email ?? session.user.email ?? '',
+                ))
+            .copyWith(
+              city: _selectedCity.isNotEmpty
+                  ? _selectedCity
+                  : currentDraft?.city,
+              district: _districts.isNotEmpty
+                  ? _districts.first
+                  : currentDraft?.district,
+              workingDistricts: _districts.isNotEmpty
+                  ? _districts.toList()
+                  : currentDraft?.workingDistricts,
+              categoryId: _selectedCategories.isNotEmpty
+                  ? _selectedCategories.first
+                  : currentDraft?.categoryId,
+              emergencyService: _emergencyService,
+              emergencyRadius: _emergencyRadius,
+            );
 
     controller.updateProviderDraft(draft);
     controller.nextStep();
@@ -125,12 +123,13 @@ class _ProviderSetupServiceAreasStepState
 
   List<String> _filteredDistricts(List<ServiceRegion> regions) {
     final query = _districtSearchCtrl.text.toLowerCase().trim();
-    final districts = regions
-        .where((region) => region.cityName == _selectedCity)
-        .map((region) => region.districtName)
-        .toSet()
-        .toList()
-      ..sort();
+    final districts =
+        regions
+            .where((region) => region.cityName == _selectedCity)
+            .map((region) => region.districtName)
+            .toSet()
+            .toList()
+          ..sort();
     if (query.isEmpty) return districts;
     return districts
         .where((district) => district.toLowerCase().contains(query))
@@ -171,7 +170,7 @@ class _ProviderSetupServiceAreasStepState
             ProviderSetupCategoryGrid(
               selectedCategories: _selectedCategories,
               categoryError: _categoryError,
-              onChanged: () => setState(() => _categoryError = null),
+              onChanged: () => setState(() {}),
             ),
           ],
         ),
@@ -221,8 +220,6 @@ class _ProviderSetupServiceAreasStepState
                       setState(() {
                         _selectedCity = value;
                         _districts.clear();
-                        _cityError = null;
-                        _districtError = null;
                       });
                     }
                   },
@@ -307,7 +304,6 @@ class _ProviderSetupServiceAreasStepState
                     onDeleted: () {
                       setState(() {
                         _districts.remove(district);
-                        _districtError = null;
                       });
                     },
                     backgroundColor: AppColors.primary,
@@ -363,7 +359,6 @@ class _ProviderSetupServiceAreasStepState
                             } else {
                               _districts.remove(district);
                             }
-                            _districtError = null;
                           });
                         },
                         controlAffinity: ListTileControlAffinity.leading,
@@ -389,6 +384,7 @@ class _ProviderSetupServiceAreasStepState
               ),
           ],
         ),
+
         const SizedBox(height: AppSpacing.lg),
         ProviderSetupSectionCard(
           icon: Icons.emergency_outlined,
