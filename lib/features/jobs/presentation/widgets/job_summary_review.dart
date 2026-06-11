@@ -103,7 +103,6 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
           onEdit: () => _goToStep(JobStep.budgetDate),
         ),
         const SizedBox(height: AppSpacing.lg),
-        // Confirmation checkbox
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpacing.md),
