@@ -110,9 +110,7 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(
-              color: AppColors.border.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
           ),
           child: Row(
             children: [
@@ -134,11 +132,7 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
                     ),
                   ),
                   child: _isConfirmed
-                      ? const Icon(
-                          Icons.check,
-                          size: 14,
-                          color: Colors.white,
-                        )
+                      ? const Icon(Icons.check, size: 14, color: Colors.white)
                       : null,
                 ),
               ),
@@ -165,8 +159,9 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
     if (draft?.city != null) parts.add(draft!.city!);
     if (draft?.district != null) parts.add(draft!.district!);
     if (parts.isEmpty) return 'Belirtilmedi';
-    if (draft?.address != null)
+    if (draft?.address != null) {
       return '${parts.join(' / ')}, ${draft!.address}';
+    }
     return parts.join(' / ');
   }
 
@@ -194,9 +189,7 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.4),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

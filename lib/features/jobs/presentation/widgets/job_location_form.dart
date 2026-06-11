@@ -18,18 +18,12 @@ class JobLocationForm extends ConsumerStatefulWidget {
 
 class _JobLocationFormState extends ConsumerState<JobLocationForm> {
   final _addressCtrl = TextEditingController();
-  String? _selectedCity;
-  String? _selectedDistrict;
 
   @override
   void initState() {
     super.initState();
-    final draft = ref.read(
-      jobCreateControllerProvider.select((s) => s.draft),
-    );
+    final draft = ref.read(jobCreateControllerProvider.select((s) => s.draft));
     if (draft != null) {
-      _selectedCity = draft.city;
-      _selectedDistrict = draft.district;
       _addressCtrl.text = draft.address ?? '';
     }
   }
@@ -44,6 +38,9 @@ class _JobLocationFormState extends ConsumerState<JobLocationForm> {
   Widget build(BuildContext context) {
     final citiesAsync = ref.watch(activeServiceCitiesProvider);
     final regionsAsync = ref.watch(activeServiceRegionsProvider);
+    final draft = ref.watch(jobCreateControllerProvider.select((s) => s.draft));
+    final selectedCity = draft?.city;
+    final selectedDistrict = draft?.district;
 
     return _buildSectionCard(
       icon: Icons.location_on_outlined,
@@ -52,45 +49,45 @@ class _JobLocationFormState extends ConsumerState<JobLocationForm> {
         citiesAsync.when(
           data: (cities) {
             return DropdownButtonFormField<String>(
-              initialValue: _selectedCity,
+              key: ValueKey('city_$selectedCity'),
+              initialValue: selectedCity,
               decoration: const InputDecoration(
                 labelText: 'Şehir',
                 prefixIcon: Icon(Icons.location_city_rounded),
               ),
-              items:
-                  cities.map((city) {
-                    return DropdownMenuItem(
-                      value: city.name,
-                      child: Text(city.name),
-                    );
-                  }).toList(),
+              items: cities.map((city) {
+                return DropdownMenuItem(
+                  value: city.name,
+                  child: Text(city.name),
+                );
+              }).toList(),
               onChanged: (value) {
-                setState(() {
-                  _selectedCity = value;
-                  _selectedDistrict = null;
-                });
-                _updateDraft();
+                ref
+                    .read(jobCreateControllerProvider.notifier)
+                    .updateDraft(
+                      (d) => d.copyWith(
+                        city: value,
+                        district: null,
+                        clearDistrict: true,
+                      ),
+                    );
               },
               validator: Validators.compose([Validators.required]),
             );
           },
-          loading:
-              () => const LinearProgressIndicator(minHeight: 2),
-          error:
-              (_, __) => const Text(
-                'Şehirler yüklenemedi.',
-                style: TextStyle(color: AppColors.error),
-              ),
+          loading: () => const LinearProgressIndicator(minHeight: 2),
+          error: (_, _) => const Text(
+            'Şehirler yüklenemedi.',
+            style: TextStyle(color: AppColors.error),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
-        if (_selectedCity != null)
+        if (selectedCity != null)
           regionsAsync.when(
             data: (regions) {
               final districtOptions =
                   regions
-                      .where(
-                        (r) => r.cityName == _selectedCity,
-                      )
+                      .where((r) => r.cityName == selectedCity)
                       .map((r) => r.districtName)
                       .toSet()
                       .toList()
@@ -101,33 +98,33 @@ class _JobLocationFormState extends ConsumerState<JobLocationForm> {
               return Column(
                 children: [
                   DropdownButtonFormField<String>(
-                    initialValue: _selectedDistrict,
+                    key: ValueKey('district_${selectedCity}_$selectedDistrict'),
+                    initialValue: selectedDistrict,
                     decoration: const InputDecoration(
                       labelText: 'İlçe',
                       prefixIcon: Icon(Icons.map_outlined),
                     ),
-                    items:
-                        districtOptions.map((district) {
-                          return DropdownMenuItem(
-                            value: district,
-                            child: Text(district),
-                          );
-                        }).toList(),
+                    items: districtOptions.map((district) {
+                      return DropdownMenuItem(
+                        value: district,
+                        child: Text(district),
+                      );
+                    }).toList(),
                     onChanged: (value) {
-                      setState(() => _selectedDistrict = value);
-                      _updateDraft();
+                      ref
+                          .read(jobCreateControllerProvider.notifier)
+                          .updateDraft((d) => d.copyWith(district: value));
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
               );
             },
-            loading:
-                () => const Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.md),
-                  child: LinearProgressIndicator(minHeight: 2),
-                ),
-            error: (_, __) => const SizedBox.shrink(),
+            loading: () => const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+            error: (_, _) => const SizedBox.shrink(),
           ),
         AuthTextField(
           label: 'Adres',
@@ -135,25 +132,18 @@ class _JobLocationFormState extends ConsumerState<JobLocationForm> {
           hintText: 'Sokak, cadde, bina no, daire no...',
           textCapitalization: TextCapitalization.sentences,
           maxLines: 3,
-          onChanged: (_) => _updateDraft(),
+          onChanged: (value) {
+            ref
+                .read(jobCreateControllerProvider.notifier)
+                .updateDraft(
+                  (d) => d.copyWith(
+                    address: value.isEmpty ? null : value,
+                    clearAddress: value.isEmpty,
+                  ),
+                );
+          },
         ),
       ],
-    );
-  }
-
-  void _updateDraft() {
-    final notifier = ref.read(
-      jobCreateControllerProvider.notifier,
-    );
-    notifier.updateDraft(
-      (d) => d.copyWith(
-        city: _selectedCity,
-        district: _selectedDistrict,
-        address: _addressCtrl.text.isEmpty ? null : _addressCtrl.text,
-        clearCity: _selectedCity == null,
-        clearDistrict: _selectedDistrict == null,
-        clearAddress: _addressCtrl.text.isEmpty,
-      ),
     );
   }
 }

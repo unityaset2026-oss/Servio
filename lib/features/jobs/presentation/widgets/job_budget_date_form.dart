@@ -18,14 +18,11 @@ class JobBudgetDateForm extends ConsumerStatefulWidget {
 class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
   final _budgetMinCtrl = TextEditingController();
   final _budgetMaxCtrl = TextEditingController();
-  DateTime? _selectedDate;
 
   @override
   void initState() {
     super.initState();
-    final draft = ref.read(
-      jobCreateControllerProvider.select((s) => s.draft),
-    );
+    final draft = ref.read(jobCreateControllerProvider.select((s) => s.draft));
     if (draft != null) {
       if (draft.budgetMin != null) {
         _budgetMinCtrl.text = draft.budgetMin!.toStringAsFixed(0);
@@ -33,7 +30,6 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
       if (draft.budgetMax != null) {
         _budgetMaxCtrl.text = draft.budgetMax!.toStringAsFixed(0);
       }
-      _selectedDate = draft.preferredDate;
     }
   }
 
@@ -46,6 +42,9 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
 
   @override
   Widget build(BuildContext context) {
+    final draft = ref.watch(jobCreateControllerProvider.select((s) => s.draft));
+    final selectedDate = draft?.preferredDate;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -72,9 +71,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary.withValues(
-                            alpha: 0.7,
-                          ),
+                          color: AppColors.textSecondary.withValues(alpha: 0.7),
                         ),
                       ),
                     ),
@@ -98,9 +95,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary.withValues(
-                            alpha: 0.7,
-                          ),
+                          color: AppColors.textSecondary.withValues(alpha: 0.7),
                         ),
                       ),
                     ),
@@ -111,8 +106,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
             ),
             if ((_budgetMinCtrl.text.isNotEmpty &&
                     _budgetMaxCtrl.text.isEmpty) ||
-                (_budgetMinCtrl.text.isEmpty &&
-                    _budgetMaxCtrl.text.isNotEmpty))
+                (_budgetMinCtrl.text.isEmpty && _budgetMaxCtrl.text.isNotEmpty))
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
@@ -133,7 +127,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
           subtitle: 'Opsiyonel',
           children: [
             GestureDetector(
-              onTap: () => _pickDate(context),
+              onTap: () => _pickDate(context, selectedDate),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
@@ -150,30 +144,37 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                     Icon(
                       Icons.calendar_today_rounded,
                       size: 20,
-                      color: _selectedDate != null
+                      color: selectedDate != null
                           ? AppColors.secondary
                           : AppColors.textMuted,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      _selectedDate != null
-                          ? DateFormat('d MMMM yyyy, EEEE', 'tr').format(
-                            _selectedDate!,
-                          )
+                      selectedDate != null
+                          ? DateFormat(
+                              'd MMMM yyyy, EEEE',
+                              'tr',
+                            ).format(selectedDate)
                           : 'Tarih seçin',
                       style: TextStyle(
                         fontSize: 15,
-                        color: _selectedDate != null
+                        color: selectedDate != null
                             ? AppColors.text
                             : AppColors.textMuted,
                       ),
                     ),
                     const Spacer(),
-                    if (_selectedDate != null)
+                    if (selectedDate != null)
                       GestureDetector(
                         onTap: () {
-                          setState(() => _selectedDate = null);
-                          _updateDraft();
+                          ref
+                              .read(jobCreateControllerProvider.notifier)
+                              .updateDraft(
+                                (d) => d.copyWith(
+                                  preferredDate: null,
+                                  clearPreferredDate: true,
+                                ),
+                              );
                         },
                         child: Icon(
                           Icons.close_rounded,
@@ -191,11 +192,12 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
     );
   }
 
-  Future<void> _pickDate(BuildContext context) async {
+  Future<void> _pickDate(BuildContext context, DateTime? currentDate) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate ?? now.add(const Duration(days: 1)),
+      initialDate: currentDate ?? now.add(const Duration(days: 1)),
+
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
       helpText: 'Tercih edilen tarihi seçin',
@@ -203,24 +205,25 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
       confirmText: 'Seç',
     );
     if (picked != null) {
-      setState(() => _selectedDate = picked);
-      _updateDraft();
+      ref
+          .read(jobCreateControllerProvider.notifier)
+          .updateDraft((d) => d.copyWith(preferredDate: picked));
     }
   }
 
   void _updateDraft() {
     final minText = _budgetMinCtrl.text.trim();
     final maxText = _budgetMaxCtrl.text.trim();
-    ref.read(jobCreateControllerProvider.notifier).updateDraft(
-      (d) => d.copyWith(
-        budgetMin: minText.isEmpty ? null : double.tryParse(minText),
-        budgetMax: maxText.isEmpty ? null : double.tryParse(maxText),
-        preferredDate: _selectedDate,
-        clearBudgetMin: minText.isEmpty,
-        clearBudgetMax: maxText.isEmpty,
-        clearPreferredDate: _selectedDate == null,
-      ),
-    );
+    ref
+        .read(jobCreateControllerProvider.notifier)
+        .updateDraft(
+          (d) => d.copyWith(
+            budgetMin: minText.isEmpty ? null : double.tryParse(minText),
+            budgetMax: maxText.isEmpty ? null : double.tryParse(maxText),
+            clearBudgetMin: minText.isEmpty,
+            clearBudgetMax: maxText.isEmpty,
+          ),
+        );
   }
 }
 
