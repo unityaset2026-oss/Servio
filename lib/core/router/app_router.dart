@@ -38,6 +38,9 @@ import '../../features/jobs/domain/job.dart';
 import '../../features/jobs/presentation/screens/job_create_screen.dart';
 import '../../features/jobs/presentation/screens/my_jobs_screen.dart';
 import '../../features/jobs/presentation/screens/job_detail_screen.dart';
+import '../../features/jobs/presentation/screens/provider_available_jobs_screen.dart';
+import '../../features/offers/presentation/screens/offer_create_screen.dart';
+import '../../features/offers/presentation/screens/my_offers_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -175,6 +178,24 @@ final routerProvider = Provider<GoRouter>((ref) {
           final job = state.extra as Job;
           return JobDetailScreen(job: job);
         },
+      ),
+      GoRoute(
+        path: RoutePaths.providerJobs,
+        name: 'provider-jobs',
+        builder: (context, state) => const ProviderAvailableJobsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.offerCreate,
+        name: 'offer-create',
+        builder: (context, state) {
+          final job = state.extra as Job;
+          return OfferCreateScreen(job: job);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.myOffers,
+        name: 'my-offers',
+        builder: (context, state) => const MyOffersScreen(),
       ),
     ],
     errorBuilder: (context, state) {

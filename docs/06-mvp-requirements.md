@@ -62,8 +62,8 @@ minimum çalışan ürün.
 - [ ] Kategori seçilip talep oluşturma formu açılabiliyor
 - [ ] Talep oluşturulabiliyor (başlık, açıklama, lokasyon, fotoğraf/video)
 - [ ] Taleplerim sayfasında oluşturulan talep görünüyor
-- [ ] Gelen teklifler görüntülenebiliyor
-- [ ] Teklif onaylanabiliyor
+- [x] Gelen teklifler görüntülenebiliyor
+- [x] Teklif onaylanabiliyor
 - [ ] Randevu otomatik oluşuyor
 - [ ] Randevu detayı görüntülenebiliyor
 - [ ] İş tamamlandıktan sonra değerlendirme yapılabiliyor
@@ -84,11 +84,11 @@ minimum çalışan ürün.
 - [ ] Admin başvuruyu onaylayabiliyor, reddedebiliyor veya revizyon isteyebiliyor
 - [ ] Red/revizyon durumunda hizmet veren gerekçeyi görüp başvuruyu güncelleyebiliyor
 - [ ] Portfolyo eklenebiliyor
-- [ ] Ana sayfada kendi kategorisindeki açık talepler görünüyor
+- [x] Ana sayfada kendi kategorisindeki açık talepler görünüyor
 - [ ] Acil çağrılar mesafe önceliğiyle görünüyor
-- [ ] Talep detayı görüntülenebiliyor
-- [ ] Teklif verilebiliyor (fiyat, açıklama, süre)
-- [ ] Teklifim sayfasında verilen teklifler görünüyor
+- [x] Talep detayı görüntülenebiliyor
+- [x] Teklif verilebiliyor (fiyat, açıklama, süre)
+- [x] Teklifim sayfasında verilen teklifler görünüyor
 - [ ] Randevu onaylandığında bildirim geliyor
 - [ ] Randevu detayı görüntülenebiliyor
 - [ ] İş durumu güncellenebiliyor (başladı/tamamlandı)

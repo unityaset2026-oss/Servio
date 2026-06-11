@@ -24,4 +24,7 @@ class RoutePaths {
   static const jobCreate = '/jobs/create';
   static const myJobs = '/jobs/list';
   static const jobDetail = '/jobs/detail';
+  static const providerJobs = '/provider/jobs';
+  static const offerCreate = '/offers/create';
+  static const myOffers = '/offers/list';
 }
