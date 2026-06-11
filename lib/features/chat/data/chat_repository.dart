@@ -30,6 +30,25 @@ class ChatRepository {
     );
   }
 
+  Future<Conversation> getOrCreateConversationForJob({
+    required String jobId,
+    required String providerId,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.getOrCreateConversationForJob',
+      () async {
+        final response = await _supabase.rpc(
+          'get_or_create_conversation_for_job',
+          params: {
+            'p_job_id': jobId,
+            'p_provider_id': providerId,
+          },
+        );
+        return Conversation.fromJson(response);
+      },
+    );
+  }
+
   Future<List<Conversation>> getCustomerConversations(
     String customerId, {
     PageRequest page = const PageRequest(),

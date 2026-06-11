@@ -14,6 +14,8 @@ import '../../domain/job_status.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../catalog/domain/category.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../../offers/domain/offer.dart';
 import '../../../offers/presentation/controllers/offer_providers.dart';
 import '../../../offers/presentation/widgets/offer_status_chip.dart';
@@ -25,6 +27,14 @@ import '../controllers/job_detail_controller.dart';
 import '../widgets/job_detail_info_row.dart';
 import '../widgets/job_detail_section.dart';
 import '../widgets/job_detail_status_chip.dart';
+import '../widgets/job_accepted_action_panel.dart';
+
+const _appBarTitleStyle = TextStyle(
+  color: AppColors.text,
+  fontSize: 18,
+  fontWeight: FontWeight.w700,
+  height: 1.25,
+);
 
 class JobDetailScreen extends ConsumerStatefulWidget {
   const JobDetailScreen({super.key, required this.job});
@@ -74,8 +84,14 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     final notifier = ref.read(jobDetailControllerProvider(widget.job).notifier);
     final profileState = ref.watch(profileSetupControllerProvider);
     final authState = ref.watch(authControllerProvider);
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
 
     final job = state.job;
+    final categoryName = categoriesAsync.maybeWhen(
+      data: (categories) => _categoryName(categories, job.categoryId),
+      loading: () => 'Yükleniyor...',
+      orElse: () => 'Kategori yüklenemedi',
+    );
     final currentUserId = authState.session?.user.id;
     final isOwner = job.customerId == currentUserId;
     final isProvider = profileState.selectedRole == UserRole.provider;
@@ -94,6 +110,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         title: const Text('Talep Detayı'),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
+        titleTextStyle: _appBarTitleStyle,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
@@ -139,6 +156,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildStatusRow(state, notifier),
+                if (job.status == JobStatus.accepted ||
+                    job.status == JobStatus.inProgress ||
+                    job.status == JobStatus.completed)
+                  JobAcceptedActionPanel(
+                    job: job,
+                    offers: state.offers.data ?? [],
+                  ),
                 const SizedBox(height: AppSpacing.lg),
                 JobDetailSection(
                   icon: Icons.description_outlined,
@@ -220,7 +244,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     JobDetailInfoRow(
                       'Kategori',
                       Text(
-                        job.categoryId,
+                        categoryName,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
@@ -533,6 +557,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       return '${min.toStringAsFixed(0)} ₺ - ${max.toStringAsFixed(0)} ₺';
     }
     return 'Belirtilmedi';
+  }
+
+  String _categoryName(List<Category> categories, String categoryId) {
+    for (final category in categories) {
+      if (category.id == categoryId) return category.name;
+    }
+    return 'Kategori bulunamadı';
   }
 
   Future<void> _saveChanges(JobDetailController notifier) async {

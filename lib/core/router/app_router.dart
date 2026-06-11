@@ -41,6 +41,13 @@ import '../../features/jobs/presentation/screens/job_detail_screen.dart';
 import '../../features/jobs/presentation/screens/provider_available_jobs_screen.dart';
 import '../../features/offers/presentation/screens/offer_create_screen.dart';
 import '../../features/offers/presentation/screens/my_offers_screen.dart';
+import '../../features/offers/domain/offer.dart';
+import '../../features/appointments/domain/appointment.dart';
+import '../../features/appointments/presentation/screens/appointment_create_screen.dart';
+import '../../features/appointments/presentation/screens/appointment_detail_screen.dart';
+import '../../features/chat/domain/conversation.dart';
+import '../../features/chat/presentation/screens/conversations_screen.dart';
+import '../../features/chat/presentation/screens/chat_detail_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -196,6 +203,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.myOffers,
         name: 'my-offers',
         builder: (context, state) => const MyOffersScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.appointmentCreate,
+        name: 'appointment-create',
+        builder: (context, state) {
+          final (Job job, Offer offer) = state.extra as (Job, Offer);
+          return AppointmentCreateScreen(job: job, offer: offer);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.appointmentDetail,
+        name: 'appointment-detail',
+        builder: (context, state) {
+          final appointment = state.extra as Appointment;
+          return AppointmentDetailScreen(appointment: appointment);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.conversations,
+        name: 'conversations',
+        builder: (context, state) => const ConversationsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.chatDetail,
+        name: 'chat-detail',
+        builder: (context, state) {
+          final conversation = state.extra as Conversation;
+          return ChatDetailScreen(conversation: conversation);
+        },
       ),
     ],
     errorBuilder: (context, state) {

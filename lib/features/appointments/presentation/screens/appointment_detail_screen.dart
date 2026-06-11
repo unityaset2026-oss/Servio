@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/domain/user_role.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../domain/appointment.dart';
+import '../../domain/appointment_status.dart';
+import '../controllers/appointment_detail_controller.dart';
+
+class AppointmentDetailScreen extends ConsumerStatefulWidget {
+  const AppointmentDetailScreen({super.key, required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  ConsumerState<AppointmentDetailScreen> createState() =>
+      _AppointmentDetailScreenState();
+}
+
+class _AppointmentDetailScreenState
+    extends ConsumerState<AppointmentDetailScreen> {
+  late Appointment _current;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.appointment;
+  }
+
+  Future<void> _updateStatus(AppointmentStatus status) async {
+    final updated = await ref
+        .read(appointmentDetailControllerProvider.notifier)
+        .updateStatus(_current.id, status);
+
+    if (updated != null && mounted) {
+      setState(() => _current = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
+        ),
+      );
+    } else if (mounted) {
+      final failure = ref.read(appointmentDetailControllerProvider).failure;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failure?.message ?? 'Durum güncellenemedi.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isProvider = profileState.selectedRole == UserRole.provider;
+    final state = ref.watch(appointmentDetailControllerProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Randevu Detayı'),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.text,
+        titleTextStyle: const TextStyle(
+          color: AppColors.text,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0.5,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildStatusHeader(),
+            const SizedBox(height: AppSpacing.xl),
+            _buildSection(
+              title: 'Zaman',
+              icon: Icons.access_time_rounded,
+              content: DateFormat(
+                'd MMMM yyyy, EEEE, HH:mm',
+                'tr',
+              ).format(_current.scheduledAt),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _buildSection(
+              title: 'Konum',
+              icon: Icons.location_on_outlined,
+              content: _current.address ?? 'Adres belirtilmedi',
+            ),
+            if (_current.note != null && _current.note!.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _buildSection(
+                title: 'Müşteri Notu',
+                icon: Icons.note_outlined,
+                content: _current.note!,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xxl),
+            if (isProvider)
+              _buildProviderActions(state)
+            else
+              _buildCustomerActions(state),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusHeader() {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: _statusColor(_current.status).withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _statusIcon(_current.status),
+            color: _statusColor(_current.status),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Randevu Durumu',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+              Text(
+                _statusLabel(_current.status),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _statusColor(_current.status),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSection({
+    required String title,
+    required IconData icon,
+    required String content,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Padding(
+          padding: const EdgeInsets.only(left: 26),
+          child: Text(
+            content,
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProviderActions(AppointmentDetailState state) {
+    if (_current.status == AppointmentStatus.completed ||
+        _current.status == AppointmentStatus.cancelled) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      children: [
+        if (_current.status == AppointmentStatus.scheduled)
+          _buildActionButton(
+            label: 'İşe Başla / Yoldayım',
+            onPressed: () => _updateStatus(AppointmentStatus.inProgress),
+            isPrimary: true,
+            isLoading: state.isUpdating,
+          )
+        else if (_current.status == AppointmentStatus.inProgress)
+          _buildActionButton(
+            label: 'İşi Tamamla',
+            onPressed: () => _updateStatus(AppointmentStatus.completed),
+            isPrimary: true,
+            isLoading: state.isUpdating,
+          ),
+        const SizedBox(height: AppSpacing.md),
+        if (_current.status != AppointmentStatus.completed)
+          TextButton(
+            onPressed: state.isUpdating
+                ? null
+                : () => _updateStatus(AppointmentStatus.cancelled),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Randevuyu İptal Et'),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCustomerActions(AppointmentDetailState state) {
+    if (_current.status == AppointmentStatus.completed ||
+        _current.status == AppointmentStatus.cancelled) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      children: [
+        const Text(
+          'Hizmet veren randevu durumunu güncellediğinde buradan takip edebilirsiniz.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        _buildActionButton(
+          label: 'Randevuyu İptal Et',
+          onPressed: () => _updateStatus(AppointmentStatus.cancelled),
+          isPrimary: false,
+          isLoading: state.isUpdating,
+          color: AppColors.error,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionButton({
+    required String label,
+    required VoidCallback onPressed,
+    bool isPrimary = false,
+    bool isLoading = false,
+    Color? color,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: isPrimary
+          ? ElevatedButton(
+              onPressed: isLoading ? null : onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              child: isLoading
+                  ? const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    )
+                  : Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            )
+          : OutlinedButton(
+              onPressed: isLoading ? null : onPressed,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: color,
+                side: color != null ? BorderSide(color: color) : null,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              child: isLoading
+                  ? CircularProgressIndicator(strokeWidth: 2, color: color)
+                  : Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            ),
+    );
+  }
+
+  String _statusLabel(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => 'Planlandı',
+      AppointmentStatus.inProgress => 'Devam Ediyor',
+      AppointmentStatus.completed => 'Tamamlandı',
+      AppointmentStatus.cancelled => 'İptal Edildi',
+    };
+  }
+
+  Color _statusColor(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => AppColors.primary,
+      AppointmentStatus.inProgress => AppColors.secondary,
+      AppointmentStatus.completed => AppColors.tertiary,
+      AppointmentStatus.cancelled => AppColors.error,
+    };
+  }
+
+  IconData _statusIcon(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => Icons.event_note,
+      AppointmentStatus.inProgress => Icons.running_with_errors,
+      AppointmentStatus.completed => Icons.check_circle_outline,
+      AppointmentStatus.cancelled => Icons.cancel_outlined,
+    };
+  }
+}
