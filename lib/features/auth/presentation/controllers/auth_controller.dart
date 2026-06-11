@@ -16,6 +16,7 @@ class AuthControllerState {
     this.session,
     this.failure,
     this.selectedRole = UserRole.customer,
+    this.isPasswordResetSent = false,
   });
 
   final bool isSubmitting;
@@ -24,6 +25,7 @@ class AuthControllerState {
   final AuthSession? session;
   final AuthFailure? failure;
   final UserRole selectedRole;
+  final bool isPasswordResetSent;
 
   bool get isLoading => isSubmitting;
 
@@ -38,6 +40,7 @@ class AuthControllerState {
     AuthFailure? failure,
     bool clearFailure = false,
     UserRole? selectedRole,
+    bool? isPasswordResetSent,
   }) {
     return AuthControllerState(
       isSubmitting: isSubmitting ?? this.isSubmitting,
@@ -46,6 +49,7 @@ class AuthControllerState {
       session: clearSession ? null : session ?? this.session,
       failure: clearFailure ? null : failure ?? this.failure,
       selectedRole: selectedRole ?? this.selectedRole,
+      isPasswordResetSent: isPasswordResetSent ?? this.isPasswordResetSent,
     );
   }
 }
@@ -180,11 +184,15 @@ class AuthController extends StateNotifier<AuthControllerState> {
   }
 
   Future<bool> requestPasswordReset({required String email}) async {
-    state = state.copyWith(isSubmitting: true, clearFailure: true);
+    state = state.copyWith(
+      isSubmitting: true,
+      clearFailure: true,
+      isPasswordResetSent: false,
+    );
     final result = await _repository.requestPasswordReset(email: email);
     return result.when(
       success: (_) {
-        state = state.copyWith(isSubmitting: false);
+        state = state.copyWith(isSubmitting: false, isPasswordResetSent: true);
         return true;
       },
       failure: (failure) {
@@ -192,6 +200,12 @@ class AuthController extends StateNotifier<AuthControllerState> {
         return false;
       },
     );
+  }
+
+  void resetPasswordResetSent() {
+    if (state.isPasswordResetSent) {
+      state = state.copyWith(isPasswordResetSent: false);
+    }
   }
 
   Future<bool> updatePassword({required String password}) async {

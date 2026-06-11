@@ -25,7 +25,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailFocus = FocusNode();
   final _emailController = TextEditingController();
-  var _isSubmitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(authControllerProvider.notifier).resetPasswordResetSent();
+  }
 
   @override
   void dispose() {
@@ -42,11 +47,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         .requestPasswordReset(email: _emailController.text.trim());
     if (!mounted) return;
 
-    if (success) {
-      setState(() => _isSubmitted = true);
-      return;
+    if (!success) {
+      _showAuthFailure();
     }
-    _showAuthFailure();
   }
 
   void _showAuthFailure() {
@@ -91,7 +94,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 Validators.required,
                 Validators.email,
               ]),
-              onChanged: (_) => setState(() => _isSubmitted = false),
+              onChanged: (_) => ref
+                  .read(authControllerProvider.notifier)
+                  .resetPasswordResetSent(),
               onSubmitted: (_) => _handleSubmit(),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -100,7 +105,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               isLoading: authState.isLoading,
               onPressed: _handleSubmit,
             ),
-            if (_isSubmitted) ...[
+            if (authState.isPasswordResetSent) ...[
               const SizedBox(height: AppSpacing.md),
               const _SuccessPreview(),
             ],

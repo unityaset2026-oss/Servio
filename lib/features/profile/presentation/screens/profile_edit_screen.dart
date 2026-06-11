@@ -53,7 +53,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   final _sectorCtrl = TextEditingController();
   final _authorizedPersonCtrl = TextEditingController();
 
-  bool _saving = false;
+  final _saving = ValueNotifier<bool>(false);
 
   @override
   void initState() {
@@ -90,6 +90,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _taxNumberCtrl.dispose();
     _sectorCtrl.dispose();
     _authorizedPersonCtrl.dispose();
+    _saving.dispose();
     super.dispose();
   }
 
@@ -113,7 +114,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final userId = profile.id;
     final repository = ref.read(profileRepositoryProvider);
 
-    setState(() => _saving = true);
+    _saving.value = true;
 
     try {
       final draft = ProfileDraft(
@@ -123,8 +124,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
         city: _cityCtrl.text.trim(),
         district: _districtCtrl.text.trim(),
-        address:
-            _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
+        address: _addressCtrl.text.trim().isEmpty
+            ? null
+            : _addressCtrl.text.trim(),
         customerType: profile.customerType ?? 'individual',
         role: profile.role,
         preferredCategories: _selectedCategories.toList(),
@@ -168,14 +170,16 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           authorizedPersonName: _authorizedPersonCtrl.text.trim().isEmpty
               ? null
               : _authorizedPersonCtrl.text.trim(),
-          address:
-              _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
+          address: _addressCtrl.text.trim().isEmpty
+              ? null
+              : _addressCtrl.text.trim(),
           district: _districtCtrl.text.trim(),
           city: _cityCtrl.text.trim(),
         );
 
-        final corpResult =
-            await repository.upsertCorporateProfile(corporateDraft);
+        final corpResult = await repository.upsertCorporateProfile(
+          corporateDraft,
+        );
 
         final corpUpdated = corpResult.when(
           success: (_) => true,
@@ -210,7 +214,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         context.pop();
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) _saving.value = false;
     }
   }
 
@@ -221,9 +225,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final categoriesAsync = ref.watch(activeCategoriesProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profili Düzenle'),
-      ),
+      appBar: AppBar(title: const Text('Profili Düzenle')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -290,35 +292,40 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ElevatedButton(
-                  onPressed: _saving ? null : _onSave,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.surface,
-                    disabledBackgroundColor: AppColors.surfaceVariant,
-                    disabledForegroundColor: AppColors.textMuted,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                    ),
-                  ),
-                  child: _saving
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.surface,
-                          ),
-                        )
-                      : const Text(
-                          'Değişiklikleri Kaydet',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
-                          ),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _saving,
+                  builder: (context, saving, child) {
+                    return ElevatedButton(
+                      onPressed: saving ? null : _onSave,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.surface,
+                        disabledBackgroundColor: AppColors.surfaceVariant,
+                        disabledForegroundColor: AppColors.textMuted,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
                         ),
+                      ),
+                      child: saving
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.surface,
+                              ),
+                            )
+                          : const Text(
+                              'Değişiklikleri Kaydet',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                    );
+                  },
                 ),
               ),
             ],
