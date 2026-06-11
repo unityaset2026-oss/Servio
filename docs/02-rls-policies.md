@@ -203,12 +203,22 @@ CREATE POLICY "Provider can read own offers" ON public.offers
 CREATE POLICY "Provider can insert offers" ON public.offers
   FOR INSERT WITH CHECK (
     EXISTS (
-      SELECT 1 FROM public.provider_profiles
-      WHERE id = provider_id
-      AND profile_id = auth.uid()
-      AND verification_status = 'approved'
+      SELECT 1
+      FROM public.provider_profiles pp
+      JOIN public.jobs j ON j.id = offers.job_id
+      WHERE pp.id = offers.provider_id
+      AND pp.profile_id = auth.uid()
+      AND pp.verification_status = 'approved'
+      AND pp.category_id = j.category_id
+      AND j.status IN ('pending', 'offered')
     )
   );
+
+-- Teklif oluşturma client tarafında offers insert + jobs update olarak iki ayrı
+-- işlemle yapılmaz. Provider'ın jobs update yetkisi yoktur ve işlem atomik
+-- olmalıdır. create_offer RPC provider/job/category/status kontrollerini yapar,
+-- teklifi insert eder ve gerekirse job status değerini pending -> offered yapar.
+-- Teklif kabulü de çoklu update içerdiği için accept_offer RPC ile yapılır.
 
 -- Müşteri kendi talebine gelen teklifin durumunu güncelleyebilir (accept/reject)
 CREATE POLICY "Customer can update offer status on own jobs" ON public.offers

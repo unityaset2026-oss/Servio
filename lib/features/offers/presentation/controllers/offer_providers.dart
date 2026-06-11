@@ -6,10 +6,29 @@ import '../../../../core/state/async_controller_state.dart';
 import '../../data/offer_repository.dart';
 import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 
 final offerRepositoryProvider = Provider<OfferRepository>((ref) {
   return OfferRepository(ref.watch(supabaseClientProvider));
 });
+
+final providerOfferForJobProvider = FutureProvider.autoDispose
+    .family<Offer?, String>((ref, jobId) {
+      final currentUserId = ref.watch(authControllerProvider).session?.user.id;
+      if (currentUserId == null) return null;
+
+      final profileView = ref
+          .watch(profileViewProvider(currentUserId))
+          .valueOrNull;
+      final providerProfile = profileView?.providerProfile;
+
+      if (providerProfile == null) return null;
+
+      return ref
+          .watch(offerRepositoryProvider)
+          .getProviderOfferForJob(jobId: jobId, providerId: providerProfile.id);
+    });
 
 final offerControllerProvider =
     StateNotifierProvider<OfferController, AsyncControllerState<List<Offer>>>((

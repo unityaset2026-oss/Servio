@@ -25,6 +25,63 @@ class OfferRepository {
     });
   }
 
+  Future<Offer> createOfferFromMap(Map<String, dynamic> data) async {
+    return SupabaseErrorMapper.guard(
+      'OfferRepository.createOfferFromMap',
+      () async {
+        final response = await _supabase
+            .from('offers')
+            .insert(data)
+            .select(_offerColumns)
+            .single();
+        return Offer.fromJson(response);
+      },
+    );
+  }
+
+  Future<Offer> createOfferForJob({
+    required String jobId,
+    required String providerId,
+    required double price,
+    String? description,
+    String? estimatedDuration,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'OfferRepository.createOfferForJob',
+      () async {
+        final response = await _supabase.rpc(
+          'create_offer',
+          params: {
+            'p_job_id': jobId,
+            'p_provider_id': providerId,
+            'p_price': price,
+            'p_description': description,
+            'p_estimated_duration': estimatedDuration,
+          },
+        );
+        return Offer.fromJson(response);
+      },
+    );
+  }
+
+  Future<Offer?> getProviderOfferForJob({
+    required String jobId,
+    required String providerId,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'OfferRepository.getProviderOfferForJob',
+      () async {
+        final response = await _supabase
+            .from('offers')
+            .select(_offerColumns)
+            .eq('job_id', jobId)
+            .eq('provider_id', providerId)
+            .maybeSingle();
+        return response != null ? Offer.fromJson(response) : null;
+      },
+    );
+  }
+
   Future<List<Offer>> getOffersForJob(
     String jobId, {
     PageRequest page = const PageRequest(),
@@ -74,5 +131,15 @@ class OfferRepository {
         return Offer.fromJson(response);
       },
     );
+  }
+
+  Future<Offer> acceptOffer(String offerId) async {
+    return SupabaseErrorMapper.guard('OfferRepository.acceptOffer', () async {
+      final response = await _supabase.rpc(
+        'accept_offer',
+        params: {'p_offer_id': offerId},
+      );
+      return Offer.fromJson(response);
+    });
   }
 }
