@@ -37,6 +37,13 @@ class ProfileViewState {
   final ProfileFailure? failure;
 }
 
+final providerProfileByIdProvider =
+    FutureProvider.family<ProviderProfile?, String>((ref, providerId) async {
+      final repository = ref.watch(profileRepositoryProvider);
+      final result = await repository.getProviderProfileById(providerId);
+      return result.when(success: (data) => data, failure: (_) => null);
+    });
+
 final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
   ref,
   userId,
@@ -67,11 +74,11 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
 
     final corporateProfile =
         results.length > 1 && profile.customerType == 'corporate'
-            ? (results[1] as ProfileResult<CorporateProfile?>).when(
-                success: (data) => data,
-                failure: (_) => null,
-              )
-            : null;
+        ? (results[1] as ProfileResult<CorporateProfile?>).when(
+            success: (data) => data,
+            failure: (_) => null,
+          )
+        : null;
 
     return ProfileViewState(
       profile: profile,
@@ -92,17 +99,13 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     failure: (_) => const ProfileStats(),
   );
 
-  final providerProfile =
-      (results[1] as ProfileResult<ProviderProfile?>).when(
+  final providerProfile = (results[1] as ProfileResult<ProviderProfile?>).when(
     success: (data) => data,
     failure: (_) => null,
   );
 
-  final paymentDetails =
-      (results[2] as ProfileResult<ProviderPaymentDetails?>).when(
-    success: (data) => data,
-    failure: (_) => null,
-  );
+  final paymentDetails = (results[2] as ProfileResult<ProviderPaymentDetails?>)
+      .when(success: (data) => data, failure: (_) => null);
 
   if (providerProfile == null) {
     return ProfileViewState(
@@ -121,15 +124,12 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
 
   final providerDocuments =
       (detailResults[0] as ProfileResult<List<ProviderDocument>>).when(
-    success: (data) => data,
-    failure: (_) => const <ProviderDocument>[],
-  );
+        success: (data) => data,
+        failure: (_) => const <ProviderDocument>[],
+      );
 
-  final portfolioImageUrls =
-      (detailResults[1] as ProfileResult<List<String>>).when(
-    success: (data) => data,
-    failure: (_) => const <String>[],
-  );
+  final portfolioImageUrls = (detailResults[1] as ProfileResult<List<String>>)
+      .when(success: (data) => data, failure: (_) => const <String>[]);
 
   final categoryName = (detailResults[2] as ProfileResult<String?>).when(
     success: (data) => data,

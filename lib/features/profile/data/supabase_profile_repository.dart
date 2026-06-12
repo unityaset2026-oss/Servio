@@ -130,6 +130,23 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.getProviderProfileById',
+      () async {
+        final response = await _supabase
+            .from('provider_profiles')
+            .select(_providerProfileColumns)
+            .eq('id', providerId)
+            .maybeSingle();
+        return response == null ? null : ProviderProfile.fromJson(response);
+      },
+    );
+  }
+
+  @override
   Future<ProfileResult<ProviderPaymentDetails?>>
   getProviderPaymentDetailsByUserId(String userId) async {
     return _guardProfile(
@@ -234,10 +251,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       () async {
         final response = await _supabase
             .from('corporate_profiles')
-            .upsert(
-              _corporateDraftToMap(draft),
-              onConflict: 'profile_id',
-            )
+            .upsert(_corporateDraftToMap(draft), onConflict: 'profile_id')
             .select(_corporateProfileColumns)
             .single();
         return CorporateProfile.fromJson(response);

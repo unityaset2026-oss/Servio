@@ -677,6 +677,13 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
   Future<ProfileResult<ProviderPaymentDetails?>>
   getProviderPaymentDetailsByUserId(String userId) async {
     return const ProfileResult.success(null);
@@ -772,6 +779,13 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
+  ) async {
+    return ProfileResult.success(providerProfile);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
   ) async {
     return ProfileResult.success(providerProfile);
   }

@@ -19,6 +19,9 @@ abstract class ProfileRepository {
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   );
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  );
   Future<ProfileResult<ProviderPaymentDetails?>>
   getProviderPaymentDetailsByUserId(String userId);
   Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
