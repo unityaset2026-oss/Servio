@@ -41,6 +41,7 @@ import '../../features/jobs/presentation/screens/job_detail_screen.dart';
 import '../../features/jobs/presentation/screens/provider_available_jobs_screen.dart';
 import '../../features/offers/presentation/screens/offer_create_screen.dart';
 import '../../features/offers/presentation/screens/my_offers_screen.dart';
+import '../../features/offers/presentation/screens/offer_detail_screen.dart';
 import '../../features/offers/domain/offer.dart';
 import '../../features/appointments/domain/appointment.dart';
 import '../../features/appointments/presentation/screens/appointment_create_screen.dart';
@@ -203,6 +204,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.myOffers,
         name: 'my-offers',
         builder: (context, state) => const MyOffersScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.offerDetail,
+        name: 'offer-detail',
+        builder: (context, state) {
+          final offer = state.extra as Offer;
+          return OfferDetailScreen(offer: offer);
+        },
       ),
       GoRoute(
         path: RoutePaths.appointmentCreate,
