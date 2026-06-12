@@ -46,6 +46,13 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
   Future<ProfileResult<ProviderPaymentDetails?>>
   getProviderPaymentDetailsByUserId(String userId) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());

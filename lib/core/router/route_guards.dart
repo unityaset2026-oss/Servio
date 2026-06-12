@@ -33,7 +33,21 @@ class RouteGuards {
     RoutePaths.jobCreate,
     RoutePaths.myJobs,
     RoutePaths.jobDetail,
+    RoutePaths.providerJobs,
   };
+
+  static const _offerRoutes = {
+    RoutePaths.offerCreate,
+    RoutePaths.myOffers,
+    RoutePaths.offerDetail,
+  };
+
+  static const _appointmentRoutes = {
+    RoutePaths.appointmentCreate,
+    RoutePaths.appointmentDetail,
+  };
+
+  static const _chatRoutes = {RoutePaths.conversations, RoutePaths.chatDetail};
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
@@ -41,6 +55,9 @@ class RouteGuards {
         location == RoutePaths.providerHome ||
         isProfileSetupRoute(location) ||
         _jobRoutes.contains(location) ||
+        _offerRoutes.contains(location) ||
+        _appointmentRoutes.contains(location) ||
+        _chatRoutes.contains(location) ||
         _profileViewRoutes.contains(location)) {
       return RouteAccess.authenticated;
     }

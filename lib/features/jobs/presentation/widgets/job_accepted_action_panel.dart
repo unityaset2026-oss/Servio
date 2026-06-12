@@ -1,0 +1,303 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../appointments/domain/appointment_status.dart';
+import '../../../auth/domain/user_role.dart';
+import '../../../chat/presentation/controllers/conversation_bootstrap_controller.dart';
+import '../../../offers/domain/offer.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../domain/job.dart';
+import '../controllers/post_acceptance_controller.dart';
+
+class JobAcceptedActionPanel extends ConsumerWidget {
+  const JobAcceptedActionPanel({
+    super.key,
+    required this.job,
+    required this.offers,
+  });
+
+  final Job job;
+  final List<dynamic> offers; // Can be List<Offer>
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final acceptedOffer = _acceptedOffer;
+    final providerArg = (job.id, acceptedOffer);
+    final state = ref.watch(postAcceptanceControllerProvider(providerArg));
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isCustomer = profileState.selectedRole == UserRole.customer;
+
+    if (state.acceptedOffer == null) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.check_circle,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                isCustomer ? 'Teklif Kabul Edildi' : 'Teklifiniz Kabul Edildi',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _buildInfoRow(
+            context,
+            'Tutar',
+            NumberFormat.currency(
+              locale: 'tr_TR',
+              symbol: '₺',
+            ).format(state.acceptedOffer!.price),
+          ),
+          _buildInfoRow(
+            context,
+            'Randevu',
+            state.appointment == null
+                ? 'Planlanmadı'
+                : _formatAppointmentStatus(state.appointment!.status),
+            valueColor: state.appointment == null
+                ? AppColors.error
+                : AppColors.tertiary,
+          ),
+          if (state.appointment != null)
+            _buildInfoRow(
+              context,
+              'Tarih',
+              DateFormat(
+                'd MMMM yyyy, HH:mm',
+                'tr',
+              ).format(state.appointment!.scheduledAt),
+            ),
+          const SizedBox(height: AppSpacing.lg),
+          if (isCustomer)
+            _buildCustomerActions(context, ref, state)
+          else
+            _buildProviderActions(context, ref, state),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(
+    BuildContext context,
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: valueColor ?? AppColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCustomerActions(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) {
+    return Column(
+      children: [
+        if (state.appointment == null)
+          _buildActionButton(
+            context,
+            'Randevu Planla',
+            Icons.calendar_today_outlined,
+            onPressed: () => _openAppointmentCreate(context, ref, state),
+            isPrimary: true,
+          )
+        else
+          _buildActionButton(
+            context,
+            'Randevu Detayı',
+            Icons.event_available_outlined,
+            onPressed: () => context.push(
+              RoutePaths.appointmentDetail,
+              extra: state.appointment,
+            ),
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        _buildActionButton(
+          context,
+          'Ustaya Mesaj At',
+          Icons.chat_bubble_outline_rounded,
+          onPressed: () => _handleMessageAction(context, ref, state),
+        ),
+      ],
+    );
+  }
+
+  Offer? get _acceptedOffer {
+    for (final offer in offers.whereType<Offer>()) {
+      if (offer.status.name == 'accepted') return offer;
+    }
+    return null;
+  }
+
+  Widget _buildProviderActions(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) {
+    return Column(
+      children: [
+        _buildActionButton(
+          context,
+          'Müşteriye Mesaj At',
+          Icons.chat_bubble_outline_rounded,
+          onPressed: () => _handleMessageAction(context, ref, state),
+          isPrimary: true,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (state.appointment != null)
+          _buildActionButton(
+            context,
+            'Randevu Detayı',
+            Icons.event_available_outlined,
+            onPressed: () => context.push(
+              RoutePaths.appointmentDetail,
+              extra: state.appointment,
+            ),
+          )
+        else
+          const Text(
+            'Müşteri randevu planlamasını bekliyor.',
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textMuted,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildActionButton(
+    BuildContext context,
+    String label,
+    IconData icon, {
+    required VoidCallback onPressed,
+    bool isPrimary = false,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: isPrimary
+          ? ElevatedButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon, size: 18),
+              label: Text(label),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+            )
+          : OutlinedButton.icon(
+              onPressed: onPressed,
+              icon: Icon(icon, size: 18),
+              label: Text(label),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Future<void> _handleMessageAction(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) async {
+    final bootstrap = ref.read(
+      conversationBootstrapControllerProvider.notifier,
+    );
+    final conversation = await bootstrap.openConversation(
+      jobId: job.id,
+      providerId: state.acceptedOffer!.providerId,
+    );
+
+    if (conversation != null && context.mounted) {
+      context.push(RoutePaths.chatDetail, extra: conversation);
+    } else if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Mesajlaşma başlatılamadı.')),
+      );
+    }
+  }
+
+  Future<void> _openAppointmentCreate(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) async {
+    final created = await context.push<bool>(
+      RoutePaths.appointmentCreate,
+      extra: (job, state.acceptedOffer!),
+    );
+
+    if (created == true && context.mounted) {
+      await ref
+          .read(
+            postAcceptanceControllerProvider((
+              job.id,
+              state.acceptedOffer,
+            )).notifier,
+          )
+          .refresh();
+    }
+  }
+
+  String _formatAppointmentStatus(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => 'Planlandı',
+      AppointmentStatus.inProgress => 'Devam Ediyor',
+      AppointmentStatus.completed => 'Tamamlandı',
+      AppointmentStatus.cancelled => 'İptal Edildi',
+    };
+  }
+}

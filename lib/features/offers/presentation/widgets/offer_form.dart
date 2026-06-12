@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validators/validators.dart';
+
+class OfferForm extends StatelessWidget {
+  const OfferForm({
+    super.key,
+    required this.formKey,
+    required this.priceController,
+    required this.durationController,
+    required this.descriptionController,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final TextEditingController priceController;
+  final TextEditingController durationController;
+  final TextEditingController descriptionController;
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _OfferTextField(
+            label: 'Teklif Tutarı',
+            controller: priceController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+            ],
+            validator: Validators.compose([
+              Validators.required,
+              (value) {
+                final price = double.tryParse(value ?? '');
+                if (price == null || price <= 0) {
+                  return 'Lütfen geçerli bir tutar giriniz.';
+                }
+                return null;
+              },
+            ]),
+            prefixIcon: Icons.payments_outlined,
+            suffixText: '₺',
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _OfferTextField(
+            label: 'Tahmini Süre',
+            controller: durationController,
+            hintText: 'Örn: 2 saat, 1 gün',
+            inputFormatters: [LengthLimitingTextInputFormatter(50)],
+            prefixIcon: Icons.timer_outlined,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _OfferTextField(
+            label: 'Açıklama',
+            controller: descriptionController,
+            hintText: 'İş kapsamı, dahil olan hizmetler ve notlar...',
+            maxLines: 5,
+            inputFormatters: [LengthLimitingTextInputFormatter(500)],
+            textCapitalization: TextCapitalization.sentences,
+            prefixIcon: Icons.notes_rounded,
+            textInputAction: TextInputAction.newline,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OfferTextField extends StatelessWidget {
+  const _OfferTextField({
+    required this.label,
+    required this.controller,
+    required this.prefixIcon,
+    this.hintText,
+    this.keyboardType,
+    this.inputFormatters,
+    this.validator,
+    this.suffixText,
+    this.maxLines = 1,
+    this.textCapitalization = TextCapitalization.none,
+    this.textInputAction,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final IconData prefixIcon;
+  final String? hintText;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final String? Function(String? value)? validator;
+  final String? suffixText;
+  final int maxLines;
+  final TextCapitalization textCapitalization;
+  final TextInputAction? textInputAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      validator: validator,
+      maxLines: maxLines,
+      textCapitalization: textCapitalization,
+      textInputAction: textInputAction,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: AppColors.text,
+      ),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hintText,
+        suffixText: suffixText,
+        prefixIcon: Icon(prefixIcon, size: 22),
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: AppColors.secondary, width: 1.8),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.8),
+        ),
+      ),
+    );
+  }
+}

@@ -59,20 +59,32 @@ class JobRepository {
   Future<List<Job>> getAvailableJobs({
     required String categoryId,
     String? city,
+    List<String>? districts,
+    bool urgentOnly = false,
     PageRequest page = const PageRequest(),
   }) async {
     return SupabaseErrorMapper.guard(
       'JobRepository.getAvailableJobs',
       () async {
-        final query = _supabase
+        var query = _supabase
             .from('jobs')
             .select(_jobColumns)
             .eq('category_id', categoryId)
             .inFilter('status', ['pending', 'offered']);
 
-        final filteredQuery = city == null ? query : query.eq('city', city);
+        if (city != null) {
+          query = query.eq('city', city);
+        }
 
-        final response = await filteredQuery
+        if (districts != null && districts.isNotEmpty) {
+          query = query.inFilter('district', districts);
+        }
+
+        if (urgentOnly) {
+          query = query.eq('is_urgent', true);
+        }
+
+        final response = await query
             .order('created_at', ascending: false)
             .range(page.from, page.to);
         return response.map(Job.fromJson).toList();
