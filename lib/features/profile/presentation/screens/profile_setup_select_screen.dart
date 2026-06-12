@@ -39,6 +39,7 @@ class _ProfileSetupSelectScreenState
   Widget build(BuildContext context) {
     return ProfileSetupShell(
       fallbackRoute: RoutePaths.welcome,
+      showBackButton: false,
       showLogo: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
