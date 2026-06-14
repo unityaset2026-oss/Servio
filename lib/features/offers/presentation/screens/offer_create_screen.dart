@@ -129,6 +129,12 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
         title: const Text('Teklif Ver'),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
+        titleTextStyle: const TextStyle(
+          color: AppColors.text,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
