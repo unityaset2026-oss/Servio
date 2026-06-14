@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -17,7 +18,10 @@ class JobMediaUpload extends ConsumerStatefulWidget {
 }
 
 class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
+  static const _allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
   final List<String> _selectedPaths = [];
+  bool _isPicking = false;
 
   @override
   void initState() {
@@ -121,6 +125,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
               _UploadDropZone(
                 isFull: remaining == 0,
                 hasImages: hasImages,
+                isPicking: _isPicking,
                 onTap: remaining > 0 ? _pickImages : null,
               ),
               if (hasImages) ...[
@@ -254,6 +259,8 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
   Future<void> _pickImages() async {
     final picker = ImagePicker();
     try {
+      setState(() => _isPicking = true);
+
       final List<XFile> images = await picker.pickMultiImage(
         imageQuality: 80,
         maxWidth: 1920,
@@ -279,6 +286,22 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
           }
           continue;
         }
+
+        final mimeType = lookupMimeType(image.path);
+        if (mimeType == null || !_allowedMimeTypes.contains(mimeType)) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Desteklenmeyen dosya türü: ${mimeType ?? 'bilinmiyor'}. '
+                  'Sadece JPEG, PNG ve WEBP kabul edilir.',
+                ),
+              ),
+            );
+          }
+          continue;
+        }
+
         newPaths.add(image.path);
       }
 
@@ -291,6 +314,10 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Fotoğraf seçilirken hata oluştu: $e')),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPicking = false);
       }
     }
   }
@@ -317,11 +344,13 @@ class _UploadDropZone extends StatelessWidget {
   const _UploadDropZone({
     required this.isFull,
     required this.hasImages,
+    required this.isPicking,
     required this.onTap,
   });
 
   final bool isFull;
   final bool hasImages;
+  final bool isPicking;
   final VoidCallback? onTap;
 
   @override
@@ -329,7 +358,7 @@ class _UploadDropZone extends StatelessWidget {
     final foreground = isFull ? AppColors.textMuted : AppColors.secondary;
 
     return InkWell(
-      onTap: onTap,
+      onTap: isPicking ? null : onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: CustomPaint(
         painter: _DashedBorderPainter(
@@ -353,49 +382,66 @@ class _UploadDropZone extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.shadow.withValues(alpha: 0.06),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+              if (isPicking) ...[
+                const SizedBox(
+                  width: 52,
+                  height: 52,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
-                child: Icon(
-                  isFull ? Icons.check_rounded : Icons.add_rounded,
-                  size: 30,
-                  color: foreground,
+                const SizedBox(height: AppSpacing.sm),
+                const Text(
+                  'Fotoğraflar seçiliyor...',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                isFull
-                    ? '5 fotoğraf seçildi'
-                    : hasImages
-                    ? 'Daha Fazla Fotoğraf Ekle'
-                    : 'Fotoğraf Seç',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: foreground,
+              ] else ...[
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.shadow.withValues(alpha: 0.06),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    isFull ? Icons.check_rounded : Icons.add_rounded,
+                    size: 30,
+                    color: foreground,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              const Text(
-                'PNG, JPG veya WEBP - en fazla 10MB',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                  height: 1.3,
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  isFull
+                      ? '5 fotoğraf seçildi'
+                      : hasImages
+                      ? 'Daha Fazla Fotoğraf Ekle'
+                      : 'Fotoğraf Seç',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: foreground,
+                  ),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.xxs),
+                const Text(
+                  'PNG, JPG veya WEBP - en fazla 10MB',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                    height: 1.3,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
