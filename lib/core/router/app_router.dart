@@ -32,6 +32,7 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/provider_profile_screen.dart';
 import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_edit_screen.dart';
+import '../../features/provider_portfolio/presentation/screens/portfolio_edit_screen.dart';
 import '../../features/profile/domain/corporate_profile.dart';
 import '../../features/profile/domain/profile.dart';
 import '../../features/jobs/domain/job.dart';
@@ -167,6 +168,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             profile: profile,
             corporateProfile: corporateProfile,
           );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.portfolioEdit,
+        name: 'portfolio-edit',
+        builder: (context, state) {
+          final providerId = state.extra as String;
+          return PortfolioEditScreen(providerId: providerId);
         },
       ),
       GoRoute(
