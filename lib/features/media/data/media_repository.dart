@@ -28,6 +28,17 @@ class MediaRepository {
   final SupabaseClient _supabase;
   final R2UploadService _r2UploadService;
 
+  String _entityTypeValue(MediaEntityType entityType) {
+    return switch (entityType) {
+      MediaEntityType.avatar => 'avatar',
+      MediaEntityType.job => 'job',
+      MediaEntityType.portfolio => 'portfolio',
+      MediaEntityType.chat => 'chat',
+      MediaEntityType.review => 'review',
+      MediaEntityType.providerDocument => 'provider_document',
+    };
+  }
+
   Future<Map<String, dynamic>> createSignedUploadUrl({
     required MediaEntityType entityType,
     required String entityId,
@@ -41,7 +52,7 @@ class MediaRepository {
         final response = await _supabase.functions.invoke(
           'create-r2-upload-url',
           body: {
-            'entity_type': entityType.name,
+            'entity_type': _entityTypeValue(entityType),
             'entity_id': entityId,
             'file_name': fileName,
             'content_type': contentType,
@@ -137,7 +148,7 @@ class MediaRepository {
       final response = await _supabase
           .from('media_files')
           .select(_mediaColumns)
-          .eq('entity_type', entityType.name)
+          .eq('entity_type', _entityTypeValue(entityType))
           .eq('entity_id', entityId);
       return (response as List).map((m) => MediaFile.fromJson(m)).toList();
     });

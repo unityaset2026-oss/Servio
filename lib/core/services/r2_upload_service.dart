@@ -4,7 +4,8 @@ import 'package:http/http.dart' as http;
 import '../errors/repository_exception.dart';
 
 class R2UploadService {
-  const R2UploadService();
+  final http.Client? _client;
+  const R2UploadService({http.Client? client}) : _client = client;
 
   Future<void> uploadWithSignedUrl({
     required Uri signedUrl,
@@ -13,7 +14,9 @@ class R2UploadService {
   }) async {
     try {
       final bytes = await file.readAsBytes();
-      final response = await http.put(
+      final client = _client ?? http.Client();
+      
+      final response = await client.put(
         signedUrl,
         body: bytes,
         headers: {
@@ -21,6 +24,11 @@ class R2UploadService {
           'Content-Length': bytes.length.toString(),
         },
       );
+
+      // Only close the client if we created it locally
+      if (_client == null) {
+        client.close();
+      }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return;

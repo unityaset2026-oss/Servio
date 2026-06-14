@@ -7,6 +7,7 @@ class ProviderProfileDraft {
     required this.city,
     required this.district,
     this.email,
+    this.avatarUrl,
     this.experienceYears = 0,
     this.description,
     this.categoryId,
@@ -23,6 +24,7 @@ class ProviderProfileDraft {
   final String fullName;
   final String phone;
   final String? email;
+  final String? avatarUrl;
   final String title;
   final String city;
   final String district;
@@ -42,6 +44,7 @@ class ProviderProfileDraft {
     String? fullName,
     String? phone,
     String? email,
+    String? avatarUrl,
     String? title,
     String? city,
     String? district,
@@ -61,6 +64,7 @@ class ProviderProfileDraft {
       fullName: fullName ?? this.fullName,
       phone: phone ?? this.phone,
       email: email ?? this.email,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
       title: title ?? this.title,
       city: city ?? this.city,
       district: district ?? this.district,

@@ -1,12 +1,19 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../../media/data/media_repository.dart';
+import '../../../media/domain/media_entity_type.dart';
 import '../../domain/corporate_profile.dart';
 import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile.dart';
@@ -45,6 +52,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   final _addressCtrl = TextEditingController();
 
   final _selectedCategories = <String>{};
+  String? _avatarUrl;
+  bool _isUploadingAvatar = false;
 
   // Corporate controllers
   final _companyNameCtrl = TextEditingController();
@@ -66,6 +75,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _districtCtrl.text = p.district ?? '';
     _addressCtrl.text = p.address ?? '';
     _selectedCategories.addAll(p.preferredCategoryIds);
+    _avatarUrl = p.avatarUrl;
 
     final cp = widget.corporateProfile;
     if (cp != null) {
@@ -107,6 +117,45 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       ..sort());
   }
 
+  Future<void> _onAvatarChanged() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+      maxWidth: 512,
+      maxHeight: 512,
+    );
+
+    if (image == null) return;
+
+    setState(() => _isUploadingAvatar = true);
+
+    try {
+      final mediaRepo = ref.read(mediaRepositoryProvider);
+      final file = File(image.path);
+      final fileName = p.basename(image.path);
+      final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
+
+      final mediaFile = await mediaRepo.uploadMedia(
+        entityType: MediaEntityType.avatar,
+        entityId: widget.profile.id,
+        file: file,
+        fileName: fileName,
+        contentType: contentType,
+      );
+
+      setState(() => _avatarUrl = mediaFile.url);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Avatar yüklenemedi: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploadingAvatar = false);
+    }
+  }
+
   Future<void> _onSave() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -122,6 +171,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         fullName: _nameCtrl.text.trim(),
         phone: normalizeTurkishMobileNumber(_phoneCtrl.text),
         email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
+        avatarUrl: _avatarUrl,
         city: _cityCtrl.text.trim(),
         district: _districtCtrl.text.trim(),
         address: _addressCtrl.text.trim().isEmpty
@@ -243,6 +293,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 phoneController: _phoneCtrl,
                 emailController: _emailCtrl,
                 isCorporate: _isCorporate,
+                avatarUrl: _avatarUrl,
+                onAvatarChanged: _onAvatarChanged,
+                isUploadingAvatar: _isUploadingAvatar,
               ),
               const SizedBox(height: AppSpacing.lg),
               if (_isCorporate) ...[
