@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/media_url_resolver.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../domain/job.dart';
@@ -729,7 +730,7 @@ class _JobImageGallery extends StatelessWidget {
         separatorBuilder: (context, index) =>
             const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
-          final url = imageUrls[index];
+          final url = MediaUrlResolver.resolve(imageUrls[index]);
           return GestureDetector(
             onTap: () => _showImagePreview(context, url),
             child: ClipRRect(

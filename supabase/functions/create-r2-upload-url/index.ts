@@ -6,7 +6,8 @@ const R2_ACCESS_KEY_ID = Deno.env.get('R2_ACCESS_KEY_ID')!
 const R2_SECRET_ACCESS_KEY = Deno.env.get('R2_SECRET_ACCESS_KEY')!
 const R2_BUCKET_NAME = Deno.env.get('R2_BUCKET_NAME')!
 const R2_ACCOUNT_ID = Deno.env.get('R2_ACCOUNT_ID')!
-const R2_PUBLIC_URL = Deno.env.get('R2_PUBLIC_URL')! // e.g. https://pub-xxx.r2.dev
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
+const R2_PUBLIC_URL = Deno.env.get('R2_PUBLIC_URL') // e.g. https://media.example.com
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 const ALLOWED_MIME_TYPES = [
@@ -30,6 +31,18 @@ const r2 = new AwsClient({
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+function publicUrlFor(objectKey: string): string {
+  const configuredUrl = R2_PUBLIC_URL?.replace(/\/$/, '')
+  const shouldUseConfiguredUrl =
+    configuredUrl && !configuredUrl.includes('.r2.dev')
+
+  const publicBaseUrl = shouldUseConfiguredUrl
+    ? configuredUrl
+    : `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/r2-public-object`
+
+  return `${publicBaseUrl}/${objectKey}`
 }
 
 serve(async (req) => {
@@ -126,7 +139,7 @@ serve(async (req) => {
       JSON.stringify({
         upload_url: signedRequest.url,
         object_key: objectKey,
-        public_url: `${R2_PUBLIC_URL}/${objectKey}`,
+        public_url: publicUrlFor(objectKey),
         expires_in: 3600,
       }),
       {
