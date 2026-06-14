@@ -52,7 +52,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
             const SizedBox(height: AppSpacing.lg),
             _buildStepContent(state.currentStep),
             const SizedBox(height: AppSpacing.xl),
-            _buildBottomButtons(state.currentStep, state.isSubmitting),
+            _buildBottomButtons(state),
           ],
         ),
       ),
@@ -92,12 +92,13 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     };
   }
 
-  Widget _buildBottomButtons(JobStep step, bool isSubmitting) {
+  Widget _buildBottomButtons(JobCreateState state) {
+    final step = state.currentStep;
     final isFirstStep = step == JobStep.category;
     final isLastStep = step == JobStep.summaryReview;
 
     if (isLastStep) {
-      return _buildSubmitButton(isSubmitting);
+      return _buildSubmitButton(state);
     }
 
     return Column(
@@ -156,12 +157,16 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     );
   }
 
-  Widget _buildSubmitButton(bool isSubmitting) {
+  Widget _buildSubmitButton(JobCreateState state) {
+    final isSubmitting = state.isSubmitting;
+    final isConfirmed = state.isSummaryConfirmed;
+    final isEnabled = !isSubmitting && isConfirmed;
+
     return SizedBox(
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: isSubmitting ? null : _onSubmit,
+        onPressed: isEnabled ? _onSubmit : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.secondary,
           disabledBackgroundColor: AppColors.surfaceVariant,
@@ -199,7 +204,14 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
       JobStep.details => (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
       JobStep.location => true, // All fields optional
       JobStep.media => true, // All fields optional
-      JobStep.budgetDate => true, // All fields optional
+      JobStep.budgetDate => () {
+        final min = draft?.budgetMin;
+        final max = draft?.budgetMax;
+        if (min != null && max == null) return false;
+        if (min == null && max != null) return false;
+        if (min != null && max != null && min > max) return false;
+        return true;
+      }(),
       JobStep.summaryReview => false, // Uses submit button instead
     };
   }
@@ -208,8 +220,8 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     final controller = ref.read(jobCreateControllerProvider.notifier);
     final step = ref.read(jobCreateControllerProvider).currentStep;
 
-    // Validate form fields for detail step
-    if (step == JobStep.details) {
+    // Validate form fields for detail and budgetDate steps
+    if (step == JobStep.details || step == JobStep.budgetDate) {
       if (!_formKey.currentState!.validate()) {
         _scrollToFirstError();
         return;

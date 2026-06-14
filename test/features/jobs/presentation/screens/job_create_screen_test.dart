@@ -55,6 +55,33 @@ void main() {
       expect(nextButton.enabled, isFalse);
     });
 
+    testWidgets('Next button is disabled when budget validation fails', (tester) async {
+      await tester.pumpWidget(wrap(const JobCreateScreen()));
+      final container = ProviderScope.containerOf(tester.element(find.byType(JobCreateScreen)));
+      
+      // Go to budget step
+      container.read(jobCreateControllerProvider.notifier).goToStep(JobStep.budgetDate);
+      await tester.pump();
+
+      // Case 1: Only min budget entered
+      container.read(jobCreateControllerProvider.notifier).updateDraft((d) => d.copyWith(budgetMin: 100));
+      await tester.pump();
+      var nextButton = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Devam Et'));
+      expect(nextButton.enabled, isFalse, reason: 'Disabled when only min budget present');
+
+      // Case 2: Min > Max
+      container.read(jobCreateControllerProvider.notifier).updateDraft((d) => d.copyWith(budgetMin: 500, budgetMax: 100));
+      await tester.pump();
+      nextButton = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Devam Et'));
+      expect(nextButton.enabled, isFalse, reason: 'Disabled when min > max');
+
+      // Case 3: Valid range
+      container.read(jobCreateControllerProvider.notifier).updateDraft((d) => d.copyWith(budgetMin: 100, budgetMax: 500));
+      await tester.pump();
+      nextButton = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Devam Et'));
+      expect(nextButton.enabled, isTrue, reason: 'Enabled when min <= max');
+    });
+
     testWidgets('Back button not visible on first step', (tester) async {
       await tester.pumpWidget(wrap(const JobCreateScreen()));
       expect(find.text('Geri'), findsNothing);

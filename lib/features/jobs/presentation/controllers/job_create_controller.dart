@@ -16,18 +16,21 @@ class JobCreateState {
   const JobCreateState({
     this.currentStep = JobStep.category,
     this.draft,
+    this.isSummaryConfirmed = false,
     this.isSubmitting = false,
     this.failure,
   });
 
   final JobStep currentStep;
   final JobDraft? draft;
+  final bool isSummaryConfirmed;
   final bool isSubmitting;
   final RepositoryException? failure;
 
   JobCreateState copyWith({
     JobStep? currentStep,
     JobDraft? draft,
+    bool? isSummaryConfirmed,
     bool? isSubmitting,
     RepositoryException? failure,
     bool clearFailure = false,
@@ -35,6 +38,7 @@ class JobCreateState {
     return JobCreateState(
       currentStep: currentStep ?? this.currentStep,
       draft: draft ?? this.draft,
+      isSummaryConfirmed: isSummaryConfirmed ?? this.isSummaryConfirmed,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
@@ -78,14 +82,22 @@ class JobCreateController extends StateNotifier<JobCreateState> {
     state = state.copyWith(currentStep: step);
   }
 
+  void setSummaryConfirmed(bool value) {
+    state = state.copyWith(isSummaryConfirmed: value);
+  }
+
   void updateDraft(JobDraft Function(JobDraft) updater) {
     final current = state.draft ?? const JobDraft();
-    state = state.copyWith(draft: updater(current));
+    state = state.copyWith(
+      draft: updater(current),
+      isSummaryConfirmed: false, // Reset confirmation when draft changes
+    );
   }
 
   Future<String?> submitJob(String customerId) async {
     final draft = state.draft;
     if (draft == null) return null;
+    if (!state.isSummaryConfirmed) return null;
 
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     String? createdJobId;

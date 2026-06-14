@@ -72,12 +72,23 @@ void main() {
       expect(result, isNull);
     });
 
+    test('submitJob returns null and does not call repository if not confirmed', () async {
+      controller.updateDraft((d) => d.copyWith(categoryId: 'cat-1'));
+      // summaryConfirmed is false by default or reset by updateDraft
+      
+      final result = await controller.submitJob('user-1');
+      
+      expect(result, isNull);
+      verifyNever(() => mockRepository.createJobFromMap(any()));
+    });
+
     test('submitJob returns jobId on success', () async {
       final job = Job(id: 'job-1', customerId: 'user-1', categoryId: 'cat-1', title: 'Test');
       when(() => mockRepository.createJobFromMap(any())).thenAnswer((_) async => job);
 
       controller.updateDraft((d) => d.copyWith(categoryId: 'cat-1', title: 'Test'));
-      
+      controller.setSummaryConfirmed(true);
+
       final result = await controller.submitJob('user-1');
 
       expect(result, 'job-1');
@@ -89,7 +100,8 @@ void main() {
       when(() => mockRepository.createJobFromMap(any())).thenThrow(exception);
 
       controller.updateDraft((d) => d.copyWith(categoryId: 'cat-1'));
-      
+      controller.setSummaryConfirmed(true);
+
       final result = await controller.submitJob('user-1');
 
       expect(result, isNull);
@@ -102,12 +114,14 @@ void main() {
         const RepositoryException(RepositoryFailureType.unknown, 'Err'),
       );
       controller.updateDraft((d) => d.copyWith(categoryId: 'cat-1'));
+      controller.setSummaryConfirmed(true);
       await controller.submitJob('user-1');
       expect(controller.state.failure, isNotNull);
 
       final job = Job(id: 'job-2', customerId: 'u-1', categoryId: 'c-1', title: 'T');
       when(() => mockRepository.createJobFromMap(any())).thenAnswer((_) async => job);
-      
+
+      controller.setSummaryConfirmed(true);
       await controller.submitJob('user-1');
       expect(controller.state.failure, isNull);
     });
