@@ -36,12 +36,16 @@ class JobCategorySelection extends ConsumerWidget {
                 ),
               );
             }
-            return ListView.separated(
+            return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: activeCategories.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.sm),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: AppSpacing.sm,
+                crossAxisSpacing: AppSpacing.sm,
+                mainAxisExtent: 64, // Fixed height for compact look
+              ),
               itemBuilder: (context, index) {
                 final category = activeCategories[index];
                 final isSelected = category.id == selectedCategoryId;
@@ -105,7 +109,7 @@ class _CategoryCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.secondary.withValues(alpha: 0.08)
@@ -126,8 +130,8 @@ class _CategoryCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: isSelected
                     ? AppColors.secondary.withValues(alpha: 0.15)
@@ -137,40 +141,45 @@ class _CategoryCard extends StatelessWidget {
               child: Center(
                 child: Icon(
                   _iconForCategory(category.slug),
-                  size: 22,
+                  size: 20,
                   color: isSelected
                       ? AppColors.secondary
                       : AppColors.primary,
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 category.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 13,
+                  height: 1.1,
                   fontWeight: isSelected
                       ? FontWeight.w700
-                      : FontWeight.w600,
+                      : FontWeight.w500,
                   color: isSelected ? AppColors.secondary : AppColors.text,
                 ),
               ),
             ),
-            if (isSelected)
+            if (isSelected) ...[
+              const SizedBox(width: AppSpacing.xs),
               Container(
-                width: 24,
-                height: 24,
+                width: 18,
+                height: 18,
                 decoration: const BoxDecoration(
                   color: AppColors.secondary,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check,
-                  size: 16,
+                  size: 12,
                   color: Colors.white,
                 ),
               ),
+            ],
           ],
         ),
       ),
