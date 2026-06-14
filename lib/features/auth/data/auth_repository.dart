@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import '../domain/auth_result.dart';
 import '../domain/auth_session.dart';
 import '../domain/user_role.dart';
@@ -32,6 +33,11 @@ abstract class AuthRepository {
     required bool acceptedKvkk,
     required bool acceptedAgreement,
     required bool acceptedMarketing,
+  });
+
+  Future<AuthResult<void>> signInWithOAuth({
+    required OAuthProvider provider,
+    required UserRole role,
   });
 
   Future<AuthResult<void>> requestPasswordReset({required String email});

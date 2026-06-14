@@ -31,7 +31,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     super.initState();
     ref.read(authControllerProvider.notifier).resetPasswordResetSent();
   }
-
+ 
   @override
   void dispose() {
     _emailFocus.dispose();

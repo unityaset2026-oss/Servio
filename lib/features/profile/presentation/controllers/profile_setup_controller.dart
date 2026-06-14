@@ -35,6 +35,8 @@ class ProfileSetupState {
     this.isStatusLoading = false,
     this.uploadedDocuments = const <String, ProviderDocument>{},
     this.isUploadingDocument = false,
+    this.acceptedKvkk = false,
+    this.acceptedAgreement = false,
   });
 
   final UserRole selectedRole;
@@ -52,6 +54,8 @@ class ProfileSetupState {
   final bool isStatusLoading;
   final Map<String, ProviderDocument> uploadedDocuments;
   final bool isUploadingDocument;
+  final bool acceptedKvkk;
+  final bool acceptedAgreement;
 
   ProfileSetupState copyWith({
     UserRole? selectedRole,
@@ -74,6 +78,8 @@ class ProfileSetupState {
     bool? isStatusLoading,
     Map<String, ProviderDocument>? uploadedDocuments,
     bool? isUploadingDocument,
+    bool? acceptedKvkk,
+    bool? acceptedAgreement,
   }) {
     return ProfileSetupState(
       selectedRole: selectedRole ?? this.selectedRole,
@@ -99,6 +105,8 @@ class ProfileSetupState {
       isStatusLoading: isStatusLoading ?? this.isStatusLoading,
       uploadedDocuments: uploadedDocuments ?? this.uploadedDocuments,
       isUploadingDocument: isUploadingDocument ?? this.isUploadingDocument,
+      acceptedKvkk: acceptedKvkk ?? this.acceptedKvkk,
+      acceptedAgreement: acceptedAgreement ?? this.acceptedAgreement,
     );
   }
 }
@@ -109,6 +117,10 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
   final ProfileRepository _repository;
   final MediaRepository _mediaRepository;
+
+  void acceptConsents({required bool kvkk, required bool agreement}) {
+    state = state.copyWith(acceptedKvkk: kvkk, acceptedAgreement: agreement);
+  }
 
   void selectAccountType(AccountType type) {
     final role = type == AccountType.provider
@@ -380,7 +392,13 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.upsertProfile(draft);
     return result.when(
-      success: (_) {
+      success: (profile) async {
+        await _repository.saveLegalConsents(
+          userId: draft.userId,
+          acceptedKvkk: state.acceptedKvkk,
+          acceptedAgreement: state.acceptedAgreement,
+          acceptedMarketing: false,
+        );
         state = state.copyWith(
           isSubmitting: false,
           isCompleted: true,
@@ -409,6 +427,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
     return profileResult.when(
       success: (_) async {
+        await _repository.saveLegalConsents(
+          userId: customerDraft.userId,
+          acceptedKvkk: state.acceptedKvkk,
+          acceptedAgreement: state.acceptedAgreement,
+          acceptedMarketing: false,
+        );
         final corporateResult = await _repository.upsertCorporateProfile(
           corporateDraft,
         );
@@ -442,7 +466,13 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.upsertProviderProfile(draft);
     return result.when(
-      success: (_) {
+      success: (profile) async {
+        await _repository.saveLegalConsents(
+          userId: draft.userId,
+          acceptedKvkk: state.acceptedKvkk,
+          acceptedAgreement: state.acceptedAgreement,
+          acceptedMarketing: false,
+        );
         state = state.copyWith(
           isSubmitting: false,
           isCompleted: false,

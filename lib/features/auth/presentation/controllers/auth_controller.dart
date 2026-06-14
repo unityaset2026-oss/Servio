@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/auth_repository.dart';
 import '../../domain/auth_failure.dart';
@@ -211,6 +212,24 @@ class AuthController extends StateNotifier<AuthControllerState> {
   Future<bool> updatePassword({required String password}) async {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.updatePassword(password: password);
+    return result.when(
+      success: (_) {
+        state = state.copyWith(isSubmitting: false);
+        return true;
+      },
+      failure: (failure) {
+        state = state.copyWith(isSubmitting: false, failure: failure);
+        return false;
+      },
+    );
+  }
+
+  Future<bool> signInWithOAuth(OAuthProvider provider) async {
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
+    final result = await _repository.signInWithOAuth(
+      provider: provider,
+      role: state.selectedRole,
+    );
     return result.when(
       success: (_) {
         state = state.copyWith(isSubmitting: false);

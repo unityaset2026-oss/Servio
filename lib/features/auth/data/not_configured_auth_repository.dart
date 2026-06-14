@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'auth_repository.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_result.dart';
@@ -47,6 +48,14 @@ class NotConfiguredAuthRepository implements AuthRepository {
     required bool acceptedKvkk,
     required bool acceptedAgreement,
     required bool acceptedMarketing,
+  }) async {
+    return const AuthResult.failure(AuthFailure.notConfigured());
+  }
+
+  @override
+  Future<AuthResult<void>> signInWithOAuth({
+    required OAuthProvider provider,
+    required UserRole role,
   }) async {
     return const AuthResult.failure(AuthFailure.notConfigured());
   }

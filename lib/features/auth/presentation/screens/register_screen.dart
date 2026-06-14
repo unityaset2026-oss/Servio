@@ -15,7 +15,6 @@ import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/consent_tile.dart';
 import '../widgets/phone_formatter.dart';
-import '../widgets/social_auth_buttons.dart';
 import '../../../profile/domain/profile_draft.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 
@@ -233,8 +232,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               isLoading: authState.isLoading,
               onPressed: _canContinue ? _handleSubmit : null,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            const SocialAuthButtons(),
             const SizedBox(height: AppSpacing.md),
             Center(
               child: TextButton(

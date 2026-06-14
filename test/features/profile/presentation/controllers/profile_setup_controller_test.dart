@@ -935,6 +935,16 @@ class _PendingProfileRepository implements ProfileRepository {
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
+  }
 }
 
 class _FakeProfileRepository implements ProfileRepository {
@@ -1067,5 +1077,15 @@ class _FakeProfileRepository implements ProfileRepository {
     required String imageUrl,
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
   }
 }

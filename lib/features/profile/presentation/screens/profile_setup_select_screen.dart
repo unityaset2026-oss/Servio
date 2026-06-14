@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/profile_setup_controller.dart';
+import 'package:servio/features/auth/presentation/widgets/consent_tile.dart';
 import '../widgets/profile_select_card.dart';
 import '../widgets/profile_setup_shell.dart';
 
@@ -21,11 +22,17 @@ class ProfileSetupSelectScreen extends ConsumerStatefulWidget {
 class _ProfileSetupSelectScreenState
     extends ConsumerState<ProfileSetupSelectScreen> {
   AccountType? _selectedType;
+  var _acceptedKvkk = false;
+  var _acceptedAgreement = false;
+
+  bool get _canContinue =>
+      _selectedType != null && _acceptedKvkk && _acceptedAgreement;
 
   void _onContinue() {
-    if (_selectedType == null) return;
+    if (!_canContinue) return;
 
     final controller = ref.read(profileSetupControllerProvider.notifier);
+    controller.acceptConsents(kvkk: _acceptedKvkk, agreement: _acceptedAgreement);
     controller.selectAccountType(_selectedType!);
 
     if (_selectedType == AccountType.provider) {
@@ -144,13 +151,26 @@ class _ProfileSetupSelectScreenState
             isSelected: _selectedType == AccountType.provider,
             onTap: () => setState(() => _selectedType = AccountType.provider),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          ConsentTile(
+            value: _acceptedKvkk,
+            text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
+            isRequired: true,
+            onChanged: (v) => setState(() => _acceptedKvkk = v),
+          ),
+          ConsentTile(
+            value: _acceptedAgreement,
+            text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
+            isRequired: true,
+            onChanged: (v) => setState(() => _acceptedAgreement = v),
+          ),
           const SizedBox(height: AppSpacing.xl),
           // Continue button
           SizedBox(
             width: double.infinity,
             height: 52,
             child: ElevatedButton(
-              onPressed: _selectedType != null ? _onContinue : null,
+              onPressed: _canContinue ? _onContinue : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.surface,

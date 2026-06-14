@@ -355,6 +355,43 @@ class SupabaseProfileRepository implements ProfileRepository {
     );
   }
 
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.saveLegalConsents',
+      () async {
+        await _supabase.from('legal_consents').upsert(
+          [
+            {
+              'user_id': userId,
+              'consent_type': 'kvkk',
+              'accepted': acceptedKvkk,
+              'document_version': '1.0',
+            },
+            {
+              'user_id': userId,
+              'consent_type': 'user_agreement',
+              'accepted': acceptedAgreement,
+              'document_version': '1.0',
+            },
+            {
+              'user_id': userId,
+              'consent_type': 'marketing',
+              'accepted': acceptedMarketing,
+              'document_version': '1.0',
+            },
+          ],
+          onConflict: 'user_id,consent_type',
+        );
+      },
+    );
+  }
+
   Map<String, dynamic> _profileDraftToMap(ProfileDraft draft) {
     return {
       'id': draft.userId,
