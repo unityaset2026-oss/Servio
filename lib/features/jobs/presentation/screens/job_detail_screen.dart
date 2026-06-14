@@ -6,8 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/media_url_resolver.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
@@ -730,40 +730,15 @@ class _JobImageGallery extends StatelessWidget {
         separatorBuilder: (context, index) =>
             const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
-          final url = MediaUrlResolver.resolve(imageUrls[index]);
+          final imageUrl = imageUrls[index];
           return GestureDetector(
-            onTap: () => _showImagePreview(context, url),
-            child: ClipRRect(
+            onTap: () => _showImagePreview(context, imageUrl),
+            child: AppCachedImage(
+              imageUrl: imageUrl,
+              width: 132,
+              height: 132,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Image.network(
-                  url,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
-                    return Container(
-                      color: AppColors.surfaceVariant,
-                      alignment: Alignment.center,
-                      child: const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: AppColors.surfaceVariant,
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.broken_image_outlined,
-                        color: AppColors.textMuted,
-                      ),
-                    );
-                  },
-                ),
-              ),
+              fit: BoxFit.cover,
             ),
           );
         },
@@ -784,16 +759,10 @@ class _JobImageGallery extends StatelessWidget {
                   child: InteractiveViewer(
                     minScale: 0.8,
                     maxScale: 4,
-                    child: Image.network(
-                      imageUrl,
+                    child: AppCachedImage(
+                      imageUrl: imageUrl,
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
-                          Icons.broken_image_outlined,
-                          color: Colors.white,
-                          size: 42,
-                        );
-                      },
+                      usePlaceholder: false,
                     ),
                   ),
                 ),

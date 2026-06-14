@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/utils/media_url_resolver.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../domain/job.dart';
 
 class ProviderJobCard extends StatelessWidget {
@@ -149,8 +149,6 @@ class _ProviderJobImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = MediaUrlResolver.resolve(imageUrls.first);
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: AspectRatio(
@@ -158,19 +156,9 @@ class _ProviderJobImagePreview extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.network(
-              imageUrl,
+            AppCachedImage(
+              imageUrl: imageUrls.first,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: AppColors.surfaceVariant,
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.broken_image_outlined,
-                    color: AppColors.textMuted,
-                  ),
-                );
-              },
             ),
             if (imageUrls.length > 1)
               Positioned(

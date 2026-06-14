@@ -7,6 +7,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../appointments/domain/appointment_status.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../jobs/domain/job.dart';
@@ -460,22 +461,31 @@ class OfferDetailScreen extends ConsumerWidget {
       children: [
         Row(
           children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              backgroundImage: profile.avatarUrl != null
-                  ? NetworkImage(profile.avatarUrl!)
-                  : null,
-              child: profile.avatarUrl == null
-                  ? Text(
-                      getInitials(profile.fullName),
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: profile.avatarUrl != null
+                  ? AppCachedImage(
+                      imageUrl: profile.avatarUrl,
+                      width: 40,
+                      height: 40,
+                      borderRadius: BorderRadius.circular(20),
+                      fit: BoxFit.cover,
                     )
-                  : null,
+                  : Center(
+                      child: Text(
+                        getInitials(profile.fullName),
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
