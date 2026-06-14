@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_stats.dart';
 
@@ -33,6 +34,7 @@ class CustomerBody extends StatelessWidget {
         initials: initials,
         name: profile.fullName,
         phone: profile.phone,
+        avatarUrl: profile.avatarUrl,
       ),
       children: [
         StatsRow(
@@ -124,10 +126,12 @@ class CustomerHero extends StatelessWidget {
     required this.initials,
     required this.name,
     required this.phone,
+    this.avatarUrl,
   });
   final String initials;
   final String name;
   final String phone;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -209,18 +213,52 @@ class CustomerHero extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: CircleAvatar(
-                    radius: avatarSize / 2,
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
-                    child: Text(
-                      initials,
-                      style: TextStyle(
-                        fontSize: initSize,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: avatarUrl != null
+                      ? AppCachedImage(
+                          imageUrl: avatarUrl,
+                          fit: BoxFit.cover,
+                          usePlaceholder: true,
+                          placeholder: (context, _) => Container(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            child: Center(
+                              child: Text(
+                                initials,
+                                style: TextStyle(
+                                  fontSize: initSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                          errorWidget: (context, _, _) => Container(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            child: Center(
+                              child: Text(
+                                initials,
+                                style: TextStyle(
+                                  fontSize: initSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Container(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          child: Center(
+                            child: Text(
+                              initials,
+                              style: TextStyle(
+                                fontSize: initSize,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // Name
@@ -286,5 +324,4 @@ class CustomerHero extends StatelessWidget {
 // ═══════════════════════════════════════════════════════
 // CORPORATE BODY
 // ═══════════════════════════════════════════════════════
-
 
