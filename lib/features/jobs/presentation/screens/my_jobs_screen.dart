@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/state/async_controller_state.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../../core/state/async_controller_state.dart';
 import '../../../catalog/presentation/widgets/home_job_card.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
@@ -42,11 +42,17 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background, 
       appBar: AppBar(
         title: const Text('Taleplerim'),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
+        titleTextStyle: const TextStyle(
+          color: AppColors.text,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
@@ -58,9 +64,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: _buildBody(context, state, theme),
-      ),
+      body: SafeArea(child: _buildBody(context, state, theme)),
     );
   }
 
@@ -73,7 +77,8 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (state.error != null && (state.data == null || state.data!.isEmpty)) {
+    if (state.error != null &&
+        (state.data == null || state.data!.isEmpty)) {
       return _buildError(state.error!.message);
     }
 
@@ -106,6 +111,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
             status: _statusText(job.status),
             remainingText: _dateText(job),
             isUrgent: job.isUrgent,
+            imageUrls: job.imageUrls,
             onTap: () => _onJobTap(job),
           );
         },
@@ -186,7 +192,11 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.error),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 48,
+              color: AppColors.error,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               message,

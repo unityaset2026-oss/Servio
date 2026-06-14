@@ -14,6 +14,7 @@ class HomeJobCard extends StatelessWidget {
     required this.status,
     required this.remainingText,
     this.isUrgent = false,
+    this.imageUrls = const <String>[],
     this.onTap,
   });
 
@@ -23,6 +24,7 @@ class HomeJobCard extends StatelessWidget {
   final String price;
   final String remainingText;
   final bool isUrgent;
+  final List<String> imageUrls;
   final VoidCallback? onTap;
 
   /// e.g. 'Aktif', 'Tamamlandı', 'Bekliyor'
@@ -51,6 +53,10 @@ class HomeJobCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (imageUrls.isNotEmpty) ...[
+              _JobCardImagePreview(imageUrls: imageUrls),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -147,6 +153,64 @@ class HomeJobCard extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JobCardImagePreview extends StatelessWidget {
+  const _JobCardImagePreview({required this.imageUrls});
+
+  final List<String> imageUrls;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              imageUrls.first,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: AppColors.surfaceVariant,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.textMuted,
+                  ),
+                );
+              },
+            ),
+            if (imageUrls.length > 1)
+              Positioned(
+                right: AppSpacing.xs,
+                bottom: AppSpacing.xs,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xxs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.62),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                  ),
+                  child: Text(
+                    '+${imageUrls.length - 1}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
