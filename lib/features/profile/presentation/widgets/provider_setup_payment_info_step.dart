@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -154,6 +155,7 @@ class _ProviderSetupPaymentInfoStepState
               controller: _tcknCtrl,
               hintText: '11 Haneli TCKN veya Vergi No',
               keyboardType: TextInputType.number,
+              inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 11)],
               validator: _validateIdentityOrTaxNumber,
             ),
           ],

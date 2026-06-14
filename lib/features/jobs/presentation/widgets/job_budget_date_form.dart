@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../controllers/job_create_controller.dart';
 
@@ -61,6 +63,16 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                     controller: _budgetMinCtrl,
                     hintText: '0',
                     keyboardType: TextInputType.number,
+                    inputFormatters: [NumericInputFormatters.digitsOnly()],
+                    validator: (value) {
+                      if (value != null && value.isNotEmpty && _budgetMaxCtrl.text.isEmpty) {
+                        return 'Max bütçe giriniz';
+                      }
+                      if (value != null && value.isNotEmpty) {
+                        return Validators.positiveNumber(value, 'Min bütçe');
+                      }
+                      return null;
+                    },
                     suffixIcon: Padding(
                       padding: const EdgeInsets.only(
                         top: AppSpacing.md,
@@ -85,6 +97,18 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                     controller: _budgetMaxCtrl,
                     hintText: '0',
                     keyboardType: TextInputType.number,
+                    inputFormatters: [NumericInputFormatters.digitsOnly()],
+                    validator: (value) {
+                      if (value != null && value.isNotEmpty && _budgetMinCtrl.text.isEmpty) {
+                        return 'Min bütçe giriniz';
+                      }
+                      if (value != null && value.isNotEmpty) {
+                        final positiveError = Validators.positiveNumber(value, 'Max bütçe');
+                        if (positiveError != null) return positiveError;
+                        return Validators.budgetRange(_budgetMinCtrl.text, value);
+                      }
+                      return null;
+                    },
                     suffixIcon: Padding(
                       padding: const EdgeInsets.only(
                         top: AppSpacing.md,
@@ -104,20 +128,6 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                 ),
               ],
             ),
-            if ((_budgetMinCtrl.text.isNotEmpty &&
-                    _budgetMaxCtrl.text.isEmpty) ||
-                (_budgetMinCtrl.text.isEmpty && _budgetMaxCtrl.text.isNotEmpty))
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
-                  'Bütçe aralığı için her iki alanı da doldurun.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.error.withValues(alpha: 0.8),
-                  ),
-                ),
-              ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -264,7 +274,8 @@ Widget _buildSectionCard({
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Row(
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     title,

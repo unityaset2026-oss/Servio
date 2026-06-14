@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -292,6 +293,7 @@ class _ProviderSetupPersonalInfoStepState
                 focusNode: _experienceFocus,
                 hintText: 'Örn: 5',
                 keyboardType: TextInputType.number,
+                inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 2)],
                 textInputAction: TextInputAction.next,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) return null;
