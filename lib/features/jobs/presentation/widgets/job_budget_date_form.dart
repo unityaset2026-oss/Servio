@@ -53,7 +53,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
         _buildSectionCard(
           icon: Icons.payments_outlined,
           title: 'Bütçe Aralığı',
-          subtitle: 'Opsiyonel',
+          subtitle: 'Zorunlu',
           children: [
             Row(
               children: [
@@ -65,10 +65,13 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [NumericInputFormatters.digitsOnly()],
                     validator: (value) {
-                      if (value != null && value.isNotEmpty && _budgetMaxCtrl.text.isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Min bütçe zorunludur';
+                      }
+                      if (value.isNotEmpty && _budgetMaxCtrl.text.isEmpty) {
                         return 'Max bütçe giriniz';
                       }
-                      if (value != null && value.isNotEmpty) {
+                      if (value.isNotEmpty) {
                         return Validators.positiveNumber(value, 'Min bütçe');
                       }
                       return null;
@@ -99,13 +102,22 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [NumericInputFormatters.digitsOnly()],
                     validator: (value) {
-                      if (value != null && value.isNotEmpty && _budgetMinCtrl.text.isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Max bütçe zorunludur';
+                      }
+                      if (value.isNotEmpty && _budgetMinCtrl.text.isEmpty) {
                         return 'Min bütçe giriniz';
                       }
-                      if (value != null && value.isNotEmpty) {
-                        final positiveError = Validators.positiveNumber(value, 'Max bütçe');
+                      if (value.isNotEmpty) {
+                        final positiveError = Validators.positiveNumber(
+                          value,
+                          'Max bütçe',
+                        );
                         if (positiveError != null) return positiveError;
-                        return Validators.budgetRange(_budgetMinCtrl.text, value);
+                        return Validators.budgetRange(
+                          _budgetMinCtrl.text,
+                          value,
+                        );
                       }
                       return null;
                     },
@@ -134,7 +146,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
         _buildSectionCard(
           icon: Icons.calendar_today_outlined,
           title: 'Tercih Edilen Tarih',
-          subtitle: 'Opsiyonel',
+          subtitle: 'Zorunlu',
           children: [
             GestureDetector(
               onTap: () => _pickDate(context, selectedDate),
@@ -159,21 +171,24 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                           : AppColors.textMuted,
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      selectedDate != null
-                          ? DateFormat(
-                              'd MMMM yyyy, EEEE',
-                              'tr',
-                            ).format(selectedDate)
-                          : 'Tarih seçin',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: selectedDate != null
-                            ? AppColors.text
-                            : AppColors.textMuted,
+                    Expanded(
+                      child: Text(
+                        selectedDate != null
+                            ? DateFormat(
+                                'd MMMM yyyy, EEEE',
+                                'tr',
+                              ).format(selectedDate)
+                            : 'Tarih seçin',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: selectedDate != null
+                              ? AppColors.text
+                              : AppColors.textMuted,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     if (selectedDate != null)
                       GestureDetector(
                         onTap: () {
@@ -196,6 +211,18 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                 ),
               ),
             ),
+            if (selectedDate == null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  'Tercih edilen tarih zorunludur.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.error.withValues(alpha: 0.8),
+                  ),
+                ),
+              ),
           ],
         ),
       ],

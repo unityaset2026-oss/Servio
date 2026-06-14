@@ -24,8 +24,7 @@ class JobCreateScreen extends ConsumerStatefulWidget {
   const JobCreateScreen({super.key});
 
   @override
-  ConsumerState<JobCreateScreen> createState() =>
-      _JobCreateScreenState();
+  ConsumerState<JobCreateScreen> createState() => _JobCreateScreenState();
 }
 
 class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
@@ -76,7 +75,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
       JobStep.details => 'İşinizin başlığını ve detaylarını girin.',
       JobStep.location => 'Hizmetin verileceği konumu belirtin.',
       JobStep.media => 'İşle ilgili fotoğraflar ekleyebilirsiniz.',
-      JobStep.budgetDate => 'Bütçe aralığı ve tercih ettiğiniz tarihi girin.',
+      JobStep.budgetDate => 'Bütçe aralığını ve tercih ettiğiniz tarihi girin.',
       JobStep.summaryReview => 'Göndermeden önce bilgilerinizi kontrol edin.',
     };
   }
@@ -176,24 +175,24 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
         ),
         child: isSubmitting
             ? const SizedBox(
-              height: 22,
-              width: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.surface,
-              ),
-            )
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.surface,
+                ),
+              )
             : const FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'Talebi Oluştur',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Talebi Oluştur',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-            ),
       ),
     );
   }
@@ -201,12 +200,18 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   bool _canProceed(JobStep step, draft) {
     return switch (step) {
       JobStep.category => draft?.categoryId != null,
-      JobStep.details => (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
-      JobStep.location => true, // All fields optional
+      JobStep.details =>
+        (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
+      JobStep.location =>
+        draft?.city != null &&
+            draft?.address != null &&
+            draft!.address!.trim().isNotEmpty,
       JobStep.media => true, // All fields optional
       JobStep.budgetDate => () {
         final min = draft?.budgetMin;
         final max = draft?.budgetMax;
+        final preferredDate = draft?.preferredDate;
+        if (min == null || max == null || preferredDate == null) return false;
         if (min != null && max == null) return false;
         if (min == null && max != null) return false;
         if (min != null && max != null && min > max) return false;
@@ -220,8 +225,10 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     final controller = ref.read(jobCreateControllerProvider.notifier);
     final step = ref.read(jobCreateControllerProvider).currentStep;
 
-    // Validate form fields for detail and budgetDate steps
-    if (step == JobStep.details || step == JobStep.budgetDate) {
+    // Validate form fields for detail, location, and budgetDate steps
+    if (step == JobStep.details ||
+        step == JobStep.location ||
+        step == JobStep.budgetDate) {
       if (!_formKey.currentState!.validate()) {
         _scrollToFirstError();
         return;
