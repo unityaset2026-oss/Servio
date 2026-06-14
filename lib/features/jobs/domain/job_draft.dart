@@ -83,7 +83,8 @@ class JobDraft {
       'category_id': categoryId!,
       'title': title,
       'is_urgent': isUrgent,
-      'image_urls': imagePaths,
+      // image_urls is handled separately after job creation in Faz 2
+      'image_urls': [],
     };
 
     if (description != null && description!.isNotEmpty) {

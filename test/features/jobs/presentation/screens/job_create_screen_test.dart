@@ -10,23 +10,29 @@ import 'package:servio/features/jobs/presentation/controllers/job_create_control
 import 'package:servio/features/jobs/presentation/controllers/job_providers.dart';
 import 'package:servio/features/jobs/presentation/screens/job_create_screen.dart';
 
+import 'package:servio/features/media/data/media_repository.dart';
+
 class MockJobRepository extends Mock implements JobRepository {}
+class MockMediaRepository extends Mock implements MediaRepository {}
 class MockAuthController extends StateNotifier<AuthControllerState> with Mock implements AuthController {
   MockAuthController() : super(const AuthControllerState());
 }
 
 void main() {
   late MockJobRepository mockJobRepository;
+  late MockMediaRepository mockMediaRepository;
   late MockAuthController mockAuthController;
 
   setUp(() {
     mockJobRepository = MockJobRepository();
+    mockMediaRepository = MockMediaRepository();
     mockAuthController = MockAuthController();
   });
 
   Widget wrap(Widget widget) => ProviderScope(
     overrides: [
       jobRepositoryProvider.overrideWithValue(mockJobRepository),
+      mediaRepositoryProvider.overrideWithValue(mockMediaRepository),
       authControllerProvider.overrideWith((ref) => mockAuthController),
     ],
     child: MaterialApp(home: widget),

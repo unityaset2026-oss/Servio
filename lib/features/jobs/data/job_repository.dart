@@ -108,6 +108,10 @@ class JobRepository {
     return updateJob(jobId, {'status': status.value});
   }
 
+  Future<Job> updateJobImages(String jobId, List<String> imageUrls) async {
+    return updateJob(jobId, {'image_urls': imageUrls});
+  }
+
   Future<void> deleteJob(String jobId) async {
     return SupabaseErrorMapper.guard('JobRepository.deleteJob', () async {
       await _supabase.from('jobs').delete().eq('id', jobId);

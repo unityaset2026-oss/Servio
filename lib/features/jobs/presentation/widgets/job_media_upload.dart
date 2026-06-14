@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -147,16 +148,46 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
     );
   }
 
-  void _pickImages() {
-    // TODO: Integrate image_picker when added to pubspec
-    // For now, this is a placeholder. Image picking will be enabled
-    // when image_picker dependency is added and configured.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fotoğraf yükleme yakında eklenecek.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+  Future<void> _pickImages() async {
+    final picker = ImagePicker();
+    try {
+      final List<XFile> images = await picker.pickMultiImage(
+        imageQuality: 80,
+        maxWidth: 1920,
+      );
+
+      if (images.isEmpty) return;
+
+      final List<String> newPaths = [];
+      for (final image in images) {
+        if (_selectedPaths.length + newPaths.length >= 5) break;
+
+        final file = File(image.path);
+        final sizeInBytes = await file.length();
+        final sizeInMb = sizeInBytes / (1024 * 1024);
+
+        if (sizeInMb > 10) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Dosya boyutu 10MB\'dan büyük olamaz.')),
+            );
+          }
+          continue;
+        }
+        newPaths.add(image.path);
+      }
+
+      if (newPaths.isNotEmpty) {
+        setState(() => _selectedPaths.addAll(newPaths));
+        _updateDraft();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Fotoğraf seçilirken hata oluştu: $e')),
+        );
+      }
+    }
   }
 
   void _removeImage(String path) {

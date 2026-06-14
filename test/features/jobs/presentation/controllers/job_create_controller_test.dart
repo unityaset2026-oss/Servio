@@ -6,15 +6,20 @@ import 'package:servio/features/jobs/domain/job.dart';
 import 'package:servio/features/jobs/domain/job_step.dart';
 import 'package:servio/features/jobs/presentation/controllers/job_create_controller.dart';
 
+import 'package:servio/features/media/data/media_repository.dart';
+
 class MockJobRepository extends Mock implements JobRepository {}
+class MockMediaRepository extends Mock implements MediaRepository {}
 
 void main() {
   late JobCreateController controller;
   late MockJobRepository mockRepository;
+  late MockMediaRepository mockMediaRepository;
 
   setUp(() {
     mockRepository = MockJobRepository();
-    controller = JobCreateController(mockRepository);
+    mockMediaRepository = MockMediaRepository();
+    controller = JobCreateController(mockRepository, mockMediaRepository);
   });
 
   group('JobCreateController', () {
