@@ -25,6 +25,8 @@ import '../../../profile/domain/provider_verification_status.dart';
 import '../../../offers/presentation/controllers/offer_action_controller.dart';
 import '../../../offers/presentation/widgets/offer_card.dart';
 import '../controllers/job_detail_controller.dart';
+import '../models/editable_job_image.dart';
+import '../widgets/editable_job_media_grid.dart';
 import '../widgets/job_detail_info_row.dart';
 import '../widgets/job_detail_section.dart';
 import '../widgets/job_detail_status_chip.dart';
@@ -212,12 +214,31 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (job.imageUrls.isNotEmpty) ...[
+                if (job.imageUrls.isNotEmpty || state.isEditing) ...[
                   JobDetailSection(
                     icon: Icons.photo_library_outlined,
                     title: 'Fotoğraflar',
                     children: [
-                      _JobImageGallery(imageUrls: job.imageUrls),
+                      if (state.isEditing)
+                        state.isMediaLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(AppSpacing.md),
+                                child: Center(child: CircularProgressIndicator()),
+                              )
+                            : EditableJobMediaGrid(
+                                images: state.images,
+                                onAddImages: notifier.addLocalImages,
+                                onRemoveImage: (id) {
+                                  final image = state.images.firstWhere((img) => img.id == id);
+                                  if (image.sourceType == EditableJobImageSource.local) {
+                                    notifier.removeImage(id);
+                                  } else {
+                                    notifier.markImageForRemoval(id);
+                                  }
+                                },
+                        )
+                      else
+                        _JobImageGallery(imageUrls: job.imageUrls),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),

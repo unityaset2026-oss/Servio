@@ -128,4 +128,24 @@ class MediaRepository {
       );
     });
   }
+
+  Future<List<MediaFile>> getMediaForEntity(
+    MediaEntityType entityType,
+    String entityId,
+  ) async {
+    return SupabaseErrorMapper.guard('MediaRepository.getMediaForEntity', () async {
+      final response = await _supabase
+          .from('media_files')
+          .select(_mediaColumns)
+          .eq('entity_type', entityType.name)
+          .eq('entity_id', entityId);
+      return (response as List).map((m) => MediaFile.fromJson(m)).toList();
+    });
+  }
+
+  Future<void> deleteMediaFileRecord(String objectKey) async {
+    return SupabaseErrorMapper.guard('MediaRepository.deleteMediaFileRecord', () async {
+      await _supabase.from('media_files').delete().eq('object_key', objectKey);
+    });
+  }
 }
