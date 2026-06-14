@@ -50,6 +50,7 @@ import '../../features/appointments/presentation/screens/appointment_detail_scre
 import '../../features/chat/domain/conversation.dart';
 import '../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
+import '../../features/auth/presentation/navigation/auth_redirector.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -263,47 +264,70 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 String _fallbackLocation(Ref ref) {
-  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-  if (!hasSeenOnboarding) return RoutePaths.onboarding;
-
-  final authState = ref.read(authControllerProvider);
-  if (!authState.isAuthenticated) return RoutePaths.welcome;
-
-  final profileState = ref.read(profileSetupControllerProvider);
-  if (profileState.isStatusLoading) return RoutePaths.welcome;
-
-  final role = profileState.selectedRole;
-  if (role == UserRole.provider &&
-      profileState.providerVerificationStatus != null &&
-      !profileState.isCompleted) {
-    return RoutePaths.providerHome;
-  }
-
-  if (!profileState.isCompleted) return RoutePaths.profileSetup;
-
-  return RouteGuards.homeForRole(role);
+  return AuthRedirector.getTargetLocation(ref);
 }
 
 String? _redirect(Ref ref, GoRouterState state) {
   final location = state.uri.path;
-  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
   final authState = ref.read(authControllerProvider);
-  var role = roleForAuthState(authState);
   final access = RouteGuards.accessFor(location);
 
-  if (location == RoutePaths.splash) return null;
+  if (location == RoutePaths.splash) {
+    final target = AuthRedirector.getTargetLocation(ref);
+    return target == RoutePaths.splash ? null : target;
+  }
 
-  // Authenticated users skip onboarding
+  // Authenticated users skip onboarding and auth screens
   if (authState.isAuthenticated) {
+    // Ensure onboarding is marked as seen
+    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
     if (!hasSeenOnboarding) {
       ref.read(onboardingControllerProvider.notifier).complete();
     }
-    if (location == RoutePaths.onboarding) {
-      return RouteGuards.homeForRole(role);
-    }
-  }
 
-  if (!authState.isAuthenticated) {
+    if (RouteGuards.isGuestOnly(location) || location == RoutePaths.onboarding) {
+      // Allow register for potential retry/continuation if specifically needed,
+      // but generally authenticated users should go to their target.
+      if (location == RoutePaths.register) return null;
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    final profileState = ref.read(profileSetupControllerProvider);
+    if (profileState.isStatusLoading) return null;
+
+    final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
+
+    if (!profileState.isCompleted && !onProfileSetup) {
+      // If profile is not completed and not on a setup route, redirect to setup
+      // exception: provider status screen is a setup route
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    if (profileState.isCompleted &&
+        onProfileSetup &&
+        location != RoutePaths.applicationSuccess) {
+      // Profile completed, should not be on setup routes
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    // Role-based home check
+    if (profileState.selectedRole == UserRole.provider &&
+        location == RoutePaths.home) {
+      return RoutePaths.providerHome;
+    }
+
+    if (access == RouteAccess.admin &&
+        profileState.selectedRole != UserRole.admin) {
+      return AuthRedirector.getTargetLocation(ref);
+    }
+  } else {
+    // Unauthenticated
+    if (access != RouteAccess.public) {
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    // Onboarding/Guest only screens logic
+    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
     if (!hasSeenOnboarding &&
         location != RoutePaths.onboarding &&
         location != RoutePaths.register) {
@@ -312,65 +336,6 @@ String? _redirect(Ref ref, GoRouterState state) {
 
     if (hasSeenOnboarding && location == RoutePaths.onboarding) {
       return RoutePaths.welcome;
-    }
-  }
-
-  if (!authState.isAuthenticated && access != RouteAccess.public) {
-    return RoutePaths.welcome;
-  }
-
-  if (authState.isAuthenticated) {
-    final profileState = ref.read(profileSetupControllerProvider);
-    role = profileState.selectedRole;
-    final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
-
-    if (profileState.isStatusLoading) return null;
-
-    final hasProviderApplication =
-        role == UserRole.provider &&
-        profileState.providerVerificationStatus != null &&
-        !profileState.isCompleted;
-
-    if (RouteGuards.isGuestOnly(location)) {
-      // Allow authenticated users to stay on register - registration may
-      // need to continue after a validation error (e.g. phone duplicate).
-      if (location == RoutePaths.register) return null;
-
-      if (hasProviderApplication) {
-        return RoutePaths.providerApplicationStatus;
-      }
-      if (!profileState.isCompleted) return RoutePaths.profileSetup;
-      return RouteGuards.homeForRole(role);
-    }
-
-    if (role == UserRole.provider && location == RoutePaths.home) {
-      return RoutePaths.providerHome;
-    }
-
-    if (access == RouteAccess.admin && role != UserRole.admin) {
-      return RouteGuards.homeForRole(role);
-    }
-
-    if (hasProviderApplication) {
-      if (location == RoutePaths.providerApplicationStatus ||
-          location == RoutePaths.applicationSuccess ||
-          location == RoutePaths.providerHome) {
-        return null;
-      }
-      return RoutePaths.providerHome;
-    }
-
-    if (!profileState.isCompleted &&
-        !onProfileSetup &&
-        location != RoutePaths.onboarding &&
-        location != RoutePaths.splash) {
-      return RoutePaths.profileSetup;
-    }
-
-    if (profileState.isCompleted &&
-        onProfileSetup &&
-        location != RoutePaths.applicationSuccess) {
-      return RouteGuards.homeForRole(role);
     }
   }
 

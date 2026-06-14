@@ -23,42 +23,31 @@ class RouteGuards {
     RoutePaths.providerApplicationStatus,
   };
 
-  static const _profileViewRoutes = {
+  static const _authenticatedRoutes = {
+    RoutePaths.home,
+    RoutePaths.providerHome,
     RoutePaths.profile,
     RoutePaths.providerProfile,
     RoutePaths.corporateProfile,
-  };
-
-  static const _jobRoutes = {
+    RoutePaths.profileEdit,
+    RoutePaths.portfolioEdit,
     RoutePaths.jobCreate,
     RoutePaths.myJobs,
     RoutePaths.jobDetail,
     RoutePaths.providerJobs,
-  };
-
-  static const _offerRoutes = {
     RoutePaths.offerCreate,
     RoutePaths.myOffers,
     RoutePaths.offerDetail,
-  };
-
-  static const _appointmentRoutes = {
     RoutePaths.appointmentCreate,
     RoutePaths.appointmentDetail,
+    RoutePaths.conversations,
+    RoutePaths.chatDetail,
+    ..._profileSetupRoutes,
   };
-
-  static const _chatRoutes = {RoutePaths.conversations, RoutePaths.chatDetail};
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
-    if (location == RoutePaths.home ||
-        location == RoutePaths.providerHome ||
-        isProfileSetupRoute(location) ||
-        _jobRoutes.contains(location) ||
-        _offerRoutes.contains(location) ||
-        _appointmentRoutes.contains(location) ||
-        _chatRoutes.contains(location) ||
-        _profileViewRoutes.contains(location)) {
+    if (_authenticatedRoutes.contains(location)) {
       return RouteAccess.authenticated;
     }
     return RouteAccess.public;

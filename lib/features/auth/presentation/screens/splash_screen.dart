@@ -2,15 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/route_paths.dart';
-import '../../../../core/router/route_guards.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../profile/presentation/controllers/profile_setup_controller.dart';
-import '../controllers/onboarding_controller.dart';
-import '../controllers/auth_providers.dart';
 import '../widgets/servio_logo.dart';
+import '../controllers/auth_providers.dart';
+import '../navigation/auth_redirector.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -75,47 +72,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     );
   }
 
-  void _start() {
+  Future<void> _start() async {
     final authState = ref.read(authControllerProvider);
-
-    // Authenticated users skip onboarding
     if (authState.isAuthenticated) {
-      final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-      if (!hasSeenOnboarding) {
-        ref.read(onboardingControllerProvider.notifier).complete();
-      }
-      _goToNext();
-      return;
+      final handled = await AuthRedirector.goAfterAuth(
+        context: context,
+        ref: ref,
+      );
+      if (handled) return;
     }
 
-    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-    if (!hasSeenOnboarding) {
-      context.go(RoutePaths.onboarding);
-      return;
-    }
-
-    context.go(RoutePaths.welcome);
-  }
-
-  void _goToNext() {
-    final profileState = ref.read(profileSetupControllerProvider);
-    if (profileState.isStatusLoading) {
-      context.go(RoutePaths.welcome);
-      return;
-    }
-
-    if (profileState.providerVerificationStatus != null &&
-        !profileState.isCompleted) {
-      context.go(RoutePaths.providerApplicationStatus);
-      return;
-    }
-
-    if (!profileState.isCompleted) {
-      context.go(RoutePaths.profileSetup);
-      return;
-    }
-
-    context.go(RouteGuards.homeForRole(profileState.selectedRole));
+    if (!mounted) return;
+    context.go(AuthRedirector.getTargetLocation(ref));
   }
 }
 
