@@ -36,9 +36,23 @@ abstract class ProfileRepository {
     required bool isAvailable,
   });
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  );
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  });
   Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
     CorporateProfileDraft draft,
   );
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  });
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  });
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  });
 }

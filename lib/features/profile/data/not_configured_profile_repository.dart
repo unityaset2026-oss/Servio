@@ -87,8 +87,9 @@ class NotConfiguredProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  ) async {
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 
@@ -96,6 +97,31 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
     CorporateProfileDraft draft,
   ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 }

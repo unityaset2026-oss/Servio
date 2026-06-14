@@ -115,6 +115,7 @@ class _JobLocationFormState extends ConsumerState<JobLocationForm> {
                           .read(jobCreateControllerProvider.notifier)
                           .updateDraft((d) => d.copyWith(district: value));
                     },
+                    validator: Validators.compose([Validators.required]),
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
@@ -132,6 +133,10 @@ class _JobLocationFormState extends ConsumerState<JobLocationForm> {
           hintText: 'Sokak, cadde, bina no, daire no...',
           textCapitalization: TextCapitalization.sentences,
           maxLines: 3,
+          validator: Validators.compose([
+            Validators.required,
+            Validators.minLength(5, 'Adres'),
+          ]),
           onChanged: (value) {
             ref
                 .read(jobCreateControllerProvider.notifier)

@@ -1,9 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 
 class HomeServiceCard extends StatelessWidget {
   const HomeServiceCard({
@@ -50,28 +50,20 @@ class HomeServiceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image placeholder
+            // Image
             Container(
               height: 100,
               width: double.infinity,
               color: AppColors.surfaceVariant,
-              child: imageUrl != null
-                  ? CachedNetworkImage(
-                      imageUrl: imageUrl!,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      placeholder: (context, url) =>
-                          const _ServiceImagePlaceholder(),
-                      errorWidget: (context, url, error) =>
-                          const _ServiceImagePlaceholder(),
-                    )
-                  : Center(
-                      child: Icon(
-                        Icons.home_repair_service_rounded,
-                        size: 32,
-                        color: AppColors.textMuted.withValues(alpha: 0.4),
-                      ),
-                    ),
+              child: AppCachedImage(
+                imageUrl: imageUrl,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                placeholder: (context, url) =>
+                    const _ServiceImagePlaceholder(),
+                errorWidget: (context, url, error) =>
+                    const _ServiceImagePlaceholder(),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),

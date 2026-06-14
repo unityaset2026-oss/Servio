@@ -26,3 +26,6 @@ refresh_token_reuse_interval = 10
 
 [storage]
 enabled = false
+
+[functions.r2-public-object]
+verify_jwt = false

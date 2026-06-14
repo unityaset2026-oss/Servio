@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import 'profile_edit_section_card.dart';
@@ -44,6 +46,7 @@ class ProfileEditCorporate extends StatelessWidget {
           controller: taxNumberController,
           hintText: '10 haneli vergi numarası',
           keyboardType: TextInputType.number,
+          inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 10)],
         ),
         const SizedBox(height: AppSpacing.md),
         AuthTextField(

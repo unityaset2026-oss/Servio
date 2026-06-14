@@ -261,14 +261,15 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  ) async {
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async {
     return _guardProfile(
       'SupabaseProfileRepository.upsertProviderProfile',
       () async {
         await _supabase
             .from('profiles')
-            .upsert(_providerDraftToProfileMap(draft));
+            .upsert(_providerDraftToProfileMap(draft, isCompleted: isCompleted));
 
         final categoryId = await _resolveCategoryId(draft.categoryId);
         if (categoryId == null) {
@@ -288,12 +289,68 @@ class SupabaseProfileRepository implements ProfileRepository {
             .select(_providerProfileColumns)
             .single();
 
-        await _upsertProviderPaymentDetails(
-          draft,
-          providerProfileId: response['id'] as String,
-        );
+        if (isCompleted) {
+          await _upsertProviderPaymentDetails(
+            draft,
+            providerProfileId: response['id'] as String,
+          );
+        }
 
         return ProviderProfile.fromJson(response);
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.uploadProviderDocument',
+      () async {
+        final response = await _supabase.functions.invoke(
+          'create-provider-document',
+          body: {
+            'provider_id': providerId,
+            'document_type_id': documentTypeId,
+            'file_url': fileUrl,
+          },
+        );
+
+        final data = Map<String, dynamic>.from(response.data as Map);
+        return ProviderDocument.fromJson(data);
+      },
+    );
+  }
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return _guardProfile('SupabaseProfileRepository.addPortfolioItem', () async {
+      await _supabase.from('portfolio_items').insert({
+        'provider_id': providerId,
+        'image_url': imageUrl,
+      });
+    });
+  }
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return _guardProfile(
+      'SupabaseProfileRepository.deletePortfolioItem',
+      () async {
+        await _supabase
+            .from('portfolio_items')
+            .delete()
+            .eq('provider_id', providerId)
+            .eq('image_url', imageUrl);
       },
     );
   }
@@ -304,6 +361,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       'full_name': draft.fullName,
       'phone': normalizeTurkishMobileNumber(draft.phone),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
+      if (draft.avatarUrl != null) 'avatar_url': draft.avatarUrl,
       if (draft.city != null) 'city': draft.city,
       if (draft.district != null) 'district': draft.district,
       if (draft.address != null) 'address': draft.address,
@@ -314,16 +372,20 @@ class SupabaseProfileRepository implements ProfileRepository {
     };
   }
 
-  Map<String, dynamic> _providerDraftToProfileMap(ProviderProfileDraft draft) {
+  Map<String, dynamic> _providerDraftToProfileMap(
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) {
     return {
       'id': draft.userId,
       'full_name': draft.fullName,
       'phone': normalizeTurkishMobileNumber(draft.phone),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
+      if (draft.avatarUrl != null) 'avatar_url': draft.avatarUrl,
       if (draft.address != null) 'address': draft.address,
       'city': draft.city,
       'district': draft.district,
-      'is_profile_completed': true,
+      'is_profile_completed': isCompleted,
       'role': 'provider',
     };
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/auth/domain/auth_session.dart';
 import 'package:servio/features/auth/domain/auth_user.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
@@ -9,6 +10,7 @@ import 'package:servio/features/auth/presentation/controllers/auth_controller.da
 import 'package:servio/features/auth/presentation/controllers/auth_providers.dart';
 import 'package:servio/features/catalog/domain/category.dart';
 import 'package:servio/features/catalog/presentation/controllers/catalog_providers.dart';
+import 'package:servio/features/media/data/media_repository.dart';
 import 'package:servio/features/profile/domain/corporate_profile.dart';
 import 'package:servio/features/profile/domain/corporate_profile_draft.dart';
 import 'package:servio/features/profile/domain/profile.dart';
@@ -26,6 +28,8 @@ import 'package:servio/features/profile/presentation/controllers/profile_setup_c
 import 'package:servio/features/profile/presentation/controllers/profile_providers.dart';
 import 'package:servio/features/profile/presentation/controllers/profile_setup_metadata_providers.dart';
 import 'package:servio/features/profile/presentation/screens/customer_profile_setup_screen.dart';
+
+class MockMediaRepository extends Mock implements MediaRepository {}
 
 class _FakeProfileRepository implements ProfileRepository {
   _FakeProfileRepository({this.upsertResult, this.corporateUpsertResult});
@@ -96,8 +100,28 @@ class _FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  ) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
 }
 
 const _fakeSession = AuthSession(
@@ -139,6 +163,8 @@ List<Category> _fakeCategories() => const [
 ];
 
 void main() {
+  final mockMediaRepo = MockMediaRepository();
+
   /// Creates a [ProviderContainer] with all overrides needed by the screen.
   ProviderContainer createContainer({
     ProfileRepository? repository,
@@ -151,9 +177,11 @@ void main() {
         profileRepositoryProvider.overrideWith(
           (ref) => repository ?? _FakeProfileRepository(),
         ),
+        mediaRepositoryProvider.overrideWithValue(mockMediaRepo),
         profileSetupControllerProvider.overrideWith((ref) {
           final ctrl = ProfileSetupController(
             ref.read(profileRepositoryProvider),
+            ref.read(mediaRepositoryProvider),
           );
           if (accountType != null) {
             ctrl.selectAccountType(accountType);

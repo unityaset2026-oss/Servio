@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -16,15 +18,16 @@ class JobMediaUpload extends ConsumerStatefulWidget {
 }
 
 class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
+  static const _allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
   final List<String> _selectedPaths = [];
+  bool _isPicking = false;
 
   @override
   void initState() {
     super.initState();
     // Restore from draft
-    final draft = ref.read(
-      jobCreateControllerProvider.select((s) => s.draft),
-    );
+    final draft = ref.read(jobCreateControllerProvider.select((s) => s.draft));
     if (draft != null && draft.imagePaths.isNotEmpty) {
       _selectedPaths.addAll(draft.imagePaths);
     }
@@ -32,55 +35,161 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
 
   @override
   Widget build(BuildContext context) {
-    return _buildSectionCard(
-      icon: Icons.add_photo_alternate_outlined,
-      title: 'Fotoğraf Ekle',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'İşin durumunu gösteren fotoğraflar ekleyin. En fazla 5 adet.',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            ..._selectedPaths.map((path) => _buildImageTile(path)),
-            if (_selectedPaths.length < 5) _buildAddButton(),
-          ],
-        ),
+        _buildUploadHero(),
         if (_selectedPaths.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
-              onPressed: _clearAll,
-              icon: const Icon(Icons.delete_outline, size: 18),
-              label: const Text(
-                'Tümünü Kaldır',
-                style: TextStyle(color: AppColors.error),
-              ),
-            ),
-          ),
+          _buildSelectedGrid(),
         ],
       ],
     );
   }
 
-  Widget _buildImageTile(String path) {
+  Widget _buildUploadHero() {
+    final hasImages = _selectedPaths.isNotEmpty;
+    final remaining = 5 - _selectedPaths.length;
+
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
+        onTap: remaining > 0 ? _pickImages : null,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 22,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Fotoğraf Ekle',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.text,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          hasImages
+                              ? '$_selectedPaths.length fotoğraf seçildi'
+                              : 'İşin durumunu gösteren fotoğraflar',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _PhotoCountBadge(count: _selectedPaths.length),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _UploadDropZone(
+                isFull: remaining == 0,
+                hasImages: hasImages,
+                isPicking: _isPicking,
+                onTap: remaining > 0 ? _pickImages : null,
+              ),
+              if (hasImages) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        remaining > 0
+                            ? '$remaining fotoğraf daha ekleyebilirsiniz.'
+                            : 'Maksimum fotoğraf sayısına ulaştınız.',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _clearAll,
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      label: const Text('Temizle'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectedGrid() {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _selectedPaths.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: AppSpacing.sm,
+        crossAxisSpacing: AppSpacing.sm,
+        childAspectRatio: 1,
+      ),
+      itemBuilder: (context, index) {
+        return _buildImageTile(_selectedPaths[index], index + 1);
+      },
+    );
+  }
+
+  Widget _buildImageTile(String path, int index) {
     return Stack(
+      fit: StackFit.expand,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: Image.file(
             File(path),
-            width: 100,
-            height: 100,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) {
               return Container(
-                width: 100,
-                height: 100,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(AppRadius.md),
@@ -93,19 +202,53 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
             },
           ),
         ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.7)),
+            ),
+          ),
+        ),
         Positioned(
-          top: 4,
-          right: 4,
+          left: 6,
+          bottom: 6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: 2,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
+            ),
+            child: Text(
+              '$index',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 6,
+          right: 6,
           child: GestureDetector(
             onTap: () => _removeImage(path),
             child: Container(
-              width: 24,
-              height: 24,
-              decoration: const BoxDecoration(
-                color: AppColors.error,
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.62),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close, size: 14, color: Colors.white),
+              child: const Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
             ),
           ),
         ),
@@ -113,50 +256,70 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
     );
   }
 
-  Widget _buildAddButton() {
-    return GestureDetector(
-      onTap: _pickImages,
-      child: Container(
-        width: 100,
-        height: 100,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: AppColors.border,
-            width: 1.5,
-            strokeAlign: BorderSide.strokeAlignInside,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.add_rounded, size: 32, color: AppColors.primary.withValues(alpha: 0.5)),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              'Fotoğraf Ekle',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primary.withValues(alpha: 0.5),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Future<void> _pickImages() async {
+    final picker = ImagePicker();
+    try {
+      setState(() => _isPicking = true);
 
-  void _pickImages() {
-    // TODO: Integrate image_picker when added to pubspec
-    // For now, this is a placeholder. Image picking will be enabled
-    // when image_picker dependency is added and configured.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fotoğraf yükleme yakında eklenecek.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+      final List<XFile> images = await picker.pickMultiImage(
+        imageQuality: 80,
+        maxWidth: 1920,
+      );
+
+      if (images.isEmpty) return;
+
+      final List<String> newPaths = [];
+      for (final image in images) {
+        if (_selectedPaths.length + newPaths.length >= 5) break;
+
+        final file = File(image.path);
+        final sizeInBytes = await file.length();
+        final sizeInMb = sizeInBytes / (1024 * 1024);
+
+        if (sizeInMb > 10) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Dosya boyutu 10MB\'dan büyük olamaz.'),
+              ),
+            );
+          }
+          continue;
+        }
+
+        final mimeType = lookupMimeType(image.path);
+        if (mimeType == null || !_allowedMimeTypes.contains(mimeType)) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Desteklenmeyen dosya türü: ${mimeType ?? 'bilinmiyor'}. '
+                  'Sadece JPEG, PNG ve WEBP kabul edilir.',
+                ),
+              ),
+            );
+          }
+          continue;
+        }
+
+        newPaths.add(image.path);
+      }
+
+      if (newPaths.isNotEmpty) {
+        setState(() => _selectedPaths.addAll(newPaths));
+        _updateDraft();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Fotoğraf seçilirken hata oluştu: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPicking = false);
+      }
+    }
   }
 
   void _removeImage(String path) {
@@ -170,65 +333,180 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
   }
 
   void _updateDraft() {
-    final notifier = ref.read(
-      jobCreateControllerProvider.notifier,
-    );
+    final notifier = ref.read(jobCreateControllerProvider.notifier);
     notifier.updateDraft(
       (d) => d.copyWith(imagePaths: List<String>.from(_selectedPaths)),
     );
   }
 }
 
-Widget _buildSectionCard({
-  required IconData icon,
-  required String title,
-  required List<Widget> children,
-}) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.shadow.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
+class _UploadDropZone extends StatelessWidget {
+  const _UploadDropZone({
+    required this.isFull,
+    required this.hasImages,
+    required this.isPicking,
+    required this.onTap,
+  });
+
+  final bool isFull;
+  final bool hasImages;
+  final bool isPicking;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = isFull ? AppColors.textMuted : AppColors.secondary;
+
+    return InkWell(
+      onTap: isPicking ? null : onTap,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: CustomPaint(
+        painter: _DashedBorderPainter(
+          color: isFull
+              ? AppColors.border
+              : AppColors.secondary.withValues(alpha: 0.45),
         ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.secondary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(icon, size: 20, color: AppColors.secondary),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            const Expanded(
-              child: Text(
-                'Fotoğraf veya Video Ekle',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 116),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.lg,
+          ),
+          decoration: BoxDecoration(
+            color: isFull
+                ? AppColors.surfaceVariant.withValues(alpha: 0.35)
+                : AppColors.secondary.withValues(alpha: 0.045),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isPicking) ...[
+                const SizedBox(
+                  width: 52,
+                  height: 52,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
-              ),
-            ),
-          ],
+                const SizedBox(height: AppSpacing.sm),
+                const Text(
+                  'Fotoğraflar seçiliyor...',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondary,
+                  ),
+                ),
+              ] else ...[
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.shadow.withValues(alpha: 0.06),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    isFull ? Icons.check_rounded : Icons.add_rounded,
+                    size: 30,
+                    color: foreground,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  isFull
+                      ? '5 fotoğraf seçildi'
+                      : hasImages
+                      ? 'Daha Fazla Fotoğraf Ekle'
+                      : 'Fotoğraf Seç',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: foreground,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                const Text(
+                  'PNG, JPG veya WEBP - en fazla 10MB',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        ...children,
-      ],
-    ),
-  );
+      ),
+    );
+  }
+}
+
+class _PhotoCountBadge extends StatelessWidget {
+  const _PhotoCountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.secondary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Text(
+        '$count/5',
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: AppColors.secondary,
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dashWidth = 8.0;
+    const dashGap = 6.0;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final radius = Radius.circular(AppRadius.md);
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, radius));
+
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = (distance + dashWidth).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += dashWidth + dashGap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
 }

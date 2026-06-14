@@ -9,20 +9,14 @@ import '../../domain/job_draft.dart';
 import '../../domain/job_step.dart';
 import '../controllers/job_create_controller.dart';
 
-class JobSummaryReview extends ConsumerStatefulWidget {
+class JobSummaryReview extends ConsumerWidget {
   const JobSummaryReview({super.key});
 
   @override
-  ConsumerState<JobSummaryReview> createState() => _JobSummaryReviewState();
-}
-
-class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
-  bool _isConfirmed = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(jobCreateControllerProvider);
     final draft = state.draft;
+    final isConfirmed = state.isSummaryConfirmed;
     final dateFormat = DateFormat('d MMMM yyyy', 'tr');
 
     return Column(
@@ -30,29 +24,33 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
       children: [
         // Category
         _buildSummaryItem(
+          ref: ref,
           title: 'Kategori',
           value: draft?.categoryName ?? 'Seçilmedi',
-          onEdit: () => _goToStep(JobStep.category),
+          onEdit: () => _goToStep(ref, JobStep.category),
         ),
         // Title
         _buildSummaryItem(
+          ref: ref,
           title: 'Başlık',
           value: draft?.title ?? 'Belirtilmedi',
-          onEdit: () => _goToStep(JobStep.details),
+          onEdit: () => _goToStep(ref, JobStep.details),
         ),
         // Description
         if (draft?.description != null)
           _buildSummaryItem(
+            ref: ref,
             title: 'Açıklama',
             value: draft!.description!,
             maxLines: 3,
-            onEdit: () => _goToStep(JobStep.details),
+            onEdit: () => _goToStep(ref, JobStep.details),
           ),
         // Urgent
         _buildSummaryItem(
+          ref: ref,
           title: 'Acil Durum',
           value: (draft?.isUrgent ?? false) ? 'Acil' : 'Normal',
-          onEdit: () => _goToStep(JobStep.details),
+          onEdit: () => _goToStep(ref, JobStep.details),
           valueWidget: (draft?.isUrgent ?? false)
               ? Container(
                   padding: const EdgeInsets.symmetric(
@@ -76,31 +74,35 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
         ),
         // Location
         _buildSummaryItem(
+          ref: ref,
           title: 'Konum',
           value: _formatLocation(draft),
-          onEdit: () => _goToStep(JobStep.location),
+          onEdit: () => _goToStep(ref, JobStep.location),
         ),
         // Media
         _buildSummaryItem(
+          ref: ref,
           title: 'Fotoğraflar',
           value: (draft?.imagePaths.isNotEmpty ?? false)
               ? '${draft!.imagePaths.length} fotoğraf'
               : 'Eklenmedi',
-          onEdit: () => _goToStep(JobStep.media),
+          onEdit: () => _goToStep(ref, JobStep.media),
         ),
         // Budget
         _buildSummaryItem(
+          ref: ref,
           title: 'Bütçe',
           value: _formatBudget(draft),
-          onEdit: () => _goToStep(JobStep.budgetDate),
+          onEdit: () => _goToStep(ref, JobStep.budgetDate),
         ),
         // Date
         _buildSummaryItem(
+          ref: ref,
           title: 'Tercih Edilen Tarih',
           value: draft?.preferredDate != null
               ? dateFormat.format(draft!.preferredDate!)
               : 'Belirtilmedi',
-          onEdit: () => _goToStep(JobStep.budgetDate),
+          onEdit: () => _goToStep(ref, JobStep.budgetDate),
         ),
         const SizedBox(height: AppSpacing.lg),
         Container(
@@ -114,23 +116,25 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
           child: Row(
             children: [
               GestureDetector(
-                onTap: () => setState(() => _isConfirmed = !_isConfirmed),
+                onTap: () {
+                  ref.read(jobCreateControllerProvider.notifier).setSummaryConfirmed(!isConfirmed);
+                },
                 child: Container(
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: _isConfirmed
+                    color: isConfirmed
                         ? AppColors.secondary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                     border: Border.all(
-                      color: _isConfirmed
+                      color: isConfirmed
                           ? AppColors.secondary
                           : AppColors.border,
                       width: 2,
                     ),
                   ),
-                  child: _isConfirmed
+                  child: isConfirmed
                       ? const Icon(Icons.check, size: 14, color: Colors.white)
                       : null,
                 ),
@@ -174,6 +178,7 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
   }
 
   Widget _buildSummaryItem({
+    required WidgetRef ref,
     required String title,
     required String value,
     required VoidCallback onEdit,
@@ -242,7 +247,7 @@ class _JobSummaryReviewState extends ConsumerState<JobSummaryReview> {
     );
   }
 
-  void _goToStep(JobStep step) {
+  void _goToStep(WidgetRef ref, JobStep step) {
     ref.read(jobCreateControllerProvider.notifier).goToStep(step);
   }
 }

@@ -73,9 +73,13 @@ PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdı
    - `R2_ACCOUNT_ID`
    - `R2_ACCESS_KEY_ID`
    - `R2_SECRET_ACCESS_KEY`
-   - `R2_BUCKET`
+   - `R2_BUCKET_NAME`
 4. Flutter client tarafında sadece public medya adresini kullan:
-   - `R2_PUBLIC_BASE_URL`
+   - `R2_PUBLIC_URL`
+
+> **Not:** `pub-*.r2.dev` bazı ağlarda TLS/middlebox sorunları çıkarabiliyor.
+> Production için Cloudflare R2 custom domain önerilir. Custom domain yoksa
+> uygulama `r2-public-object` Edge Function proxy'si üzerinden medya gösterir.
 
 > **Not:** R2 secret değerleri Flutter client'a konmaz. Client, Supabase Edge Function'dan kısa süreli signed upload URL alır ve dosyayı doğrudan R2'ye yükler.
 

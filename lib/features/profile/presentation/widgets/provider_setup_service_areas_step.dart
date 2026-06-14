@@ -67,7 +67,7 @@ class _ProviderSetupServiceAreasStepState
     }
   }
 
-  void _onNext() {
+  void _onNext() async {
     setState(() => _submitted = true);
 
     if (_categoryError != null ||
@@ -114,7 +114,7 @@ class _ProviderSetupServiceAreasStepState
             );
 
     controller.updateProviderDraft(draft);
-    controller.nextStep();
+    await controller.nextStep();
   }
 
   void _onBack() {

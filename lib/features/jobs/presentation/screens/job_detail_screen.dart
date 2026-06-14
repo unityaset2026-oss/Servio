@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
@@ -24,6 +25,8 @@ import '../../../profile/domain/provider_verification_status.dart';
 import '../../../offers/presentation/controllers/offer_action_controller.dart';
 import '../../../offers/presentation/widgets/offer_card.dart';
 import '../controllers/job_detail_controller.dart';
+import '../models/editable_job_image.dart';
+import '../widgets/editable_job_media_grid.dart';
 import '../widgets/job_detail_info_row.dart';
 import '../widgets/job_detail_section.dart';
 import '../widgets/job_detail_status_chip.dart';
@@ -211,6 +214,35 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (job.imageUrls.isNotEmpty || state.isEditing) ...[
+                  JobDetailSection(
+                    icon: Icons.photo_library_outlined,
+                    title: 'Fotoğraflar',
+                    children: [
+                      if (state.isEditing)
+                        state.isMediaLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(AppSpacing.md),
+                                child: Center(child: CircularProgressIndicator()),
+                              )
+                            : EditableJobMediaGrid(
+                                images: state.images,
+                                onAddImages: notifier.addLocalImages,
+                                onRemoveImage: (id) {
+                                  final image = state.images.firstWhere((img) => img.id == id);
+                                  if (image.sourceType == EditableJobImageSource.local) {
+                                    notifier.removeImage(id);
+                                  } else {
+                                    notifier.markImageForRemoval(id);
+                                  }
+                                },
+                        )
+                      else
+                        _JobImageGallery(imageUrls: job.imageUrls),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 JobDetailSection(
                   icon: Icons.info_outline_rounded,
                   title: 'Detaylar',
@@ -701,5 +733,74 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       JobStatus.completed => 'Tamamlandı',
       JobStatus.cancelled => 'İptal Edildi',
     };
+  }
+}
+
+class _JobImageGallery extends StatelessWidget {
+  const _JobImageGallery({required this.imageUrls});
+
+  final List<String> imageUrls;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: imageUrls.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final imageUrl = imageUrls[index];
+          return GestureDetector(
+            onTap: () => _showImagePreview(context, imageUrl),
+            child: AppCachedImage(
+              imageUrl: imageUrl,
+              width: 132,
+              height: 132,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              fit: BoxFit.cover,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showImagePreview(BuildContext context, String imageUrl) {
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        return Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Center(
+                  child: InteractiveViewer(
+                    minScale: 0.8,
+                    maxScale: 4,
+                    child: AppCachedImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.contain,
+                      usePlaceholder: false,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: AppSpacing.md,
+                  right: AppSpacing.md,
+                  child: IconButton.filled(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Kapat',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

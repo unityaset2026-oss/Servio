@@ -28,5 +28,5 @@ cd "$ROOT_DIR"
 flutter run \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
-  --dart-define=R2_PUBLIC_BASE_URL="${R2_PUBLIC_BASE_URL:-}" \
+  --dart-define=R2_PUBLIC_URL="${R2_PUBLIC_URL:-}" \
   "$@"

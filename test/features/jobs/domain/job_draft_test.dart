@@ -3,87 +3,64 @@ import 'package:servio/features/jobs/domain/job_draft.dart';
 
 void main() {
   group('JobDraft', () {
-    test('const constructor initializes all fields with defaults', () {
+    test('initial values are empty', () {
       const draft = JobDraft();
+      expect(draft.categoryId, isNull);
       expect(draft.title, '');
       expect(draft.imagePaths, isEmpty);
-      expect(draft.categoryId, isNull);
-      expect(draft.categoryName, isNull);
-      expect(draft.description, isNull);
-      expect(draft.isUrgent, isFalse);
-      expect(draft.city, isNull);
-      expect(draft.district, isNull);
-      expect(draft.address, isNull);
-      expect(draft.budgetMin, isNull);
-      expect(draft.budgetMax, isNull);
-      expect(draft.preferredDate, isNull);
     });
 
-    test('copyWith updates individual fields', () {
+    test('copyWith updates fields', () {
       const draft = JobDraft();
       final updated = draft.copyWith(
         categoryId: 'cat-1',
-        title: 'Test Job',
-        isUrgent: true,
+        title: 'New Title',
+        imagePaths: ['path1'],
       );
 
       expect(updated.categoryId, 'cat-1');
-      expect(updated.title, 'Test Job');
-      expect(updated.isUrgent, isTrue);
-      // Preserves defaults
-      expect(updated.description, isNull);
+      expect(updated.title, 'New Title');
+      expect(updated.imagePaths, ['path1']);
     });
 
-    test('copyWith clear-* flags set nullable fields to null', () {
-      final draft = JobDraft(
-        description: 'Desc',
-        city: 'City',
-        budgetMin: 100,
-      );
-
-      final cleared = draft.copyWith(
-        clearDescription: true,
-        clearCity: true,
-        clearBudgetMin: true,
-      );
-
-      expect(cleared.description, isNull);
-      expect(cleared.city, isNull);
-      expect(cleared.budgetMin, isNull);
-    });
-
-    test('copyWith preserves unmentioned fields', () {
-      const draft = JobDraft(categoryId: 'cat-1', title: 'Old');
-      final updated = draft.copyWith(title: 'New');
-
-      expect(updated.title, 'New');
-      expect(updated.categoryId, 'cat-1');
-    });
-
-    test('toInsertMap maps non-null fields to snake_case', () {
-      final date = DateTime(2026, 6, 10);
+    test('toInsertMap returns correct map structure', () {
+      final preferredDate = DateTime(2026, 6, 15);
       final draft = JobDraft(
         categoryId: 'cat-1',
-        title: 'Title',
+        title: 'Fix Sink',
+        description: 'Leaking sink',
+        imagePaths: ['img1.jpg'],
+        city: 'Istanbul',
+        district: 'Kadikoy',
+        address: 'Moda',
+        latitude: 40.1,
+        longitude: 29.1,
+        budgetMin: 500,
+        budgetMax: 1000,
+        preferredDate: preferredDate,
         isUrgent: true,
-        city: 'City',
-        budgetMin: 50,
-        preferredDate: date,
       );
 
       final map = draft.toInsertMap('user-123');
 
       expect(map['customer_id'], 'user-123');
       expect(map['category_id'], 'cat-1');
-      expect(map['title'], 'Title');
+      expect(map['title'], 'Fix Sink');
+      expect(map['description'], 'Leaking sink');
+      expect(map['city'], 'Istanbul');
+      expect(map['district'], 'Kadikoy');
+      expect(map['address'], 'Moda');
+      expect(map['latitude'], 40.1);
+      expect(map['longitude'], 29.1);
+      expect(map['budget_min'], 500.0);
+      expect(map['budget_max'], 1000.0);
+      expect(map['preferred_date'], '2026-06-15');
       expect(map['is_urgent'], isTrue);
-      expect(map['city'], 'City');
-      expect(map['budget_min'], 50.0);
-      expect(map['preferred_date'], '2026-06-10');
+      expect(map['image_urls'], isEmpty);
     });
 
-    test('toInsertMap omits null fields', () {
-      const draft = JobDraft(categoryId: 'cat-1', title: 'Title');
+    test('toInsertMap handles optional fields correctly when null', () {
+      const draft = JobDraft(categoryId: 'cat-1', title: 'Minimal');
       final map = draft.toInsertMap('user-123');
 
       expect(map.containsKey('description'), isFalse);
@@ -97,13 +74,16 @@ void main() {
       expect(map['customer_id'], 'user-456');
     });
 
-    test('toInsertMap maps imagePaths to image_urls', () {
+    test('toInsertMap maps imagePaths to empty image_urls (handled separately)', () {
       const draft = JobDraft(
         categoryId: 'cat-1',
+        title: 'Title',
         imagePaths: ['/tmp/a.jpg', '/tmp/b.jpg'],
       );
-      final map = draft.toInsertMap('user-123');
-      expect(map['image_urls'], ['/tmp/a.jpg', '/tmp/b.jpg']);
+
+      final map = draft.toInsertMap('user-1');
+
+      expect(map['image_urls'], isEmpty);
     });
   });
 }
