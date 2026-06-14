@@ -56,6 +56,42 @@ void main() {
       )).called(1);
     });
 
+    test('uploadWithSignedUrl returns successfully on 201 Created', () async {
+      when(() => mockFile.readAsBytes()).thenAnswer((_) async => testBytes);
+      when(() => mockClient.put(
+        any(),
+        body: any(named: 'body'),
+        headers: any(named: 'headers'),
+      )).thenAnswer((_) async => http.Response('', 201));
+
+      await expectLater(
+        service.uploadWithSignedUrl(
+          signedUrl: testUri,
+          file: mockFile,
+          contentType: testContentType,
+        ),
+        completes,
+      );
+    });
+
+    test('uploadWithSignedUrl returns successfully on 204 No Content', () async {
+      when(() => mockFile.readAsBytes()).thenAnswer((_) async => testBytes);
+      when(() => mockClient.put(
+        any(),
+        body: any(named: 'body'),
+        headers: any(named: 'headers'),
+      )).thenAnswer((_) async => http.Response('', 204));
+
+      await expectLater(
+        service.uploadWithSignedUrl(
+          signedUrl: testUri,
+          file: mockFile,
+          contentType: testContentType,
+        ),
+        completes,
+      );
+    });
+
     test('uploadWithSignedUrl throws RepositoryException on 403 Forbidden', () async {
       when(() => mockFile.readAsBytes()).thenAnswer((_) async => testBytes);
       when(() => mockClient.put(
@@ -74,6 +110,28 @@ void main() {
           (e) => e.message,
           'message',
           contains('403'),
+        )),
+      );
+    });
+
+    test('uploadWithSignedUrl throws RepositoryException on 500 Server Error', () async {
+      when(() => mockFile.readAsBytes()).thenAnswer((_) async => testBytes);
+      when(() => mockClient.put(
+        any(),
+        body: any(named: 'body'),
+        headers: any(named: 'headers'),
+      )).thenAnswer((_) async => http.Response('Internal Server Error', 500));
+
+      expect(
+        () => service.uploadWithSignedUrl(
+          signedUrl: testUri,
+          file: mockFile,
+          contentType: testContentType,
+        ),
+        throwsA(isA<RepositoryException>().having(
+          (e) => e.code,
+          'code',
+          'upload-failure',
         )),
       );
     });
