@@ -1,8 +1,10 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { type ProviderReviewItem } from "@/features/provider-review/mock-data";
 import { fetchProviderReviewQueue } from "@/features/provider-review/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 function statusLabel(status: ProviderReviewItem["verificationStatus"]) {
   switch (status) {
@@ -15,9 +17,24 @@ function statusLabel(status: ProviderReviewItem["verificationStatus"]) {
   }
 }
 
-export async function ProviderReviewTable() {
-  const supabase = await getSupabaseServerClient();
-  const queue = supabase ? await fetchProviderReviewQueue(supabase) : [];
+export function ProviderReviewTable() {
+  const [queue, setQueue] = useState<ProviderReviewItem[]>([]);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchProviderReviewQueue();
+      setQueue(data);
+    }
+    load();
+  }, []);
+
+  if (queue.length === 0) {
+    return (
+      <div className="px-4 py-12 text-center text-sm text-[var(--color-copy)]">
+        Goruntulenecek basvuru yok.
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-[var(--color-line)] bg-[var(--color-panel-strong)]">

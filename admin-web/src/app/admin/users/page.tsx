@@ -1,195 +1,48 @@
-"use client";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { users as mockUsers, type UserItem } from "@/features/users/mock-data";
+import { UserTable } from "./user-table";
 
-import { useState, useMemo, useEffect } from "react";
-import { Panel } from "@/components/ui/panel";
-import { PageHeader } from "@/components/ui/page-header";
-import { StatCard } from "@/components/ui/stat-card";
-import { DataTable, type Column } from "@/components/ui/data-table";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { DetailDrawer } from "@/components/ui/detail-drawer";
-import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
-import { fetchUsers } from "@/features/users/queries";
+export default async function UsersPage() {
+  const adminClient = await getSupabaseAdminClient();
+  let users: UserItem[] = mockUsers;
 
-function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
-  switch (status) {
-    case "active": return "approved";
-    case "pending": return "pending";
-    case "suspended": return "danger";
-  }
-}
+  if (adminClient) {
+    const { data, error } = await adminClient
+      .from("profiles")
+      .select("id, full_name, email, role, created_at, is_active, phone, city, district")
+      .order("created_at", { ascending: false });
 
-function statusLabel(status: UserStatus): string {
-  switch (status) {
-    case "active": return "Aktif";
-    case "pending": return "Beklemede";
-    case "suspended": return "Askida";
-  }
-}
-
-function roleLabel(role: UserRole): string {
-  switch (role) {
-    case "musteri": return "Musteri";
-    case "hizmet_veren": return "Hizmet Veren";
-    case "admin": return "Admin";
-  }
-}
-
-const columns: Column<UserItem>[] = [
-  {
-    key: "fullName",
-    header: "Ad Soyad",
-    render: (row) => <span className="font-medium">{row.fullName}</span>,
-  },
-  {
-    key: "email",
-    header: "E-posta",
-    render: (row) => <span className="text-[var(--color-copy)]">{row.email}</span>,
-  },
-  {
-    key: "role",
-    header: "Rol",
-    render: (row) => (
-      <span className="inline-flex rounded-full bg-[rgba(162,76,44,0.08)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand)]">
-        {roleLabel(row.role)}
-      </span>
-    ),
-  },
-  {
-    key: "registeredAt",
-    header: "Kayit",
-    render: (row) => <span className="text-[var(--color-copy)]">{row.registeredAt}</span>,
-  },
-  {
-    key: "status",
-    header: "Durum",
-    render: (row) => <StatusBadge tone={statusTone(row.status)}>{statusLabel(row.status)}</StatusBadge>,
-  },
-];
-
-export default function UsersPage() {
-  const [selected, setSelected] = useState<UserItem | null>(null);
-  const [userList, setUserList] = useState<UserItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      const data = await fetchUsers();
-      setUserList(data);
-      setIsLoading(false);
+    if (!error && data && data.length > 0) {
+      users = data.map((profile: Record<string, unknown>) => ({
+        id: profile.id as string,
+        fullName: (profile.full_name as string) || "",
+        email: (profile.email as string) || "",
+        role: mapRole(profile.role as string),
+        registeredAt: new Date(profile.created_at as string).toISOString().split("T")[0],
+        lastLogin: "-",
+        status: profile.is_active ? "active" : "suspended",
+        phone: (profile.phone as string) || "",
+        city: profile.city
+          ? `${profile.city}${profile.district ? ` / ${profile.district}` : ""}`
+          : "",
+        totalJobs: 0,
+        totalSpent: 0,
+      }));
     }
-    load();
-  }, []);
+  }
 
-  const stats = useMemo(() => {
-    const total = userList.length;
-    const active = userList.filter((u) => u.status === "active").length;
-    const hizmetVeren = userList.filter((u) => u.role === "hizmet_veren").length;
-    const musteri = userList.filter((u) => u.role === "musteri").length;
-    return { total, active, hizmetVeren, musteri };
-  }, [userList]);
+  return <UserTable users={users} />;
+}
 
-  return (
-    <div className="space-y-4">
-      <Panel className="p-6 md:p-8">
-        <PageHeader
-          title="Kullanici Yonetimi"
-          description="Tum kullanicilar, roller ve hesap durumlari."
-          updatedAt="Bugun 12:00"
-        />
-      </Panel>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Toplam Kullanici"
-          value={String(stats.total)}
-          icon={
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M1 14c0-2.8 2.2-5 5-5 2.8 0 5 2.2 5 5" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>
-          }
-          trend={{ value: "+18 bu ay", direction: "up" }}
-        />
-        <StatCard
-          label="Aktif Kullanici"
-          value={String(stats.active)}
-          icon={
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 5l-5 5-3-3" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          }
-        />
-        <StatCard
-          label="Hizmet Veren"
-          value={String(stats.hizmetVeren)}
-          icon={
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M6 8h4" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>
-          }
-        />
-        <StatCard
-          label="Musteri"
-          value={String(stats.musteri)}
-          icon={
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>
-          }
-        />
-      </div>
-
-      <Panel className="p-4 md:p-5">
-        <div className="mb-4">
-          <h3 className="text-xl font-semibold tracking-tight">Kullanicilar</h3>
-          <p className="mt-1 text-sm text-[var(--color-copy)]">Tum kayitli kullanicilarin listesi. Detay goruntulemek icin satira tiklayin.</p>
-        </div>
-        <DataTable
-          columns={columns}
-          rows={userList}
-          getRowKey={(row) => row.id}
-          onRowClick={setSelected}
-        />
-      </Panel>
-
-      <DetailDrawer
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        title="Kullanici Detayi"
-        footer={
-          <div className="flex gap-3">
-            <button className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
-              Aktif Et
-            </button>
-            <button className="flex-1 rounded-full bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
-              Askida
-            </button>
-          </div>
-        }
-      >
-        {selected && (
-          <div className="space-y-5">
-            <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4">
-              <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Profil Bilgisi</div>
-              <div className="mt-3 space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Ad Soyad</span><span className="font-medium">{selected.fullName}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">E-posta</span><span>{selected.email}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Telefon</span><span>{selected.phone}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Sehir</span><span>{selected.city}</span></div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4">
-              <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Hesap Bilgisi</div>
-              <div className="mt-3 space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Rol</span><span>{roleLabel(selected.role)}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Durum</span><StatusBadge tone={statusTone(selected.status)}>{statusLabel(selected.status)}</StatusBadge></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Kayit Tarihi</span><span>{selected.registeredAt}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Son Giris</span><span>{selected.lastLogin}</span></div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4">
-              <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Aktivite</div>
-              <div className="mt-3 space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Toplam Is</span><span className="font-medium">{selected.totalJobs}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Toplam Harcama</span><span className="font-mono">{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(selected.totalSpent)}</span></div>
-              </div>
-            </div>
-          </div>
-        )}
-      </DetailDrawer>
-    </div>
-  );
+function mapRole(role: string): UserItem["role"] {
+  switch (role) {
+    case "customer":
+      return "musteri";
+    case "provider":
+      return "hizmet_veren";
+    case "admin":
+      return "admin";
+    default:
+      return "musteri";
+  }
 }

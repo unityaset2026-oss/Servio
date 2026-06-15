@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/page-header";
-import { fetchProviderReviewById } from "@/features/provider-review/queries";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { providerReviewQueue as mockQueue } from "@/features/provider-review/mock-data";
 
 type ProviderDetailPageProps = {
   params: Promise<{
@@ -16,8 +16,46 @@ export default async function ProviderDetailPage({
   params,
 }: ProviderDetailPageProps) {
   const { id } = await params;
-  const supabase = await getSupabaseServerClient();
-  const provider = supabase ? await fetchProviderReviewById(id, supabase) : null;
+  const adminClient = await getSupabaseAdminClient();
+
+  let provider = null;
+
+  if (adminClient) {
+    const { data, error } = await adminClient
+      .from("provider_profiles")
+      .select(`
+        id,
+        title,
+        created_at,
+        verification_status,
+        verification_note,
+        is_verified,
+        profiles:profile_id(full_name, city, district),
+        categories:category_id(name)
+      `)
+      .eq("id", id)
+      .single();
+
+    if (!error && data) {
+      const d = data as Record<string, unknown>;
+      const p = d.profiles as Record<string, unknown> | undefined;
+      const c = d.categories as Record<string, unknown> | undefined;
+      provider = {
+        id: d.id as string,
+        fullName: (p?.full_name as string) || "Bilinmiyor",
+        city: p?.city ? `${p.city}${p.district ? ` / ${p.district}` : ""}` : "",
+        category: (c?.name as string) || "Diger",
+        submittedAt: new Date(d.created_at as string).toLocaleString("tr-TR"),
+        verificationStatus: ((d.verification_status as string) || "pending") as "pending" | "approved" | "needs_revision",
+        completionRate: 100,
+        missingDocuments: 0,
+      };
+    }
+  }
+
+  if (!provider) {
+    provider = mockQueue.find((item) => item.id === id) ?? null;
+  }
 
   if (!provider) {
     notFound();
