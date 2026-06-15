@@ -10,7 +10,7 @@ class Profile with _$Profile {
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory Profile({
     required String id,
-    required String phone,
+    String? phone,
     required String fullName,
     String? email,
     String? avatarUrl,

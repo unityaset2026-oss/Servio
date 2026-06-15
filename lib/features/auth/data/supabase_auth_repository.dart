@@ -44,6 +44,27 @@ class SupabaseAuthRepository implements AuthRepository {
       if (session == null) return null;
 
       final persistedRole = await _getPersistedOAuthRole();
+
+      // Bootstrap profile if this is a login event
+      if (event.event == AuthChangeEvent.signedIn ||
+          event.event == AuthChangeEvent.initialSession) {
+        try {
+          await _bootstrapOAuthProfile(
+            session.user,
+            persistedRole ?? UserRole.customer,
+          );
+        } catch (e) {
+          // If bootstrap fails, we must sign out to prevent inconsistent state
+          // (authed without profile). 
+          try {
+            await _supabase.auth.signOut();
+          } catch (_) {
+            // Best effort sign out
+          }
+          rethrow;
+        }
+      }
+
       if (persistedRole != null) {
         // Clear after first use to avoid using it for subsequent sessions 
         // that might have different roles (e.g. manual sign in)
@@ -52,6 +73,40 @@ class SupabaseAuthRepository implements AuthRepository {
 
       return _mapSession(session, persistedRole ?? UserRole.customer);
     });
+  }
+
+  Future<void> _bootstrapOAuthProfile(User user, UserRole role) async {
+    final existingProfile = await _supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (existingProfile == null) {
+      final fullName = user.userMetadata?['full_name'] as String? ??
+          user.email?.split('@').first ??
+          'Kullanıcı';
+
+      // Harden against admin role injection via local storage
+      final safeRole = role == UserRole.admin ? UserRole.customer : role;
+
+      await _supabase.from('profiles').insert({
+        'id': user.id,
+        'full_name': fullName,
+        'email': user.email,
+        'phone': user.phone,
+        'role': safeRole.value,
+        'is_profile_completed': false,
+      });
+
+      // Ensure legal consents are bootstrapped ONLY for new users
+      await _upsertLegalConsents(
+        user.id,
+        acceptedKvkk: false,
+        acceptedAgreement: false,
+        acceptedMarketing: false,
+      );
+    }
   }
 
   @override

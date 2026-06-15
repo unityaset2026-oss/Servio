@@ -4,7 +4,7 @@ class ProfileDraft {
   const ProfileDraft({
     required this.userId,
     required this.fullName,
-    required this.phone,
+    this.phone,
     this.email,
     this.avatarUrl,
     this.city,
@@ -17,7 +17,7 @@ class ProfileDraft {
 
   final String userId;
   final String fullName;
-  final String phone;
+  final String? phone;
   final String? email;
   final String? avatarUrl;
   final String? city;

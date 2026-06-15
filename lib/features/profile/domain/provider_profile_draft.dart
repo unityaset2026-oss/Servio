@@ -2,7 +2,7 @@ class ProviderProfileDraft {
   const ProviderProfileDraft({
     required this.userId,
     required this.fullName,
-    required this.phone,
+    this.phone,
     required this.title,
     required this.city,
     required this.district,
@@ -22,7 +22,7 @@ class ProviderProfileDraft {
 
   final String userId;
   final String fullName;
-  final String phone;
+  final String? phone;
   final String? email;
   final String? avatarUrl;
   final String title;

@@ -8,6 +8,7 @@ import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
 import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
+import '../controllers/auth_controller.dart';
 import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
@@ -96,7 +97,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
       return;
     }
-    _showAuthFailure();
   }
 
   void _storeProfilePrefill(String phone) {
@@ -118,19 +118,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
-  void _showAuthFailure() {
-    final failure = ref.read(authControllerProvider).failure;
-    if (failure == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(failure.message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    ref.listen<AuthControllerState>(authControllerProvider, (previous, next) {
+      if (next.failure != null && next.failure != previous?.failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.failure!.message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
+
     final authState = ref.watch(authControllerProvider);
 
     return AuthShell(

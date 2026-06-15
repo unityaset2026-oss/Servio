@@ -88,7 +88,7 @@ class _ProviderSetupPersonalInfoStepState
     final draft = setupState.providerDraft;
     if (draft != null) {
       _nameCtrl.text = draft.fullName;
-      _phoneCtrl.text = draft.phone;
+      _phoneCtrl.text = draft.phone ?? '';
       _titleCtrl.text = draft.title;
       _avatarUrl = draft.avatarUrl;
       _experienceCtrl.text =
@@ -100,7 +100,7 @@ class _ProviderSetupPersonalInfoStepState
     final customerDraft = setupState.customerDraft;
     if (customerDraft != null) {
       _nameCtrl.text = customerDraft.fullName;
-      _phoneCtrl.text = customerDraft.phone;
+      _phoneCtrl.text = customerDraft.phone ?? '';
       return;
     }
 

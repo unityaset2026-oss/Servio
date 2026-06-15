@@ -57,9 +57,17 @@ class AuthControllerState {
 
 class AuthController extends StateNotifier<AuthControllerState> {
   AuthController(this._repository) : super(const AuthControllerState()) {
-    _authSubscription = _repository.authStateChanges().listen((session) {
-      state = state.copyWith(session: session, clearSession: session == null);
-    });
+    _authSubscription = _repository.authStateChanges().listen(
+      (session) {
+        state = state.copyWith(session: session, clearSession: session == null);
+      },
+      onError: (error) {
+        state = state.copyWith(
+          isSubmitting: false,
+          failure: AuthFailure.fromAuthException(error.toString()),
+        );
+      },
+    );
   }
 
   final AuthRepository _repository;
