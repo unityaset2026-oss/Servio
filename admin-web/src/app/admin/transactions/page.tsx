@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
-import { transactions, getTransactionStats, type TransactionItem, type TransactionStatus } from "@/features/transactions/mock-data";
+import { type TransactionItem, type TransactionStatus } from "@/features/transactions/mock-data";
+import { fetchTransactions } from "@/features/transactions/queries";
 
 function statusTone(status: TransactionStatus): "approved" | "pending" | "danger" | "revision" {
   switch (status) {
@@ -66,7 +67,25 @@ const columns: Column<TransactionItem>[] = [
 
 export default function TransactionsPage() {
   const [selected, setSelected] = useState<TransactionItem | null>(null);
-  const stats = useMemo(() => getTransactionStats(), []);
+  const [transactionList, setTransactionList] = useState<TransactionItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchTransactions();
+      setTransactionList(data);
+      setIsLoading(false);
+    }
+    load();
+  }, []);
+
+  const stats = useMemo(() => {
+    const total = transactionList.reduce((sum, t) => sum + t.amount, 0);
+    const totalCommission = transactionList.reduce((sum, t) => sum + t.commission, 0);
+    const pending = transactionList.filter((t) => t.status === "pending").length;
+    const successful = transactionList.filter((t) => t.status === "successful").length;
+    return { total, totalCommission, pending, successful };
+  }, [transactionList]);
 
   return (
     <div className="space-y-4">
@@ -119,7 +138,7 @@ export default function TransactionsPage() {
         </div>
         <DataTable
           columns={columns}
-          rows={transactions}
+          rows={transactionList}
           getRowKey={(row) => row.id}
           onRowClick={setSelected}
         />

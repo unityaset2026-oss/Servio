@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { jobs, getJobStats, type JobItem, type JobStatus } from "@/features/jobs/mock-data";
+import { type JobItem, type JobStatus, type JobCategory } from "@/features/jobs/mock-data";
+import { fetchJobs } from "@/features/jobs/queries";
 
 function statusTone(status: JobStatus): "approved" | "pending" | "danger" | "revision" {
   switch (status) {
@@ -61,11 +62,30 @@ const columns: Column<JobItem>[] = [
 export default function JobsPage() {
   const [selected, setSelected] = useState<JobItem | null>(null);
   const [statusFilter, setStatusFilter] = useState<JobStatus | "all">("all");
-  const stats = useMemo(() => getJobStats(), []);
+  const [jobList, setJobList] = useState<JobItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchJobs();
+      setJobList(data);
+      setIsLoading(false);
+    }
+    load();
+  }, []);
+
+  const stats = useMemo(() => {
+    const total = jobList.length;
+    const inProgress = jobList.filter((j) => j.status === "in_progress").length;
+    const completed = jobList.filter((j) => j.status === "completed").length;
+    const pending = jobList.filter((j) => j.status === "pending").length;
+    const totalRevenue = jobList.reduce((sum, j) => sum + j.amount, 0);
+    return { total, inProgress, completed, pending, totalRevenue };
+  }, [jobList]);
 
   const filteredJobs = useMemo(
-    () => (statusFilter === "all" ? jobs : jobs.filter((j) => j.status === statusFilter)),
-    [statusFilter],
+    () => (statusFilter === "all" ? jobList : jobList.filter((j) => j.status === statusFilter)),
+    [statusFilter, jobList],
   );
 
   const filterTabs: { key: JobStatus | "all"; label: string }[] = [

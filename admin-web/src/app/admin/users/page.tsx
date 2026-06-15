@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
-import { users, getUserStats, type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
+import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
+import { fetchUsers } from "@/features/users/queries";
 
 function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
   switch (status) {
@@ -67,7 +68,25 @@ const columns: Column<UserItem>[] = [
 
 export default function UsersPage() {
   const [selected, setSelected] = useState<UserItem | null>(null);
-  const stats = useMemo(() => getUserStats(), []);
+  const [userList, setUserList] = useState<UserItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchUsers();
+      setUserList(data);
+      setIsLoading(false);
+    }
+    load();
+  }, []);
+
+  const stats = useMemo(() => {
+    const total = userList.length;
+    const active = userList.filter((u) => u.status === "active").length;
+    const hizmetVeren = userList.filter((u) => u.role === "hizmet_veren").length;
+    const musteri = userList.filter((u) => u.role === "musteri").length;
+    return { total, active, hizmetVeren, musteri };
+  }, [userList]);
 
   return (
     <div className="space-y-4">
@@ -118,7 +137,7 @@ export default function UsersPage() {
         </div>
         <DataTable
           columns={columns}
-          rows={users}
+          rows={userList}
           getRowKey={(row) => row.id}
           onRowClick={setSelected}
         />

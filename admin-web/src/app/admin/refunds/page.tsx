@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
-import { refunds, getRefundStats, refundReasonLabels, type RefundItem, type RefundStatus } from "@/features/refunds/mock-data";
+import { refundReasonLabels, type RefundItem, type RefundStatus } from "@/features/refunds/mock-data";
+import { fetchRefunds } from "@/features/refunds/queries";
 
 function statusTone(status: RefundStatus): "approved" | "pending" | "danger" | "revision" {
   switch (status) {
@@ -66,7 +67,27 @@ const columns: Column<RefundItem>[] = [
 
 export default function RefundsPage() {
   const [selected, setSelected] = useState<RefundItem | null>(null);
-  const stats = useMemo(() => getRefundStats(), []);
+  const [refundList, setRefundList] = useState<RefundItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchRefunds();
+      setRefundList(data);
+      setIsLoading(false);
+    }
+    load();
+  }, []);
+
+  const stats = useMemo(() => {
+    const total = refundList.length;
+    const pending = refundList.filter((r) => r.status === "pending").length;
+    const totalAmount = refundList.reduce((sum, r) => sum + r.amount, 0);
+    const approvedAmount = refundList
+      .filter((r) => r.status === "approved")
+      .reduce((sum, r) => sum + r.amount, 0);
+    return { total, pending, totalAmount, approvedAmount };
+  }, [refundList]);
 
   return (
     <div className="space-y-4">
@@ -116,7 +137,7 @@ export default function RefundsPage() {
         </div>
         <DataTable
           columns={columns}
-          rows={refunds}
+          rows={refundList}
           getRowKey={(row) => row.id}
           onRowClick={setSelected}
         />

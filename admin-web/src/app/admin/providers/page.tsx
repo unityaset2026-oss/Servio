@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { providerReviewQueue, type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/features/provider-review/mock-data";
+import { type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/features/provider-review/mock-data";
+import { fetchProviderReviewQueue } from "@/features/provider-review/queries";
 
 function statusTone(status: ProviderReviewType["verificationStatus"]): "approved" | "pending" | "revision" {
   switch (status) {
@@ -71,18 +72,29 @@ const columns: Column<ProviderReviewItem>[] = [
 export default function ProvidersPage() {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<ProviderReviewType["verificationStatus"] | "all">("all");
+  const [providerList, setProviderList] = useState<ProviderReviewItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchProviderReviewQueue();
+      setProviderList(data);
+      setIsLoading(false);
+    }
+    load();
+  }, []);
 
   const filtered = useMemo(
-    () => (statusFilter === "all" ? providerReviewQueue : providerReviewQueue.filter((p) => p.verificationStatus === statusFilter)),
-    [statusFilter],
+    () => (statusFilter === "all" ? providerList : providerList.filter((p) => p.verificationStatus === statusFilter)),
+    [statusFilter, providerList],
   );
 
-  const pending = providerReviewQueue.filter((p) => p.verificationStatus === "pending").length;
-  const revision = providerReviewQueue.filter((p) => p.verificationStatus === "needs_revision").length;
-  const approved = providerReviewQueue.filter((p) => p.verificationStatus === "approved").length;
+  const pending = providerList.filter((p) => p.verificationStatus === "pending").length;
+  const revision = providerList.filter((p) => p.verificationStatus === "needs_revision").length;
+  const approved = providerList.filter((p) => p.verificationStatus === "approved").length;
 
   const filterTabs: { key: ProviderReviewType["verificationStatus"] | "all"; label: string; count: number }[] = [
-    { key: "all", label: "Tumu", count: providerReviewQueue.length },
+    { key: "all", label: "Tumu", count: providerList.length },
     { key: "pending", label: "Beklemede", count: pending },
     { key: "needs_revision", label: "Revizyon", count: revision },
     { key: "approved", label: "Onaylandi", count: approved },

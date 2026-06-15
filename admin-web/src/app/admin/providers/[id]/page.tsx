@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/page-header";
-import { providerReviewQueue } from "@/features/provider-review/mock-data";
+import { fetchProviderReviewById } from "@/features/provider-review/queries";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type ProviderDetailPageProps = {
   params: Promise<{
@@ -15,7 +16,8 @@ export default async function ProviderDetailPage({
   params,
 }: ProviderDetailPageProps) {
   const { id } = await params;
-  const provider = providerReviewQueue.find((item) => item.id === id);
+  const supabase = await getSupabaseServerClient();
+  const provider = supabase ? await fetchProviderReviewById(id, supabase) : null;
 
   if (!provider) {
     notFound();

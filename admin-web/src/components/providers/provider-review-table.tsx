@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { providerReviewQueue } from "@/features/provider-review/mock-data";
+import { type ProviderReviewItem } from "@/features/provider-review/mock-data";
+import { fetchProviderReviewQueue } from "@/features/provider-review/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 
-function statusLabel(status: (typeof providerReviewQueue)[number]["verificationStatus"]) {
+function statusLabel(status: ProviderReviewItem["verificationStatus"]) {
   switch (status) {
     case "approved":
       return { tone: "approved" as const, label: "Onaylandi" };
@@ -13,7 +15,10 @@ function statusLabel(status: (typeof providerReviewQueue)[number]["verificationS
   }
 }
 
-export function ProviderReviewTable() {
+export async function ProviderReviewTable() {
+  const supabase = await getSupabaseServerClient();
+  const queue = supabase ? await fetchProviderReviewQueue(supabase) : [];
+
   return (
     <div className="overflow-hidden rounded-[28px] border border-[var(--color-line)] bg-[var(--color-panel-strong)]">
       <table className="min-w-full border-collapse">
@@ -27,7 +32,7 @@ export function ProviderReviewTable() {
           </tr>
         </thead>
         <tbody>
-          {providerReviewQueue.map((provider) => {
+          {queue.map((provider) => {
             const status = statusLabel(provider.verificationStatus);
 
             return (
