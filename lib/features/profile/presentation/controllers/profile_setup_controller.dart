@@ -117,6 +117,9 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
   final ProfileRepository _repository;
   final MediaRepository _mediaRepository;
+  Future<void>? _pendingProfileStatusLoad;
+  String? _pendingProfileStatusUserId;
+  UserRole? _pendingProfileStatusRole;
 
   void acceptConsents({required bool kvkk, required bool agreement}) {
     state = state.copyWith(acceptedKvkk: kvkk, acceptedAgreement: agreement);
@@ -292,6 +295,32 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
   }
 
   Future<void> loadProfileSetupStatus({
+    required String userId,
+    required UserRole role,
+  }) {
+    final pendingLoad = _pendingProfileStatusLoad;
+    if (pendingLoad != null &&
+        _pendingProfileStatusUserId == userId &&
+        _pendingProfileStatusRole == role) {
+      return pendingLoad;
+    }
+
+    final future = _loadProfileSetupStatus(userId: userId, role: role);
+    _pendingProfileStatusLoad = future;
+    _pendingProfileStatusUserId = userId;
+    _pendingProfileStatusRole = role;
+    future.whenComplete(() {
+      if (identical(_pendingProfileStatusLoad, future)) {
+        _pendingProfileStatusLoad = null;
+        _pendingProfileStatusUserId = null;
+        _pendingProfileStatusRole = null;
+      }
+    });
+
+    return future;
+  }
+
+  Future<void> _loadProfileSetupStatus({
     required String userId,
     required UserRole role,
   }) async {

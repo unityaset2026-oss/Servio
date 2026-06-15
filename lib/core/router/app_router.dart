@@ -273,8 +273,7 @@ String? _redirect(Ref ref, GoRouterState state) {
   final access = RouteGuards.accessFor(location);
 
   if (location == RoutePaths.splash) {
-    final target = AuthRedirector.getTargetLocation(ref);
-    return target == RoutePaths.splash ? null : target;
+    return null;
   }
 
   // Authenticated users skip onboarding and auth screens
@@ -285,19 +284,33 @@ String? _redirect(Ref ref, GoRouterState state) {
       ref.read(onboardingControllerProvider.notifier).complete();
     }
 
+    final profileState = ref.read(profileSetupControllerProvider);
+
     if (RouteGuards.isGuestOnly(location) || location == RoutePaths.onboarding) {
-      // Allow register for potential retry/continuation if specifically needed,
-      // but generally authenticated users should go to their target.
-      if (location == RoutePaths.register) return null;
+      if (profileState.isStatusLoading) {
+        return null;
+      }
       return AuthRedirector.getTargetLocation(ref);
     }
 
-    final profileState = ref.read(profileSetupControllerProvider);
     if (profileState.isStatusLoading) return null;
 
     final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
+    final isProviderPending =
+        profileState.selectedRole == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
 
-    if (!profileState.isCompleted && !onProfileSetup) {
+    if (isProviderPending &&
+        !RouteGuards.isAllowedWhenProviderPending(location) &&
+        !onProfileSetup) {
+      return RoutePaths.providerApplicationStatus;
+    }
+
+    if (!profileState.isCompleted &&
+        !onProfileSetup &&
+        !(isProviderPending &&
+            RouteGuards.isAllowedWhenProviderPending(location))) {
       // If profile is not completed and not on a setup route, redirect to setup
       // exception: provider status screen is a setup route
       return AuthRedirector.getTargetLocation(ref);
