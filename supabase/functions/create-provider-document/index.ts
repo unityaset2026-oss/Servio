@@ -52,10 +52,17 @@ serve(async (req) => {
     const { data: providerProfile, error: providerError } = await serviceClient
       .from('provider_profiles')
       .select('id, profile_id')
-      .eq('id', providerId)
+      .eq('profile_id', user.id)
       .maybeSingle()
 
-    if (providerError || !providerProfile || providerProfile.profile_id !== user.id) {
+    if (providerError || !providerProfile) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    if (providerId && providerProfile.id !== providerId) {
       return new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -65,7 +72,7 @@ serve(async (req) => {
     const { data: inserted, error: insertError } = await serviceClient
       .from('provider_documents')
       .insert({
-        provider_id: providerId,
+        provider_id: providerProfile.id,
         document_type_id: documentTypeId,
         file_url: fileUrl,
         status: 'pending',

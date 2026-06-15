@@ -23,6 +23,11 @@ class RouteGuards {
     RoutePaths.providerApplicationStatus,
   };
 
+  static const _providerPendingAllowedRoutes = {
+    RoutePaths.providerHome,
+    RoutePaths.providerApplicationStatus,
+  };
+
   static const _authenticatedRoutes = {
     RoutePaths.home,
     RoutePaths.providerHome,
@@ -59,6 +64,10 @@ class RouteGuards {
 
   static bool isProfileSetupRoute(String location) {
     return _profileSetupRoutes.contains(location);
+  }
+
+  static bool isAllowedWhenProviderPending(String location) {
+    return _providerPendingAllowedRoutes.contains(location);
   }
 
   static String homeForRole(UserRole role) {

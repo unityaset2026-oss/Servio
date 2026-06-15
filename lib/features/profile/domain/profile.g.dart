@@ -9,7 +9,7 @@ part of 'profile.dart';
 _$ProfileImpl _$$ProfileImplFromJson(Map<String, dynamic> json) =>
     _$ProfileImpl(
       id: json['id'] as String,
-      phone: json['phone'] as String,
+      phone: json['phone'] as String?,
       fullName: json['full_name'] as String,
       email: json['email'] as String?,
       avatarUrl: json['avatar_url'] as String?,

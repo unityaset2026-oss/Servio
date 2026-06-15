@@ -107,7 +107,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
                           hasImages
-                              ? '$_selectedPaths.length fotoğraf seçildi'
+                              ? '${_selectedPaths.length} fotoğraf seçildi'
                               : 'İşin durumunu gösteren fotoğraflar',
                           style: const TextStyle(
                             fontSize: 13,

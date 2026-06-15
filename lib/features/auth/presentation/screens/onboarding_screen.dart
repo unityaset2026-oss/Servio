@@ -235,39 +235,41 @@ class _OnboardingPageState extends State<_OnboardingPage>
       opacity: _fade,
       child: SlideTransition(
         position: _slide,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AuthHeroArt(
-              icon: widget.data.icon,
-              label: widget.data.label,
-              accentColor: widget.data.color,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            RichText(
-              text: TextSpan(
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(letterSpacing: -0.5),
-                children: [
-                  TextSpan(text: widget.data.title),
-                  TextSpan(
-                    text: widget.data.titleAccent,
-                    style: TextStyle(
-                      color: widget.data.color == AppColors.primary
-                          ? AppColors.secondary
-                          : widget.data.color,
-                    ),
-                  ),
-                ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AuthHeroArt(
+                icon: widget.data.icon,
+                label: widget.data.label,
+                accentColor: widget.data.color,
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              widget.data.description,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xl),
+              RichText(
+                text: TextSpan(
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(letterSpacing: -0.5),
+                  children: [
+                    TextSpan(text: widget.data.title),
+                    TextSpan(
+                      text: widget.data.titleAccent,
+                      style: TextStyle(
+                        color: widget.data.color == AppColors.primary
+                            ? AppColors.secondary
+                            : widget.data.color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                widget.data.description,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
+          ),
         ),
       ),
     );

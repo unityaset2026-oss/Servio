@@ -69,7 +69,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     super.initState();
     final p = widget.profile;
     _nameCtrl.text = p.fullName;
-    _phoneCtrl.text = p.phone;
+    _phoneCtrl.text = p.phone ?? '';
     _emailCtrl.text = p.email ?? '';
     _cityCtrl.text = p.city ?? '';
     _districtCtrl.text = p.district ?? '';

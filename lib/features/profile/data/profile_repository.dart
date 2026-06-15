@@ -55,4 +55,10 @@ abstract class ProfileRepository {
     required String providerId,
     required String imageUrl,
   });
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  });
 }

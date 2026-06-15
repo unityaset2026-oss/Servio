@@ -33,7 +33,7 @@ class CustomerBody extends StatelessWidget {
       hero: CustomerHero(
         initials: initials,
         name: profile.fullName,
-        phone: profile.phone,
+        phone: profile.phone ?? '',
         avatarUrl: profile.avatarUrl,
       ),
       children: [

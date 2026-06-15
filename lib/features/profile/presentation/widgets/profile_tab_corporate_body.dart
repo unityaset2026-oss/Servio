@@ -45,7 +45,7 @@ class CorporateBody extends StatelessWidget {
     return ProfileShell(
       hero: CorporateHero(
         name: companyName,
-        phone: profile.phone,
+        phone: profile.phone ?? '',
         sector: sector,
         isVerified: corporateProfile?.isVerified ?? false,
         avatarUrl: profile.avatarUrl,

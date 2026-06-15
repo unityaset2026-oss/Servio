@@ -817,6 +817,42 @@ void main() {
         },
       );
     });
+
+    test('deduplicates concurrent profile status loads for same user', () async {
+      final repository = _CountingPendingProfileRepository();
+      final controller = ProfileSetupController(repository, mockMediaRepo);
+
+      final futureA = controller.loadProfileSetupStatus(
+        userId: 'user-1',
+        role: UserRole.customer,
+      );
+      final futureB = controller.loadProfileSetupStatus(
+        userId: 'user-1',
+        role: UserRole.customer,
+      );
+
+      expect(repository.getCurrentProfileCallCount, 1);
+      expect(controller.state.isStatusLoading, isTrue);
+
+      repository.completeWith(
+        Profile.fromJson({
+          'id': 'user-1',
+          'full_name': 'Test User',
+          'phone': '5551112233',
+          'role': 'customer',
+          'customer_type': 'individual',
+          'is_profile_completed': true,
+        }),
+      );
+
+      await Future.wait([futureA, futureB]);
+
+      expect(repository.getCurrentProfileCallCount, 1);
+      expect(controller.state.isStatusLoading, isFalse);
+      expect(controller.state.isCompleted, isTrue);
+
+      controller.dispose();
+    });
   });
 }
 
@@ -934,6 +970,16 @@ class _PendingProfileRepository implements ProfileRepository {
     required String imageUrl,
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
   }
 }
 
@@ -1067,5 +1113,149 @@ class _FakeProfileRepository implements ProfileRepository {
     required String imageUrl,
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
+  }
+}
+
+class _CountingPendingProfileRepository implements ProfileRepository {
+  final Completer<ProfileResult<Profile?>> _profileCompleter =
+      Completer<ProfileResult<Profile?>>();
+  int getCurrentProfileCallCount = 0;
+
+  void completeWith(Profile profile) {
+    if (!_profileCompleter.isCompleted) {
+      _profileCompleter.complete(ProfileResult.success(profile));
+    }
+  }
+
+  @override
+  Future<ProfileResult<Profile?>> getCurrentProfile(String userId) {
+    getCurrentProfileCallCount += 1;
+    return _profileCompleter.future;
+  }
+
+  @override
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
+    String userId,
+  ) async {
+    return const ProfileResult.success(ProfileStats());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<ProviderDocument>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<String>[]);
+  }
+
+  @override
+  Future<ProfileResult<String?>> getCategoryName(String categoryId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
   }
 }

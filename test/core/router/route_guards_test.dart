@@ -108,5 +108,22 @@ void main() {
       expect(RouteGuards.isGuestOnly(RoutePaths.register), isTrue);
       expect(RouteGuards.isGuestOnly(RoutePaths.home), isFalse);
     });
+
+    test('allows provider home while provider verification is pending', () {
+      expect(
+        RouteGuards.isAllowedWhenProviderPending(RoutePaths.providerHome),
+        isTrue,
+      );
+      expect(
+        RouteGuards.isAllowedWhenProviderPending(
+          RoutePaths.providerApplicationStatus,
+        ),
+        isTrue,
+      );
+      expect(
+        RouteGuards.isAllowedWhenProviderPending(RoutePaths.providerJobs),
+        isFalse,
+      );
+    });
   });
 }

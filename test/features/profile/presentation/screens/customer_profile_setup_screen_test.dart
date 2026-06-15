@@ -122,6 +122,14 @@ class _FakeProfileRepository implements ProfileRepository {
     required String providerId,
     required String imageUrl,
   }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async => const ProfileResult.success(null);
 }
 
 const _fakeSession = AuthSession(

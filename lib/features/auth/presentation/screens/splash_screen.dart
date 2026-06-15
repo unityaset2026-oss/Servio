@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,21 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+  Timer? _autoStartTimer;
+  var _isStarting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _autoStartTimer = Timer(const Duration(seconds: 10), _start);
+  }
+
+  @override
+  void dispose() {
+    _autoStartTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
@@ -73,6 +90,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _start() async {
+    if (_isStarting || !mounted) return;
+    _isStarting = true;
+    _autoStartTimer?.cancel();
+
     final authState = ref.read(authControllerProvider);
     if (authState.isAuthenticated) {
       final handled = await AuthRedirector.goAfterAuth(

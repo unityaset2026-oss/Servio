@@ -124,4 +124,14 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
 }
