@@ -68,11 +68,11 @@ export async function requireAdminAccess() {
   const state = await getAdminAccessState();
 
   if (state.kind === "anonymous") {
-    redirect("/admin/login");
+    redirect("/login");
   }
 
   if (state.kind === "forbidden") {
-    redirect("/admin/login?reason=forbidden");
+    redirect("/login?reason=forbidden");
   }
 
   return state;

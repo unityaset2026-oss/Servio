@@ -9,15 +9,15 @@ const checklist = [
   "RLS ile admin erisimi sinirlandi",
 ];
 
-type AdminLoginPageProps = {
+type LoginPageProps = {
   searchParams: Promise<{
     reason?: string;
   }>;
 };
 
-export default async function AdminLoginPage({
+export default async function LoginPage({
   searchParams,
-}: AdminLoginPageProps) {
+}: LoginPageProps) {
   const isSupabaseConfigured = hasSupabaseEnv();
   const { reason } = await searchParams;
 
@@ -30,11 +30,11 @@ export default async function AdminLoginPage({
               Servio Operations
             </div>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight md:text-5xl">
-              Admin paneli tek ekranda operasyon temposu için hazır.
+              Admin paneli tek ekranda operasyon temposu icin hazir.
             </h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-[var(--color-copy)]">
-              Hizmet veren onayı, problemli kayıt takibi ve operasyonel kararlar
-              için ayrı bir web yüzeyi kuruldu.
+              Hizmet veren onayi, problemli kayit takibi ve operasyonel kararlar
+              icin ayri bir web yuzeyi kuruldu.
             </p>
 
             <div className="mt-8 grid gap-3">
@@ -55,10 +55,10 @@ export default async function AdminLoginPage({
             Secure Access
           </div>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight">
-            Admin girişi
+            Admin girisi
           </h2>
           <p className="mt-3 text-sm leading-6 text-[var(--color-copy)]">
-            Yalnızca admin rolüne sahip hesaplar `/admin` yüzeyine erişebilir.
+            Yalnizca admin rolune sahip hesaplar `/admin` yuzeyine erisebilir.
           </p>
 
           <div className="mt-8">
@@ -66,7 +66,7 @@ export default async function AdminLoginPage({
           </div>
 
           <div className="mt-8 text-sm text-[var(--color-copy)]">
-            Mobil uygulama repo kökünde kalır. Admin web ayrı deploy edilir.
+            Mobil uygulama repo kokunde kalir. Admin web ayri deploy edilir.
             <br />
             <Link
               href="/admin"
