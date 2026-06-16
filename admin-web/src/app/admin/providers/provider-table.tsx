@@ -11,10 +11,11 @@ import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/features/provider-review/mock-data";
 import { Pagination } from "@/components/ui/pagination";
 
-function statusTone(status: ProviderReviewType["verificationStatus"]): "approved" | "pending" | "revision" {
+function statusTone(status: ProviderReviewType["verificationStatus"]): "approved" | "pending" | "revision" | "danger" {
   switch (status) {
     case "approved": return "approved";
     case "needs_revision": return "revision";
+    case "rejected": return "danger";
     default: return "pending";
   }
 }
@@ -23,6 +24,7 @@ function statusLabel(status: ProviderReviewType["verificationStatus"]): string {
   switch (status) {
     case "approved": return "Onaylandi";
     case "needs_revision": return "Revizyon";
+    case "rejected": return "Reddedildi";
     default: return "Beklemede";
   }
 }
@@ -76,12 +78,14 @@ export function ProviderTable({ providers, total, page }: ProviderTableProps) {
   const pending = providers.filter((p) => p.verificationStatus === "pending").length;
   const revision = providers.filter((p) => p.verificationStatus === "needs_revision").length;
   const approved = providers.filter((p) => p.verificationStatus === "approved").length;
+  const rejected = providers.filter((p) => p.verificationStatus === "rejected").length;
 
   const filterTabs: { key: ProviderReviewType["verificationStatus"] | "all"; label: string; count: number }[] = [
     { key: "all", label: "Tumu", count: providers.length },
     { key: "pending", label: "Beklemede", count: pending },
     { key: "needs_revision", label: "Revizyon", count: revision },
     { key: "approved", label: "Onaylandi", count: approved },
+    { key: "rejected", label: "Reddedildi", count: rejected },
   ];
 
   return (
@@ -112,10 +116,11 @@ export function ProviderTable({ providers, total, page }: ProviderTableProps) {
         />
       </Panel>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Bekleyen" value={String(pending)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
         <StatCard label="Revizyon" value={String(revision)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 2l2 2-8 8H4v-2l8-8z" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
         <StatCard label="Onaylanan" value={String(approved)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
+        <StatCard label="Reddedilen" value={String(rejected)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-danger)" strokeWidth="1.5"/><path d="M5 5l6 6M11 5l-6 6" stroke="var(--color-danger)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
       </div>
 
       <Panel className="p-4 md:p-5">

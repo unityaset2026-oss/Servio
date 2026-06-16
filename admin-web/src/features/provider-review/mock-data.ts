@@ -4,7 +4,7 @@ export type ProviderReviewItem = {
   city: string;
   category: string;
   submittedAt: string;
-  verificationStatus: "pending" | "approved" | "needs_revision";
+  verificationStatus: "pending" | "approved" | "needs_revision" | "rejected";
   verificationNote?: string;
   completionRate: number;
   missingDocuments: number;
