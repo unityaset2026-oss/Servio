@@ -120,35 +120,62 @@ export default async function ProviderDetailPage({
             <h3 className="text-xl font-semibold tracking-tight">
               Inceleme Notlari
             </h3>
+
             <div className="mt-5 grid gap-3">
-              <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
-                <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-copy)]">
-                  Profil tamamlama
+              {/* Eksik belge */}
+              <div className="flex items-center gap-4 rounded-2xl border p-4" style={{
+                borderColor: (missingDocuments || provider.missingDocuments) > 0 ? "var(--color-danger)" : "var(--color-line)",
+                backgroundColor: (missingDocuments || provider.missingDocuments) > 0 ? "rgba(143,45,36,0.04)" : "var(--color-panel-strong)",
+              }}>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{
+                  backgroundColor: (missingDocuments || provider.missingDocuments) > 0 ? "rgba(143,45,36,0.12)" : "rgba(51,107,79,0.1)",
+                }}>
+                  {(missingDocuments || provider.missingDocuments) > 0 ? (
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-[var(--color-danger)]">
+                      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5"/>
+                      <path d="M8 5v3M8 11h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-[var(--color-success)]">
+                      <path d="M3 8l3 3 7-7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  )}
                 </div>
-                <div className="mt-2 flex items-center gap-3">
-                  <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--color-line)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--color-brand)] transition-all"
-                      style={{ width: `${completionRate || provider.completionRate}%` }}
-                    />
+                <div className="flex-1">
+                  <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-copy)]">
+                    Eksik belge
                   </div>
-                  <span className="text-base font-medium">%{completionRate || provider.completionRate}</span>
+                  <div className="mt-1 text-lg font-bold" style={{
+                    color: (missingDocuments || provider.missingDocuments) > 0 ? "var(--color-danger)" : "var(--color-success)",
+                  }}>
+                    {(missingDocuments || provider.missingDocuments) > 0
+                      ? `${missingDocuments || provider.missingDocuments} adet`
+                      : "Tum belgeler tamam"}
+                  </div>
                 </div>
               </div>
-              <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
-                <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-copy)]">
-                  Eksik belge
-                </div>
-                <div className="mt-2 text-base font-medium">
-                  {missingDocuments || provider.missingDocuments} adet
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
-                <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-copy)]">
-                  Inceleme notu
-                </div>
-                <div className="mt-2 text-sm leading-6 text-[var(--color-copy)]">
-                  {provider.verificationNote || "Henuz bir inceleme notu eklenmedi."}
+
+              {/* Inceleme notu */}
+              <div className="rounded-2xl border border-[var(--color-warning)] bg-[rgba(138,97,22,0.06)] p-5">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(138,97,22,0.12)]">
+                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-[var(--color-warning)]">
+                      <path d="M2 2h12v10a2 2 0 01-2 2H4a2 2 0 01-2-2V2z" stroke="currentColor" strokeWidth="1.5"/>
+                      <path d="M5 5h6M5 8h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-warning)] font-semibold">
+                      Inceleme notu
+                    </div>
+                    <div className="mt-2 text-sm leading-6 font-medium text-[var(--color-ink)] whitespace-pre-wrap">
+                      {provider.verificationNote || (
+                        <span className="text-[var(--color-copy)] font-normal italic">
+                          Henuz bir inceleme notu eklenmedi.
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
