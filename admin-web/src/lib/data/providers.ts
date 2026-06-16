@@ -111,6 +111,55 @@ export const getProviders = cache(async (
   };
 });
 
+export type ProviderDoc = {
+  id: string;
+  title: string;
+  code: string;
+  status: "uploaded" | "missing" | "pending";
+  fileUrl?: string;
+};
+
+export async function getProviderDocuments(
+  providerId: string,
+): Promise<ProviderDoc[]> {
+  const adminClient = await getSupabaseAdminClient();
+  if (!adminClient) return [];
+
+  const [docsRes, docTypesRes] = await Promise.all([
+    adminClient
+      .from("provider_documents")
+      .select("id, document_type_id, status, file_url")
+      .eq("provider_id", providerId),
+    adminClient
+      .from("provider_document_types")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order"),
+  ]);
+
+  const docTypes = docTypesRes.data || [];
+  if (docTypes.length === 0) return [];
+
+  const uploadedDocs = (docsRes.data || []) as Array<Record<string, unknown>>;
+
+  return docTypes.map((dt: Record<string, unknown>) => {
+    const uploaded = uploadedDocs.find(
+      (ud) => ud.document_type_id === dt.id,
+    );
+    return {
+      id: dt.id as string,
+      title: dt.title as string,
+      code: dt.code as string,
+      status: uploaded
+        ? ((uploaded.status as string) === "approved"
+          ? "uploaded"
+          : "pending") as ProviderDoc["status"]
+        : "missing",
+      fileUrl: uploaded?.file_url as string | undefined,
+    };
+  });
+}
+
 export const getProviderById = cache(
   async (id: string): Promise<ProviderReviewItem | null> => {
     const adminClient = await getSupabaseAdminClient();

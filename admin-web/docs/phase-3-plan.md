@@ -13,6 +13,7 @@
 | 2 | Provider tablosu completionRate / missingDocuments | Orta |
 | 3 | Toast bildirimleri | Kısa |
 | 4 | Tablo pagination | Uzun |
+| 5 | Job veri katmanı düzeltmeleri | Orta |
 
 ---
 
@@ -29,7 +30,6 @@
 
 - `src/actions/` altında job-actions yok
 - `selected` state'inde seçili işin `status` bilgisi var ama buton görünürlüğü statüye bağlı değil
-- `providerName` ve `timeline` alanları sabit/hardcoded
 
 ### Yapılacaklar
 
@@ -230,13 +230,69 @@ export default async function JobsPage({ searchParams }: {
 
 ---
 
+## Task 5: Job Veri Katmanı Düzeltmeleri
+
+### Mevcut Durum
+
+`src/lib/data/jobs.ts:21,31` — `providerName` her satırda `"-"`, `timeline` her zaman `[]`:
+
+```tsx
+providerName: "-",
+timeline: [],
+```
+
+- `jobs` tablosunda `provider_id` kolonu yok, hizmet veren `offers` tablosu üzerinden `provider_profiles.profile_id → profiles.full_name` zinciriyle bulunuyor
+- Timeline için ayrı bir `job_status_history` tablosu yok, `offers` ve `jobs` verilerinden sentezlenmesi gerekiyor
+
+Ayrıca `src/app/admin/providers/[id]/page.tsx` — detay sayfası `getProviderById`'in zaten hesapladığı `completionRate` ve `missingDocuments` değerlerini tekrar sorgulayıp üzerine yazıyor (gereksiz çift DB sorgusu).
+
+### Yapılacaklar
+
+1. **`src/lib/data/jobs.ts` — `fetchOffers` + providerName:**
+   - Job ID'leri için batch `offers` sorgusu
+   - Join zinciri: `offers → provider_profiles!provider_id → profiles!profile_id(full_name)`
+   - `mapRow` içinde accepted offer'ı olan job'lar için provider adını doldur
+   - Teklif vermiş ama accepted olmayan job'larda son teklif verenin adı gösterilir
+   - Hiç teklif yoksa `"-"` kalır
+
+2. **`src/lib/data/jobs.ts` — `buildTimeline`:**
+   - Job oluşturulma tarihi → "Musteri is talebi olusturdu"
+   - Her offer için: "Hizmet veren teklif verdi: X TL"
+   - Accepted/rejected/cancelled offer durumları için ek timeline girişleri
+   - Tüm girişler ters kronolojik sırayla (en yeni en üstte)
+
+3. **`src/lib/data/providers.ts` — `getProviderDocuments`:**
+   - Provider belge detaylarını (title, code, status, fileUrl) dönen paylaşımlı yardımcı fonksiyon
+   - `computeDocStats` aggregate hesaplar için, `getProviderDocuments` detay listesi için
+
+4. **`src/app/admin/providers/[id]/page.tsx` — gereksiz hesaplamayı kaldır:**
+   - `completionRate` ve `missingDocuments` için `getProviderById`'in döndüğü değerleri kullan
+   - Belge listesini `getProviderDocuments(id)` ile çek
+   - Eski inline `provider_documents` + `provider_document_types` sorgusunu kaldır
+
+### Dosyalar
+- EDIT: `src/lib/data/jobs.ts`
+- EDIT: `src/lib/data/providers.ts`
+- EDIT: `src/app/admin/providers/[id]/page.tsx`
+
+---
+
+## Task 4d Eki: DataTable Pagination Slot
+
+`DataTable` bileşenine opsiyonel `pagination: ReactNode` prop'u eklendi. Slot tablonun altında render edilir. Mevcut kullanım yerlerinde pagination DataTable dışında render ediliyordu, isteğe bağlı olarak bu slot üzerinden de geçilebilir.
+
+### Dosyalar
+- EDIT: `src/components/ui/data-table.tsx`
+
+---
+
 ## Uygulama Sırası
 
 ```
-Task 1 (Job Actions) → Task 3 (Toast) → Task 2 (Provider Docs) → Task 4 (Pagination)
+Task 1 (Job Actions) → Task 3 (Toast) → Task 2 (Provider Docs) → Task 4 (Pagination) → Task 5 (Job Data Layer)
 ```
 
-Toast zaten hazır olduğu için Task 1 ve Task 2 sırasında doğal olarak bağlanır. Pagination en büyük değişiklik olduğu için sona bırakıldı.
+Toast zaten hazır olduğu için Task 1 ve Task 2 sırasında doğal olarak bağlanır. Pagination en büyük değişiklik olduğu için sona bırakıldı. Task 5, job veri katmanındaki sabit değerleri ve provider detay sayfasındaki gereksiz çift sorguyu düzeltir.
 
 ---
 
@@ -252,3 +308,7 @@ Toast zaten hazır olduğu için Task 1 ve Task 2 sırasında doğal olarak bağ
 - [ ] Başarılı işlemlerde yeşil toast, hatalarda kırmızı toast çıkıyor
 - [ ] Tablolarda sayfalama butonları görünüyor ve çalışıyor
 - [ ] URL'de `?page=2` ile doğru sayfa geliyor
+- [ ] Job listesinde providerName `offers` üzerinden gerçek isimle gösteriliyor
+- [ ] Job detay panelinde timeline boş değil, teklif ve iş olaylarını gösteriyor
+- [ ] Provider detay sayfası `getProviderById` + `getProviderDocuments` kullanıyor, gereksiz ikinci aggregate sorgu yok
+- [ ] DataTable opsiyonel `pagination` prop'unu kabul ediyor

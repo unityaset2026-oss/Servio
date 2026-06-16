@@ -27,6 +27,7 @@ type DataTableProps<T> = {
   emptyMessage?: string;
   emptyState?: EmptyStateConfig;
   className?: string;
+  pagination?: ReactNode;
 };
 
 export function DataTable<T>({
@@ -37,6 +38,7 @@ export function DataTable<T>({
   emptyMessage = "Goruntulenecek veri yok.",
   emptyState,
   className,
+  pagination,
 }: DataTableProps<T>) {
   if (rows.length === 0) {
     if (emptyState) {
@@ -98,6 +100,7 @@ export function DataTable<T>({
           ))}
         </tbody>
       </table>
+      {pagination && <div className="mt-2">{pagination}</div>}
     </div>
   );
 }

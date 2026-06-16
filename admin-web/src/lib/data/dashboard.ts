@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
 import { computeDocStats } from "@/lib/data/providers";
 
@@ -11,7 +11,7 @@ export type DashboardStats = {
 };
 
 export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getSupabaseAdminClient();
   if (!supabase) throw new Error("Supabase baglantisi kurulamadi.");
 
   const [usersRes, providersRes, jobsRes, transactionsRes] = await Promise.all([
@@ -30,7 +30,7 @@ export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
 });
 
 export const getDashboardProviders = cache(async (): Promise<ProviderReviewItem[]> => {
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getSupabaseAdminClient();
   if (!supabase) throw new Error("Supabase baglantisi kurulamadi.");
 
   const { data, error } = await supabase

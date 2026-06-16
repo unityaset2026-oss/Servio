@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/page-header";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
-import { getProviderById } from "@/lib/data/providers";
+import { getProviderById, getProviderDocuments, type ProviderDoc } from "@/lib/data/providers";
 import { ProviderActions } from "./provider-actions";
 
 type ProviderDetailPageProps = {
@@ -13,66 +12,12 @@ type ProviderDetailPageProps = {
   }>;
 };
 
-type ProviderDoc = {
-  id: string;
-  title: string;
-  code: string;
-  status: "uploaded" | "missing" | "pending";
-  fileUrl?: string;
-};
-
 export default async function ProviderDetailPage({
   params,
 }: ProviderDetailPageProps) {
   const { id } = await params;
-  const adminClient = await getSupabaseAdminClient();
   const provider = await getProviderById(id);
-
-  let documents: ProviderDoc[] = [];
-  let completionRate = 0;
-  let missingDocuments = 0;
-
-  if (adminClient && provider) {
-    const [docsRes, docTypesRes] = await Promise.all([
-      adminClient
-        .from("provider_documents")
-        .select("id, document_type_id, status, file_url")
-        .eq("provider_id", id),
-      adminClient
-        .from("provider_document_types")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order"),
-    ]);
-
-    if (docTypesRes.data && docTypesRes.data.length > 0) {
-      const uploadedDocs = (docsRes.data || []) as Array<Record<string, unknown>>;
-      documents = docTypesRes.data.map((dt: Record<string, unknown>) => {
-        const uploaded = uploadedDocs.find(
-          (ud) => ud.document_type_id === dt.id,
-        );
-        return {
-          id: dt.id as string,
-          title: dt.title as string,
-          code: dt.code as string,
-          status: uploaded
-            ? ((uploaded.status as string) === "approved"
-              ? "uploaded"
-              : "pending") as ProviderDoc["status"]
-            : "missing",
-          fileUrl: uploaded?.file_url as string | undefined,
-        };
-      });
-      const uploadedCount = documents.filter((d) => d.status === "uploaded").length;
-      completionRate = docTypesRes.data.length > 0
-        ? Math.round((uploadedCount / docTypesRes.data.length) * 100)
-        : 100;
-      missingDocuments = documents.filter((d) => d.status === "missing").length;
-    }
-
-    provider.completionRate = completionRate;
-    provider.missingDocuments = missingDocuments;
-  }
+  const documents: ProviderDoc[] = provider ? await getProviderDocuments(id) : [];
 
   if (!provider) {
     notFound();
@@ -124,13 +69,13 @@ export default async function ProviderDetailPage({
             <div className="mt-5 grid gap-3">
               {/* Eksik belge */}
               <div className="flex items-center gap-4 rounded-2xl border p-4" style={{
-                borderColor: (missingDocuments || provider.missingDocuments) > 0 ? "var(--color-danger)" : "var(--color-line)",
-                backgroundColor: (missingDocuments || provider.missingDocuments) > 0 ? "rgba(143,45,36,0.04)" : "var(--color-panel-strong)",
+                borderColor: provider.missingDocuments > 0 ? "var(--color-danger)" : "var(--color-line)",
+                backgroundColor: provider.missingDocuments > 0 ? "rgba(143,45,36,0.04)" : "var(--color-panel-strong)",
               }}>
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{
-                  backgroundColor: (missingDocuments || provider.missingDocuments) > 0 ? "rgba(143,45,36,0.12)" : "rgba(51,107,79,0.1)",
+                  backgroundColor: provider.missingDocuments > 0 ? "rgba(143,45,36,0.12)" : "rgba(51,107,79,0.1)",
                 }}>
-                  {(missingDocuments || provider.missingDocuments) > 0 ? (
+                  {provider.missingDocuments > 0 ? (
                     <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-[var(--color-danger)]">
                       <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5"/>
                       <path d="M8 5v3M8 11h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
@@ -146,10 +91,10 @@ export default async function ProviderDetailPage({
                     Eksik belge
                   </div>
                   <div className="mt-1 text-lg font-bold" style={{
-                    color: (missingDocuments || provider.missingDocuments) > 0 ? "var(--color-danger)" : "var(--color-success)",
+                    color: provider.missingDocuments > 0 ? "var(--color-danger)" : "var(--color-success)",
                   }}>
-                    {(missingDocuments || provider.missingDocuments) > 0
-                      ? `${missingDocuments || provider.missingDocuments} adet`
+                    {provider.missingDocuments > 0
+                      ? `${provider.missingDocuments} adet`
                       : "Tum belgeler tamam"}
                   </div>
                 </div>
