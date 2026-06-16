@@ -43,7 +43,7 @@ void main() {
       );
 
       expect(find.text('Başla'), findsOneWidget);
-      expect(find.text('Teknik servis ihtiyaçlarınız için güvenli pazaryeri'), findsOneWidget);
+      expect(find.text('Hizmet ihtiyaçlarınız için güvenli pazaryeri'), findsOneWidget);
     });
   });
 }
