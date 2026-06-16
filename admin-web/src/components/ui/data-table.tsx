@@ -1,4 +1,6 @@
+import { type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export type Column<T> = {
   key: string;
@@ -7,12 +9,23 @@ export type Column<T> = {
   render: (row: T) => React.ReactNode;
 };
 
+type EmptyStateConfig = {
+  icon?: ReactNode;
+  title: string;
+  description?: string;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+};
+
 type DataTableProps<T> = {
   columns: Column<T>[];
   rows: T[];
   getRowKey: (row: T) => string;
   onRowClick?: (row: T) => void;
   emptyMessage?: string;
+  emptyState?: EmptyStateConfig;
   className?: string;
 };
 
@@ -22,15 +35,31 @@ export function DataTable<T>({
   getRowKey,
   onRowClick,
   emptyMessage = "Goruntulenecek veri yok.",
+  emptyState,
   className,
 }: DataTableProps<T>) {
   if (rows.length === 0) {
+    if (emptyState) {
+      return (
+        <EmptyState
+          icon={emptyState.icon}
+          title={emptyState.title}
+          description={emptyState.description}
+          action={emptyState.action}
+        />
+      );
+    }
+
     return (
       <div className="px-4 py-12 text-center text-sm text-[var(--color-copy)]">
         {emptyMessage}
       </div>
     );
   }
+
+  const clickableRowClass = onRowClick
+    ? "border-b border-[var(--color-line)] transition-colors cursor-pointer select-none hover:bg-[rgba(162,76,44,0.04)] [&_td]:cursor-pointer"
+    : "border-b border-[var(--color-line)] transition-colors";
 
   return (
     <div className={cn("overflow-x-auto", className)}>
@@ -55,10 +84,7 @@ export function DataTable<T>({
             <tr
               key={getRowKey(row)}
               onClick={() => onRowClick?.(row)}
-              className={cn(
-                "border-b border-[var(--color-line)] transition-colors",
-                onRowClick && "cursor-pointer hover:bg-[rgba(162,76,44,0.04)]",
-              )}
+              className={clickableRowClass}
             >
               {columns.map((col) => (
                 <td
