@@ -12,6 +12,7 @@ function mapRow(prov: Record<string, unknown>): ProviderReviewItem {
     category: (c?.name as string) || "Diger",
     submittedAt: new Date(prov.created_at as string).toLocaleString("tr-TR"),
     verificationStatus: ((prov.verification_status as string) || "pending") as ProviderReviewItem["verificationStatus"],
+    verificationNote: (prov.verification_note as string) || "",
     completionRate: 100,
     missingDocuments: 0,
   };
