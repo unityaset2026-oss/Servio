@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type ProviderReviewItem } from "@/features/provider-review/mock-data";
-import { fetchProviderReviewQueue } from "@/features/provider-review/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 function statusLabel(status: ProviderReviewItem["verificationStatus"]) {
@@ -17,18 +15,14 @@ function statusLabel(status: ProviderReviewItem["verificationStatus"]) {
   }
 }
 
-export function ProviderReviewTable() {
-  const [queue, setQueue] = useState<ProviderReviewItem[]>([]);
+type Props = {
+  providers: ProviderReviewItem[];
+};
 
-  useEffect(() => {
-    async function load() {
-      const data = await fetchProviderReviewQueue();
-      setQueue(data);
-    }
-    load();
-  }, []);
+export function ProviderReviewTable({ providers }: Props) {
+  const router = useRouter();
 
-  if (queue.length === 0) {
+  if (providers.length === 0) {
     return (
       <div className="px-4 py-12 text-center text-sm text-[var(--color-copy)]">
         Goruntulenecek basvuru yok.
@@ -49,13 +43,14 @@ export function ProviderReviewTable() {
           </tr>
         </thead>
         <tbody>
-          {queue.map((provider) => {
+          {providers.map((provider) => {
             const status = statusLabel(provider.verificationStatus);
 
             return (
               <tr
                 key={provider.id}
-                className="border-b border-[var(--color-line)] last:border-b-0"
+                onClick={() => router.push(`/admin/providers/${provider.id}`)}
+                className="cursor-pointer select-none border-b border-[var(--color-line)] transition-colors hover:bg-[rgba(162,76,44,0.04)] last:border-b-0 [&_td]:cursor-pointer"
               >
                 <td className="px-5 py-4">
                   <div className="font-medium">{provider.fullName}</div>
@@ -74,12 +69,9 @@ export function ProviderReviewTable() {
                   {provider.missingDocuments}
                 </td>
                 <td className="px-5 py-4">
-                  <Link
-                    href={`/admin/providers/${provider.id}`}
-                    className="inline-flex rounded-full border border-[var(--color-line)] px-4 py-2 text-sm font-medium transition hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-                  >
+                  <span className="inline-flex cursor-pointer rounded-full border border-[var(--color-line)] px-4 py-2 text-sm font-medium transition hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]">
                     Incele
-                  </Link>
+                  </span>
                 </td>
               </tr>
             );

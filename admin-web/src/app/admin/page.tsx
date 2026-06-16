@@ -3,23 +3,51 @@ import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
 
 export default async function AdminDashboardPage() {
   const supabase = await getSupabaseServerClient();
   let totalUsers = 0, pendingProviders = 0, activeJobs = 0, totalRevenue = 0;
+  let providers: ProviderReviewItem[] = [];
 
   if (supabase) {
-    const [usersRes, providersRes, jobsRes, transactionsRes] = await Promise.all([
+    const [usersRes, providersCountRes, jobsRes, transactionsRes, providersRes] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase.from("provider_profiles").select("id", { count: "exact", head: true }).eq("is_verified", false),
       supabase.from("jobs").select("id", { count: "exact", head: true }).in("status", ["pending", "in_progress"]),
-      supabase.from("transactions").select("commission_amount").eq("payment_status", "success")
+      supabase.from("transactions").select("commission_amount").eq("payment_status", "success"),
+      supabase.from("provider_profiles").select(`
+        id,
+        title,
+        created_at,
+        verification_status,
+        is_verified,
+        profiles:profile_id(full_name, city, district),
+        categories:category_id(name)
+      `).order("created_at", { ascending: false }).limit(10)
     ]);
 
     totalUsers = usersRes.count || 0;
-    pendingProviders = providersRes.count || 0;
+    pendingProviders = providersCountRes.count || 0;
     activeJobs = jobsRes.count || 0;
     totalRevenue = transactionsRes.data?.reduce((sum, t) => sum + Number(t.commission_amount), 0) || 0;
+
+    if (providersRes.data) {
+      providers = providersRes.data.map((prov) => {
+        const p = prov.profiles as unknown as Record<string, unknown> | undefined;
+        const c = prov.categories as unknown as Record<string, unknown> | undefined;
+        return {
+          id: prov.id as string,
+          fullName: (p?.full_name as string) || "Bilinmiyor",
+          city: p?.city ? `${p.city}${p.district ? ` / ${p.district}` : ""}` : "",
+          category: (c?.name as string) || "Diger",
+          submittedAt: new Date(prov.created_at as string).toLocaleString("tr-TR"),
+          verificationStatus: ((prov.verification_status as string) || "pending") as ProviderReviewItem["verificationStatus"],
+          completionRate: 100,
+          missingDocuments: 0,
+        };
+      });
+    }
   }
 
   return (
@@ -70,7 +98,7 @@ export default async function AdminDashboardPage() {
             <p className="mt-1 text-sm text-[var(--color-copy)]">Inceleme ve karar bekleyen hizmet veren basvurulari.</p>
           </div>
         </div>
-        <ProviderReviewTable />
+        <ProviderReviewTable providers={providers} />
       </Panel>
     </div>
   );

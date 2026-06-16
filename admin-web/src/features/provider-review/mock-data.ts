@@ -5,6 +5,7 @@ export type ProviderReviewItem = {
   category: string;
   submittedAt: string;
   verificationStatus: "pending" | "approved" | "needs_revision";
+  verificationNote?: string;
   completionRate: number;
   missingDocuments: number;
 };
