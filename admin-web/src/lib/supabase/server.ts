@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
-let adminClientCache: ReturnType<typeof createClient> | null = null;
+let adminClientCache: ReturnType<typeof createClient<Database>> | null = null;
 
 export async function getSupabaseServerClient() {
   const env = getSupabaseEnv();
@@ -37,7 +38,7 @@ export async function getSupabaseAdminClient() {
   }
 
   if (!adminClientCache) {
-    adminClientCache = createClient(env.supabaseUrl, serviceRoleKey);
+    adminClientCache = createClient<Database>(env.supabaseUrl, serviceRoleKey);
   }
 
   return adminClientCache;
