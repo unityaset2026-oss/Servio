@@ -6,12 +6,14 @@ import {
   rejectProvider,
   requestRevisionProvider,
 } from "@/actions/provider-actions";
+import { useToast } from "@/components/ui/toast";
 
 type Props = {
   providerId: string;
 };
 
 export function ProviderActions({ providerId }: Props) {
+  const { toast } = useToast();
   const [loading, setLoading] = useState<"approve" | "reject" | "revision" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [revisionNote, setRevisionNote] = useState("");
@@ -21,7 +23,12 @@ export function ProviderActions({ providerId }: Props) {
     setLoading("approve");
     setError(null);
     const result = await approveProvider(providerId);
-    if (!result.success) setError(result.error);
+    if (result.success) {
+      toast("Hizmet veren onaylandi.", "success");
+    } else {
+      setError(result.error);
+      toast(result.error, "error");
+    }
     setLoading(null);
   }
 
@@ -33,7 +40,12 @@ export function ProviderActions({ providerId }: Props) {
     setLoading("reject");
     setError(null);
     const result = await rejectProvider(providerId, revisionNote);
-    if (!result.success) setError(result.error);
+    if (result.success) {
+      toast("Basvuru reddedildi.", "success");
+    } else {
+      setError(result.error);
+      toast(result.error, "error");
+    }
     setLoading(null);
     setShowNoteInput(null);
     setRevisionNote("");
@@ -47,7 +59,12 @@ export function ProviderActions({ providerId }: Props) {
     setLoading("revision");
     setError(null);
     const result = await requestRevisionProvider(providerId, revisionNote);
-    if (!result.success) setError(result.error);
+    if (result.success) {
+      toast("Revizyon talebi gonderildi.", "success");
+    } else {
+      setError(result.error);
+      toast(result.error, "error");
+    }
     setLoading(null);
     setShowNoteInput(null);
     setRevisionNote("");

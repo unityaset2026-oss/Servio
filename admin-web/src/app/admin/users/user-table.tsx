@@ -11,6 +11,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
 import { setUserStatus } from "@/actions/user-actions";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { useToast } from "@/components/ui/toast";
 
 function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
   switch (status) {
@@ -73,6 +74,7 @@ type UserTableProps = {
 };
 
 export function UserTable({ users }: UserTableProps) {
+  const { toast } = useToast();
   const [selected, setSelected] = useState<UserItem | null>(null);
   const [search, setSearch] = useState("");
   const [processing, setProcessing] = useState(false);
@@ -105,7 +107,9 @@ export function UserTable({ users }: UserTableProps) {
     const result = await setUserStatus(selected.id, isActive);
     if (!result.success) {
       setActionError(result.error);
+      toast(result.error, "error");
     } else {
+      toast(isActive ? "Kullanici aktif edildi." : "Kullanici askiya alindi.", "success");
       setSelected(null);
     }
     setProcessing(false);
