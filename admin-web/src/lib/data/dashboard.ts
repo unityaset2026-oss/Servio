@@ -1,0 +1,66 @@
+import { cache } from "react";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
+
+export type DashboardStats = {
+  totalUsers: number;
+  pendingProviders: number;
+  activeJobs: number;
+  totalRevenue: number;
+};
+
+export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
+  const supabase = await getSupabaseServerClient();
+  if (!supabase) throw new Error("Supabase baglantisi kurulamadi.");
+
+  const [usersRes, providersRes, jobsRes, transactionsRes] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase.from("provider_profiles").select("id", { count: "exact", head: true }).eq("is_verified", false),
+    supabase.from("jobs").select("id", { count: "exact", head: true }).in("status", ["pending", "in_progress"]),
+    supabase.from("transactions").select("commission_amount").eq("payment_status", "success"),
+  ]);
+
+  return {
+    totalUsers: usersRes.count || 0,
+    pendingProviders: providersRes.count || 0,
+    activeJobs: jobsRes.count || 0,
+    totalRevenue: transactionsRes.data?.reduce((sum, t) => sum + Number(t.commission_amount), 0) || 0,
+  };
+});
+
+export const getDashboardProviders = cache(async (): Promise<ProviderReviewItem[]> => {
+  const supabase = await getSupabaseServerClient();
+  if (!supabase) throw new Error("Supabase baglantisi kurulamadi.");
+
+  const { data, error } = await supabase
+    .from("provider_profiles")
+    .select(`
+      id,
+      title,
+      created_at,
+      verification_status,
+      is_verified,
+      profiles:profile_id(full_name, city, district),
+      categories:category_id(name)
+    `)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) throw new Error(error.message);
+  if (!data) return [];
+
+  return data.map((prov) => {
+    const p = prov.profiles as unknown as Record<string, unknown> | undefined;
+    const c = prov.categories as unknown as Record<string, unknown> | undefined;
+    return {
+      id: prov.id as string,
+      fullName: (p?.full_name as string) || "Bilinmiyor",
+      city: p?.city ? `${p.city}${p.district ? ` / ${p.district}` : ""}` : "",
+      category: (c?.name as string) || "Diger",
+      submittedAt: new Date(prov.created_at as string).toLocaleString("tr-TR"),
+      verificationStatus: ((prov.verification_status as string) || "pending") as ProviderReviewItem["verificationStatus"],
+      completionRate: 100,
+      missingDocuments: 0,
+    };
+  });
+});

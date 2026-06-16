@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
-
-type ActionResult = { success: true } | { success: false; error: string };
+import type { ActionResult } from "@/types/admin";
 
 export async function setUserStatus(
   userId: string,

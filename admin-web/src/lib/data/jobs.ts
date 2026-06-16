@@ -1,0 +1,55 @@
+import { cache } from "react";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import type { JobItem } from "@/features/jobs/mock-data";
+
+function mapStatus(status: string): JobItem["status"] {
+  switch (status) {
+    case "in_progress": return "in_progress";
+    case "completed": return "completed";
+    case "cancelled": return "cancelled";
+    default: return "pending";
+  }
+}
+
+function mapRow(job: Record<string, unknown>): JobItem {
+  return {
+    id: job.id as string,
+    providerName: "-",
+    customerName:
+      (job.customer as Record<string, unknown> | undefined)?.full_name as string || "Bilinmiyor",
+    category: (((job.category as Record<string, unknown> | undefined)?.name as string) || "Diger") as JobItem["category"],
+    status: mapStatus(job.status as string),
+    amount: (job.budget_max as number) || 0,
+    date: new Date(job.created_at as string).toISOString().split("T")[0],
+    city: (job.city as string) || "",
+    address: (job.address as string) || "",
+    description: (job.description as string) || (job.title as string) || "",
+    timeline: [],
+  };
+}
+
+export const getJobs = cache(async (): Promise<JobItem[]> => {
+  const adminClient = await getSupabaseAdminClient();
+  if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
+
+  const { data, error } = await adminClient
+    .from("jobs")
+    .select(`
+      id,
+      title,
+      description,
+      status,
+      created_at,
+      city,
+      address,
+      budget_max,
+      customer:profiles!customer_id(full_name),
+      category:categories!category_id(name)
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+  if (!data) return [];
+
+  return data.map(mapRow);
+});

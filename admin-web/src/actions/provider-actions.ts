@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
-
-export type ActionResult = { success: true } | { success: false; error: string };
+import type { ActionResult } from "@/types/admin";
 
 export async function approveProvider(id: string): Promise<ActionResult> {
   const adminClient = await getSupabaseAdminClient();

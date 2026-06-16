@@ -4,7 +4,7 @@ import { Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
-import { providerReviewQueue as mockQueue } from "@/features/provider-review/mock-data";
+import { getProviderById } from "@/lib/data/providers";
 import { ProviderActions } from "./provider-actions";
 
 type ProviderDetailPageProps = {
@@ -26,28 +26,14 @@ export default async function ProviderDetailPage({
 }: ProviderDetailPageProps) {
   const { id } = await params;
   const adminClient = await getSupabaseAdminClient();
+  const provider = await getProviderById(id);
 
-  let provider = null;
   let documents: ProviderDoc[] = [];
   let completionRate = 0;
   let missingDocuments = 0;
 
-  if (adminClient) {
-    const [providerRes, docsRes, docTypesRes] = await Promise.all([
-      adminClient
-        .from("provider_profiles")
-        .select(`
-          id,
-          title,
-          created_at,
-          verification_status,
-          verification_note,
-          is_verified,
-          profiles:profile_id(full_name, city, district),
-          categories:category_id(name)
-        `)
-        .eq("id", id)
-        .single(),
+  if (adminClient && provider) {
+    const [docsRes, docTypesRes] = await Promise.all([
       adminClient
         .from("provider_documents")
         .select("id, document_type_id, status, file_url")
@@ -59,53 +45,33 @@ export default async function ProviderDetailPage({
         .order("sort_order"),
     ]);
 
-    if (!providerRes.error && providerRes.data) {
-      const d = providerRes.data as Record<string, unknown>;
-      const p = d.profiles as Record<string, unknown> | undefined;
-      const c = d.categories as Record<string, unknown> | undefined;
-
-      // Build document list from doc types + uploaded docs
-      if (docTypesRes.data && docTypesRes.data.length > 0) {
-        const uploadedDocs = (docsRes.data || []) as Array<Record<string, unknown>>;
-        documents = docTypesRes.data.map((dt: Record<string, unknown>) => {
-          const uploaded = uploadedDocs.find(
-            (ud) => ud.document_type_id === dt.id,
-          );
-          return {
-            id: dt.id as string,
-            title: dt.title as string,
-            code: dt.code as string,
-            status: uploaded
-              ? ((uploaded.status as string) === "approved"
-                ? "uploaded"
-                : "pending") as ProviderDoc["status"]
-              : "missing",
-            fileUrl: uploaded?.file_url as string | undefined,
-          };
-        });
-        const uploadedCount = documents.filter((d) => d.status === "uploaded").length;
-        completionRate = docTypesRes.data.length > 0
-          ? Math.round((uploadedCount / docTypesRes.data.length) * 100)
-          : 100;
-        missingDocuments = documents.filter((d) => d.status === "missing").length;
-      }
-
-      provider = {
-        id: d.id as string,
-        fullName: (p?.full_name as string) || "Bilinmiyor",
-        city: p?.city ? `${p.city}${p.district ? ` / ${p.district}` : ""}` : "",
-        category: (c?.name as string) || "Diger",
-        submittedAt: new Date(d.created_at as string).toLocaleString("tr-TR"),
-        verificationStatus: ((d.verification_status as string) || "pending") as "pending" | "approved" | "needs_revision",
-        verificationNote: (d.verification_note as string) || "",
-        completionRate,
-        missingDocuments,
-      };
+    if (docTypesRes.data && docTypesRes.data.length > 0) {
+      const uploadedDocs = (docsRes.data || []) as Array<Record<string, unknown>>;
+      documents = docTypesRes.data.map((dt: Record<string, unknown>) => {
+        const uploaded = uploadedDocs.find(
+          (ud) => ud.document_type_id === dt.id,
+        );
+        return {
+          id: dt.id as string,
+          title: dt.title as string,
+          code: dt.code as string,
+          status: uploaded
+            ? ((uploaded.status as string) === "approved"
+              ? "uploaded"
+              : "pending") as ProviderDoc["status"]
+            : "missing",
+          fileUrl: uploaded?.file_url as string | undefined,
+        };
+      });
+      const uploadedCount = documents.filter((d) => d.status === "uploaded").length;
+      completionRate = docTypesRes.data.length > 0
+        ? Math.round((uploadedCount / docTypesRes.data.length) * 100)
+        : 100;
+      missingDocuments = documents.filter((d) => d.status === "missing").length;
     }
-  }
 
-  if (!provider) {
-    provider = mockQueue.find((item) => item.id === id) ?? null;
+    provider.completionRate = completionRate;
+    provider.missingDocuments = missingDocuments;
   }
 
   if (!provider) {

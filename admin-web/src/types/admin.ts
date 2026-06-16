@@ -10,3 +10,7 @@ export type AdminAccessState =
   | { kind: "anonymous" }
   | { kind: "forbidden"; profile: AdminProfile | null }
   | { kind: "authorized"; profile: AdminProfile };
+
+export type ActionResult =
+  | { success: true }
+  | { success: false; error: string };
