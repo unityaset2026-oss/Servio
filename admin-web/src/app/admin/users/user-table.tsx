@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { DetailDrawer } from "@/components/ui/detail-drawer";
+import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
 import { type UserItem, type UserStatus, type UserRole, userStatusTone, userStatusLabel } from "@/features/users/mock-data";
 import { setUserStatus } from "@/actions/user-actions";
@@ -178,7 +178,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
         />
       </Panel>
 
-      <DetailDrawer
+      <Modal
         open={!!selected}
         onClose={() => {
           setSelected(null);
@@ -242,7 +242,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
             </div>
           </div>
         )}
-      </DetailDrawer>
+      </Modal>
     </div>
     </ErrorBoundary>
   );

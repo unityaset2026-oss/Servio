@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { DetailDrawer } from "@/components/ui/detail-drawer";
+import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { type TransactionItem, type TransactionStatus, txnStatusTone, txnStatusLabel } from "@/features/transactions/mock-data";
@@ -80,7 +80,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
         <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={(row) => setSelected(row)} emptyMessage="Aramanizla eslesen islem bulunamadi." />
       </Panel>
 
-      <DetailDrawer open={!!selected} onClose={() => setSelected(null)} title="Islem Detayi" footer={<button onClick={() => setSelected(null)} className="w-full rounded-full bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]">Kapat</button>}>
+      <Modal open={!!selected} onClose={() => setSelected(null)} title="Islem Detayi" footer={<button onClick={() => setSelected(null)} className="w-full rounded-full bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]">Kapat</button>}>
         {selected && (
           <div className="space-y-5">
             <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4">
@@ -107,7 +107,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
             </div>
           </div>
         )}
-      </DetailDrawer>
+      </Modal>
     </div>
     </ErrorBoundary>
   );
