@@ -2,12 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { verifyAdminAccess } from "@/lib/auth/admin-access";
 import type { ActionResult } from "@/types/admin";
 
 export async function setUserStatus(
   userId: string,
   isActive: boolean,
 ): Promise<ActionResult> {
+  if (!await verifyAdminAccess()) {
+    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
   const adminClient = await getSupabaseAdminClient();
 
   if (!adminClient) {

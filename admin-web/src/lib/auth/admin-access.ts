@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { AdminAccessState, AdminProfile } from "@/types/admin";
 
@@ -76,4 +77,35 @@ export async function requireAdminAccess() {
   }
 
   return state;
+}
+
+/**
+ * Server action'lar icin admin yetki dogrulamasi.
+ * UI katmaninda gizlenmis olmasi yetmez; mutation islemleri kendi basina
+ * admin session kontrolu yapmalidir.
+ */
+export async function verifyAdminAccess(): Promise<boolean> {
+  const state = await getAdminAccessState();
+  return state.kind === "authorized";
+}
+
+/**
+ * API route'lar icin admin yetki guard'i.
+ * Yetkisiz erisimde NextResponse hatasi dondurur, yetkili erisimde null doner
+ * (arayan route normal akisina devam eder).
+ */
+export async function guardAdminApi(): Promise<NextResponse | null> {
+  const state = await getAdminAccessState();
+
+  if (state.kind === "setup") {
+    return NextResponse.json({ error: "Server not configured" }, { status: 500 });
+  }
+  if (state.kind === "anonymous") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (state.kind === "forbidden") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  return null;
 }

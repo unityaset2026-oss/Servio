@@ -2,9 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { verifyAdminAccess } from "@/lib/auth/admin-access";
 import type { ActionResult } from "@/types/admin";
 
 export async function completeJob(id: string): Promise<ActionResult> {
+  if (!await verifyAdminAccess()) {
+    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
   const adminClient = await getSupabaseAdminClient();
 
   if (!adminClient) {
@@ -26,6 +31,10 @@ export async function completeJob(id: string): Promise<ActionResult> {
 }
 
 export async function cancelJob(id: string): Promise<ActionResult> {
+  if (!await verifyAdminAccess()) {
+    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
   const adminClient = await getSupabaseAdminClient();
 
   if (!adminClient) {
