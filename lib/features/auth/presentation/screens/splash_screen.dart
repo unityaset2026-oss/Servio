@@ -7,9 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../widgets/servio_logo.dart';
 import '../controllers/auth_providers.dart';
 import '../navigation/auth_redirector.dart';
+import '../widgets/servio_logo.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -58,7 +58,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Teknik servis ihtiyaçlarınız için güvenli pazaryeri',
+                    'Hizmet ihtiyaçlarınız için güvenli pazaryeri',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: AppColors.surface.withValues(alpha: 0.82),
@@ -76,9 +76,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     'v1.0',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.surface.withValues(alpha: 0.62),
-                    ),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(
+                          color: AppColors.surface.withValues(alpha: 0.62),
+                        ),
                   ),
                 ],
               ),
@@ -127,7 +128,10 @@ class _SplashMarkState extends State<_SplashMark>
     parent: _animation,
     curve: Curves.elasticOut,
   );
-  late final _fade = CurvedAnimation(parent: _animation, curve: Curves.easeOut);
+  late final _fade = CurvedAnimation(
+    parent: _animation,
+    curve: Curves.easeOut,
+  );
 
   @override
   void initState() {
