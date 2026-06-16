@@ -8,6 +8,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
 import { SearchInput } from "@/components/ui/search-input";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { type TransactionItem, type TransactionStatus } from "@/features/transactions/mock-data";
 
 function statusTone(status: TransactionStatus): "approved" | "pending" | "danger" | "revision" {
@@ -70,6 +71,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
   }, [transactions]);
 
   return (
+    <ErrorBoundary>
     <div className="space-y-4">
       <Panel className="p-6 md:p-8">
         <PageHeader title="Finansal Islemler" description="Tum islem gecmisi, komisyonlar ve odeme detaylari." updatedAt="Bugun 11:45" />
@@ -128,5 +130,6 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
         )}
       </DetailDrawer>
     </div>
+    </ErrorBoundary>
   );
 }

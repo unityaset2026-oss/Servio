@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/features/provider-review/mock-data";
 
 function statusTone(status: ProviderReviewType["verificationStatus"]): "approved" | "pending" | "revision" {
@@ -78,6 +79,7 @@ export function ProviderTable({ providers }: ProviderTableProps) {
   ];
 
   return (
+    <ErrorBoundary>
     <div className="space-y-4">
       <Panel className="p-6 md:p-8">
         <PageHeader
@@ -118,5 +120,6 @@ export function ProviderTable({ providers }: ProviderTableProps) {
         <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={(row) => router.push(`/admin/providers/${row.id}`)} />
       </Panel>
     </div>
+    </ErrorBoundary>
   );
 }

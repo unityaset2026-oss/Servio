@@ -10,6 +10,7 @@ import { DetailDrawer } from "@/components/ui/detail-drawer";
 import { SearchInput } from "@/components/ui/search-input";
 import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
 import { setUserStatus } from "@/actions/user-actions";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 
 function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
   switch (status) {
@@ -111,10 +112,11 @@ export function UserTable({ users }: UserTableProps) {
   }
 
   return (
-    <div className="space-y-4">
-      <Panel className="p-6 md:p-8">
-        <PageHeader
-          title="Kullanici Yonetimi"
+    <ErrorBoundary>
+      <div className="space-y-4">
+        <Panel className="p-6 md:p-8">
+          <PageHeader
+            title="Kullanici Yonetimi"
           description="Tum kullanicilar, roller ve hesap durumlari."
           updatedAt="Bugun 12:00"
         />
@@ -241,5 +243,6 @@ export function UserTable({ users }: UserTableProps) {
         )}
       </DetailDrawer>
     </div>
+    </ErrorBoundary>
   );
 }

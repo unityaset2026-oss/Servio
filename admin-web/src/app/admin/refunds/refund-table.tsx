@@ -8,6 +8,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
 import { SearchInput } from "@/components/ui/search-input";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { refundReasonLabels, type RefundItem, type RefundStatus } from "@/features/refunds/mock-data";
 
 function statusTone(status: RefundStatus): "approved" | "pending" | "danger" | "revision" {
@@ -71,6 +72,7 @@ export function RefundTable({ refunds }: RefundTableProps) {
   }, [refunds]);
 
   return (
+    <ErrorBoundary>
     <div className="space-y-4">
       <Panel className="p-6 md:p-8">
         <PageHeader title="Iade Talepleri" description="Musteri iade talepleri, inceleme ve onay sureci." updatedAt="Bugun 12:30" />
@@ -139,5 +141,6 @@ export function RefundTable({ refunds }: RefundTableProps) {
         )}
       </DetailDrawer>
     </div>
+    </ErrorBoundary>
   );
 }

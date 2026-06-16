@@ -7,6 +7,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type JobItem, type JobStatus } from "@/features/jobs/mock-data";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 
 function statusTone(status: JobStatus): "approved" | "pending" | "danger" | "revision" {
   switch (status) {
@@ -89,6 +90,7 @@ export function JobTable({ jobs }: JobTableProps) {
   ];
 
   return (
+    <ErrorBoundary>
     <div className="space-y-4">
       <Panel className="p-6 md:p-8">
         <PageHeader
@@ -196,5 +198,6 @@ export function JobTable({ jobs }: JobTableProps) {
         </Panel>
       </div>
     </div>
+    </ErrorBoundary>
   );
 }
