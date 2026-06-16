@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
+import { computeDocStats } from "@/lib/data/providers";
 
 export type DashboardStats = {
   totalUsers: number;
@@ -49,9 +50,13 @@ export const getDashboardProviders = cache(async (): Promise<ProviderReviewItem[
   if (error) throw new Error(error.message);
   if (!data) return [];
 
+  const providerIds = data.map((p) => p.id as string);
+  const statsMap = await computeDocStats(providerIds);
+
   return data.map((prov) => {
     const p = prov.profiles as unknown as Record<string, unknown> | undefined;
     const c = prov.categories as unknown as Record<string, unknown> | undefined;
+    const stats = statsMap.get(prov.id as string);
     return {
       id: prov.id as string,
       fullName: (p?.full_name as string) || "Bilinmiyor",
@@ -59,8 +64,8 @@ export const getDashboardProviders = cache(async (): Promise<ProviderReviewItem[
       category: (c?.name as string) || "Diger",
       submittedAt: new Date(prov.created_at as string).toLocaleString("tr-TR"),
       verificationStatus: ((prov.verification_status as string) || "pending") as ProviderReviewItem["verificationStatus"],
-      completionRate: 100,
-      missingDocuments: 0,
+      completionRate: stats?.completionRate ?? 100,
+      missingDocuments: stats?.missingDocuments ?? 0,
     };
   });
 });

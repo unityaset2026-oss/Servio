@@ -2,7 +2,12 @@ import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
 
-function mapRow(prov: Record<string, unknown>): ProviderReviewItem {
+type DocStats = { completionRate: number; missingDocuments: number };
+
+function mapRow(
+  prov: Record<string, unknown>,
+  stats?: DocStats,
+): ProviderReviewItem {
   const p = prov.profiles as Record<string, unknown> | undefined;
   const c = prov.categories as Record<string, unknown> | undefined;
   return {
@@ -11,11 +16,57 @@ function mapRow(prov: Record<string, unknown>): ProviderReviewItem {
     city: p?.city ? `${p.city}${p.district ? ` / ${p.district}` : ""}` : "",
     category: (c?.name as string) || "Diger",
     submittedAt: new Date(prov.created_at as string).toLocaleString("tr-TR"),
-    verificationStatus: ((prov.verification_status as string) || "pending") as ProviderReviewItem["verificationStatus"],
+    verificationStatus:
+      ((prov.verification_status as string) || "pending") as ProviderReviewItem["verificationStatus"],
     verificationNote: (prov.verification_note as string) || "",
-    completionRate: 100,
-    missingDocuments: 0,
+    completionRate: stats?.completionRate ?? 100,
+    missingDocuments: stats?.missingDocuments ?? 0,
   };
+}
+
+export async function computeDocStats(
+  providerIds: string[],
+): Promise<Map<string, DocStats>> {
+  const statsMap = new Map<string, DocStats>();
+  if (providerIds.length === 0) return statsMap;
+
+  const adminClient = await getSupabaseAdminClient();
+  if (!adminClient) return statsMap;
+
+  const [docsRes, docTypesRes] = await Promise.all([
+    adminClient
+      .from("provider_documents")
+      .select("provider_id, document_type_id, status")
+      .in("provider_id", providerIds),
+    adminClient
+      .from("provider_document_types")
+      .select("*")
+      .eq("is_active", true),
+  ]);
+
+  const totalTypes = docTypesRes.data?.length ?? 0;
+  if (totalTypes === 0) {
+    for (const pid of providerIds) {
+      statsMap.set(pid, { completionRate: 100, missingDocuments: 0 });
+    }
+    return statsMap;
+  }
+
+  for (const pid of providerIds) {
+    const providerDocs =
+      (docsRes.data as Array<Record<string, unknown>> | undefined)?.filter(
+        (d) => d.provider_id === pid,
+      ) ?? [];
+    const approved = providerDocs.filter(
+      (d) => d.status === "approved",
+    ).length;
+    statsMap.set(pid, {
+      completionRate: Math.round((approved / totalTypes) * 100),
+      missingDocuments: totalTypes - approved,
+    });
+  }
+
+  return statsMap;
 }
 
 export const getProviders = cache(async (): Promise<ProviderReviewItem[]> => {
@@ -39,16 +90,22 @@ export const getProviders = cache(async (): Promise<ProviderReviewItem[]> => {
   if (error) throw new Error(error.message);
   if (!data) return [];
 
-  return data.map(mapRow);
+  const providerIds = data.map((p) => p.id as string);
+  const statsMap = await computeDocStats(providerIds);
+
+  return data.map((prov) =>
+    mapRow(prov as Record<string, unknown>, statsMap.get(prov.id as string)),
+  );
 });
 
-export const getProviderById = cache(async (id: string): Promise<ProviderReviewItem | null> => {
-  const adminClient = await getSupabaseAdminClient();
-  if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
+export const getProviderById = cache(
+  async (id: string): Promise<ProviderReviewItem | null> => {
+    const adminClient = await getSupabaseAdminClient();
+    if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const { data, error } = await adminClient
-    .from("provider_profiles")
-    .select(`
+    const { data, error } = await adminClient
+      .from("provider_profiles")
+      .select(`
       id,
       title,
       created_at,
@@ -58,11 +115,14 @@ export const getProviderById = cache(async (id: string): Promise<ProviderReviewI
       profiles:profile_id(full_name, city, district),
       categories:category_id(name)
     `)
-    .eq("id", id)
-    .single();
+      .eq("id", id)
+      .single();
 
-  if (error) throw new Error(error.message);
-  if (!data) return null;
+    if (error) throw new Error(error.message);
+    if (!data) return null;
 
-  return mapRow(data as Record<string, unknown>);
-});
+    const statsMap = await computeDocStats([id]);
+
+    return mapRow(data as Record<string, unknown>, statsMap.get(id));
+  },
+);
