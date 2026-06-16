@@ -98,7 +98,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
             />
           </div>
         </div>
-        <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={setSelected} emptyMessage="Aramanizla eslesen islem bulunamadi." />
+        <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={(row) => setSelected(row)} emptyMessage="Aramanizla eslesen islem bulunamadi." />
       </Panel>
 
       <DetailDrawer open={!!selected} onClose={() => setSelected(null)} title="Islem Detayi" footer={<button onClick={() => setSelected(null)} className="w-full rounded-full bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]">Kapat</button>}>

@@ -176,7 +176,7 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
             <h3 className="text-xl font-semibold tracking-tight">Is Listesi</h3>
             <p className="mt-1 text-sm text-[var(--color-copy)]">Secim yapmak icin satira tiklayin.</p>
           </div>
-          <DataTable columns={columns} rows={filteredJobs} getRowKey={(row) => row.id} onRowClick={setSelected} />
+          <DataTable columns={columns} rows={filteredJobs} getRowKey={(row) => row.id} onRowClick={(row) => setSelected(row)} />
           <Pagination
             currentPage={page}
             totalPages={totalPages}

@@ -99,7 +99,7 @@ export function RefundTable({ refunds }: RefundTableProps) {
             />
           </div>
         </div>
-        <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={setSelected} emptyMessage="Aramanizla eslesen iade talebi bulunamadi." />
+        <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={(row) => setSelected(row)} emptyMessage="Aramanizla eslesen iade talebi bulunamadi." />
       </Panel>
 
       <DetailDrawer open={!!selected} onClose={() => setSelected(null)} title="Iade Detayi" footer={<div className="flex gap-3"><button className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">Onayla</button><button className="flex-1 rounded-full bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">Reddet</button></div>}>

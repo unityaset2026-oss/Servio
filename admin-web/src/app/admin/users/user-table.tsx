@@ -184,7 +184,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
           columns={columns}
           rows={filtered}
           getRowKey={(row) => row.id}
-          onRowClick={setSelected}
+          onRowClick={(row) => setSelected(row)}
           emptyMessage="Aramanizla eslesen kullanici bulunamadi."
         />
         <Pagination
