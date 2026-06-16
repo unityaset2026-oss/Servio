@@ -8,6 +8,8 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type JobItem, type JobStatus } from "@/features/jobs/mock-data";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { completeJob, cancelJob } from "@/actions/job-actions";
+import { useToast } from "@/components/ui/toast";
 
 function statusTone(status: JobStatus): "approved" | "pending" | "danger" | "revision" {
   switch (status) {
@@ -64,8 +66,44 @@ type JobTableProps = {
 };
 
 export function JobTable({ jobs }: JobTableProps) {
+  const { toast } = useToast();
   const [selected, setSelected] = useState<JobItem | null>(null);
   const [statusFilter, setStatusFilter] = useState<JobStatus | "all">("all");
+  const [processing, setProcessing] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const canComplete = selected && (selected.status === "in_progress" || selected.status === "pending");
+  const canCancel = selected && (selected.status === "pending" || selected.status === "in_progress");
+
+  async function handleComplete() {
+    if (!selected) return;
+    setProcessing(true);
+    setActionError(null);
+    const result = await completeJob(selected.id);
+    if (result.success) {
+      toast("Is tamamlandi olarak isaretlendi.", "success");
+      setSelected(null);
+    } else {
+      setActionError(result.error);
+      toast(result.error, "error");
+    }
+    setProcessing(false);
+  }
+
+  async function handleCancel() {
+    if (!selected) return;
+    setProcessing(true);
+    setActionError(null);
+    const result = await cancelJob(selected.id);
+    if (result.success) {
+      toast("Is iptal edildi.", "success");
+      setSelected(null);
+    } else {
+      setActionError(result.error);
+      toast(result.error, "error");
+    }
+    setProcessing(false);
+  }
 
   const stats = useMemo(() => {
     const total = jobs.length;
@@ -178,10 +216,35 @@ export function JobTable({ jobs }: JobTableProps) {
                   </div>
                 </div>
               )}
-              <div className="flex gap-3 pt-2">
-                <button className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">Tamamlandi</button>
-                <button className="flex-1 rounded-full bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">Iptal Et</button>
-              </div>
+              {(canComplete || canCancel) && (
+                <div>
+                  {actionError && (
+                    <div className="mb-3 rounded-xl border border-[var(--color-danger)] bg-[rgba(143,45,36,0.06)] px-3 py-2 text-xs text-[var(--color-danger)]">
+                      {actionError}
+                    </div>
+                  )}
+                  <div className="flex gap-3 pt-2">
+                    {canComplete && (
+                      <button
+                        className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                        onClick={handleComplete}
+                        disabled={processing}
+                      >
+                        {processing ? "Isleniyor..." : "Tamamlandi"}
+                      </button>
+                    )}
+                    {canCancel && (
+                      <button
+                        className="flex-1 rounded-full bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                        onClick={handleCancel}
+                        disabled={processing}
+                      >
+                        {processing ? "Isleniyor..." : "Iptal Et"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex h-full min-h-[300px] items-center justify-center">
