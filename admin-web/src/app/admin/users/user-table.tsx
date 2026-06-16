@@ -7,7 +7,9 @@ import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
+import { SearchInput } from "@/components/ui/search-input";
 import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
+import { setUserStatus } from "@/actions/user-actions";
 
 function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
   switch (status) {
@@ -71,6 +73,21 @@ type UserTableProps = {
 
 export function UserTable({ users }: UserTableProps) {
   const [selected, setSelected] = useState<UserItem | null>(null);
+  const [search, setSearch] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return users;
+    const q = search.toLowerCase();
+    return users.filter(
+      (u) =>
+        u.fullName.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.city.toLowerCase().includes(q) ||
+        u.id.toLowerCase().includes(q),
+    );
+  }, [users, search]);
 
   const stats = useMemo(() => {
     const total = users.length;
@@ -79,6 +96,19 @@ export function UserTable({ users }: UserTableProps) {
     const musteri = users.filter((u) => u.role === "musteri").length;
     return { total, active, hizmetVeren, musteri };
   }, [users]);
+
+  async function handleSetStatus(isActive: boolean) {
+    if (!selected) return;
+    setProcessing(true);
+    setActionError(null);
+    const result = await setUserStatus(selected.id, isActive);
+    if (!result.success) {
+      setActionError(result.error);
+    } else {
+      setSelected(null);
+    }
+    setProcessing(false);
+  }
 
   return (
     <div className="space-y-4">
@@ -123,30 +153,58 @@ export function UserTable({ users }: UserTableProps) {
       </div>
 
       <Panel className="p-4 md:p-5">
-        <div className="mb-4">
-          <h3 className="text-xl font-semibold tracking-tight">Kullanicilar</h3>
-          <p className="mt-1 text-sm text-[var(--color-copy)]">Tum kayitli kullanicilarin listesi. Detay goruntulemek icin satira tiklayin.</p>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h3 className="text-xl font-semibold tracking-tight">Kullanicilar</h3>
+            <p className="mt-1 text-sm text-[var(--color-copy)]">Tum kayitli kullanicilarin listesi. Detay goruntulemek icin satira tiklayin.</p>
+          </div>
+          <div className="w-full sm:w-64">
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Isim, e-posta veya sehir..."
+            />
+          </div>
         </div>
         <DataTable
           columns={columns}
-          rows={users}
+          rows={filtered}
           getRowKey={(row) => row.id}
           onRowClick={setSelected}
+          emptyMessage="Aramanizla eslesen kullanici bulunamadi."
         />
       </Panel>
 
       <DetailDrawer
         open={!!selected}
-        onClose={() => setSelected(null)}
+        onClose={() => {
+          setSelected(null);
+          setActionError(null);
+        }}
         title="Kullanici Detayi"
         footer={
-          <div className="flex gap-3">
-            <button className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
-              Aktif Et
-            </button>
-            <button className="flex-1 rounded-full bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
-              Askida
-            </button>
+          <div>
+            {actionError && (
+              <div className="mb-3 rounded-xl border border-[var(--color-danger)] bg-[rgba(143,45,36,0.06)] px-3 py-2 text-xs text-[var(--color-danger)]">
+                {actionError}
+              </div>
+            )}
+            <div className="flex gap-3">
+              <button
+                className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                onClick={() => handleSetStatus(true)}
+                disabled={processing}
+              >
+                {processing ? "Isleniyor..." : "Aktif Et"}
+              </button>
+              <button
+                className="flex-1 rounded-full bg-[var(--color-danger)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                onClick={() => handleSetStatus(false)}
+                disabled={processing}
+              >
+                {processing ? "Isleniyor..." : "Askida"}
+              </button>
+            </div>
           </div>
         }
       >

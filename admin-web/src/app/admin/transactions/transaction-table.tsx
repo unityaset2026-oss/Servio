@@ -7,6 +7,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
+import { SearchInput } from "@/components/ui/search-input";
 import { type TransactionItem, type TransactionStatus } from "@/features/transactions/mock-data";
 
 function statusTone(status: TransactionStatus): "approved" | "pending" | "danger" | "revision" {
@@ -46,6 +47,19 @@ type TransactionTableProps = {
 
 export function TransactionTable({ transactions }: TransactionTableProps) {
   const [selected, setSelected] = useState<TransactionItem | null>(null);
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return transactions;
+    const q = search.toLowerCase();
+    return transactions.filter(
+      (t) =>
+        t.id.toLowerCase().includes(q) ||
+        t.userName.toLowerCase().includes(q) ||
+        t.userId.toLowerCase().includes(q) ||
+        t.jobId.toLowerCase().includes(q),
+    );
+  }, [transactions, search]);
 
   const stats = useMemo(() => {
     const total = transactions.reduce((sum, t) => sum + t.amount, 0);
@@ -69,11 +83,20 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
       </div>
 
       <Panel className="p-4 md:p-5">
-        <div className="mb-4">
-          <h3 className="text-xl font-semibold tracking-tight">Islem Gecmisi</h3>
-          <p className="mt-1 text-sm text-[var(--color-copy)]">Tum finansal islemlerin detayli listesi.</p>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h3 className="text-xl font-semibold tracking-tight">Islem Gecmisi</h3>
+            <p className="mt-1 text-sm text-[var(--color-copy)]">Tum finansal islemlerin detayli listesi.</p>
+          </div>
+          <div className="w-full sm:w-64">
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="ID, isim ara..."
+            />
+          </div>
         </div>
-        <DataTable columns={columns} rows={transactions} getRowKey={(row) => row.id} onRowClick={setSelected} />
+        <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={setSelected} emptyMessage="Aramanizla eslesen islem bulunamadi." />
       </Panel>
 
       <DetailDrawer open={!!selected} onClose={() => setSelected(null)} title="Islem Detayi" footer={<button onClick={() => setSelected(null)} className="w-full rounded-full bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]">Kapat</button>}>
