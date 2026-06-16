@@ -242,18 +242,6 @@ export default async function ProviderDetailPage({
         </Panel>
       </div>
 
-      {/* Sticky action bar */}
-      <div className="sticky bottom-4 z-30 mt-4">
-        <Panel className="flex items-center justify-between p-4 shadow-lg">
-          <div>
-            <span className="text-sm font-medium">{provider.fullName}</span>
-            <span className="ml-3 text-sm text-[var(--color-copy)]">{provider.category}</span>
-          </div>
-          <div className="flex gap-3">
-            <ProviderActions providerId={provider.id} />
-          </div>
-        </Panel>
-      </div>
     </div>
   );
 }
