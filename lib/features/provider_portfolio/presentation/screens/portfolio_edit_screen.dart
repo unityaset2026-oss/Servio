@@ -32,8 +32,8 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
     final picker = ImagePicker();
     final image = await picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 80,
-      maxWidth: 1920,
+      imageQuality: 75,
+      maxWidth: 1080,
     );
 
     if (image == null) return;

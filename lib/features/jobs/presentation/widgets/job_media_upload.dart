@@ -262,8 +262,8 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
       setState(() => _isPicking = true);
 
       final List<XFile> images = await picker.pickMultiImage(
-        imageQuality: 80,
-        maxWidth: 1920,
+        imageQuality: 75,
+        maxWidth: 1080,
       );
 
       if (images.isEmpty) return;
