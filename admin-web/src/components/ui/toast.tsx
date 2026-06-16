@@ -125,7 +125,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast: addToast }}>
       {children}
-      <div className="pointer-events-none fixed right-6 top-24 z-50 flex w-80 flex-col gap-2">
+      <div data-toast-container className="pointer-events-none fixed right-6 top-24 z-50 flex w-80 flex-col gap-2">
         {toasts.map((item) => (
           <div key={item.id} className="pointer-events-auto">
             <ToastCard item={item} onDismiss={() => dismiss(item.id)} />
