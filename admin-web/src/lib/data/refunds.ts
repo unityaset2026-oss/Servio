@@ -44,6 +44,32 @@ function mapRow(ref: Record<string, unknown>): RefundItem {
   };
 }
 
+export type RefundAggregates = {
+  totalCount: number;
+  pendingCount: number;
+  totalAmount: number;
+  approvedAmount: number;
+};
+
+export const getRefundAggregates = cache(async (): Promise<RefundAggregates> => {
+  const adminClient = await getSupabaseAdminClient();
+  if (!adminClient) return { totalCount: 0, pendingCount: 0, totalAmount: 0, approvedAmount: 0 };
+
+  const { data, error } = await adminClient
+    .from("refund_requests")
+    .select("amount, status");
+
+  if (error || !data) return { totalCount: 0, pendingCount: 0, totalAmount: 0, approvedAmount: 0 };
+
+  const rows = data as Array<{ amount: number; status: string }>;
+  return {
+    totalCount: rows.length,
+    pendingCount: rows.filter((r) => r.status === "pending").length,
+    totalAmount: rows.reduce((sum, r) => sum + Number(r.amount), 0),
+    approvedAmount: rows.filter((r) => r.status === "approved").reduce((sum, r) => sum + Number(r.amount), 0),
+  };
+});
+
 export const getRefunds = cache(async (
   page = 1,
   pageSize = PAGE_SIZE,

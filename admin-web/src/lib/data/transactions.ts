@@ -30,6 +30,32 @@ function mapRow(txn: Record<string, unknown>): TransactionItem {
   };
 }
 
+export type TransactionAggregates = {
+  totalRevenue: number;
+  totalCommission: number;
+  pendingCount: number;
+  successfulCount: number;
+};
+
+export const getTransactionAggregates = cache(async (): Promise<TransactionAggregates> => {
+  const adminClient = await getSupabaseAdminClient();
+  if (!adminClient) return { totalRevenue: 0, totalCommission: 0, pendingCount: 0, successfulCount: 0 };
+
+  const { data, error } = await adminClient
+    .from("transactions")
+    .select("amount, commission_amount, payment_status");
+
+  if (error || !data) return { totalRevenue: 0, totalCommission: 0, pendingCount: 0, successfulCount: 0 };
+
+  const rows = data as Array<{ amount: number; commission_amount: number; payment_status: string }>;
+  return {
+    totalRevenue: rows.reduce((sum, t) => sum + Number(t.amount), 0),
+    totalCommission: rows.reduce((sum, t) => sum + Number(t.commission_amount), 0),
+    pendingCount: rows.filter((t) => t.payment_status === "pending").length,
+    successfulCount: rows.filter((t) => t.payment_status === "paid").length,
+  };
+});
+
 export const getTransactions = cache(async (
   page = 1,
   pageSize = PAGE_SIZE,

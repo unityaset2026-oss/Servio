@@ -12,6 +12,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Pagination } from "@/components/ui/pagination";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { refundReasonLabels, type RefundItem, refundStatusTone, refundStatusLabel } from "@/features/refunds/mock-data";
+import { type RefundAggregates } from "@/lib/data/refunds";
 import { formatCurrency } from "@/lib/utils/format";
 
 const PAGE_SIZE = 20;
@@ -29,9 +30,10 @@ type RefundTableProps = {
   refunds: RefundItem[];
   total: number;
   page: number;
+  aggregates: RefundAggregates;
 };
 
-export function RefundTable({ refunds, total, page }: RefundTableProps) {
+export function RefundTable({ refunds, total, page, aggregates }: RefundTableProps) {
   const router = useRouter();
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const [selected, setSelected] = useState<RefundItem | null>(null);
@@ -50,13 +52,6 @@ export function RefundTable({ refunds, total, page }: RefundTableProps) {
     );
   }, [refunds, search]);
 
-  const stats = useMemo(() => {
-    const pending = refunds.filter((r) => r.status === "pending").length;
-    const totalAmount = refunds.reduce((sum, r) => sum + r.amount, 0);
-    const approvedAmount = refunds.filter((r) => r.status === "approved").reduce((sum, r) => sum + r.amount, 0);
-    return { pending, totalAmount, approvedAmount };
-  }, [refunds]);
-
   return (
     <ErrorBoundary>
     <div className="space-y-4">
@@ -65,10 +60,10 @@ export function RefundTable({ refunds, total, page }: RefundTableProps) {
       </Panel>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Toplam Iade" value={String(total)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6l5-4 5 4M4 6v6h8V6" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
-        <StatCard label="Bekleyen Iade" value={String(stats.pending)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
-        <StatCard label="Toplam Iade Tutari" value={formatCurrency(stats.totalAmount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 5l4-4 4 4M3 11h10v2H3z" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
-        <StatCard label="Onaylanan Tutar" value={formatCurrency(stats.approvedAmount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
+        <StatCard label="Toplam Iade" value={String(aggregates.totalCount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6l5-4 5 4M4 6v6h8V6" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
+        <StatCard label="Bekleyen Iade" value={String(aggregates.pendingCount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
+        <StatCard label="Toplam Iade Tutari" value={formatCurrency(aggregates.totalAmount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 5l4-4 4 4M3 11h10v2H3z" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
+        <StatCard label="Onaylanan Tutar" value={formatCurrency(aggregates.approvedAmount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
       </div>
 
       <Panel className="p-4 md:p-5">
