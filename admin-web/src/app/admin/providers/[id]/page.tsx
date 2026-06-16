@@ -173,29 +173,10 @@ export default async function ProviderDetailPage({
                 ))}
               </div>
             ) : (
-              <div className="mt-5 grid gap-3">
-                {[
-                  { name: "Kimlik fotokopisi", status: "Yuklendi" },
-                  { name: "Ikametgah belgesi", status: "Yuklendi" },
-                  { name: "Vergi levhasi", status: provider.missingDocuments > 0 ? "Eksik" : "Yuklendi" },
-                  { name: "Mesleki sertifika", status: provider.completionRate < 100 ? "Eksik" : "Yuklendi" },
-                ].map((doc) => (
-                  <div
-                    key={doc.name}
-                    className="flex items-center justify-between rounded-xl border border-[var(--color-line)] px-4 py-3"
-                  >
-                    <div className="flex items-center gap-3">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-[var(--color-copy)]">
-                        <path d="M4 2h5l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5"/>
-                        <path d="M9 2v4h4" stroke="currentColor" strokeWidth="1.5"/>
-                      </svg>
-                      <span className="text-sm font-medium">{doc.name}</span>
-                    </div>
-                    <span className={`text-xs font-medium ${doc.status === "Yuklendi" ? "text-[var(--color-success)]" : "text-[var(--color-warning)]"}`}>
-                      {doc.status}
-                    </span>
-                  </div>
-                ))}
+              <div className="mt-5 py-8 text-center">
+                <p className="text-sm text-[var(--color-copy)]">
+                  Henuz bir belge yuklenmemis veya belge turu tanimlanmamis.
+                </p>
               </div>
             )}
           </Panel>

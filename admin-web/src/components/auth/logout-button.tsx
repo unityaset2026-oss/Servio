@@ -10,7 +10,7 @@ export function LogoutButton() {
     const supabase = getSupabaseBrowserClient();
 
     if (!supabase) {
-      router.push("/admin/login");
+      router.push("/login");
       return;
     }
 

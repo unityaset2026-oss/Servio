@@ -8,7 +8,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
-import { type UserItem, type UserStatus, type UserRole, userStatusTone, userStatusLabel } from "@/features/users/mock-data";
+import { type UserItem, type UserRole, userStatusTone, userStatusLabel } from "@/features/users/mock-data";
 import { setUserStatus } from "@/actions/user-actions";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { useRouter } from "next/navigation";

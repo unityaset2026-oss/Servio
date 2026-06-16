@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { refundReasonLabels, type RefundItem, type RefundStatus, refundStatusTone, refundStatusLabel } from "@/features/refunds/mock-data";
+import { refundReasonLabels, type RefundItem, refundStatusTone, refundStatusLabel } from "@/features/refunds/mock-data";
 import { formatCurrency } from "@/lib/utils/format";
 
 const columns: Column<RefundItem>[] = [

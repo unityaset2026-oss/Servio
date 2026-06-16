@@ -178,7 +178,7 @@ export const getProviderById = cache(
       categories:category_id(name)
     `)
       .eq("id", id)
-      .single();
+      .maybeSingle();
 
     if (error) throw new Error(error.message);
     if (!data) return null;
