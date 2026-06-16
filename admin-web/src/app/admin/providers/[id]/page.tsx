@@ -5,11 +5,20 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { providerReviewQueue as mockQueue } from "@/features/provider-review/mock-data";
+import { ProviderActions } from "./provider-actions";
 
 type ProviderDetailPageProps = {
   params: Promise<{
     id: string;
   }>;
+};
+
+type ProviderDoc = {
+  id: string;
+  title: string;
+  code: string;
+  status: "uploaded" | "missing" | "pending";
+  fileUrl?: string;
 };
 
 export default async function ProviderDetailPage({
@@ -19,27 +28,68 @@ export default async function ProviderDetailPage({
   const adminClient = await getSupabaseAdminClient();
 
   let provider = null;
+  let documents: ProviderDoc[] = [];
+  let completionRate = 0;
+  let missingDocuments = 0;
 
   if (adminClient) {
-    const { data, error } = await adminClient
-      .from("provider_profiles")
-      .select(`
-        id,
-        title,
-        created_at,
-        verification_status,
-        verification_note,
-        is_verified,
-        profiles:profile_id(full_name, city, district),
-        categories:category_id(name)
-      `)
-      .eq("id", id)
-      .single();
+    const [providerRes, docsRes, docTypesRes] = await Promise.all([
+      adminClient
+        .from("provider_profiles")
+        .select(`
+          id,
+          title,
+          created_at,
+          verification_status,
+          verification_note,
+          is_verified,
+          profiles:profile_id(full_name, city, district),
+          categories:category_id(name)
+        `)
+        .eq("id", id)
+        .single(),
+      adminClient
+        .from("provider_documents")
+        .select("id, document_type_id, status, file_url")
+        .eq("provider_id", id),
+      adminClient
+        .from("provider_document_types")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order"),
+    ]);
 
-    if (!error && data) {
-      const d = data as Record<string, unknown>;
+    if (!providerRes.error && providerRes.data) {
+      const d = providerRes.data as Record<string, unknown>;
       const p = d.profiles as Record<string, unknown> | undefined;
       const c = d.categories as Record<string, unknown> | undefined;
+
+      // Build document list from doc types + uploaded docs
+      if (docTypesRes.data && docTypesRes.data.length > 0) {
+        const uploadedDocs = (docsRes.data || []) as Array<Record<string, unknown>>;
+        documents = docTypesRes.data.map((dt: Record<string, unknown>) => {
+          const uploaded = uploadedDocs.find(
+            (ud) => ud.document_type_id === dt.id,
+          );
+          return {
+            id: dt.id as string,
+            title: dt.title as string,
+            code: dt.code as string,
+            status: uploaded
+              ? ((uploaded.status as string) === "approved"
+                ? "uploaded"
+                : "pending") as ProviderDoc["status"]
+              : "missing",
+            fileUrl: uploaded?.file_url as string | undefined,
+          };
+        });
+        const uploadedCount = documents.filter((d) => d.status === "uploaded").length;
+        completionRate = docTypesRes.data.length > 0
+          ? Math.round((uploadedCount / docTypesRes.data.length) * 100)
+          : 100;
+        missingDocuments = documents.filter((d) => d.status === "missing").length;
+      }
+
       provider = {
         id: d.id as string,
         fullName: (p?.full_name as string) || "Bilinmiyor",
@@ -47,8 +97,9 @@ export default async function ProviderDetailPage({
         category: (c?.name as string) || "Diger",
         submittedAt: new Date(d.created_at as string).toLocaleString("tr-TR"),
         verificationStatus: ((d.verification_status as string) || "pending") as "pending" | "approved" | "needs_revision",
-        completionRate: 100,
-        missingDocuments: 0,
+        verificationNote: (d.verification_note as string) || "",
+        completionRate,
+        missingDocuments,
       };
     }
   }
@@ -112,10 +163,10 @@ export default async function ProviderDetailPage({
                   <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--color-line)]">
                     <div
                       className="h-full rounded-full bg-[var(--color-brand)] transition-all"
-                      style={{ width: `${provider.completionRate}%` }}
+                      style={{ width: `${completionRate || provider.completionRate}%` }}
                     />
                   </div>
-                  <span className="text-base font-medium">%{provider.completionRate}</span>
+                  <span className="text-base font-medium">%{completionRate || provider.completionRate}</span>
                 </div>
               </div>
               <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
@@ -123,7 +174,7 @@ export default async function ProviderDetailPage({
                   Eksik belge
                 </div>
                 <div className="mt-2 text-base font-medium">
-                  {provider.missingDocuments} adet
+                  {missingDocuments || provider.missingDocuments} adet
                 </div>
               </div>
               <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
@@ -131,7 +182,7 @@ export default async function ProviderDetailPage({
                   Inceleme notu
                 </div>
                 <div className="mt-2 text-sm leading-6 text-[var(--color-copy)]">
-                  Bu ekran simdilik mock veri gosteriyor. Sonraki asamada Supabase sorgusu ile profil, dokuman ve audit gecmisi burada birlesecek.
+                  {provider.verificationNote || "Henuz bir inceleme notu eklenmedi."}
                 </div>
               </div>
             </div>
@@ -139,30 +190,76 @@ export default async function ProviderDetailPage({
 
           <Panel className="p-6">
             <h3 className="text-xl font-semibold tracking-tight">Belgeler</h3>
-            <div className="mt-5 grid gap-3">
-              {[
-                { name: "Kimlik fotokopisi", status: "Yuklendi" },
-                { name: "Ikametgah belgesi", status: "Yuklendi" },
-                { name: "Vergi levhasi", status: provider.missingDocuments > 0 ? "Eksik" : "Yuklendi" },
-                { name: "Mesleki sertifika", status: provider.completionRate < 100 ? "Eksik" : "Yuklendi" },
-              ].map((doc) => (
-                <div
-                  key={doc.name}
-                  className="flex items-center justify-between rounded-xl border border-[var(--color-line)] px-4 py-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-[var(--color-copy)]">
-                      <path d="M4 2h5l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5"/>
-                      <path d="M9 2v4h4" stroke="currentColor" strokeWidth="1.5"/>
-                    </svg>
-                    <span className="text-sm font-medium">{doc.name}</span>
+            {documents.length > 0 ? (
+              <div className="mt-5 grid gap-3">
+                {documents.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between rounded-xl border border-[var(--color-line)] px-4 py-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-[var(--color-copy)]">
+                        <path d="M4 2h5l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5"/>
+                        <path d="M9 2v4h4" stroke="currentColor" strokeWidth="1.5"/>
+                      </svg>
+                      <div>
+                        <span className="text-sm font-medium">{doc.title}</span>
+                        {doc.fileUrl && (
+                          <a
+                            href={doc.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-2 text-xs text-[var(--color-brand)] hover:underline"
+                          >
+                            Goruntule
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <span
+                      className={`text-xs font-medium ${
+                        doc.status === "uploaded"
+                          ? "text-[var(--color-success)]"
+                          : doc.status === "pending"
+                            ? "text-[var(--color-warning)]"
+                            : "text-[var(--color-copy)]"
+                      }`}
+                    >
+                      {doc.status === "uploaded"
+                        ? "Yuklendi"
+                        : doc.status === "pending"
+                          ? "Incelemede"
+                          : "Eksik"}
+                    </span>
                   </div>
-                  <span className={`text-xs font-medium ${doc.status === "Yuklendi" ? "text-[var(--color-success)]" : "text-[var(--color-warning)]"}`}>
-                    {doc.status}
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-3">
+                {[
+                  { name: "Kimlik fotokopisi", status: "Yuklendi" },
+                  { name: "Ikametgah belgesi", status: "Yuklendi" },
+                  { name: "Vergi levhasi", status: provider.missingDocuments > 0 ? "Eksik" : "Yuklendi" },
+                  { name: "Mesleki sertifika", status: provider.completionRate < 100 ? "Eksik" : "Yuklendi" },
+                ].map((doc) => (
+                  <div
+                    key={doc.name}
+                    className="flex items-center justify-between rounded-xl border border-[var(--color-line)] px-4 py-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-[var(--color-copy)]">
+                        <path d="M4 2h5l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5"/>
+                        <path d="M9 2v4h4" stroke="currentColor" strokeWidth="1.5"/>
+                      </svg>
+                      <span className="text-sm font-medium">{doc.name}</span>
+                    </div>
+                    <span className={`text-xs font-medium ${doc.status === "Yuklendi" ? "text-[var(--color-success)]" : "text-[var(--color-warning)]"}`}>
+                      {doc.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </Panel>
         </div>
 
@@ -171,30 +268,11 @@ export default async function ProviderDetailPage({
           <h3 className="text-xl font-semibold tracking-tight">
             Karar Aksiyonlari
           </h3>
-          <p className="mt-3 text-sm leading-6 text-[var(--color-copy)]">
-            Gercek uygulamada bu butonlar Edge Function veya server route uzerinden audit log yazarak calismali.
+          <p className="mt-3 mb-6 text-sm leading-6 text-[var(--color-copy)]">
+            Hizmet veren basvurusu hakkinda kararinizi verin. Tum aksiyonlar kayit altina alinir.
           </p>
 
-          <div className="mt-6 grid gap-3">
-            <button
-              type="button"
-              className="rounded-full bg-[var(--color-success)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Onayla
-            </button>
-            <button
-              type="button"
-              className="rounded-full bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]"
-            >
-              Revizyon iste
-            </button>
-            <button
-              type="button"
-              className="rounded-full bg-[var(--color-danger)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Reddet
-            </button>
-          </div>
+          <ProviderActions providerId={provider.id} />
         </Panel>
       </div>
 
@@ -206,24 +284,7 @@ export default async function ProviderDetailPage({
             <span className="ml-3 text-sm text-[var(--color-copy)]">{provider.category}</span>
           </div>
           <div className="flex gap-3">
-            <button
-              type="button"
-              className="rounded-full bg-[var(--color-danger)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Reddet
-            </button>
-            <button
-              type="button"
-              className="rounded-full bg-[var(--color-brand)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]"
-            >
-              Revizyon iste
-            </button>
-            <button
-              type="button"
-              className="rounded-full bg-[var(--color-success)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Onayla
-            </button>
+            <ProviderActions providerId={provider.id} />
           </div>
         </Panel>
       </div>
