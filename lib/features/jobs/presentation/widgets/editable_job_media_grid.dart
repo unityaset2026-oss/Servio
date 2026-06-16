@@ -70,8 +70,8 @@ class EditableJobMediaGrid extends StatelessWidget {
     final picker = ImagePicker();
     try {
       final List<XFile> pickedFiles = await picker.pickMultiImage(
-        imageQuality: 80,
-        maxWidth: 1920,
+        imageQuality: 75,
+        maxWidth: 1080,
       );
 
       if (pickedFiles.isEmpty) return;

@@ -61,6 +61,8 @@ class JobRepository {
     String? city,
     List<String>? districts,
     bool urgentOnly = false,
+    double? budgetMin,
+    double? budgetMax,
     PageRequest page = const PageRequest(),
   }) async {
     return SupabaseErrorMapper.guard(
@@ -82,6 +84,13 @@ class JobRepository {
 
         if (urgentOnly) {
           query = query.eq('is_urgent', true);
+        }
+
+        if (budgetMin != null) {
+          query = query.gte('budget_max', budgetMin);
+        }
+        if (budgetMax != null) {
+          query = query.lte('budget_min', budgetMax);
         }
 
         final response = await query

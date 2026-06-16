@@ -60,70 +60,52 @@ export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 
   const [
-    usersRes, providersRes, jobsRes, transactionsRes,
-    newUsersRes, completedJobsRes, jobBreakdownRes, categoryJobsRes,
+    usersRes, providersRes, jobsRes,
+    newUsersRes, completedJobsRes,
     todayJobsRes, todayOffersRes, todayApptsRes,
-    providerFunnelRes, recentJobsRes, recentOffersRes, recentApptsRes,
+    aggregatesRes,
+    recentJobsRes, recentOffersRes, recentApptsRes,
   ] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("provider_profiles").select("id", { count: "exact", head: true }).eq("verification_status", "pending"),
     supabase.from("jobs").select("id", { count: "exact", head: true }).in("status", ["pending", "in_progress"]),
-    supabase.from("transactions").select("commission_amount").eq("payment_status", "paid"),
     supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", startOfMonth),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "completed").gte("created_at", startOfMonth),
-    supabase.from("jobs").select("status"),
-    supabase.from("jobs").select("category_id, categories!category_id(name)").not("category_id", "is", null),
     // Today
     supabase.from("jobs").select("id", { count: "exact", head: true }).gte("created_at", todayStart),
     supabase.from("offers").select("id", { count: "exact", head: true }).gte("created_at", todayStart),
     supabase.from("appointments").select("id", { count: "exact", head: true }).gte("scheduled_at", todayStart),
-    // Onboarding funnel
-    supabase.from("provider_profiles").select("verification_status"),
+    // Server-side aggregates (RPC replaces client-side row fetching)
+    supabase.rpc("get_admin_dashboard_aggregates"),
     // Recent activity
     supabase.from("jobs").select("id, title, created_at, profiles!customer_id(full_name)").order("created_at", { ascending: false }).limit(5),
     supabase.from("offers").select("id, price, created_at, provider_profiles!provider_id(profiles!profile_id(full_name)), jobs!job_id(title)").order("created_at", { ascending: false }).limit(5),
     supabase.from("appointments").select("id, scheduled_at, created_at, profiles!customer_id(full_name), provider_profiles!provider_id(profiles!profile_id(full_name))").order("created_at", { ascending: false }).limit(5),
   ]);
 
-  // Job breakdown
-  const breakdown: JobBreakdown = { pending: 0, inProgress: 0, completed: 0, cancelled: 0 };
-  if (jobBreakdownRes.data) {
-    for (const j of jobBreakdownRes.data as Array<{ status: string }>) {
-      switch (j.status) {
-        case "pending": breakdown.pending++; break;
-        case "in_progress": breakdown.inProgress++; break;
-        case "completed": breakdown.completed++; break;
-        case "cancelled": breakdown.cancelled++; break;
-      }
-    }
-  }
+  // Server-side aggregates
+  const agg = aggregatesRes.data as Record<string, unknown> | null;
 
-  // Category distribution (top 6)
-  const catMap = new Map<string, number>();
-  if (categoryJobsRes.data) {
-    for (const j of categoryJobsRes.data as Array<{ categories: { name: string } | null }>) {
-      const name = j.categories?.name || "Diger";
-      catMap.set(name, (catMap.get(name) || 0) + 1);
-    }
-  }
-  const categoryDistribution: CategoryDistribution[] = [...catMap.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([name, count]) => ({ name, count }));
+  const totalCommission = (agg?.totalCommission as number) || 0;
 
-  // Onboarding funnel
-  const funnel: OnboardingFunnel = { total: 0, pending: 0, needsRevision: 0, approved: 0, rejected: 0 };
-  if (providerFunnelRes.data) {
-    for (const p of providerFunnelRes.data as Array<{ verification_status: string }>) {
-      funnel.total++;
-      switch (p.verification_status) {
-        case "pending": funnel.pending++; break;
-        case "needs_revision": funnel.needsRevision++; break;
-        case "approved": funnel.approved++; break;
-        case "rejected": funnel.rejected++; break;
-      }
-    }
-  }
+  const jobBreakdown = (agg?.jobBreakdown as Record<string, number>) || { pending: 0, inProgress: 0, completed: 0, cancelled: 0 };
+  const breakdown: JobBreakdown = {
+    pending: jobBreakdown.pending || 0,
+    inProgress: jobBreakdown.inProgress || 0,
+    completed: jobBreakdown.completed || 0,
+    cancelled: jobBreakdown.cancelled || 0,
+  };
+
+  const categoryDistribution: CategoryDistribution[] = (agg?.categoryDistribution as Array<{ name: string; count: number }>) || [];
+
+  const funnelRaw = (agg?.onboardingFunnel as Record<string, number>) || { total: 0, pending: 0, needsRevision: 0, approved: 0, rejected: 0 };
+  const funnel: OnboardingFunnel = {
+    total: funnelRaw.total || 0,
+    pending: funnelRaw.pending || 0,
+    needsRevision: funnelRaw.needsRevision || 0,
+    approved: funnelRaw.approved || 0,
+    rejected: funnelRaw.rejected || 0,
+  };
 
   // Recent activity (combined and sorted)
   const activities: ActivityItem[] = [];
@@ -178,7 +160,7 @@ export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
     totalUsers: usersRes.count || 0,
     pendingProviders: providersRes.count || 0,
     activeJobs: jobsRes.count || 0,
-    totalCommission: transactionsRes.data?.reduce((sum, t) => sum + Number(t.commission_amount), 0) || 0,
+    totalCommission,
     newUsersThisMonth: newUsersRes.count || 0,
     completedJobsThisMonth: completedJobsRes.count || 0,
     jobBreakdown: breakdown,

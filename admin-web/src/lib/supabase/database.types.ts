@@ -1519,6 +1519,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_admin_dashboard_aggregates: {
+        Args: never
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

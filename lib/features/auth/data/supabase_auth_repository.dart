@@ -55,13 +55,16 @@ class SupabaseAuthRepository implements AuthRepository {
           );
         } catch (e) {
           // If bootstrap fails, we must sign out to prevent inconsistent state
-          // (authed without profile). 
+          // (authed without profile). Return null even if signOut fails so the
+          // router treats this as "no valid session" instead of proceeding with
+          // a broken profile.
           try {
             await _supabase.auth.signOut();
           } catch (_) {
-            // Best effort sign out
+            // Best-effort sign out; ignore failures.
           }
-          rethrow;
+          await _clearPersistedOAuthRole();
+          return null;
         }
       }
 

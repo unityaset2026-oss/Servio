@@ -43,7 +43,8 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
     final picker = ImagePicker();
     final image = await picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 80,
+      imageQuality: 75,
+      maxWidth: 1080,
     );
 
     if (image == null) return;
