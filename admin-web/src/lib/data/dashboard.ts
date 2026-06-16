@@ -7,7 +7,7 @@ export type DashboardStats = {
   totalUsers: number;
   pendingProviders: number;
   activeJobs: number;
-  totalRevenue: number;
+  totalCommission: number;
 };
 
 export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
@@ -16,16 +16,16 @@ export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
 
   const [usersRes, providersRes, jobsRes, transactionsRes] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("provider_profiles").select("id", { count: "exact", head: true }).eq("is_verified", false),
+    supabase.from("provider_profiles").select("id", { count: "exact", head: true }).eq("verification_status", "pending"),
     supabase.from("jobs").select("id", { count: "exact", head: true }).in("status", ["pending", "in_progress"]),
-    supabase.from("transactions").select("commission_amount").eq("payment_status", "success"),
+    supabase.from("transactions").select("commission_amount").eq("payment_status", "paid"),
   ]);
 
   return {
     totalUsers: usersRes.count || 0,
     pendingProviders: providersRes.count || 0,
     activeJobs: jobsRes.count || 0,
-    totalRevenue: transactionsRes.data?.reduce((sum, t) => sum + Number(t.commission_amount), 0) || 0,
+    totalCommission: transactionsRes.data?.reduce((sum, t) => sum + Number(t.commission_amount), 0) || 0,
   };
 });
 
@@ -44,6 +44,7 @@ export const getDashboardProviders = cache(async (): Promise<ProviderReviewItem[
       profiles:profile_id(full_name, city, district),
       categories:category_id(name)
     `)
+    .eq("verification_status", "pending")
     .order("created_at", { ascending: false })
     .limit(10);
 

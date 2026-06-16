@@ -5,7 +5,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { getDashboardStats, getDashboardProviders } from "@/lib/data/dashboard";
 
 export default async function AdminDashboardPage() {
-  const { totalUsers, pendingProviders, activeJobs, totalRevenue } = await getDashboardStats();
+  const { totalUsers, pendingProviders, activeJobs, totalCommission } = await getDashboardStats();
   const providers = await getDashboardProviders();
 
   return (
@@ -27,7 +27,7 @@ export default async function AdminDashboardPage() {
           }
         />
         <StatCard
-          label="Bekleyen Provider"
+          label="Inceleme Bekleyen"
           value={String(pendingProviders)}
           icon={
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>
@@ -41,8 +41,8 @@ export default async function AdminDashboardPage() {
           }
         />
         <StatCard
-          label="Aylik Ciro"
-          value={new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(totalRevenue)}
+          label="Toplam Komisyon"
+          value={new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(totalCommission)}
           icon={
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 5l4-4 4 4M3 11h10v2H3z" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
           }
