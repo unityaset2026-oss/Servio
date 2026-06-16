@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
 import type { PaginatedResult } from "./jobs";
 

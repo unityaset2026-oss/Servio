@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { PaginatedResult } from "./jobs";
 import type { RefundItem } from "@/features/refunds/mock-data";
 
