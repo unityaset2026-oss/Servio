@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/appointments/data/appointment_repository.dart';
-import 'package:servio/features/appointments/domain/appointment.dart';
 import 'package:servio/features/appointments/domain/appointment_status.dart';
 
 class MockSupabaseClient extends Mock implements SupabaseClient {}

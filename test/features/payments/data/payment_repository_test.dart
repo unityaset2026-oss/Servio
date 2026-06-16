@@ -3,10 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/payments/data/payment_repository.dart';
-import 'package:servio/features/payments/domain/transaction.dart';
-import 'package:servio/features/payments/domain/provider_sub_merchant.dart';
-import 'package:servio/features/payments/domain/payout_request.dart';
-import 'package:servio/features/payments/domain/refund_request.dart';
 
 class MockSupabaseClient extends Mock implements SupabaseClient {}
 class MockSupabaseQueryBuilder extends Mock implements SupabaseQueryBuilder {}
@@ -97,26 +93,6 @@ void main() {
     'paid_at': null,
     'transferred_at': null,
     'refunded_at': null,
-    'created_at': '2026-06-10T12:00:00Z',
-    'updated_at': '2026-06-10T12:00:00Z',
-  };
-
-  final tSubMerchantMap = {
-    'id': 'sm-1',
-    'provider_id': 'prov-1',
-    'sub_merchant_key': 'sub-key-1',
-    'sub_merchant_status': 'active',
-    'name': 'Test Provider',
-    'email': 'test@provider.com',
-    'gsm_number': '5551234567',
-    'iban': 'TR330006100519786457841326',
-    'tax_office': null,
-    'tax_number': null,
-    'identity_number': null,
-    'legal_company_title': null,
-    'address': null,
-    'district': null,
-    'city': null,
     'created_at': '2026-06-10T12:00:00Z',
     'updated_at': '2026-06-10T12:00:00Z',
   };

@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:servio/core/data/page_request.dart';
-import 'package:servio/core/errors/repository_exception.dart';
 import 'package:servio/features/catalog/data/catalog_repository.dart';
-import 'package:servio/features/catalog/domain/category.dart';
 import 'package:servio/features/catalog/presentation/controllers/catalog_providers.dart';
 
 class MockCatalogRepository extends Mock implements CatalogRepository {}
@@ -11,11 +9,6 @@ class MockCatalogRepository extends Mock implements CatalogRepository {}
 void main() {
   late CatalogController controller;
   late MockCatalogRepository mockRepository;
-
-  const testCategories = [
-    Category(id: 'cat-1', name: 'Elektrik', slug: 'elektrik'),
-    Category(id: 'cat-2', name: 'Tesisat', slug: 'tesisat'),
-  ];
 
   setUpAll(() {
     registerFallbackValue(PageRequest(pageSize: PageRequest.maxPageSize));
