@@ -93,12 +93,10 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
   }
 
   const stats = useMemo(() => {
-    const total = jobs.length;
     const inProgress = jobs.filter((j) => j.status === "in_progress").length;
     const completed = jobs.filter((j) => j.status === "completed").length;
     const pending = jobs.filter((j) => j.status === "pending").length;
-    const totalRevenue = jobs.reduce((sum, j) => sum + j.amount, 0);
-    return { total, inProgress, completed, pending, totalRevenue };
+    return { inProgress, completed, pending };
   }, [jobs]);
 
   const filteredJobs = useMemo(
@@ -143,10 +141,10 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
       </Panel>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Toplam Is" value={String(stats.total)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M5 6h6M5 9h4" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
-        <StatCard label="Devam Eden" value={String(stats.inProgress)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
-        <StatCard label="Tamamlanan" value={String(stats.completed)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
-        <StatCard label="Toplam Gelir" value={formatCurrency(stats.totalRevenue)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 5l4-4 4 4M3 11h10v2H3z" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} trend={{ value: "+22% bu ay", direction: "up" }} />
+        <StatCard label="Toplam Is" value={String(total)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M5 6h6M5 9h4" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
+        <StatCard label="Bekleyen (sayfa)" value={String(stats.pending)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
+        <StatCard label="Devam Eden (sayfa)" value={String(stats.inProgress)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
+        <StatCard label="Tamamlanan (sayfa)" value={String(stats.completed)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">

@@ -85,11 +85,10 @@ export function UserTable({ users, total, page }: UserTableProps) {
   }, [users, search]);
 
   const stats = useMemo(() => {
-    const total = users.length;
     const active = users.filter((u) => u.status === "active").length;
     const hizmetVeren = users.filter((u) => u.role === "hizmet_veren").length;
     const musteri = users.filter((u) => u.role === "musteri").length;
-    return { total, active, hizmetVeren, musteri };
+    return { active, hizmetVeren, musteri };
   }, [users]);
 
   async function handleSetStatus(isActive: boolean) {
@@ -121,7 +120,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Toplam Kullanici"
-          value={String(stats.total)}
+          value={String(total)}
           icon={
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M1 14c0-2.8 2.2-5 5-5 2.8 0 5 2.2 5 5" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>
           }

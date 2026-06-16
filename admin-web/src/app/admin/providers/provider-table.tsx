@@ -81,7 +81,7 @@ export function ProviderTable({ providers, total, page }: ProviderTableProps) {
   const rejected = providers.filter((p) => p.verificationStatus === "rejected").length;
 
   const filterTabs: { key: ProviderReviewType["verificationStatus"] | "all"; label: string; count: number }[] = [
-    { key: "all", label: "Tumu", count: providers.length },
+    { key: "all", label: "Tumu", count: total },
     { key: "pending", label: "Beklemede", count: pending },
     { key: "needs_revision", label: "Revizyon", count: revision },
     { key: "approved", label: "Onaylandi", count: approved },
