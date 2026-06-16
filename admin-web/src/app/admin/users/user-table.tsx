@@ -11,7 +11,9 @@ import { SearchInput } from "@/components/ui/search-input";
 import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
 import { setUserStatus } from "@/actions/user-actions";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast";
+import { Pagination } from "@/components/ui/pagination";
 
 function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
   switch (status) {
@@ -69,12 +71,18 @@ const columns: Column<UserItem>[] = [
   },
 ];
 
+const PAGE_SIZE = 20;
+
 type UserTableProps = {
   users: UserItem[];
+  total: number;
+  page: number;
 };
 
-export function UserTable({ users }: UserTableProps) {
+export function UserTable({ users, total, page }: UserTableProps) {
+  const router = useRouter();
   const { toast } = useToast();
+  const totalPages = Math.ceil(total / PAGE_SIZE);
   const [selected, setSelected] = useState<UserItem | null>(null);
   const [search, setSearch] = useState("");
   const [processing, setProcessing] = useState(false);
@@ -178,6 +186,11 @@ export function UserTable({ users }: UserTableProps) {
           getRowKey={(row) => row.id}
           onRowClick={setSelected}
           emptyMessage="Aramanizla eslesen kullanici bulunamadi."
+        />
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={(p) => router.push(`/admin/users?page=${p}`)}
         />
       </Panel>
 

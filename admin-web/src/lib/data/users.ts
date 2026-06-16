@@ -1,6 +1,9 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type { UserItem } from "@/features/users/mock-data";
+import type { PaginatedResult } from "./jobs";
+
+const PAGE_SIZE = 20;
 
 function mapRole(role: string): UserItem["role"] {
   switch (role) {
@@ -29,17 +32,23 @@ function mapRow(profile: Record<string, unknown>): UserItem {
   };
 }
 
-export const getUsers = cache(async (): Promise<UserItem[]> => {
+export const getUsers = cache(async (
+  page = 1,
+  pageSize = PAGE_SIZE,
+): Promise<PaginatedResult<UserItem>> => {
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const { data, error } = await adminClient
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, count, error } = await adminClient
     .from("profiles")
-    .select("id, full_name, email, role, created_at, is_active, phone, city, district")
-    .order("created_at", { ascending: false });
+    .select("id, full_name, email, role, created_at, is_active, phone, city, district", { count: "exact", head: false })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) throw new Error(error.message);
-  if (!data) return [];
 
-  return data.map(mapRow);
+  return { data: (data || []).map(mapRow), total: count ?? 0 };
 });

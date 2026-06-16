@@ -1,7 +1,13 @@
 import { getProviders } from "@/lib/data/providers";
 import { ProviderTable } from "./provider-table";
 
-export default async function ProvidersPage() {
-  const providers = await getProviders();
-  return <ProviderTable providers={providers} />;
+type Props = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+export default async function ProvidersPage({ searchParams }: Props) {
+  const page = Number((await searchParams).page) || 1;
+  const { data: providers, total } = await getProviders(page);
+
+  return <ProviderTable providers={providers} total={total} page={page} />;
 }

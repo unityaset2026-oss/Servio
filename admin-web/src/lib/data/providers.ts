@@ -1,8 +1,11 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
+import type { PaginatedResult } from "./jobs";
 
 type DocStats = { completionRate: number; missingDocuments: number };
+
+const PAGE_SIZE = 20;
 
 function mapRow(
   prov: Record<string, unknown>,
@@ -69,11 +72,17 @@ export async function computeDocStats(
   return statsMap;
 }
 
-export const getProviders = cache(async (): Promise<ProviderReviewItem[]> => {
+export const getProviders = cache(async (
+  page = 1,
+  pageSize = PAGE_SIZE,
+): Promise<PaginatedResult<ProviderReviewItem>> => {
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const { data, error } = await adminClient
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, count, error } = await adminClient
     .from("provider_profiles")
     .select(`
       id,
@@ -84,18 +93,22 @@ export const getProviders = cache(async (): Promise<ProviderReviewItem[]> => {
       is_verified,
       profiles:profile_id(full_name, city, district),
       categories:category_id(name)
-    `)
-    .order("created_at", { ascending: false });
+    `, { count: "exact", head: false })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) throw new Error(error.message);
-  if (!data) return [];
+  if (!data) return { data: [], total: 0 };
 
   const providerIds = data.map((p) => p.id as string);
   const statsMap = await computeDocStats(providerIds);
 
-  return data.map((prov) =>
-    mapRow(prov as Record<string, unknown>, statsMap.get(prov.id as string)),
-  );
+  return {
+    data: data.map((prov) =>
+      mapRow(prov as Record<string, unknown>, statsMap.get(prov.id as string)),
+    ),
+    total: count ?? 0,
+  };
 });
 
 export const getProviderById = cache(

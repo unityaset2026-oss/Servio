@@ -8,8 +8,10 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type JobItem, type JobStatus } from "@/features/jobs/mock-data";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { useRouter } from "next/navigation";
 import { completeJob, cancelJob } from "@/actions/job-actions";
 import { useToast } from "@/components/ui/toast";
+import { Pagination } from "@/components/ui/pagination";
 
 function statusTone(status: JobStatus): "approved" | "pending" | "danger" | "revision" {
   switch (status) {
@@ -61,11 +63,17 @@ const columns: Column<JobItem>[] = [
   },
 ];
 
+const PAGE_SIZE = 20;
+
 type JobTableProps = {
   jobs: JobItem[];
+  total: number;
+  page: number;
 };
 
-export function JobTable({ jobs }: JobTableProps) {
+export function JobTable({ jobs, total, page }: JobTableProps) {
+  const router = useRouter();
+  const totalPages = Math.ceil(total / PAGE_SIZE);
   const { toast } = useToast();
   const [selected, setSelected] = useState<JobItem | null>(null);
   const [statusFilter, setStatusFilter] = useState<JobStatus | "all">("all");
@@ -169,6 +177,11 @@ export function JobTable({ jobs }: JobTableProps) {
             <p className="mt-1 text-sm text-[var(--color-copy)]">Secim yapmak icin satira tiklayin.</p>
           </div>
           <DataTable columns={columns} rows={filteredJobs} getRowKey={(row) => row.id} onRowClick={setSelected} />
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={(p) => router.push(`/admin/jobs?page=${p}`)}
+          />
         </Panel>
 
         <Panel className="p-6">

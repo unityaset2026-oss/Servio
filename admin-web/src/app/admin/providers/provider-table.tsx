@@ -9,6 +9,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/features/provider-review/mock-data";
+import { Pagination } from "@/components/ui/pagination";
 
 function statusTone(status: ProviderReviewType["verificationStatus"]): "approved" | "pending" | "revision" {
   switch (status) {
@@ -54,11 +55,16 @@ const columns: Column<ProviderReviewItem>[] = [
   { key: "submittedAt", header: "Basvuru Tarihi", render: (row) => <span className="text-[var(--color-copy)]">{row.submittedAt}</span> },
 ];
 
+const PAGE_SIZE = 20;
+
 type ProviderTableProps = {
   providers: ProviderReviewItem[];
+  total: number;
+  page: number;
 };
 
-export function ProviderTable({ providers }: ProviderTableProps) {
+export function ProviderTable({ providers, total, page }: ProviderTableProps) {
+  const totalPages = Math.ceil(total / PAGE_SIZE);
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<ProviderReviewType["verificationStatus"] | "all">("all");
 
@@ -118,6 +124,11 @@ export function ProviderTable({ providers }: ProviderTableProps) {
           <p className="mt-1 text-sm text-[var(--color-copy)]">Inceleme ve karar bekleyen tum basvurular.</p>
         </div>
         <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={(row) => router.push(`/admin/providers/${row.id}`)} />
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={(p) => router.push(`/admin/providers?page=${p}`)}
+        />
       </Panel>
     </div>
     </ErrorBoundary>

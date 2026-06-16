@@ -2,6 +2,10 @@ import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type { JobItem } from "@/features/jobs/mock-data";
 
+export type PaginatedResult<T> = { data: T[]; total: number };
+
+const PAGE_SIZE = 20;
+
 function mapStatus(status: string): JobItem["status"] {
   switch (status) {
     case "in_progress": return "in_progress";
@@ -28,11 +32,17 @@ function mapRow(job: Record<string, unknown>): JobItem {
   };
 }
 
-export const getJobs = cache(async (): Promise<JobItem[]> => {
+export const getJobs = cache(async (
+  page = 1,
+  pageSize = PAGE_SIZE,
+): Promise<PaginatedResult<JobItem>> => {
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const { data, error } = await adminClient
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, count, error } = await adminClient
     .from("jobs")
     .select(`
       id,
@@ -45,11 +55,11 @@ export const getJobs = cache(async (): Promise<JobItem[]> => {
       budget_max,
       customer:profiles!customer_id(full_name),
       category:categories!category_id(name)
-    `)
-    .order("created_at", { ascending: false });
+    `, { count: "exact", head: false })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) throw new Error(error.message);
-  if (!data) return [];
 
-  return data.map(mapRow);
+  return { data: (data || []).map(mapRow), total: count ?? 0 };
 });
