@@ -6,34 +6,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { type JobItem, type JobStatus } from "@/features/jobs/mock-data";
+import { type JobItem, type JobStatus, jobStatusTone, jobStatusLabel } from "@/features/jobs/mock-data";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { useRouter } from "next/navigation";
 import { completeJob, cancelJob } from "@/actions/job-actions";
 import { useToast } from "@/components/ui/toast";
 import { Pagination } from "@/components/ui/pagination";
-
-function statusTone(status: JobStatus): "approved" | "pending" | "danger" | "revision" {
-  switch (status) {
-    case "completed": return "approved";
-    case "in_progress": return "revision";
-    case "pending": return "pending";
-    case "cancelled": return "danger";
-  }
-}
-
-function statusLabel(status: JobStatus): string {
-  switch (status) {
-    case "completed": return "Tamamlandi";
-    case "in_progress": return "Devam Ediyor";
-    case "pending": return "Beklemede";
-    case "cancelled": return "Iptal";
-  }
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(amount);
-}
+import { formatCurrency } from "@/lib/utils/format";
 
 const columns: Column<JobItem>[] = [
   {
@@ -59,7 +38,7 @@ const columns: Column<JobItem>[] = [
   {
     key: "status",
     header: "Durum",
-    render: (row) => <StatusBadge tone={statusTone(row.status)}>{statusLabel(row.status)}</StatusBadge>,
+    render: (row) => <StatusBadge tone={jobStatusTone(row.status)}>{jobStatusLabel(row.status)}</StatusBadge>,
   },
 ];
 
@@ -189,7 +168,7 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-semibold tracking-tight">Is Detayi</h3>
-                <StatusBadge tone={statusTone(selected.status)}>{statusLabel(selected.status)}</StatusBadge>
+                <StatusBadge tone={jobStatusTone(selected.status)}>{jobStatusLabel(selected.status)}</StatusBadge>
               </div>
               <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
                 <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Genel Bilgi</div>

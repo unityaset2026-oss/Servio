@@ -9,36 +9,15 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
 import { SearchInput } from "@/components/ui/search-input";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { type TransactionItem, type TransactionStatus } from "@/features/transactions/mock-data";
-
-function statusTone(status: TransactionStatus): "approved" | "pending" | "danger" | "revision" {
-  switch (status) {
-    case "successful": return "approved";
-    case "pending": return "pending";
-    case "failed": return "danger";
-    case "refunded": return "revision";
-  }
-}
-
-function statusLabel(status: TransactionStatus): string {
-  switch (status) {
-    case "successful": return "Basarili";
-    case "pending": return "Beklemede";
-    case "failed": return "Basarisiz";
-    case "refunded": return "Iade Edildi";
-  }
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(amount);
-}
+import { type TransactionItem, type TransactionStatus, txnStatusTone, txnStatusLabel } from "@/features/transactions/mock-data";
+import { formatCurrency } from "@/lib/utils/format";
 
 const columns: Column<TransactionItem>[] = [
   { key: "id", header: "Islem ID", render: (row) => <span className="font-mono text-xs text-[var(--color-copy)]">{row.id}</span> },
   { key: "userName", header: "Kullanici", render: (row) => <span className="font-medium">{row.userName}</span> },
   { key: "amount", header: "Tutar", render: (row) => <span className="font-mono">{formatCurrency(row.amount)}</span> },
   { key: "commission", header: "Komisyon", render: (row) => <span className="font-mono text-[var(--color-copy)]">{formatCurrency(row.commission)}</span> },
-  { key: "status", header: "Durum", render: (row) => <StatusBadge tone={statusTone(row.status)}>{statusLabel(row.status)}</StatusBadge> },
+  { key: "status", header: "Durum", render: (row) => <StatusBadge tone={txnStatusTone(row.status)}>{txnStatusLabel(row.status)}</StatusBadge> },
   { key: "date", header: "Tarih", render: (row) => <span className="text-[var(--color-copy)]">{row.date}</span> },
 ];
 
@@ -124,7 +103,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
             </div>
             <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4">
               <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Durum</div>
-              <div className="mt-3"><StatusBadge tone={statusTone(selected.status)}>{statusLabel(selected.status)}</StatusBadge></div>
+              <div className="mt-3"><StatusBadge tone={txnStatusTone(selected.status)}>{txnStatusLabel(selected.status)}</StatusBadge></div>
             </div>
           </div>
         )}

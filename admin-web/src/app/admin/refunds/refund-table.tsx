@@ -9,36 +9,15 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
 import { SearchInput } from "@/components/ui/search-input";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { refundReasonLabels, type RefundItem, type RefundStatus } from "@/features/refunds/mock-data";
-
-function statusTone(status: RefundStatus): "approved" | "pending" | "danger" | "revision" {
-  switch (status) {
-    case "approved": return "approved";
-    case "processing": return "revision";
-    case "pending": return "pending";
-    case "rejected": return "danger";
-  }
-}
-
-function statusLabel(status: RefundStatus): string {
-  switch (status) {
-    case "approved": return "Onaylandi";
-    case "processing": return "Isleniyor";
-    case "pending": return "Beklemede";
-    case "rejected": return "Reddedildi";
-  }
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(amount);
-}
+import { refundReasonLabels, type RefundItem, type RefundStatus, refundStatusTone, refundStatusLabel } from "@/features/refunds/mock-data";
+import { formatCurrency } from "@/lib/utils/format";
 
 const columns: Column<RefundItem>[] = [
   { key: "id", header: "Iade ID", render: (row) => <span className="font-mono text-xs text-[var(--color-copy)]">{row.id}</span> },
   { key: "jobDescription", header: "Is", render: (row) => <span className="font-medium">{row.jobDescription}</span> },
   { key: "userName", header: "Kullanici", render: (row) => <span>{row.userName}</span> },
   { key: "amount", header: "Tutar", render: (row) => <span className="font-mono">{formatCurrency(row.amount)}</span> },
-  { key: "status", header: "Durum", render: (row) => <StatusBadge tone={statusTone(row.status)}>{statusLabel(row.status)}</StatusBadge> },
+  { key: "status", header: "Durum", render: (row) => <StatusBadge tone={refundStatusTone(row.status)}>{refundStatusLabel(row.status)}</StatusBadge> },
   { key: "date", header: "Tarih", render: (row) => <span className="text-[var(--color-copy)]">{row.date}</span> },
 ];
 
@@ -135,7 +114,7 @@ export function RefundTable({ refunds }: RefundTableProps) {
             </div>
             <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel)] p-4">
               <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Durum</div>
-              <div className="mt-3"><StatusBadge tone={statusTone(selected.status)}>{statusLabel(selected.status)}</StatusBadge></div>
+              <div className="mt-3"><StatusBadge tone={refundStatusTone(selected.status)}>{refundStatusLabel(selected.status)}</StatusBadge></div>
             </div>
           </div>
         )}
