@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
@@ -8,9 +9,12 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
+import { Pagination } from "@/components/ui/pagination";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { type TransactionItem, txnStatusTone, txnStatusLabel } from "@/features/transactions/mock-data";
 import { formatCurrency } from "@/lib/utils/format";
+
+const PAGE_SIZE = 20;
 
 const columns: Column<TransactionItem>[] = [
   { key: "id", header: "Islem ID", render: (row) => <span className="font-mono text-xs text-[var(--color-copy)]">{row.id}</span> },
@@ -23,9 +27,13 @@ const columns: Column<TransactionItem>[] = [
 
 type TransactionTableProps = {
   transactions: TransactionItem[];
+  total: number;
+  page: number;
 };
 
-export function TransactionTable({ transactions }: TransactionTableProps) {
+export function TransactionTable({ transactions, total, page }: TransactionTableProps) {
+  const router = useRouter();
+  const totalPages = Math.ceil(total / PAGE_SIZE);
   const [selected, setSelected] = useState<TransactionItem | null>(null);
   const [search, setSearch] = useState("");
 
@@ -42,11 +50,11 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
   }, [transactions, search]);
 
   const stats = useMemo(() => {
-    const total = transactions.reduce((sum, t) => sum + t.amount, 0);
+    const totalAmount = transactions.reduce((sum, t) => sum + t.amount, 0);
     const totalCommission = transactions.reduce((sum, t) => sum + t.commission, 0);
     const pending = transactions.filter((t) => t.status === "pending").length;
     const successful = transactions.filter((t) => t.status === "successful").length;
-    return { total, totalCommission, pending, successful };
+    return { totalAmount, totalCommission, pending, successful };
   }, [transactions]);
 
   return (
@@ -57,7 +65,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
       </Panel>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Toplam Ciro" value={formatCurrency(stats.total)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 5l4-4 4 4M3 11h10v2H3z" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} trend={{ value: "+12.5% bu ay", direction: "up" }} />
+        <StatCard label="Toplam Ciro (sayfa)" value={formatCurrency(stats.totalAmount)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 5l4-4 4 4M3 11h10v2H3z" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} trend={{ value: "+12.5% bu ay", direction: "up" }} />
         <StatCard label="Toplam Komisyon" value={formatCurrency(stats.totalCommission)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-brand)" strokeWidth="1.5"/><path d="M8 5v6M5.5 8h5" stroke="var(--color-brand)" strokeWidth="1.5" strokeLinecap="round"/></svg>} trend={{ value: "+8.3% bu ay", direction: "up" }} />
         <StatCard label="Bekleyen Islem" value={String(stats.pending)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--color-warning)" strokeWidth="1.5"/><path d="M8 5v3l2 2" stroke="var(--color-warning)" strokeWidth="1.5" strokeLinecap="round"/></svg>} />
         <StatCard label="Basarili Islem" value={String(stats.successful)} icon={<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>} trend={{ value: "%92 basari", direction: "up" }} />
@@ -78,6 +86,11 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
           </div>
         </div>
         <DataTable columns={columns} rows={filtered} getRowKey={(row) => row.id} onRowClick={(row) => setSelected(row)} emptyMessage="Aramanizla eslesen islem bulunamadi." />
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={(p) => router.push(`/admin/transactions?page=${p}`)}
+        />
       </Panel>
 
       <Modal open={!!selected} onClose={() => setSelected(null)} title="Islem Detayi" footer={<button onClick={() => setSelected(null)} className="w-full rounded-full bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-strong)]">Kapat</button>}>

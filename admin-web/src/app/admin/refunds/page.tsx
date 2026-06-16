@@ -1,7 +1,10 @@
 import { getRefunds } from "@/lib/data/refunds";
 import { RefundTable } from "./refund-table";
 
-export default async function RefundsPage() {
-  const refunds = await getRefunds();
-  return <RefundTable refunds={refunds} />;
+type Props = { searchParams: Promise<{ page?: string }> };
+
+export default async function RefundsPage({ searchParams }: Props) {
+  const page = Number((await searchParams).page) || 1;
+  const { data: refunds, total } = await getRefunds(page);
+  return <RefundTable refunds={refunds} total={total} page={page} />;
 }

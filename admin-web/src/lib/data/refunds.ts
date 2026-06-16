@@ -1,6 +1,9 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import type { PaginatedResult } from "./jobs";
 import type { RefundItem } from "@/features/refunds/mock-data";
+
+const PAGE_SIZE = 20;
 
 function mapStatus(status: string): RefundItem["status"] {
   switch (status) {
@@ -41,11 +44,17 @@ function mapRow(ref: Record<string, unknown>): RefundItem {
   };
 }
 
-export const getRefunds = cache(async (): Promise<RefundItem[]> => {
+export const getRefunds = cache(async (
+  page = 1,
+  pageSize = PAGE_SIZE,
+): Promise<PaginatedResult<RefundItem>> => {
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const { data, error } = await adminClient
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, count, error } = await adminClient
     .from("refund_requests")
     .select(`
       id,
@@ -57,11 +66,12 @@ export const getRefunds = cache(async (): Promise<RefundItem[]> => {
       admin_note,
       job:jobs!job_id(title, description),
       customer:profiles!requested_by(id, full_name)
-    `)
-    .order("created_at", { ascending: false });
+    `, { count: "exact", head: false })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) throw new Error(error.message);
-  if (!data) return [];
+  if (!data) return { data: [], total: 0 };
 
-  return data.map(mapRow);
+  return { data: data.map(mapRow), total: count ?? 0 };
 });

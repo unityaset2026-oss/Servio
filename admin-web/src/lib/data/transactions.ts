@@ -1,6 +1,9 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import type { PaginatedResult } from "./jobs";
 import type { TransactionItem } from "@/features/transactions/mock-data";
+
+const PAGE_SIZE = 20;
 
 function mapStatus(status: string): TransactionItem["status"] {
   switch (status) {
@@ -27,11 +30,17 @@ function mapRow(txn: Record<string, unknown>): TransactionItem {
   };
 }
 
-export const getTransactions = cache(async (): Promise<TransactionItem[]> => {
+export const getTransactions = cache(async (
+  page = 1,
+  pageSize = PAGE_SIZE,
+): Promise<PaginatedResult<TransactionItem>> => {
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const { data, error } = await adminClient
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, count, error } = await adminClient
     .from("transactions")
     .select(`
       id,
@@ -41,11 +50,12 @@ export const getTransactions = cache(async (): Promise<TransactionItem[]> => {
       created_at,
       job_id,
       customer:profiles!customer_id(id, full_name)
-    `)
-    .order("created_at", { ascending: false });
+    `, { count: "exact", head: false })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) throw new Error(error.message);
-  if (!data) return [];
+  if (!data) return { data: [], total: 0 };
 
-  return data.map(mapRow);
+  return { data: data.map(mapRow), total: count ?? 0 };
 });
