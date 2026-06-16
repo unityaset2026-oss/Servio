@@ -110,3 +110,23 @@ export function getTransactionStats() {
   const successful = transactions.filter((t) => t.status === "successful").length;
   return { total, totalCommission, pending, successful };
 }
+
+export type StatusTone = "approved" | "pending" | "danger" | "revision";
+
+export function txnStatusTone(status: TransactionStatus): StatusTone {
+  switch (status) {
+    case "successful": return "approved";
+    case "pending": return "pending";
+    case "failed": return "danger";
+    case "refunded": return "revision";
+  }
+}
+
+export function txnStatusLabel(status: TransactionStatus): string {
+  switch (status) {
+    case "successful": return "Basarili";
+    case "pending": return "Beklemede";
+    case "failed": return "Basarisiz";
+    case "refunded": return "Iade Edildi";
+  }
+}

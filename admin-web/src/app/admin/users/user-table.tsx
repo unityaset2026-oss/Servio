@@ -8,28 +8,12 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DetailDrawer } from "@/components/ui/detail-drawer";
 import { SearchInput } from "@/components/ui/search-input";
-import { type UserItem, type UserStatus, type UserRole } from "@/features/users/mock-data";
+import { type UserItem, type UserStatus, type UserRole, userStatusTone, userStatusLabel } from "@/features/users/mock-data";
 import { setUserStatus } from "@/actions/user-actions";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast";
 import { Pagination } from "@/components/ui/pagination";
-
-function statusTone(status: UserStatus): "approved" | "pending" | "danger" {
-  switch (status) {
-    case "active": return "approved";
-    case "pending": return "pending";
-    case "suspended": return "danger";
-  }
-}
-
-function statusLabel(status: UserStatus): string {
-  switch (status) {
-    case "active": return "Aktif";
-    case "pending": return "Beklemede";
-    case "suspended": return "Askida";
-  }
-}
 
 function roleLabel(role: UserRole): string {
   switch (role) {
@@ -67,7 +51,7 @@ const columns: Column<UserItem>[] = [
   {
     key: "status",
     header: "Durum",
-    render: (row) => <StatusBadge tone={statusTone(row.status)}>{statusLabel(row.status)}</StatusBadge>,
+    render: (row) => <StatusBadge tone={userStatusTone(row.status)}>{userStatusLabel(row.status)}</StatusBadge>,
   },
 ];
 
@@ -243,7 +227,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
               <div className="text-xs tracking-[0.6px] uppercase text-[var(--color-copy)]">Hesap Bilgisi</div>
               <div className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-[var(--color-copy)]">Rol</span><span>{roleLabel(selected.role)}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Durum</span><StatusBadge tone={statusTone(selected.status)}>{statusLabel(selected.status)}</StatusBadge></div>
+                <div className="flex justify-between"><span className="text-[var(--color-copy)]">Durum</span><StatusBadge tone={userStatusTone(selected.status)}>{userStatusLabel(selected.status)}</StatusBadge></div>
                 <div className="flex justify-between"><span className="text-[var(--color-copy)]">Kayit Tarihi</span><span>{selected.registeredAt}</span></div>
                 <div className="flex justify-between"><span className="text-[var(--color-copy)]">Son Giris</span><span>{selected.lastLogin}</span></div>
               </div>

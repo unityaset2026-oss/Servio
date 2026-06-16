@@ -164,3 +164,24 @@ export function getJobStats() {
   const totalRevenue = jobs.reduce((sum, j) => sum + j.amount, 0);
   return { total, inProgress, completed, pending, totalRevenue };
 }
+
+export type StatusTone = "approved" | "pending" | "danger" | "revision";
+
+export function jobStatusTone(status: JobStatus): StatusTone {
+  switch (status) {
+    case "completed": return "approved";
+    case "in_progress": return "revision";
+    case "cancelled": return "danger";
+    default: return "pending";
+  }
+}
+
+export function jobStatusLabel(status: JobStatus): string {
+  switch (status) {
+    case "pending": return "Beklemede";
+    case "in_progress": return "Devam Ediyor";
+    case "completed": return "Tamamlandi";
+    case "cancelled": return "Iptal";
+    default: return "Beklemede";
+  }
+}

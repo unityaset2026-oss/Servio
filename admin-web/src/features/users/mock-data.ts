@@ -130,3 +130,21 @@ export function getUserStats() {
   const musteri = users.filter((u) => u.role === "musteri").length;
   return { total, active, hizmetVeren, musteri };
 }
+
+export type StatusTone = "approved" | "pending" | "danger" | "revision";
+
+export function userStatusTone(status: UserStatus): StatusTone {
+  switch (status) {
+    case "active": return "approved";
+    case "pending": return "pending";
+    case "suspended": return "danger";
+  }
+}
+
+export function userStatusLabel(status: UserStatus): string {
+  switch (status) {
+    case "active": return "Aktif";
+    case "pending": return "Beklemede";
+    case "suspended": return "Askida";
+  }
+}

@@ -119,3 +119,23 @@ export function getRefundStats() {
     .reduce((sum, r) => sum + r.amount, 0);
   return { total, pending, totalAmount, approvedAmount };
 }
+
+export type StatusTone = "approved" | "pending" | "danger" | "revision";
+
+export function refundStatusTone(status: RefundStatus): StatusTone {
+  switch (status) {
+    case "approved": return "approved";
+    case "processing": return "revision";
+    case "pending": return "pending";
+    case "rejected": return "danger";
+  }
+}
+
+export function refundStatusLabel(status: RefundStatus): string {
+  switch (status) {
+    case "approved": return "Onaylandi";
+    case "processing": return "Isleniyor";
+    case "pending": return "Beklemede";
+    case "rejected": return "Reddedildi";
+  }
+}
