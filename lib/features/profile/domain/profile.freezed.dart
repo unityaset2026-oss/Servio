@@ -22,7 +22,7 @@ Profile _$ProfileFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Profile {
   String get id => throw _privateConstructorUsedError;
-  String get phone => throw _privateConstructorUsedError;
+  String? get phone => throw _privateConstructorUsedError;
   String get fullName => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
   String? get avatarUrl => throw _privateConstructorUsedError;
@@ -55,7 +55,7 @@ abstract class $ProfileCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    String phone,
+    String? phone,
     String fullName,
     String? email,
     String? avatarUrl,
@@ -90,7 +90,7 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
   @override
   $Res call({
     Object? id = null,
-    Object? phone = null,
+    Object? phone = freezed,
     Object? fullName = null,
     Object? email = freezed,
     Object? avatarUrl = freezed,
@@ -113,10 +113,10 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
                 ? _value.id
                 : id // ignore: cast_nullable_to_non_nullable
                       as String,
-            phone: null == phone
+            phone: freezed == phone
                 ? _value.phone
                 : phone // ignore: cast_nullable_to_non_nullable
-                      as String,
+                      as String?,
             fullName: null == fullName
                 ? _value.fullName
                 : fullName // ignore: cast_nullable_to_non_nullable
@@ -193,7 +193,7 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    String phone,
+    String? phone,
     String fullName,
     String? email,
     String? avatarUrl,
@@ -227,7 +227,7 @@ class __$$ProfileImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = null,
-    Object? phone = null,
+    Object? phone = freezed,
     Object? fullName = null,
     Object? email = freezed,
     Object? avatarUrl = freezed,
@@ -250,10 +250,10 @@ class __$$ProfileImplCopyWithImpl<$Res>
             ? _value.id
             : id // ignore: cast_nullable_to_non_nullable
                   as String,
-        phone: null == phone
+        phone: freezed == phone
             ? _value.phone
             : phone // ignore: cast_nullable_to_non_nullable
-                  as String,
+                  as String?,
         fullName: null == fullName
             ? _value.fullName
             : fullName // ignore: cast_nullable_to_non_nullable
@@ -325,7 +325,7 @@ class __$$ProfileImplCopyWithImpl<$Res>
 class _$ProfileImpl implements _Profile {
   const _$ProfileImpl({
     required this.id,
-    required this.phone,
+    this.phone,
     required this.fullName,
     this.email,
     this.avatarUrl,
@@ -349,7 +349,7 @@ class _$ProfileImpl implements _Profile {
   @override
   final String id;
   @override
-  final String phone;
+  final String? phone;
   @override
   final String fullName;
   @override
@@ -474,7 +474,7 @@ class _$ProfileImpl implements _Profile {
 abstract class _Profile implements Profile {
   const factory _Profile({
     required final String id,
-    required final String phone,
+    final String? phone,
     required final String fullName,
     final String? email,
     final String? avatarUrl,
@@ -497,7 +497,7 @@ abstract class _Profile implements Profile {
   @override
   String get id;
   @override
-  String get phone;
+  String? get phone;
   @override
   String get fullName;
   @override

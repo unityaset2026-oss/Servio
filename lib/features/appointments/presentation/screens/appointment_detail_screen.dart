@@ -1,0 +1,458 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/domain/user_role.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../jobs/presentation/controllers/job_providers.dart';
+import '../../../jobs/presentation/controllers/provider_available_jobs_controller.dart';
+import '../../../offers/presentation/controllers/offer_providers.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../reviews/presentation/controllers/review_providers.dart';
+import '../../domain/appointment.dart';
+import '../../domain/appointment_access_policy.dart';
+import '../../domain/appointment_status.dart';
+import '../controllers/appointment_detail_controller.dart';
+import '../controllers/appointment_providers.dart';
+
+class AppointmentDetailScreen extends ConsumerStatefulWidget {
+  const AppointmentDetailScreen({super.key, required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  ConsumerState<AppointmentDetailScreen> createState() =>
+      _AppointmentDetailScreenState();
+}
+
+class _AppointmentDetailScreenState
+    extends ConsumerState<AppointmentDetailScreen> {
+  late Appointment _current;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.appointment;
+  }
+
+  Future<void> _updateStatus(AppointmentStatus status) async {
+    final updated = await ref
+        .read(appointmentDetailControllerProvider.notifier)
+        .updateStatus(_current.id, status);
+
+    if (updated != null && mounted) {
+      setState(() => _current = updated);
+      ref.invalidate(appointmentControllerProvider);
+      // Invalidate profile views so stats (totalJobs, avgRating etc.)
+      // reflect the status change without requiring app restart.
+      ref.invalidate(profileViewProvider(_current.customerId));
+      final authUserId = ref.read(authControllerProvider).session?.user.id;
+      if (authUserId != null) {
+        ref.invalidate(profileViewProvider(authUserId));
+      }
+      // Backend RPC also mutates jobs.status on appointment transitions,
+      // so invalidate all job and offer providers to prevent stale state.
+      ref.invalidate(jobControllerProvider);
+      ref.invalidate(jobByIdProvider(_current.jobId));
+      ref.invalidate(providerAvailableJobsControllerProvider);
+      ref.invalidate(offerControllerProvider);
+      ref.invalidate(providerOfferForJobProvider(_current.jobId));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
+        ),
+      );
+      if (AppointmentAccessPolicy.isTerminal(status)) {
+        context.pop(true);
+      }
+    } else if (mounted) {
+      final failure = ref.read(appointmentDetailControllerProvider).failure;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            failure?.message ?? 'Randevu durumu güncellenemedi. '
+                'Lütfen tekrar deneyin.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _confirmCancel() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Randevuyu İptal Et'),
+        content: const Text(
+          'Randevuyu iptal etmek istediğinize emin misiniz? '
+          'Bu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('İptal Et'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await _updateStatus(AppointmentStatus.cancelled);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isProvider = profileState.selectedRole == UserRole.provider;
+    final state = ref.watch(appointmentDetailControllerProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Randevu Detayı'),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.text,
+        titleTextStyle: const TextStyle(
+          color: AppColors.text,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0.5,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildStatusHeader(),
+            const SizedBox(height: AppSpacing.xl),
+            _buildSection(
+              title: 'Zaman',
+              icon: Icons.access_time_rounded,
+              content: DateFormat(
+                'd MMMM yyyy, EEEE, HH:mm',
+                'tr',
+              ).format(_current.scheduledAt),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _buildSection(
+              title: 'Konum',
+              icon: Icons.location_on_outlined,
+              content: _current.address ?? 'Adres belirtilmedi',
+            ),
+            if (_current.note != null && _current.note!.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _buildSection(
+                title: 'Müşteri Notu',
+                icon: Icons.note_outlined,
+                content: _current.note!,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xxl),
+            if (isProvider)
+              _buildProviderActions(state)
+            else
+              _buildCustomerActions(state),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusHeader() {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: _statusColor(_current.status).withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _statusIcon(_current.status),
+            color: _statusColor(_current.status),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Randevu Durumu',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+              Text(
+                _statusLabel(_current.status),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _statusColor(_current.status),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSection({
+    required String title,
+    required IconData icon,
+    required String content,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Padding(
+          padding: const EdgeInsets.only(left: 26),
+          child: Text(
+            content,
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProviderActions(AppointmentDetailState state) {
+    if (AppointmentAccessPolicy.isTerminal(_current.status)) {
+      return const SizedBox.shrink();
+    }
+
+    final canStart = AppointmentAccessPolicy.canStartAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+    final canComplete = AppointmentAccessPolicy.canCompleteAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+    final canCancel = AppointmentAccessPolicy.canCancelAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+
+    return Column(
+      children: [
+        if (canStart)
+          _buildActionButton(
+            label: 'İşe Başla / Yoldayım',
+            onPressed: () => _updateStatus(AppointmentStatus.inProgress),
+            isPrimary: true,
+            isLoading: state.isUpdating,
+          )
+        else if (canComplete)
+          _buildActionButton(
+            label: 'İşi Tamamla',
+            onPressed: () => _updateStatus(AppointmentStatus.completed),
+            isPrimary: true,
+            isLoading: state.isUpdating,
+          ),
+        if (canCancel) ...[
+          const SizedBox(height: AppSpacing.md),
+          TextButton(
+            onPressed: state.isUpdating ? null : _confirmCancel,
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Randevuyu İptal Et'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCustomerActions(AppointmentDetailState state) {
+    if (AppointmentAccessPolicy.isTerminal(_current.status)) {
+      if (_current.status == AppointmentStatus.completed) {
+        return _buildReviewButton();
+      }
+      return const SizedBox.shrink();
+    }
+
+    final canCancel = AppointmentAccessPolicy.canCancelAppointment(
+      _current.status,
+      UserRole.customer,
+    );
+
+    return Column(
+      children: [
+        const Text(
+          'Hizmet veren randevu durumunu güncellediğinde buradan takip edebilirsiniz.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+        ),
+        if (canCancel) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _buildActionButton(
+            label: 'Randevuyu İptal Et',
+            onPressed: _confirmCancel,
+            isPrimary: false,
+            isLoading: state.isUpdating,
+            color: AppColors.error,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildReviewButton() {
+    final canReviewAsync = ref.watch(
+      canReviewProvider((jobId: _current.jobId, userId: _current.customerId)),
+    );
+    final providerProfile = ref.watch(providerProfileByIdProvider(_current.providerId));
+    final providerName = providerProfile.valueOrNull?.title ?? 'Hizmet Veren';
+
+    final canReview = canReviewAsync.valueOrNull ?? false;
+    final alreadyReviewed = canReviewAsync.hasValue && !canReview;
+
+    return Column(
+      children: [
+        if (alreadyReviewed) ...[
+          const Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
+          const SizedBox(height: AppSpacing.md),
+          const Text(
+            'Bu iş için değerlendirmenizi zaten yaptınız.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          ),
+        ] else ...[
+          const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
+          const SizedBox(height: AppSpacing.md),
+          const Text(
+            'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: AppColors.text),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _buildActionButton(
+            label: 'Değerlendir',
+            onPressed: () {
+              if (!canReview) return;
+              context.push(
+                RoutePaths.reviewCreate,
+                extra: (
+                  _current.jobId,
+                  _current.customerId,
+                  _current.providerId,
+                  providerName,
+                ),
+              );
+            },
+            isPrimary: true,
+            isLoading: canReviewAsync.isLoading,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildActionButton({
+    required String label,
+    required VoidCallback onPressed,
+    bool isPrimary = false,
+    bool isLoading = false,
+    Color? color,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: isPrimary
+          ? ElevatedButton(
+              onPressed: isLoading ? null : onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              child: isLoading
+                  ? const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    )
+                  : Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            )
+          : OutlinedButton(
+              onPressed: isLoading ? null : onPressed,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: color,
+                side: color != null ? BorderSide(color: color) : null,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              child: isLoading
+                  ? CircularProgressIndicator(strokeWidth: 2, color: color)
+                  : Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            ),
+    );
+  }
+
+  String _statusLabel(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => 'Planlandı',
+      AppointmentStatus.inProgress => 'Devam Ediyor',
+      AppointmentStatus.completed => 'Tamamlandı',
+      AppointmentStatus.cancelled => 'İptal Edildi',
+    };
+  }
+
+  Color _statusColor(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => AppColors.primary,
+      AppointmentStatus.inProgress => AppColors.secondary,
+      AppointmentStatus.completed => AppColors.tertiary,
+      AppointmentStatus.cancelled => AppColors.error,
+    };
+  }
+
+  IconData _statusIcon(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => Icons.event_note,
+      AppointmentStatus.inProgress => Icons.running_with_errors,
+      AppointmentStatus.completed => Icons.check_circle_outline,
+      AppointmentStatus.cancelled => Icons.cancel_outlined,
+    };
+  }
+}

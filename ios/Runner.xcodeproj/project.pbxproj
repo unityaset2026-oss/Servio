@@ -107,7 +107,6 @@
 				A8EE019A556D0851E1E47815 /* Pods-RunnerTests.release.xcconfig */,
 				CE32090F285ABD043714549F /* Pods-RunnerTests.profile.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -706,7 +705,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.servio.servio;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mehmetakif.servio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;

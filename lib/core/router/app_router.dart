@@ -32,12 +32,30 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/provider_profile_screen.dart';
 import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_edit_screen.dart';
+import '../../features/provider_portfolio/presentation/screens/portfolio_edit_screen.dart';
 import '../../features/profile/domain/corporate_profile.dart';
 import '../../features/profile/domain/profile.dart';
 import '../../features/jobs/domain/job.dart';
 import '../../features/jobs/presentation/screens/job_create_screen.dart';
 import '../../features/jobs/presentation/screens/my_jobs_screen.dart';
 import '../../features/jobs/presentation/screens/job_detail_screen.dart';
+import '../../features/jobs/presentation/screens/provider_available_jobs_screen.dart';
+import '../../features/offers/presentation/screens/offer_create_screen.dart';
+import '../../features/offers/presentation/screens/my_offers_screen.dart';
+import '../../features/offers/presentation/screens/offer_detail_screen.dart';
+import '../../features/offers/domain/offer.dart';
+import '../../features/appointments/domain/appointment.dart';
+import '../../features/appointments/presentation/screens/appointment_create_screen.dart';
+import '../../features/appointments/presentation/screens/appointment_detail_screen.dart';
+import '../../features/appointments/presentation/screens/appointments_list_screen.dart';
+import '../../features/chat/domain/conversation.dart';
+import '../../features/chat/presentation/screens/conversations_screen.dart';
+import '../../features/chat/presentation/screens/chat_detail_screen.dart';
+import '../../features/reviews/presentation/screens/review_create_screen.dart';
+import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
+import '../../features/catalog/presentation/screens/provider_search_screen.dart';
+import '../../features/favorites/presentation/screens/favorite_providers_screen.dart';
+import '../../features/auth/presentation/navigation/auth_redirector.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -159,6 +177,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: RoutePaths.portfolioEdit,
+        name: 'portfolio-edit',
+        builder: (context, state) {
+          final providerId = state.extra as String;
+          return PortfolioEditScreen(providerId: providerId);
+        },
+      ),
+      GoRoute(
         path: RoutePaths.jobCreate,
         name: 'job-create',
         builder: (context, state) => const JobCreateScreen(),
@@ -176,6 +202,98 @@ final routerProvider = Provider<GoRouter>((ref) {
           return JobDetailScreen(job: job);
         },
       ),
+      GoRoute(
+        path: RoutePaths.providerJobs,
+        name: 'provider-jobs',
+        builder: (context, state) => const ProviderAvailableJobsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.offerCreate,
+        name: 'offer-create',
+        builder: (context, state) {
+          final job = state.extra as Job;
+          return OfferCreateScreen(job: job);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.myOffers,
+        name: 'my-offers',
+        builder: (context, state) => const MyOffersScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.offerDetail,
+        name: 'offer-detail',
+        builder: (context, state) {
+          final offer = state.extra as Offer;
+          return OfferDetailScreen(offer: offer);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.appointmentCreate,
+        name: 'appointment-create',
+        builder: (context, state) {
+          final (Job job, Offer offer) = state.extra as (Job, Offer);
+          return AppointmentCreateScreen(job: job, offer: offer);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.appointmentDetail,
+        name: 'appointment-detail',
+        builder: (context, state) {
+          final appointment = state.extra as Appointment;
+          return AppointmentDetailScreen(appointment: appointment);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.appointmentsList,
+        name: 'appointments-list',
+        builder: (context, state) => const AppointmentsListScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.conversations,
+        name: 'conversations',
+        builder: (context, state) => const ConversationsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.chatDetail,
+        name: 'chat-detail',
+        builder: (context, state) {
+          final conversation = state.extra as Conversation;
+          return ChatDetailScreen(conversation: conversation);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.reviewCreate,
+        name: 'review-create',
+        builder: (context, state) {
+          final (String jobId, String customerId, String providerId, String providerName) =
+              state.extra as (String, String, String, String);
+          return ReviewCreateScreen(
+            jobId: jobId,
+            customerId: customerId,
+            providerId: providerId,
+            providerName: providerName,
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.providerPublicProfile,
+        name: 'provider-public-profile',
+        builder: (context, state) {
+          final providerId = state.extra as String;
+          return PublicProviderProfileScreen(providerId: providerId);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.providerSearch,
+        name: 'provider-search',
+        builder: (context, state) => const ProviderSearchScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.favorites,
+        name: 'favorites',
+        builder: (context, state) => const FavoriteProvidersScreen(),
+      ),
     ],
     errorBuilder: (context, state) {
       debugPrint('Router error at ${state.uri}: ${state.error}');
@@ -188,47 +306,83 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 String _fallbackLocation(Ref ref) {
-  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-  if (!hasSeenOnboarding) return RoutePaths.onboarding;
-
-  final authState = ref.read(authControllerProvider);
-  if (!authState.isAuthenticated) return RoutePaths.welcome;
-
-  final profileState = ref.read(profileSetupControllerProvider);
-  if (profileState.isStatusLoading) return RoutePaths.welcome;
-
-  final role = profileState.selectedRole;
-  if (role == UserRole.provider &&
-      profileState.providerVerificationStatus != null &&
-      !profileState.isCompleted) {
-    return RoutePaths.providerHome;
-  }
-
-  if (!profileState.isCompleted) return RoutePaths.profileSetup;
-
-  return RouteGuards.homeForRole(role);
+  return AuthRedirector.getTargetLocation(ref);
 }
 
 String? _redirect(Ref ref, GoRouterState state) {
   final location = state.uri.path;
-  final hasSeenOnboarding = ref.read(onboardingControllerProvider);
   final authState = ref.read(authControllerProvider);
-  var role = roleForAuthState(authState);
   final access = RouteGuards.accessFor(location);
 
-  if (location == RoutePaths.splash) return null;
+  if (location == RoutePaths.splash) {
+    return null;
+  }
 
-  // Authenticated users skip onboarding
+  // Authenticated users skip onboarding and auth screens
   if (authState.isAuthenticated) {
+    // Ensure onboarding is marked as seen
+    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
     if (!hasSeenOnboarding) {
       ref.read(onboardingControllerProvider.notifier).complete();
     }
-    if (location == RoutePaths.onboarding) {
-      return RouteGuards.homeForRole(role);
-    }
-  }
 
-  if (!authState.isAuthenticated) {
+    final profileState = ref.read(profileSetupControllerProvider);
+
+    if (RouteGuards.isGuestOnly(location) || location == RoutePaths.onboarding) {
+      if (profileState.isStatusLoading) {
+        return null;
+      }
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    if (profileState.isStatusLoading) return null;
+
+    final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
+    final isProviderPending =
+        profileState.selectedRole == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
+
+    if (isProviderPending &&
+        !RouteGuards.isAllowedWhenProviderPending(location) &&
+        !onProfileSetup) {
+      return RoutePaths.providerApplicationStatus;
+    }
+
+    if (!profileState.isCompleted &&
+        !onProfileSetup &&
+        !(isProviderPending &&
+            RouteGuards.isAllowedWhenProviderPending(location))) {
+      // If profile is not completed and not on a setup route, redirect to setup
+      // exception: provider status screen is a setup route
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    if (profileState.isCompleted &&
+        onProfileSetup &&
+        location != RoutePaths.applicationSuccess) {
+      // Profile completed, should not be on setup routes
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    // Role-based home check
+    if (profileState.selectedRole == UserRole.provider &&
+        location == RoutePaths.home) {
+      return RoutePaths.providerHome;
+    }
+
+    if (access == RouteAccess.admin &&
+        profileState.selectedRole != UserRole.admin) {
+      return AuthRedirector.getTargetLocation(ref);
+    }
+  } else {
+    // Unauthenticated
+    if (access != RouteAccess.public) {
+      return AuthRedirector.getTargetLocation(ref);
+    }
+
+    // Onboarding/Guest only screens logic
+    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
     if (!hasSeenOnboarding &&
         location != RoutePaths.onboarding &&
         location != RoutePaths.register) {
@@ -237,65 +391,6 @@ String? _redirect(Ref ref, GoRouterState state) {
 
     if (hasSeenOnboarding && location == RoutePaths.onboarding) {
       return RoutePaths.welcome;
-    }
-  }
-
-  if (!authState.isAuthenticated && access != RouteAccess.public) {
-    return RoutePaths.welcome;
-  }
-
-  if (authState.isAuthenticated) {
-    final profileState = ref.read(profileSetupControllerProvider);
-    role = profileState.selectedRole;
-    final onProfileSetup = RouteGuards.isProfileSetupRoute(location);
-
-    if (profileState.isStatusLoading) return null;
-
-    final hasProviderApplication =
-        role == UserRole.provider &&
-        profileState.providerVerificationStatus != null &&
-        !profileState.isCompleted;
-
-    if (RouteGuards.isGuestOnly(location)) {
-      // Allow authenticated users to stay on register - registration may
-      // need to continue after a validation error (e.g. phone duplicate).
-      if (location == RoutePaths.register) return null;
-
-      if (hasProviderApplication) {
-        return RoutePaths.providerApplicationStatus;
-      }
-      if (!profileState.isCompleted) return RoutePaths.profileSetup;
-      return RouteGuards.homeForRole(role);
-    }
-
-    if (role == UserRole.provider && location == RoutePaths.home) {
-      return RoutePaths.providerHome;
-    }
-
-    if (access == RouteAccess.admin && role != UserRole.admin) {
-      return RouteGuards.homeForRole(role);
-    }
-
-    if (hasProviderApplication) {
-      if (location == RoutePaths.providerApplicationStatus ||
-          location == RoutePaths.applicationSuccess ||
-          location == RoutePaths.providerHome) {
-        return null;
-      }
-      return RoutePaths.providerHome;
-    }
-
-    if (!profileState.isCompleted &&
-        !onProfileSetup &&
-        location != RoutePaths.onboarding &&
-        location != RoutePaths.splash) {
-      return RoutePaths.profileSetup;
-    }
-
-    if (profileState.isCompleted &&
-        onProfileSetup &&
-        location != RoutePaths.applicationSuccess) {
-      return RouteGuards.homeForRole(role);
     }
   }
 

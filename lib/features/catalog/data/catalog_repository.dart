@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/category.dart';
+import '../domain/provider_search_result.dart';
 
 class CatalogRepository {
   const CatalogRepository(this._supabase);
@@ -38,5 +39,98 @@ class CatalogRepository {
           .maybeSingle();
       return response == null ? null : Category.fromJson(response);
     });
+  }
+
+  /// Searches provider profiles with optional filters.
+  ///
+  /// Returns a flat list of [ProviderSearchResult] combining data from
+  /// provider_profiles, profiles, and categories.
+  Future<List<ProviderSearchResult>> searchProviders({
+    String? query,
+    String? categoryId,
+    String? city,
+    String? district,
+    double? minRating,
+    String sortBy = 'rating',
+    PageRequest page = const PageRequest(),
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'CatalogRepository.searchProviders',
+      () async {
+        const selectClause =
+            'id, profile_id, title, description, avg_rating, total_reviews, '
+            'total_jobs, is_available, '
+            'profiles!inner(full_name, avatar_url, city, district), '
+            'categories!inner(name)';
+
+        // Build filter chain (stays as PostgrestFilterBuilder)
+        var filtered = _supabase
+            .from('provider_profiles')
+            .select(selectClause);
+
+        if (query != null && query.trim().isNotEmpty) {
+          final q = query.trim();
+          filtered = filtered.or(
+            'title.ilike.%$q%,description.ilike.%$q%',
+          );
+        }
+
+        if (categoryId != null) {
+          filtered = filtered.eq('category_id', categoryId);
+        }
+
+        if (city != null && city.trim().isNotEmpty) {
+          filtered = filtered.eq('profiles.city', city.trim());
+        }
+
+        if (district != null && district.trim().isNotEmpty) {
+          filtered = filtered.eq('profiles.district', district.trim());
+        }
+
+        if (minRating != null) {
+          filtered = filtered.gte('avg_rating', minRating);
+        }
+
+        // Apply ordering and pagination
+        final sortColumn = _sortColumn(sortBy);
+        final ascending = sortBy == 'rating' || sortBy == 'reviews' || sortBy == 'jobs';
+        final data = await filtered
+            .order(sortColumn, ascending: !ascending)
+            .range(page.from, page.to);
+
+        return data.map((row) => _mapSearchResult(row)).toList();
+      },
+    );
+  }
+
+  String _sortColumn(String sortBy) {
+    switch (sortBy) {
+      case 'reviews':
+        return 'total_reviews';
+      case 'jobs':
+        return 'total_jobs';
+      default:
+        return 'avg_rating';
+    }
+  }
+
+  ProviderSearchResult _mapSearchResult(Map<String, dynamic> row) {
+    final profiles = row['profiles'] as Map<String, dynamic>?;
+    final categories = row['categories'] as Map<String, dynamic>?;
+    return ProviderSearchResult(
+      id: row['id'] as String,
+      profileId: row['profile_id'] as String?,
+      title: row['title'] as String?,
+      description: row['description'] as String?,
+      avgRating: (row['avg_rating'] as num?)?.toDouble(),
+      totalReviews: row['total_reviews'] as int?,
+      totalJobs: row['total_jobs'] as int?,
+      isAvailable: row['is_available'] as bool?,
+      fullName: profiles?['full_name'] as String?,
+      avatarUrl: profiles?['avatar_url'] as String?,
+      city: profiles?['city'] as String?,
+      district: profiles?['district'] as String?,
+      categoryName: categories?['name'] as String?,
+    );
   }
 }

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../domain/provider_document.dart';
 
 
 import 'profile_tab_section.dart';
-import 'profile_tab_helpers.dart';
 
 class PortfolioThumb extends StatelessWidget {
   const PortfolioThumb({super.key, this.imageUrl});
@@ -15,30 +15,16 @@ class PortfolioThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Container(
-        height: 88,
+    return Container(
+      height: 88,
+      decoration: BoxDecoration(
         color: AppColors.surfaceVariant,
-        child: isNotBlank(imageUrl)
-            ? Image.network(
-                imageUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Center(
-                  child: Icon(
-                    Icons.broken_image_rounded,
-                    color: AppColors.textMuted,
-                    size: 24,
-                  ),
-                ),
-              )
-            : const Center(
-                child: Icon(
-                  Icons.image_rounded,
-                  color: AppColors.textMuted,
-                  size: 24,
-                ),
-              ),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: AppCachedImage(
+        imageUrl: imageUrl,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        fit: BoxFit.cover,
       ),
     );
   }
@@ -60,4 +46,3 @@ Widget documentsBadge(List<ProviderDocument> documents) {
   }
   return ProfileBadge.orange('$approvedCount/${documents.length} Onaylı');
 }
-

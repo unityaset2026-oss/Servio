@@ -1,11 +1,17 @@
+import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mime/mime.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../auth/domain/user_role.dart';
+import '../../../media/data/media_repository.dart';
+import '../../../media/domain/media_entity_type.dart';
 import '../../data/profile_repository.dart';
 import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile_draft.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_setup_step.dart';
+import '../../domain/provider_document.dart';
 import '../../domain/provider_verification_status.dart';
 import '../../domain/provider_profile_draft.dart';
 import 'profile_providers.dart';
@@ -20,12 +26,17 @@ class ProfileSetupState {
     this.customerDraft,
     this.corporateDraft,
     this.providerDraft,
+    this.providerProfileId,
     this.isSubmitting = false,
     this.failure,
     this.isCompleted = false,
     this.providerVerificationStatus,
     this.verificationNote,
     this.isStatusLoading = false,
+    this.uploadedDocuments = const <String, ProviderDocument>{},
+    this.isUploadingDocument = false,
+    this.acceptedKvkk = false,
+    this.acceptedAgreement = false,
   });
 
   final UserRole selectedRole;
@@ -34,12 +45,17 @@ class ProfileSetupState {
   final ProfileDraft? customerDraft;
   final CorporateProfileDraft? corporateDraft;
   final ProviderProfileDraft? providerDraft;
+  final String? providerProfileId;
   final bool isSubmitting;
   final ProfileFailure? failure;
   final bool isCompleted;
   final ProviderVerificationStatus? providerVerificationStatus;
   final String? verificationNote;
   final bool isStatusLoading;
+  final Map<String, ProviderDocument> uploadedDocuments;
+  final bool isUploadingDocument;
+  final bool acceptedKvkk;
+  final bool acceptedAgreement;
 
   ProfileSetupState copyWith({
     UserRole? selectedRole,
@@ -49,6 +65,8 @@ class ProfileSetupState {
     CorporateProfileDraft? corporateDraft,
     bool clearCorporateDraft = false,
     ProviderProfileDraft? providerDraft,
+    String? providerProfileId,
+    bool clearProviderProfileId = false,
     bool? isSubmitting,
     ProfileFailure? failure,
     bool clearFailure = false,
@@ -58,6 +76,10 @@ class ProfileSetupState {
     String? verificationNote,
     bool clearVerificationNote = false,
     bool? isStatusLoading,
+    Map<String, ProviderDocument>? uploadedDocuments,
+    bool? isUploadingDocument,
+    bool? acceptedKvkk,
+    bool? acceptedAgreement,
   }) {
     return ProfileSetupState(
       selectedRole: selectedRole ?? this.selectedRole,
@@ -68,6 +90,9 @@ class ProfileSetupState {
           ? null
           : corporateDraft ?? this.corporateDraft,
       providerDraft: providerDraft ?? this.providerDraft,
+      providerProfileId: clearProviderProfileId
+          ? null
+          : providerProfileId ?? this.providerProfileId,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       failure: clearFailure ? null : failure ?? this.failure,
       isCompleted: isCompleted ?? this.isCompleted,
@@ -78,14 +103,27 @@ class ProfileSetupState {
           ? null
           : verificationNote ?? this.verificationNote,
       isStatusLoading: isStatusLoading ?? this.isStatusLoading,
+      uploadedDocuments: uploadedDocuments ?? this.uploadedDocuments,
+      isUploadingDocument: isUploadingDocument ?? this.isUploadingDocument,
+      acceptedKvkk: acceptedKvkk ?? this.acceptedKvkk,
+      acceptedAgreement: acceptedAgreement ?? this.acceptedAgreement,
     );
   }
 }
 
 class ProfileSetupController extends StateNotifier<ProfileSetupState> {
-  ProfileSetupController(this._repository) : super(const ProfileSetupState());
+  ProfileSetupController(this._repository, this._mediaRepository)
+      : super(const ProfileSetupState());
 
   final ProfileRepository _repository;
+  final MediaRepository _mediaRepository;
+  Future<void>? _pendingProfileStatusLoad;
+  String? _pendingProfileStatusUserId;
+  UserRole? _pendingProfileStatusRole;
+
+  void acceptConsents({required bool kvkk, required bool agreement}) {
+    state = state.copyWith(acceptedKvkk: kvkk, acceptedAgreement: agreement);
+  }
 
   void selectAccountType(AccountType type) {
     final role = type == AccountType.provider
@@ -114,13 +152,133 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(providerDraft: draft);
   }
 
-  void nextStep() {
+  Future<void> uploadDocument({
+    required String providerProfileId,
+    required String documentTypeId,
+    required File file,
+  }) async {
+    state = state.copyWith(isUploadingDocument: true, clearFailure: true);
+    String? uploadedObjectKey;
+    try {
+      final resolvedProviderProfileId = await _resolveProviderProfileId(
+        fallbackProviderProfileId: providerProfileId,
+      );
+      if (resolvedProviderProfileId == null) {
+        throw const ProfileFailure.validation(
+          'Hizmet veren profili bulunamadı. Lütfen bilgilerinizi tekrar kontrol edin.',
+        );
+      }
+
+      final fileName = p.basename(file.path);
+      final contentType = lookupMimeType(file.path) ?? 'application/pdf';
+
+      final mediaFile = await _mediaRepository.uploadMedia(
+        entityType: MediaEntityType.providerDocument,
+        entityId: resolvedProviderProfileId,
+        file: file,
+        fileName: fileName,
+        contentType: contentType,
+      );
+      uploadedObjectKey = mediaFile.objectKey;
+
+      final result = await _repository.uploadProviderDocument(
+        providerId: resolvedProviderProfileId,
+        documentTypeId: documentTypeId,
+        fileUrl: mediaFile.url,
+      );
+
+      await result.when(
+        success: (document) async {
+          final updatedDocs = Map<String, ProviderDocument>.from(
+            state.uploadedDocuments,
+          );
+          updatedDocs[documentTypeId] = document;
+          state = state.copyWith(
+            providerProfileId: resolvedProviderProfileId,
+            uploadedDocuments: updatedDocs,
+            isUploadingDocument: false,
+          );
+        },
+        failure: (failure) async {
+          if (uploadedObjectKey != null) {
+            try {
+              await _mediaRepository.deleteMedia(uploadedObjectKey);
+              await _mediaRepository.deleteMediaFileRecord(uploadedObjectKey);
+            } catch (_) {}
+          }
+          state = state.copyWith(isUploadingDocument: false, failure: failure);
+        },
+      );
+    } catch (e) {
+      if (uploadedObjectKey != null) {
+        try {
+          await _mediaRepository.deleteMedia(uploadedObjectKey);
+          await _mediaRepository.deleteMediaFileRecord(uploadedObjectKey);
+        } catch (_) {}
+      }
+      state = state.copyWith(
+        isUploadingDocument: false,
+        failure: ProfileFailure.validation(e.toString()),
+      );
+    }
+  }
+
+  Future<String?> _resolveProviderProfileId({
+    required String fallbackProviderProfileId,
+  }) async {
+    final userId = state.providerDraft?.userId;
+    if (userId == null || userId.isEmpty) {
+      return fallbackProviderProfileId;
+    }
+
+    final result = await _repository.getProviderProfileByUserId(userId);
+    return result.when(
+      success: (profile) => profile?.id ?? fallbackProviderProfileId,
+      failure: (_) => fallbackProviderProfileId,
+    );
+  }
+
+  Future<void> nextStep() async {
     if (state.selectedRole != UserRole.provider) return;
     final steps = ProfileSetupStep.values;
     final currentIndex = steps.indexOf(state.currentStep);
     if (currentIndex < steps.length - 1) {
-      state = state.copyWith(currentStep: steps[currentIndex + 1]);
+      final nextStep = steps[currentIndex + 1];
+
+      // If moving to documents step, ensure provider profile exists
+      if (nextStep == ProfileSetupStep.documents &&
+          state.providerProfileId == null) {
+        final success = await _initializeProviderProfile();
+        if (!success) return; // Stay on current step if initialization fails
+      }
+
+      state = state.copyWith(currentStep: nextStep);
     }
+  }
+
+  Future<bool> _initializeProviderProfile() async {
+    final draft = state.providerDraft;
+    if (draft == null) return false;
+
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
+    final result = await _repository.upsertProviderProfile(
+      draft,
+      isCompleted: false, // Don't mark profile as completed yet
+    );
+
+    return result.when(
+      success: (profile) {
+        state = state.copyWith(
+          isSubmitting: false,
+          providerProfileId: profile.id,
+        );
+        return true;
+      },
+      failure: (failure) {
+        state = state.copyWith(isSubmitting: false, failure: failure);
+        return false;
+      },
+    );
   }
 
   void previousStep() {
@@ -137,6 +295,32 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
   }
 
   Future<void> loadProfileSetupStatus({
+    required String userId,
+    required UserRole role,
+  }) {
+    final pendingLoad = _pendingProfileStatusLoad;
+    if (pendingLoad != null &&
+        _pendingProfileStatusUserId == userId &&
+        _pendingProfileStatusRole == role) {
+      return pendingLoad;
+    }
+
+    final future = _loadProfileSetupStatus(userId: userId, role: role);
+    _pendingProfileStatusLoad = future;
+    _pendingProfileStatusUserId = userId;
+    _pendingProfileStatusRole = role;
+    future.whenComplete(() {
+      if (identical(_pendingProfileStatusLoad, future)) {
+        _pendingProfileStatusLoad = null;
+        _pendingProfileStatusUserId = null;
+        _pendingProfileStatusRole = null;
+      }
+    });
+
+    return future;
+  }
+
+  Future<void> _loadProfileSetupStatus({
     required String userId,
     required UserRole role,
   }) async {
@@ -197,6 +381,7 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
             state = state.copyWith(
               selectedRole: effectiveRole,
               accountType: effectiveAccountType,
+              providerProfileId: providerProfile?.id,
               isCompleted:
                   providerProfile?.verificationStatus.isApproved ?? false,
               isStatusLoading: false,
@@ -236,7 +421,13 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.upsertProfile(draft);
     return result.when(
-      success: (_) {
+      success: (profile) async {
+        await _repository.saveLegalConsents(
+          userId: draft.userId,
+          acceptedKvkk: state.acceptedKvkk,
+          acceptedAgreement: state.acceptedAgreement,
+          acceptedMarketing: false,
+        );
         state = state.copyWith(
           isSubmitting: false,
           isCompleted: true,
@@ -265,6 +456,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
     return profileResult.when(
       success: (_) async {
+        await _repository.saveLegalConsents(
+          userId: customerDraft.userId,
+          acceptedKvkk: state.acceptedKvkk,
+          acceptedAgreement: state.acceptedAgreement,
+          acceptedMarketing: false,
+        );
         final corporateResult = await _repository.upsertCorporateProfile(
           corporateDraft,
         );
@@ -298,7 +495,13 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.upsertProviderProfile(draft);
     return result.when(
-      success: (_) {
+      success: (profile) async {
+        await _repository.saveLegalConsents(
+          userId: draft.userId,
+          acceptedKvkk: state.acceptedKvkk,
+          acceptedAgreement: state.acceptedAgreement,
+          acceptedMarketing: false,
+        );
         state = state.copyWith(
           isSubmitting: false,
           isCompleted: false,
@@ -323,5 +526,8 @@ AccountType _accountTypeForProfile(UserRole role, String? customerType) {
 
 final profileSetupControllerProvider =
     StateNotifierProvider<ProfileSetupController, ProfileSetupState>((ref) {
-      return ProfileSetupController(ref.watch(profileRepositoryProvider));
+      return ProfileSetupController(
+        ref.watch(profileRepositoryProvider),
+        ref.watch(mediaRepositoryProvider),
+      );
     });

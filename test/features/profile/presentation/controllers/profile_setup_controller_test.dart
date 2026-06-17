@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
+import 'package:servio/features/media/data/media_repository.dart';
+import 'package:servio/features/media/domain/media_entity_type.dart';
+import 'package:servio/features/media/domain/media_file.dart';
 import 'package:servio/features/profile/data/profile_repository.dart';
 import 'package:servio/features/profile/domain/corporate_profile.dart';
 import 'package:servio/features/profile/domain/corporate_profile_draft.dart';
@@ -18,7 +23,22 @@ import 'package:servio/features/profile/domain/provider_profile.dart';
 import 'package:servio/features/profile/domain/provider_profile_draft.dart';
 import 'package:servio/features/profile/presentation/controllers/profile_setup_controller.dart';
 
+class MockMediaRepository extends Mock implements MediaRepository {}
+
+class FakeFile extends Fake implements File {}
+
 void main() {
+  late MockMediaRepository mockMediaRepo;
+
+  setUpAll(() {
+    registerFallbackValue(FakeFile());
+    registerFallbackValue(MediaEntityType.providerDocument);
+  });
+
+  setUp(() {
+    mockMediaRepo = MockMediaRepository();
+  });
+
   group('ProfileSetupController', () {
     test('default state uses customer role', () {
       final controller = ProfileSetupController(
@@ -27,6 +47,7 @@ void main() {
             ProfileFailure.notConfigured(),
           ),
         ),
+        mockMediaRepo,
       );
 
       expect(controller.state.selectedRole, UserRole.customer);
@@ -46,6 +67,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         controller.selectAccountType(AccountType.provider);
@@ -68,6 +90,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         final draft = const ProfileDraft(
@@ -94,6 +117,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         final draft = const ProviderProfileDraft(
@@ -114,45 +138,93 @@ void main() {
     });
 
     group('provider steps', () {
-      test('nextStep advances to next step', () {
+      test('nextStep advances to next step and initializes profile for documents', () async {
+        final providerProfile = ProviderProfile.fromJson({
+          'id': 'provider-1',
+          'profile_id': 'user-1',
+          'category_id': 'cat-1',
+          'title': 'T',
+          'experience_years': 1,
+          'is_verified': false,
+          'verification_status': 'pending',
+          'avg_rating': 0, 'total_jobs': 0, 'total_reviews': 0, 'is_available': true,
+          'working_districts': [],
+        });
+
         final controller = ProfileSetupController(
           _FakeProfileRepository(
-            upsertResult: const ProfileResult.failure(
-              ProfileFailure.notConfigured(),
-            ),
+            upsertResult: const ProfileResult.failure(ProfileFailure.notConfigured()),
+            providerUpsertResult: ProfileResult.success(providerProfile),
           ),
+          mockMediaRepo,
         );
 
         controller.selectAccountType(AccountType.provider);
         expect(controller.state.currentStep, ProfileSetupStep.personalInfo);
 
-        controller.nextStep();
+        await controller.nextStep(); // to serviceAreas
         expect(controller.state.currentStep, ProfileSetupStep.serviceAreas);
 
-        controller.nextStep();
-        expect(controller.state.currentStep, ProfileSetupStep.documents);
+        // Mock draft to allow initialization
+        controller.updateProviderDraft(const ProviderProfileDraft(
+          userId: 'user-1', fullName: 'N', phone: '1', title: 'T', city: 'C', district: 'D',
+        ));
 
-        controller.nextStep();
+        await controller.nextStep(); // to documents, triggers initialization
+        expect(controller.state.currentStep, ProfileSetupStep.documents);
+        expect(controller.state.providerProfileId, 'provider-1');
+
+        await controller.nextStep(); // to paymentInfo
         expect(controller.state.currentStep, ProfileSetupStep.paymentInfo);
 
-        controller.nextStep();
+        await controller.nextStep(); // nowhere
         expect(controller.state.currentStep, ProfileSetupStep.paymentInfo);
 
         controller.dispose();
       });
 
-      test('previousStep goes back', () {
+      test('previousStep goes back', () async {
+        final providerProfile = ProviderProfile.fromJson({
+          'id': 'provider-1',
+          'profile_id': 'user-1',
+          'category_id': 'cat-1',
+          'title': 'T',
+          'experience_years': 1,
+          'is_verified': false,
+          'verification_status': 'pending',
+          'avg_rating': 0,
+          'total_jobs': 0,
+          'total_reviews': 0,
+          'is_available': true,
+          'working_districts': [],
+        });
+
         final controller = ProfileSetupController(
           _FakeProfileRepository(
             upsertResult: const ProfileResult.failure(
               ProfileFailure.notConfigured(),
             ),
+            providerUpsertResult: ProfileResult.success(providerProfile),
           ),
+          mockMediaRepo,
         );
 
         controller.selectAccountType(AccountType.provider);
-        controller.nextStep();
-        controller.nextStep();
+        await controller.nextStep(); // to serviceAreas
+
+        // Mock draft to allow initialization
+        controller.updateProviderDraft(
+          const ProviderProfileDraft(
+            userId: 'user-1',
+            fullName: 'N',
+            phone: '1',
+            title: 'T',
+            city: 'C',
+            district: 'D',
+          ),
+        );
+
+        await controller.nextStep(); // to documents
         expect(controller.state.currentStep, ProfileSetupStep.documents);
 
         controller.previousStep();
@@ -167,16 +239,17 @@ void main() {
         controller.dispose();
       });
 
-      test('nextStep does not advance for customer', () {
+      test('nextStep does not advance for customer', () async {
         final controller = ProfileSetupController(
           _FakeProfileRepository(
             upsertResult: const ProfileResult.failure(
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
-        controller.nextStep();
+        await controller.nextStep();
         expect(controller.state.currentStep, ProfileSetupStep.personalInfo);
 
         controller.dispose();
@@ -191,6 +264,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         controller.updateCustomerDraft(
@@ -229,6 +303,7 @@ void main() {
 
         final controller = ProfileSetupController(
           _FakeProfileRepository(upsertResult: ProfileResult.success(profile)),
+          mockMediaRepo,
         );
 
         controller.updateCustomerDraft(
@@ -257,6 +332,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         controller.updateProviderDraft(
@@ -306,6 +382,7 @@ void main() {
               ),
               providerUpsertResult: ProfileResult.success(providerProfile),
             ),
+            mockMediaRepo,
           );
 
           controller.updateProviderDraft(
@@ -339,6 +416,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         final success = await controller.submitCustomerProfile();
@@ -356,6 +434,7 @@ void main() {
               ProfileFailure.notConfigured(),
             ),
           ),
+          mockMediaRepo,
         );
 
         controller.updateCustomerDraft(
@@ -382,6 +461,7 @@ void main() {
         final completer = Completer<ProfileResult<Profile?>>();
         final controller = ProfileSetupController(
           _PendingProfileRepository(profileResult: completer.future),
+          mockMediaRepo,
         );
 
         final future = controller.loadProfileSetupStatus(
@@ -418,6 +498,7 @@ void main() {
                 'is_profile_completed': true,
               }),
             ),
+            mockMediaRepo,
           );
 
           await controller.loadProfileSetupStatus(
@@ -448,6 +529,7 @@ void main() {
                 'is_profile_completed': false,
               }),
             ),
+            mockMediaRepo,
           );
 
           await controller.loadProfileSetupStatus(
@@ -478,6 +560,7 @@ void main() {
               'is_profile_completed': true,
             }),
           ),
+          mockMediaRepo,
         );
 
         await controller.loadProfileSetupStatus(
@@ -523,6 +606,7 @@ void main() {
                 'working_districts': ['Kadikoy'],
               }),
             ),
+            mockMediaRepo,
           );
 
           await controller.loadProfileSetupStatus(
@@ -573,6 +657,7 @@ void main() {
                 'working_districts': ['Kadikoy'],
               }),
             ),
+            mockMediaRepo,
           );
 
           await controller.loadProfileSetupStatus(
@@ -625,6 +710,7 @@ void main() {
                 'working_districts': ['Kadikoy'],
               }),
             ),
+            mockMediaRepo,
           );
 
           await controller.loadProfileSetupStatus(
@@ -641,6 +727,131 @@ void main() {
           controller.dispose();
         },
       );
+    });
+
+    group('media management', () {
+      test(
+        'uploadDocument uses providerProfileId and performs rollback on failure',
+        () async {
+          final providerProfile = ProviderProfile.fromJson({
+            'id': 'provider-actual-id',
+            'profile_id': 'user-1',
+            'category_id': 'cat-1',
+            'title': 'T',
+            'experience_years': 1,
+            'is_verified': false,
+            'verification_status': 'pending',
+            'avg_rating': 0,
+            'total_jobs': 0,
+            'total_reviews': 0,
+            'is_available': true,
+            'working_districts': [],
+          });
+
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '1',
+                'full_name': 'N',
+                'role': 'provider',
+                'is_active': true,
+                'is_profile_completed': true,
+              }),
+              providerProfile: providerProfile,
+            ),
+            mockMediaRepo,
+          );
+
+          // 1. Load status to get providerProfileId
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.provider,
+          );
+          expect(controller.state.providerProfileId, 'provider-actual-id');
+
+          // 2. Mock media upload success
+          final mockFile = File('test.jpg');
+          final mediaFile = MediaFile(
+            id: 'm1',
+            ownerId: 'u1',
+            entityType: MediaEntityType.providerDocument,
+            entityId: 'provider-actual-id',
+            objectKey: 'key1',
+            url: 'url1',
+            mimeType: 'image/jpeg',
+            sizeBytes: 100,
+          );
+
+          when(
+            () => mockMediaRepo.uploadMedia(
+              entityType: MediaEntityType.providerDocument,
+              entityId: 'provider-actual-id',
+              file: any(named: 'file'),
+              fileName: any(named: 'fileName'),
+              contentType: any(named: 'contentType'),
+            ),
+          ).thenAnswer((_) async => mediaFile);
+
+          // 3. Mock repository failure to trigger rollback
+          when(() => mockMediaRepo.deleteMedia(any())).thenAnswer((_) async => {});
+          when(
+            () => mockMediaRepo.deleteMediaFileRecord(any()),
+          ).thenAnswer((_) async => {});
+
+          await controller.uploadDocument(
+            providerProfileId: 'provider-actual-id',
+            documentTypeId: 'doc1',
+            file: mockFile,
+          );
+
+          // Verify rollback was called
+          verify(() => mockMediaRepo.deleteMedia('key1')).called(1);
+          verify(() => mockMediaRepo.deleteMediaFileRecord('key1')).called(1);
+          expect(controller.state.failure, isNotNull);
+
+          controller.dispose();
+        },
+      );
+    });
+
+    test('deduplicates concurrent profile status loads for same user', () async {
+      final repository = _CountingPendingProfileRepository();
+      final controller = ProfileSetupController(repository, mockMediaRepo);
+
+      final futureA = controller.loadProfileSetupStatus(
+        userId: 'user-1',
+        role: UserRole.customer,
+      );
+      final futureB = controller.loadProfileSetupStatus(
+        userId: 'user-1',
+        role: UserRole.customer,
+      );
+
+      expect(repository.getCurrentProfileCallCount, 1);
+      expect(controller.state.isStatusLoading, isTrue);
+
+      repository.completeWith(
+        Profile.fromJson({
+          'id': 'user-1',
+          'full_name': 'Test User',
+          'phone': '5551112233',
+          'role': 'customer',
+          'customer_type': 'individual',
+          'is_profile_completed': true,
+        }),
+      );
+
+      await Future.wait([futureA, futureB]);
+
+      expect(repository.getCurrentProfileCallCount, 1);
+      expect(controller.state.isStatusLoading, isFalse);
+      expect(controller.state.isCompleted, isTrue);
+
+      controller.dispose();
     });
   });
 }
@@ -672,6 +883,13 @@ class _PendingProfileRepository implements ProfileRepository {
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
   ) async {
     return const ProfileResult.success(null);
   }
@@ -716,8 +934,9 @@ class _PendingProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  ) async {
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 
@@ -726,6 +945,41 @@ class _PendingProfileRepository implements ProfileRepository {
     CorporateProfileDraft draft,
   ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
   }
 }
 
@@ -777,6 +1031,13 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async {
+    return ProfileResult.success(providerProfile);
+  }
+
+  @override
   Future<ProfileResult<ProviderPaymentDetails?>>
   getProviderPaymentDetailsByUserId(String userId) async {
     return const ProfileResult.success(null);
@@ -815,8 +1076,9 @@ class _FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  ) async {
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async {
     if (providerUpsertResult != null) return providerUpsertResult!;
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
@@ -826,5 +1088,174 @@ class _FakeProfileRepository implements ProfileRepository {
     CorporateProfileDraft draft,
   ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
+  }
+}
+
+class _CountingPendingProfileRepository implements ProfileRepository {
+  final Completer<ProfileResult<Profile?>> _profileCompleter =
+      Completer<ProfileResult<Profile?>>();
+  int getCurrentProfileCallCount = 0;
+
+  void completeWith(Profile profile) {
+    if (!_profileCompleter.isCompleted) {
+      _profileCompleter.complete(ProfileResult.success(profile));
+    }
+  }
+
+  @override
+  Future<ProfileResult<Profile?>> getCurrentProfile(String userId) {
+    getCurrentProfileCallCount += 1;
+    return _profileCompleter.future;
+  }
+
+  @override
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
+    String userId,
+  ) async {
+    return const ProfileResult.success(ProfileStats());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
+    String userId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<ProviderDocument>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+    String providerId,
+  ) async {
+    return const ProfileResult.success(<String>[]);
+  }
+
+  @override
+  Future<ProfileResult<String?>> getCategoryName(String categoryId) async {
+    return const ProfileResult.success(null);
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
+    CorporateProfileDraft draft,
+  ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async {
+    return const ProfileResult.success(null);
   }
 }

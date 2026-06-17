@@ -23,25 +23,41 @@ class RouteGuards {
     RoutePaths.providerApplicationStatus,
   };
 
-  static const _profileViewRoutes = {
+  static const _providerPendingAllowedRoutes = {
+    RoutePaths.providerHome,
+    RoutePaths.providerApplicationStatus,
+  };
+
+  static const _authenticatedRoutes = {
+    RoutePaths.home,
+    RoutePaths.providerHome,
     RoutePaths.profile,
     RoutePaths.providerProfile,
     RoutePaths.corporateProfile,
-  };
-
-  static const _jobRoutes = {
+    RoutePaths.profileEdit,
+    RoutePaths.portfolioEdit,
     RoutePaths.jobCreate,
     RoutePaths.myJobs,
     RoutePaths.jobDetail,
+    RoutePaths.providerJobs,
+    RoutePaths.offerCreate,
+    RoutePaths.myOffers,
+    RoutePaths.offerDetail,
+    RoutePaths.appointmentCreate,
+    RoutePaths.appointmentDetail,
+    RoutePaths.appointmentsList,
+    RoutePaths.conversations,
+    RoutePaths.chatDetail,
+    RoutePaths.reviewCreate,
+    RoutePaths.providerPublicProfile,
+    RoutePaths.providerSearch,
+    RoutePaths.favorites,
+    ..._profileSetupRoutes,
   };
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
-    if (location == RoutePaths.home ||
-        location == RoutePaths.providerHome ||
-        isProfileSetupRoute(location) ||
-        _jobRoutes.contains(location) ||
-        _profileViewRoutes.contains(location)) {
+    if (_authenticatedRoutes.contains(location)) {
       return RouteAccess.authenticated;
     }
     return RouteAccess.public;
@@ -53,6 +69,10 @@ class RouteGuards {
 
   static bool isProfileSetupRoute(String location) {
     return _profileSetupRoutes.contains(location);
+  }
+
+  static bool isAllowedWhenProviderPending(String location) {
+    return _providerPendingAllowedRoutes.contains(location);
   }
 
   static String homeForRole(UserRole role) {

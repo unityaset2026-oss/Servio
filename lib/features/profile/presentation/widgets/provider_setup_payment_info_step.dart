@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/formatters/iban_input_formatters.dart';
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -22,6 +24,7 @@ class ProviderSetupPaymentInfoStep extends ConsumerStatefulWidget {
 
 class _ProviderSetupPaymentInfoStepState
     extends ConsumerState<ProviderSetupPaymentInfoStep> {
+  final _formKey = GlobalKey<FormState>();
   final _ibanCtrl = TextEditingController();
   final _tcknCtrl = TextEditingController();
   final _accountNameCtrl = TextEditingController();
@@ -50,7 +53,9 @@ class _ProviderSetupPaymentInfoStepState
   }
 
   String? _validateIdentityOrTaxNumber(String? value) {
-    if (value == null || value.trim().isEmpty) return null;
+    if (value == null || value.trim().isEmpty) {
+      return 'TCKN veya vergi numarası zorunludur';
+    }
     final cleaned = value.replaceAll(RegExp(r'\s+'), '');
     if (cleaned.length == 10) return Validators.taxNumber(cleaned);
     if (cleaned.length == 11) return Validators.tckn(cleaned);
@@ -62,21 +67,17 @@ class _ProviderSetupPaymentInfoStepState
   }
 
   Future<void> _onSubmit() async {
+    if (!_formKey.currentState!.validate()) return;
+
     final controller = ref.read(profileSetupControllerProvider.notifier);
     final setupState = ref.read(profileSetupControllerProvider);
     final currentDraft = setupState.providerDraft;
     
     if (currentDraft != null) {
       final draft = currentDraft.copyWith(
-        iban: _ibanCtrl.text.trim().isNotEmpty
-            ? _ibanCtrl.text.trim()
-            : currentDraft.iban,
-        tckn: _tcknCtrl.text.trim().isNotEmpty
-            ? _tcknCtrl.text.trim()
-            : currentDraft.tckn,
-        accountHolderName: _accountNameCtrl.text.trim().isNotEmpty
-            ? _accountNameCtrl.text.trim()
-            : currentDraft.accountHolderName,
+        iban: _ibanCtrl.text.trim(),
+        tckn: _tcknCtrl.text.trim(),
+        accountHolderName: _accountNameCtrl.text.trim(),
       );
       controller.updateProviderDraft(draft);
     }
@@ -106,17 +107,17 @@ class _ProviderSetupPaymentInfoStepState
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         const SizedBox(height: AppSpacing.md),
         const ProfileStepHeader(
           currentStep: 4,
           totalSteps: 4,
           title: 'Ödeme ve Banka\nBilgileri',
-          subtitle:
-              'Bu alanları şimdilik boş bırakabilirsiniz. Doldurursanız '
-              'başvurunuzla birlikte güvenli şekilde saklanır.',
+          subtitle: 'Başvuruyu tamamlamak için ödeme bilgilerinizi girin.',
         ),
         const SizedBox(height: AppSpacing.lg),
         ProviderSetupSectionCard(
@@ -129,11 +130,14 @@ class _ProviderSetupPaymentInfoStepState
               controller: _accountNameCtrl,
               hintText: 'Adınız Soyadınız',
               textCapitalization: TextCapitalization.words,
+              validator: Validators.compose([
+                Validators.required,
+                Validators.minLength(3, 'Hesap sahibi adı'),
+              ]),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Ödeme bilgileri opsiyoneldir; Iyzico entegrasyonu sırasında '
-              'tekrar doğrulanacaktır.',
+              'Bu bilgiler ödeme ve doğrulama akışında kullanılacaktır.',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -146,7 +150,11 @@ class _ProviderSetupPaymentInfoStepState
               controller: _ibanCtrl,
               hintText: 'TR00 0000 0000 0000 0000 0000 00',
               textCapitalization: TextCapitalization.characters,
-              validator: Validators.iban,
+              inputFormatters: [IbanInputFormatters.trIban()],
+              validator: Validators.compose([
+                Validators.required,
+                Validators.iban,
+              ]),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
@@ -154,6 +162,7 @@ class _ProviderSetupPaymentInfoStepState
               controller: _tcknCtrl,
               hintText: '11 Haneli TCKN veya Vergi No',
               keyboardType: TextInputType.number,
+              inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 11)],
               validator: _validateIdentityOrTaxNumber,
             ),
           ],
@@ -236,7 +245,8 @@ class _ProviderSetupPaymentInfoStepState
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-      ],
+        ],
+      ),
     );
   }
 }

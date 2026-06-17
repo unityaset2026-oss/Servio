@@ -1,15 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/route_paths.dart';
-import '../../../../core/router/route_guards.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../profile/presentation/controllers/profile_setup_controller.dart';
-import '../controllers/onboarding_controller.dart';
 import '../controllers/auth_providers.dart';
+import '../navigation/auth_redirector.dart';
 import '../widgets/servio_logo.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -20,6 +19,21 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+  Timer? _autoStartTimer;
+  var _isStarting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _autoStartTimer = Timer(const Duration(seconds: 10), _start);
+  }
+
+  @override
+  void dispose() {
+    _autoStartTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
@@ -44,7 +58,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Teknik servis ihtiyaçlarınız için güvenli pazaryeri',
+                    'Hizmet ihtiyaçlarınız için güvenli pazaryeri',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: AppColors.surface.withValues(alpha: 0.82),
@@ -62,9 +76,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     'v1.0',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.surface.withValues(alpha: 0.62),
-                    ),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(
+                          color: AppColors.surface.withValues(alpha: 0.62),
+                        ),
                   ),
                 ],
               ),
@@ -75,47 +90,22 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     );
   }
 
-  void _start() {
+  Future<void> _start() async {
+    if (_isStarting || !mounted) return;
+    _isStarting = true;
+    _autoStartTimer?.cancel();
+
     final authState = ref.read(authControllerProvider);
-
-    // Authenticated users skip onboarding
     if (authState.isAuthenticated) {
-      final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-      if (!hasSeenOnboarding) {
-        ref.read(onboardingControllerProvider.notifier).complete();
-      }
-      _goToNext();
-      return;
+      final handled = await AuthRedirector.goAfterAuth(
+        context: context,
+        ref: ref,
+      );
+      if (handled) return;
     }
 
-    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
-    if (!hasSeenOnboarding) {
-      context.go(RoutePaths.onboarding);
-      return;
-    }
-
-    context.go(RoutePaths.welcome);
-  }
-
-  void _goToNext() {
-    final profileState = ref.read(profileSetupControllerProvider);
-    if (profileState.isStatusLoading) {
-      context.go(RoutePaths.welcome);
-      return;
-    }
-
-    if (profileState.providerVerificationStatus != null &&
-        !profileState.isCompleted) {
-      context.go(RoutePaths.providerApplicationStatus);
-      return;
-    }
-
-    if (!profileState.isCompleted) {
-      context.go(RoutePaths.profileSetup);
-      return;
-    }
-
-    context.go(RouteGuards.homeForRole(profileState.selectedRole));
+    if (!mounted) return;
+    context.go(AuthRedirector.getTargetLocation(ref));
   }
 }
 
@@ -138,7 +128,10 @@ class _SplashMarkState extends State<_SplashMark>
     parent: _animation,
     curve: Curves.elasticOut,
   );
-  late final _fade = CurvedAnimation(parent: _animation, curve: Curves.easeOut);
+  late final _fade = CurvedAnimation(
+    parent: _animation,
+    curve: Curves.easeOut,
+  );
 
   @override
   void initState() {

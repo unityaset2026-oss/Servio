@@ -19,6 +19,9 @@ abstract class ProfileRepository {
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   );
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  );
   Future<ProfileResult<ProviderPaymentDetails?>>
   getProviderPaymentDetailsByUserId(String userId);
   Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
@@ -33,9 +36,29 @@ abstract class ProfileRepository {
     required bool isAvailable,
   });
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  );
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  });
   Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
     CorporateProfileDraft draft,
   );
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  });
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  });
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  });
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  });
 }

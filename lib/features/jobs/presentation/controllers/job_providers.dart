@@ -11,6 +11,10 @@ final jobRepositoryProvider = Provider<JobRepository>((ref) {
   return JobRepository(ref.watch(supabaseClientProvider));
 });
 
+final jobByIdProvider = FutureProvider.family<Job?, String>((ref, jobId) async {
+  return ref.watch(jobRepositoryProvider).getJob(jobId);
+});
+
 final jobControllerProvider =
     StateNotifierProvider<JobController, AsyncControllerState<List<Job>>>((
       ref,

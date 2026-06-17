@@ -7,14 +7,37 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../auth/domain/user_role.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../catalog/domain/category.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../../offers/domain/offer.dart';
+import '../../../offers/presentation/controllers/offer_providers.dart';
+import '../../../offers/presentation/widgets/offer_status_chip.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/domain/provider_verification_status.dart';
+import '../../../offers/presentation/controllers/offer_action_controller.dart';
+import '../../../offers/presentation/widgets/offer_card.dart';
 import '../controllers/job_detail_controller.dart';
+import '../models/editable_job_image.dart';
+import '../widgets/editable_job_media_grid.dart';
 import '../widgets/job_detail_info_row.dart';
-import '../widgets/job_detail_offer_tile.dart';
 import '../widgets/job_detail_section.dart';
 import '../widgets/job_detail_status_chip.dart';
+import '../widgets/job_accepted_action_panel.dart';
+
+const _appBarTitleStyle = TextStyle(
+  color: AppColors.text,
+  fontSize: 18,
+  fontWeight: FontWeight.w700,
+  height: 1.25,
+);
 
 class JobDetailScreen extends ConsumerStatefulWidget {
   const JobDetailScreen({super.key, required this.job});
@@ -60,11 +83,29 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(jobDetailControllerProvider(widget.job));
+    final actionState = ref.watch(offerActionControllerProvider);
     final notifier = ref.read(jobDetailControllerProvider(widget.job).notifier);
-    final job = state.job;
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final authState = ref.watch(authControllerProvider);
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
 
-    final canEdit = job.status == JobStatus.pending;
-    final canDelete = job.status == JobStatus.pending;
+    final job = state.job;
+    final categoryName = categoriesAsync.maybeWhen(
+      data: (categories) => _categoryName(categories, job.categoryId),
+      loading: () => 'Yükleniyor...',
+      orElse: () => 'Kategori yüklenemedi',
+    );
+    final currentUserId = authState.session?.user.id;
+    final isOwner = job.customerId == currentUserId;
+    final isProvider = profileState.selectedRole == UserRole.provider;
+
+    final canEdit = isOwner && job.status == JobStatus.pending;
+    final canDelete = isOwner && job.status == JobStatus.pending;
+    final showOffers = isOwner;
+
+    final providerOfferAsync = isProvider
+        ? ref.watch(providerOfferForJobProvider(job.id))
+        : const AsyncValue<Offer?>.data(null);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -72,6 +113,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         title: const Text('Talep Detayı'),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
+        titleTextStyle: _appBarTitleStyle,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
@@ -117,6 +159,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildStatusRow(state, notifier),
+                if (job.status == JobStatus.accepted ||
+                    job.status == JobStatus.inProgress ||
+                    job.status == JobStatus.completed)
+                  JobAcceptedActionPanel(
+                    job: job,
+                    offers: state.offers.data ?? [],
+                  ),
                 const SizedBox(height: AppSpacing.lg),
                 JobDetailSection(
                   icon: Icons.description_outlined,
@@ -165,6 +214,35 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (job.imageUrls.isNotEmpty || state.isEditing) ...[
+                  JobDetailSection(
+                    icon: Icons.photo_library_outlined,
+                    title: 'Fotoğraflar',
+                    children: [
+                      if (state.isEditing)
+                        state.isMediaLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(AppSpacing.md),
+                                child: Center(child: CircularProgressIndicator()),
+                              )
+                            : EditableJobMediaGrid(
+                                images: state.images,
+                                onAddImages: notifier.addLocalImages,
+                                onRemoveImage: (id) {
+                                  final image = state.images.firstWhere((img) => img.id == id);
+                                  if (image.sourceType == EditableJobImageSource.local) {
+                                    notifier.removeImage(id);
+                                  } else {
+                                    notifier.markImageForRemoval(id);
+                                  }
+                                },
+                        )
+                      else
+                        _JobImageGallery(imageUrls: job.imageUrls),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 JobDetailSection(
                   icon: Icons.info_outline_rounded,
                   title: 'Detaylar',
@@ -198,7 +276,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     JobDetailInfoRow(
                       'Kategori',
                       Text(
-                        job.categoryId,
+                        categoryName,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
@@ -291,31 +369,42 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   ),
                 ],
                 // Offers section
-                const SizedBox(height: AppSpacing.md),
-                JobDetailSection(
-                  icon: Icons.receipt_long_rounded,
-                  title: 'Teklifler',
-                  children: [
-                    if (state.offers.isLoading)
-                      const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(AppSpacing.md),
-                          child: CircularProgressIndicator(),
-                        ),
-                      )
-                    else if (state.offers.data == null ||
-                        state.offers.data!.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.sm),
-                        child: Text(
-                          'Henüz teklif gelmedi.',
-                          style: TextStyle(color: AppColors.textMuted),
-                        ),
-                      )
-                    else
-                      ...state.offers.data!.map(JobDetailOfferTile.new),
-                  ],
-                ),
+                if (showOffers) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  JobDetailSection(
+                    icon: Icons.receipt_long_rounded,
+                    title: 'Teklifler',
+                    children: [
+                      if (state.offers.isLoading)
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(AppSpacing.md),
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (state.offers.data == null ||
+                          state.offers.data!.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: AppSpacing.sm),
+                          child: Text(
+                            'Henüz teklif gelmedi.',
+                            style: TextStyle(color: AppColors.textMuted),
+                          ),
+                        )
+                      else
+                        ...state.offers.data!.map((offer) {
+                          return OfferCard(
+                            offer: offer,
+                            activeOfferId: actionState.activeOfferId,
+                            isAccepting: actionState.isAccepting,
+                            isRejecting: actionState.isRejecting,
+                            onAccept: () => _handleAcceptOffer(offer.id),
+                            onReject: () => _handleRejectOffer(offer.id),
+                          );
+                        }),
+                    ],
+                  ),
+                ],
                 // Delete button (pending jobs only)
                 if (canDelete) ...[
                   const SizedBox(height: AppSpacing.xl),
@@ -362,6 +451,84 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           ),
         ),
       ),
+      bottomNavigationBar:
+          isProvider &&
+              (job.status == JobStatus.pending ||
+                  job.status == JobStatus.offered)
+          ? Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: providerOfferAsync.when(
+                  data: (offer) {
+                    if (offer != null) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Teklifiniz:',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          OfferStatusChip(status: offer.status),
+                        ],
+                      );
+                    }
+
+                    final isApproved =
+                        profileState.providerVerificationStatus ==
+                        ProviderVerificationStatus.approved;
+
+                    return SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: !isApproved
+                            ? () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Teklif verebilmek için başvurunuzun onaylanması gerekiyor.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            : () => context.push(
+                                RoutePaths.offerCreate,
+                                extra: job,
+                              ),
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                          ),
+                        ),
+                        child: const Text(
+                          'Teklif Ver',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  loading: () => const Center(
+                    heightFactor: 1,
+                    child: CircularProgressIndicator(),
+                  ),
+                  error: (e, _) => const Text('Teklif durumu yüklenemedi.'),
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -422,6 +589,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       return '${min.toStringAsFixed(0)} ₺ - ${max.toStringAsFixed(0)} ₺';
     }
     return 'Belirtilmedi';
+  }
+
+  String _categoryName(List<Category> categories, String categoryId) {
+    for (final category in categories) {
+      if (category.id == categoryId) return category.name;
+    }
+    return 'Kategori bulunamadı';
   }
 
   Future<void> _saveChanges(JobDetailController notifier) async {
@@ -494,6 +668,52 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     }
   }
 
+  Future<void> _handleAcceptOffer(String offerId) async {
+    final success = await ref
+        .read(offerActionControllerProvider.notifier)
+        .acceptOffer(offerId);
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Teklif kabul edildi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _refresh();
+    } else if (mounted) {
+      final failure = ref.read(offerActionControllerProvider).failure;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(failure?.message ?? 'Teklif kabul edilemedi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleRejectOffer(String offerId) async {
+    final success = await ref
+        .read(offerActionControllerProvider.notifier)
+        .rejectOffer(offerId);
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Teklif reddedildi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _refresh();
+    } else if (mounted) {
+      final failure = ref.read(offerActionControllerProvider).failure;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(failure?.message ?? 'Teklif reddedilemedi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   Color _statusColor(JobStatus status) {
     return switch (status) {
       JobStatus.pending => AppColors.warning,
@@ -513,5 +733,74 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       JobStatus.completed => 'Tamamlandı',
       JobStatus.cancelled => 'İptal Edildi',
     };
+  }
+}
+
+class _JobImageGallery extends StatelessWidget {
+  const _JobImageGallery({required this.imageUrls});
+
+  final List<String> imageUrls;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: imageUrls.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final imageUrl = imageUrls[index];
+          return GestureDetector(
+            onTap: () => _showImagePreview(context, imageUrl),
+            child: AppCachedImage(
+              imageUrl: imageUrl,
+              width: 132,
+              height: 132,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              fit: BoxFit.cover,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showImagePreview(BuildContext context, String imageUrl) {
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        return Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Center(
+                  child: InteractiveViewer(
+                    minScale: 0.8,
+                    maxScale: 4,
+                    child: AppCachedImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.contain,
+                      usePlaceholder: false,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: AppSpacing.md,
+                  right: AppSpacing.md,
+                  child: IconButton.filled(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Kapat',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

@@ -201,12 +201,14 @@ class JobService {
   /// Müşterinin geçmiş taleplerini getirir
   Future<List<Job>> getCompletedCustomerJobs(String customerId);
 
-  /// Hizmet veren için açık talepleri getirir (kategori + lokasyon filtreli)
+  /// Hizmet veren için açık talepler getirir (kategori + lokasyon filtreli)
   Future<List<Job>> getAvailableJobs({
     required String categoryId,
     String? city,
     List<String>? districts,
+    bool urgentOnly = false,
   });
+
 
   /// Talep detayını getirir
   Future<Job> getJobById(String jobId);
@@ -291,8 +293,20 @@ class OfferService {
   final SupabaseClient _supabase;
   OfferService(this._supabase);
 
-  /// Teklif verir
+  /// Teklif verir (legacy/model tabanlı kullanım)
   Future<Offer> createOffer(Offer offer);
+
+  /// Teklif verir (Map üzerinden, server-generated ID için; RPC olmayan kullanımda dikkatli kullanılmalı)
+  Future<Offer> createOfferFromMap(Map<String, dynamic> data);
+
+  /// Teklif verir (Atomic RPC: offer insert + gerekirse job status update)
+  Future<Offer> createOfferForJob({
+    required String jobId,
+    required String providerId,
+    required double price,
+    String? description,
+    String? estimatedDuration,
+  });
 
   /// Talebe gelen teklifleri getirir
   Future<List<Offer>> getOffersForJob(String jobId);
@@ -300,14 +314,17 @@ class OfferService {
   /// Hizmet verenin tekliflerini getirir
   Future<List<Offer>> getProviderOffers(String providerId);
 
+  /// Belirli bir iş için hizmet verenin teklifini getirir
+  Future<Offer?> getProviderOfferForJob({required String jobId, required String providerId});
+
   /// Teklif detayını getirir
   Future<Offer> getOfferById(String offerId);
 
-  /// Teklif durumunu günceller (accept/reject/cancel)
+  /// Teklif durumunu günceller (reject/cancel)
   Future<void> updateOfferStatus(String offerId, OfferStatus status);
 
-  /// Teklifi kabul et → randevu oluştur
-  Future<Appointment> acceptOffer(String offerId, DateTime scheduledAt);
+  /// Teklifi kabul eder (Atomic RPC: diğer teklifleri reddeder, iş durumunu günceller)
+  Future<Offer> acceptOffer(String offerId);
 }
 ```
 

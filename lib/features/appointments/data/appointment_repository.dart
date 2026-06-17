@@ -28,6 +28,44 @@ class AppointmentRepository {
     );
   }
 
+  Future<Appointment> createAppointmentForOffer({
+    required String offerId,
+    required DateTime scheduledAt,
+    String? address,
+    String? note,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'AppointmentRepository.createAppointmentForOffer',
+      () async {
+        final response = await _supabase.rpc(
+          'create_appointment_for_offer',
+          params: {
+            'p_offer_id': offerId,
+            'p_scheduled_at': scheduledAt.toIso8601String(),
+            'p_address': address,
+            'p_note': note,
+          },
+        );
+        return Appointment.fromJson(response);
+      },
+    );
+  }
+
+  Future<Appointment?> getAppointmentByJobId(String jobId) async {
+    return SupabaseErrorMapper.guard(
+      'AppointmentRepository.getAppointmentByJobId',
+      () async {
+        final response = await _supabase
+            .from('appointments')
+            .select(_appointmentColumns)
+            .eq('job_id', jobId)
+            .maybeSingle();
+        if (response == null) return null;
+        return Appointment.fromJson(response);
+      },
+    );
+  }
+
   Future<List<Appointment>> getCustomerAppointments(
     String customerId, {
     PageRequest page = const PageRequest(),
@@ -71,12 +109,13 @@ class AppointmentRepository {
     return SupabaseErrorMapper.guard(
       'AppointmentRepository.updateStatus',
       () async {
-        final response = await _supabase
-            .from('appointments')
-            .update({'status': status.value})
-            .eq('id', appointmentId)
-            .select(_appointmentColumns)
-            .single();
+        final response = await _supabase.rpc(
+          'update_appointment_status',
+          params: {
+            'p_appointment_id': appointmentId,
+            'p_status': status.value,
+          },
+        );
         return Appointment.fromJson(response);
       },
     );

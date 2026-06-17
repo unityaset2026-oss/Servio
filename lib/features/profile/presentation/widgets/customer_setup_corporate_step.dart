@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import 'customer_setup_section_card.dart';
@@ -86,6 +87,7 @@ class CustomerSetupCorporateStep extends StatelessWidget {
           focusNode: taxNumberFocus,
           hintText: '10 haneli vergi numarası',
           keyboardType: TextInputType.number,
+          inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 10)],
           textInputAction: TextInputAction.next,
           onSubmitted: (_) => nextFocus.requestFocus(),
         ),

@@ -480,6 +480,7 @@ supabase functions deploy send-provider-en-route-notification
 supabase functions deploy send-appointment-reminder
 supabase functions deploy create-r2-upload-url
 supabase functions deploy delete-r2-object
+supabase functions deploy r2-public-object --no-verify-jwt
 supabase functions deploy resolve-dispute
 supabase functions deploy calculate-commission
 
@@ -488,9 +489,13 @@ supabase secrets set FCM_SERVER_KEY=AAAA...
 supabase secrets set R2_ACCOUNT_ID=...
 supabase secrets set R2_ACCESS_KEY_ID=...
 supabase secrets set R2_SECRET_ACCESS_KEY=...
-supabase secrets set R2_BUCKET=teknik-servis-media
-supabase secrets set R2_PUBLIC_BASE_URL=https://media.example.com
+supabase secrets set R2_BUCKET_NAME=teknik-servis-media
+supabase secrets set R2_PUBLIC_URL=https://media.example.com
 ```
+
+`R2_PUBLIC_URL` icin `pub-*.r2.dev` yerine Cloudflare custom domain kullanin.
+Custom domain verilmezse veya `r2.dev` verilirse, upload fonksiyonu public URL
+olarak `r2-public-object` proxy Edge Function adresini dondurur.
 
 ---
 

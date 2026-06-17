@@ -1,0 +1,198 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { Panel } from "@/components/ui/panel";
+import { cn } from "@/lib/utils/cn";
+import type { AdminProfile } from "@/types/admin";
+
+const navItems = [
+  {
+    href: "/admin",
+    label: "Dashboard",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="1" y="1" width="6" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="11" y="1" width="6" height="4" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="11" y="8" width="6" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/users",
+    label: "Kullanicilar",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="7" cy="5" r="3" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M1 16c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M12 5h4M14 3v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/providers",
+    label: "Basvurular",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M5 2h5l4 4v9a1 1 0 01-1 1H5a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M10 2v4h4" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M6 10h6M6 13h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/jobs",
+    label: "Is Yonetimi",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M6 8h6M6 11h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/categories",
+    label: "Kategoriler",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="11" y="2" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="2" y="11" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="11" y="11" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/offers",
+    label: "Teklifler",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M3 4h12l-2 7H5L3 4z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="7" cy="15" r="1.5" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="13" cy="15" r="1.5" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/appointments",
+    label: "Randevular",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="3" width="14" height="13" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M2 7h14M6 1v3M12 1v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/transactions",
+    label: "Finans",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M9 1v16M4 6l5-5 5 5M3 13h12v2H3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/refunds",
+    label: "Iade Talepleri",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M3 6l5-4 5 4M4 6v7h10V6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7 11l2-2-2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+];
+
+type AdminShellProps = {
+  children: React.ReactNode;
+  profile: AdminProfile | null;
+  showSetupBanner?: boolean;
+};
+
+export function AdminShell({
+  children,
+  profile,
+  showSetupBanner = false,
+}: AdminShellProps) {
+  const pathname = usePathname();
+
+  return (
+    <div className="min-h-screen px-4 py-4 md:px-6 md:py-6">
+      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-7xl gap-4 md:grid-cols-[260px_minmax(0,1fr)]">
+        <Panel className="flex flex-col justify-between p-6">
+          <div className="space-y-8">
+            <div>
+              <div className="text-xs font-medium tracking-[0.24em] uppercase text-[var(--color-copy)]">
+                Servio
+              </div>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight">
+                Admin Room
+              </h1>
+              <p className="mt-2 text-sm leading-6 text-[var(--color-copy)]">
+                Operasyon, onay ve kalite kararlari icin hizli panel.
+              </p>
+            </div>
+
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition",
+                      isActive
+                        ? "bg-[rgba(162,76,44,0.10)] text-[var(--color-brand-strong)]"
+                        : "text-[var(--color-copy)] hover:bg-[rgba(162,76,44,0.06)] hover:text-[var(--color-ink)]",
+                    )}
+                  >
+                    <span className={cn("flex-shrink-0", isActive ? "text-[var(--color-brand)]" : "text-[var(--color-copy)]")}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-panel-strong)] p-4">
+              <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-copy)]">
+                Oturum
+              </div>
+              <div className="mt-2 text-base font-medium">
+                {profile?.full_name ?? "Kurulum modu"}
+              </div>
+              <div className="mt-1 text-sm text-[var(--color-copy)]">
+                {profile?.email ?? "Supabase baglantisi bekleniyor"}
+              </div>
+            </div>
+            <LogoutButton />
+          </div>
+        </Panel>
+
+        <div className="space-y-4">
+          {showSetupBanner ? (
+            <Panel className="border-[rgba(138,97,22,0.25)] bg-[rgba(255,244,224,0.92)] p-5">
+              <div className="text-xs tracking-[0.18em] uppercase text-[var(--color-warning)]">
+                Setup Required
+              </div>
+              <p className="mt-2 text-sm leading-6 text-[var(--color-copy)]">
+                `NEXT_PUBLIC_SUPABASE_URL` ve `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+                tanimlanmadan gercek admin oturumu acilmaz. Bu ekran su an
+                scaffold onizlemesi gosteriyor.
+              </p>
+            </Panel>
+          ) : null}
+
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/auth/domain/auth_session.dart';
 import 'package:servio/features/auth/domain/auth_user.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
@@ -9,6 +10,7 @@ import 'package:servio/features/auth/presentation/controllers/auth_controller.da
 import 'package:servio/features/auth/presentation/controllers/auth_providers.dart';
 import 'package:servio/features/catalog/domain/category.dart';
 import 'package:servio/features/catalog/presentation/controllers/catalog_providers.dart';
+import 'package:servio/features/media/data/media_repository.dart';
 import 'package:servio/features/profile/domain/corporate_profile.dart';
 import 'package:servio/features/profile/domain/corporate_profile_draft.dart';
 import 'package:servio/features/profile/domain/profile.dart';
@@ -27,11 +29,10 @@ import 'package:servio/features/profile/presentation/controllers/profile_provide
 import 'package:servio/features/profile/presentation/controllers/profile_setup_metadata_providers.dart';
 import 'package:servio/features/profile/presentation/screens/customer_profile_setup_screen.dart';
 
+class MockMediaRepository extends Mock implements MediaRepository {}
+
 class _FakeProfileRepository implements ProfileRepository {
-  _FakeProfileRepository({
-    this.upsertResult,
-    this.corporateUpsertResult,
-  });
+  _FakeProfileRepository({this.upsertResult, this.corporateUpsertResult});
 
   final ProfileResult<Profile>? upsertResult;
   final ProfileResult<CorporateProfile>? corporateUpsertResult;
@@ -43,14 +44,12 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<ProfileResult<ProfileStats>> getCustomerProfileStats(
     String userId,
-  ) async =>
-      const ProfileResult.success(ProfileStats());
+  ) async => const ProfileResult.success(ProfileStats());
 
   @override
   Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
     String userId,
-  ) async =>
-      const ProfileResult.success(null);
+  ) async => const ProfileResult.success(null);
 
   @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async =>
@@ -67,8 +66,12 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
-  ) async =>
-      const ProfileResult.success(null);
+  ) async => const ProfileResult.success(null);
+
+  @override
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
+    String providerId,
+  ) async => const ProfileResult.success(null);
 
   @override
   Future<ProfileResult<ProviderPaymentDetails?>>
@@ -78,14 +81,12 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
     String providerId,
-  ) async =>
-      const ProfileResult.success(<ProviderDocument>[]);
+  ) async => const ProfileResult.success(<ProviderDocument>[]);
 
   @override
   Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
     String providerId,
-  ) async =>
-      const ProfileResult.success(<String>[]);
+  ) async => const ProfileResult.success(<String>[]);
 
   @override
   Future<ProfileResult<String?>> getCategoryName(String categoryId) async =>
@@ -95,14 +96,40 @@ class _FakeProfileRepository implements ProfileRepository {
   Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
     required String providerProfileId,
     required bool isAvailable,
-  }) async =>
-      const ProfileResult.failure(ProfileFailure.notConfigured());
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
 
   @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
-    ProviderProfileDraft draft,
-  ) async =>
-      const ProfileResult.failure(ProfileFailure.notConfigured());
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  }) async => const ProfileResult.success(null);
 }
 
 const _fakeSession = AuthSession(
@@ -144,6 +171,8 @@ List<Category> _fakeCategories() => const [
 ];
 
 void main() {
+  final mockMediaRepo = MockMediaRepository();
+
   /// Creates a [ProviderContainer] with all overrides needed by the screen.
   ProviderContainer createContainer({
     ProfileRepository? repository,
@@ -156,9 +185,11 @@ void main() {
         profileRepositoryProvider.overrideWith(
           (ref) => repository ?? _FakeProfileRepository(),
         ),
+        mediaRepositoryProvider.overrideWithValue(mockMediaRepo),
         profileSetupControllerProvider.overrideWith((ref) {
           final ctrl = ProfileSetupController(
             ref.read(profileRepositoryProvider),
+            ref.read(mediaRepositoryProvider),
           );
           if (accountType != null) {
             ctrl.selectAccountType(accountType);
@@ -176,12 +207,15 @@ void main() {
           authCtrl.state = const AuthControllerState(session: _fakeSession);
           return authCtrl;
         }),
-        activeServiceCitiesProvider
-            .overrideWith((ref) => Future.value(_fakeCities())),
-        activeServiceRegionsProvider
-            .overrideWith((ref) => Future.value(_fakeRegions())),
-        activeCategoriesProvider
-            .overrideWith((ref) => Future.value(_fakeCategories())),
+        activeServiceCitiesProvider.overrideWith(
+          (ref) => Future.value(_fakeCities()),
+        ),
+        activeServiceRegionsProvider.overrideWith(
+          (ref) => Future.value(_fakeRegions()),
+        ),
+        activeCategoriesProvider.overrideWith(
+          (ref) => Future.value(_fakeCategories()),
+        ),
       ],
     );
     return container;
@@ -191,28 +225,36 @@ void main() {
     final router = GoRouter(
       initialLocation: '/setup/customer',
       routes: [
-        GoRoute(path: '/setup/customer', builder: (_, _) => const CustomerProfileSetupScreen()),
-        GoRoute(path: '/home', builder: (_, _) => const Scaffold(body: Text('Home'))),
-        GoRoute(path: '/login', builder: (_, _) => const Scaffold(body: Text('Login'))),
+        GoRoute(
+          path: '/setup/customer',
+          builder: (_, _) => const CustomerProfileSetupScreen(),
+        ),
+        GoRoute(
+          path: '/home',
+          builder: (_, _) => const Scaffold(body: Text('Home')),
+        ),
+        GoRoute(
+          path: '/login',
+          builder: (_, _) => const Scaffold(body: Text('Login')),
+        ),
       ],
     );
     return UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(
-        routerConfig: router,
-      ),
+      child: MaterialApp.router(routerConfig: router),
     );
   }
 
-  Future<void> pumpScreen(WidgetTester tester, ProviderContainer container) async {
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    ProviderContainer container,
+  ) async {
     await tester.pumpWidget(buildApp(container));
     await tester.pumpAndSettle();
   }
 
   group('CustomerProfileSetupScreen', () {
-    testWidgets('individual mode renders personal info fields', (
-      tester,
-    ) async {
+    testWidgets('individual mode renders personal info fields', (tester) async {
       final container = createContainer();
       addTearDown(container.dispose);
       await pumpScreen(tester, container);
@@ -258,9 +300,7 @@ void main() {
     testWidgets('corporate mode renders company info section with 5 fields', (
       tester,
     ) async {
-      final container = createContainer(
-        accountType: AccountType.corporate,
-      );
+      final container = createContainer(accountType: AccountType.corporate);
       addTearDown(container.dispose);
       await pumpScreen(tester, container);
 
@@ -275,7 +315,10 @@ void main() {
       expect(find.text('Vergi Dairesi'), findsOneWidget);
       expect(find.text('Vergi Numarası'), findsOneWidget);
       // Name hint changes for corporate
-      expect(find.widgetWithText(TextFormField, 'Resmi Şirket Unvanı'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextFormField, 'Resmi Şirket Unvanı'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('corporate prefills from saved customer and corporate drafts', (
@@ -432,9 +475,7 @@ void main() {
     });
 
     testWidgets('shows Daha Sonra skip button', (tester) async {
-      final container = createContainer(
-        accountType: AccountType.corporate,
-      );
+      final container = createContainer(accountType: AccountType.corporate);
       addTearDown(container.dispose);
       await pumpScreen(tester, container);
 

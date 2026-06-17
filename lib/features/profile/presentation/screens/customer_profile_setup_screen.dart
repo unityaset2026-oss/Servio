@@ -96,7 +96,7 @@ class _CustomerProfileSetupScreenState
     final draft = setupState.customerDraft;
     if (draft != null) {
       _nameCtrl.text = draft.fullName;
-      _phoneCtrl.text = draft.phone;
+      _phoneCtrl.text = draft.phone ?? '';
       _emailCtrl.text = draft.email ?? '';
       _cityCtrl.text = draft.city ?? '';
       _districtCtrl.text = draft.district ?? '';

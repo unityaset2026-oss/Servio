@@ -59,20 +59,41 @@ class JobRepository {
   Future<List<Job>> getAvailableJobs({
     required String categoryId,
     String? city,
+    List<String>? districts,
+    bool urgentOnly = false,
+    double? budgetMin,
+    double? budgetMax,
     PageRequest page = const PageRequest(),
   }) async {
     return SupabaseErrorMapper.guard(
       'JobRepository.getAvailableJobs',
       () async {
-        final query = _supabase
+        var query = _supabase
             .from('jobs')
             .select(_jobColumns)
             .eq('category_id', categoryId)
             .inFilter('status', ['pending', 'offered']);
 
-        final filteredQuery = city == null ? query : query.eq('city', city);
+        if (city != null) {
+          query = query.eq('city', city);
+        }
 
-        final response = await filteredQuery
+        if (districts != null && districts.isNotEmpty) {
+          query = query.inFilter('district', districts);
+        }
+
+        if (urgentOnly) {
+          query = query.eq('is_urgent', true);
+        }
+
+        if (budgetMin != null) {
+          query = query.gte('budget_max', budgetMin);
+        }
+        if (budgetMax != null) {
+          query = query.lte('budget_min', budgetMax);
+        }
+
+        final response = await query
             .order('created_at', ascending: false)
             .range(page.from, page.to);
         return response.map(Job.fromJson).toList();
@@ -94,6 +115,10 @@ class JobRepository {
 
   Future<Job> updateJobStatus(String jobId, JobStatus status) {
     return updateJob(jobId, {'status': status.value});
+  }
+
+  Future<Job> updateJobImages(String jobId, List<String> imageUrls) async {
+    return updateJob(jobId, {'image_urls': imageUrls});
   }
 
   Future<void> deleteJob(String jobId) async {

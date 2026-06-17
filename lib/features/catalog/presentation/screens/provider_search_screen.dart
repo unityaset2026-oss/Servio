@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
+import '../controllers/catalog_providers.dart';
+import '../widgets/provider_filter_sheet.dart';
+import '../widgets/provider_search_bar.dart';
+import '../widgets/provider_search_empty_state.dart';
+import '../widgets/provider_search_result_card.dart';
+
+class ProviderSearchScreen extends ConsumerStatefulWidget {
+  const ProviderSearchScreen({super.key});
+
+  @override
+  ConsumerState<ProviderSearchScreen> createState() =>
+      _ProviderSearchScreenState();
+}
+
+class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(providerSearchControllerProvider.notifier)
+          .search(const ProviderSearchFilters());
+    });
+  }
+
+  void _openFilterSheet() {
+    final currentFilters =
+        ref.read(providerSearchControllerProvider).filters;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => ProviderFilterSheet(
+        filters: currentFilters,
+        onApply: (filters) {
+          ref
+              .read(providerSearchControllerProvider.notifier)
+              .search(filters);
+          context.pop();
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(providerSearchControllerProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Hizmet Veren Ara')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: ProviderSearchBar(
+              onChanged: (query) {
+                final filters = state.filters.copyWith(query: query);
+                ref
+                    .read(providerSearchControllerProvider.notifier)
+                    .search(filters);
+              },
+              onFilterTap: _openFilterSheet,
+            ),
+          ),
+          if (state.filters.hasActiveFilters)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+              ),
+              child: Row(
+                children: [
+                  const Text(
+                    'Filtreler aktif',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      ref
+                          .read(providerSearchControllerProvider.notifier)
+                          .search(const ProviderSearchFilters());
+                    },
+                    child: const Text('Temizle', style: TextStyle(fontSize: 12)),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: _buildBody(state),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(ProviderSearchState state) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (state.failure != null) {
+      return Center(child: Text(state.failure!.message));
+    }
+
+    if (state.results.isEmpty) {
+      return ProviderSearchEmptyState(
+        hasFilters: state.filters.hasActiveFilters,
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      itemCount: state.results.length,
+      itemBuilder: (context, index) {
+        final result = state.results[index];
+        return ProviderSearchResultCard(
+          result: result,
+          onTap: () {
+            context.push(
+              RoutePaths.providerPublicProfile,
+              extra: result.id,
+            );
+          },
+          favoriteIcon: FavoriteToggleButton(
+            providerId: result.id,
+            size: 20,
+          ),
+        );
+      },
+    );
+  }
+}

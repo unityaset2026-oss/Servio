@@ -49,6 +49,47 @@ void main() {
       );
     });
 
+    test('marks offer routes as authenticated', () {
+      expect(
+        RouteGuards.accessFor(RoutePaths.offerCreate),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.myOffers),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.offerDetail),
+        RouteAccess.authenticated,
+      );
+    });
+
+    test('marks appointment routes as authenticated', () {
+      expect(
+        RouteGuards.accessFor(RoutePaths.appointmentCreate),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.appointmentDetail),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.appointmentsList),
+        RouteAccess.authenticated,
+      );
+    });
+
+    test('marks chat routes as authenticated', () {
+      expect(
+        RouteGuards.accessFor(RoutePaths.conversations),
+        RouteAccess.authenticated,
+      );
+      expect(
+        RouteGuards.accessFor(RoutePaths.chatDetail),
+        RouteAccess.authenticated,
+      );
+    });
+
     test('marks admin route as admin only', () {
       expect(RouteGuards.accessFor(RoutePaths.admin), RouteAccess.admin);
     });
@@ -70,6 +111,23 @@ void main() {
       expect(RouteGuards.isGuestOnly(RoutePaths.login), isTrue);
       expect(RouteGuards.isGuestOnly(RoutePaths.register), isTrue);
       expect(RouteGuards.isGuestOnly(RoutePaths.home), isFalse);
+    });
+
+    test('allows provider home while provider verification is pending', () {
+      expect(
+        RouteGuards.isAllowedWhenProviderPending(RoutePaths.providerHome),
+        isTrue,
+      );
+      expect(
+        RouteGuards.isAllowedWhenProviderPending(
+          RoutePaths.providerApplicationStatus,
+        ),
+        isTrue,
+      );
+      expect(
+        RouteGuards.isAllowedWhenProviderPending(RoutePaths.providerJobs),
+        isFalse,
+      );
     });
   });
 }

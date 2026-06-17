@@ -5,11 +5,41 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/router/route_guards.dart';
 import '../../domain/user_role.dart';
+import '../controllers/onboarding_controller.dart';
 import '../controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 
 class AuthRedirector {
   const AuthRedirector._();
+
+  static String getTargetLocation(dynamic ref) {
+    final hasSeenOnboarding = ref.read(onboardingControllerProvider);
+    final authState = ref.read(authControllerProvider);
+
+    if (!authState.isAuthenticated) {
+      return hasSeenOnboarding ? RoutePaths.welcome : RoutePaths.onboarding;
+    }
+
+    final profileState = ref.read(profileSetupControllerProvider);
+    if (profileState.isStatusLoading) return RoutePaths.splash;
+
+    final role = profileState.selectedRole;
+
+    // Provider verification pending/rejected but application exists
+    if (role == UserRole.provider &&
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted) {
+      return RoutePaths.providerApplicationStatus;
+    }
+
+    if (!profileState.isCompleted) {
+      return role == UserRole.provider
+          ? RoutePaths.providerProfileSetup
+          : RoutePaths.profileSetup;
+    }
+
+    return RouteGuards.homeForRole(role);
+  }
 
   static Future<bool> goAfterAuth({
     required BuildContext context,

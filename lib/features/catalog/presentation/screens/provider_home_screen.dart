@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -12,6 +15,9 @@ import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_stat_card.dart';
+
+import '../../../jobs/presentation/screens/provider_available_jobs_screen.dart';
+import '../../../offers/presentation/screens/my_offers_screen.dart';
 
 final _providerNavIndexProvider = StateProvider<int>((ref) => 0);
 
@@ -89,6 +95,7 @@ class ProviderHomeScreen extends ConsumerWidget {
     _ProviderNavItem(Icons.dashboard_rounded, 'Panel'),
     _ProviderNavItem(Icons.search_rounded, 'Talepler'),
     _ProviderNavItem(Icons.local_offer_outlined, 'Teklifler'),
+    _ProviderNavItem(Icons.calendar_month_outlined, 'Randevular'),
     _ProviderNavItem(Icons.chat_outlined, 'Mesajlar'),
     _ProviderNavItem(Icons.person_outline_rounded, 'Profil'),
   ];
@@ -101,68 +108,65 @@ class ProviderHomeScreen extends ConsumerWidget {
         profileState.providerVerificationStatus != null &&
         !profileState.isCompleted;
 
+    if (navIndex == 3) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.push(RoutePaths.appointmentsList);
+        ref.read(_providerNavIndexProvider.notifier).state = 0;
+      });
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: navIndex == 4
-          ? const ProviderProfileTab()
-          : RefreshIndicator(
-              onRefresh: () async =>
-                  Future<void>.delayed(const Duration(milliseconds: 350)),
-              child: CustomScrollView(
-                slivers: [
-                  const _ProviderSliverHeader(),
-                  const _ProviderGreeting(),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  if (isUnderReview) ...const [
-                    SliverToBoxAdapter(child: _ProviderReviewBanner()),
-                    SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-                  ],
-                  const SliverToBoxAdapter(child: _StatsRow()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(title: 'Aktif İşler'),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const _ProviderJobList(items: _activeJobs),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(
-                      title: 'Yakındaki Talepler',
-                      actionLabel: 'Tümünü Gör',
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const _ProviderJobList(items: _nearbyRequests),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(title: 'Son Teklifler'),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const _ProviderJobList(items: _recentOffers),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.lg),
-                  ),
-                ],
+      body: switch (navIndex) {
+        0 => RefreshIndicator(
+          onRefresh: () async =>
+              Future<void>.delayed(const Duration(milliseconds: 350)),
+          child: CustomScrollView(
+            slivers: [
+              const _ProviderSliverHeader(),
+              const _ProviderGreeting(),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+              if (isUnderReview) ...const [
+                SliverToBoxAdapter(child: _ProviderReviewBanner()),
+                SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              ],
+              const SliverToBoxAdapter(child: _StatsRow()),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              const SliverToBoxAdapter(
+                child: HomeSectionHeader(title: 'Aktif İşler'),
               ),
-            ),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+              const _ProviderJobList(items: _activeJobs),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              SliverToBoxAdapter(
+                child: HomeSectionHeader(
+                  title: 'Yakındaki Talepler',
+                  actionLabel: 'Tümünü Gör',
+                  onActionTap: () =>
+                      ref.read(_providerNavIndexProvider.notifier).state = 1,
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+              const _ProviderJobList(items: _nearbyRequests),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              const SliverToBoxAdapter(
+                child: HomeSectionHeader(title: 'Son Teklifler'),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+              const _ProviderJobList(items: _recentOffers),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+            ],
+          ),
+        ),
+        1 => const ProviderAvailableJobsScreen(),
+        2 => const MyOffersScreen(),
+        5 => const ProviderProfileTab(),
+        _ => const Center(child: Text('Yakında...')),
+      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
         onDestinationSelected: (index) {
-          if (isUnderReview && (index == 1 || index == 2)) {
+          if (isUnderReview && (index == 1 || index == 2 || index == 3)) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(

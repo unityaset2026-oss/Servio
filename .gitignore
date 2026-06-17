@@ -1,3 +1,6 @@
+# Claude Code local config
+.claude/
+
 # Miscellaneous
 *.class
 *.log
@@ -56,3 +59,14 @@ app.*.map.json
 
 # Local Flutter metadata
 .metadata
+
+# Admin web app
+admin-web/node_modules/
+admin-web/.next/
+admin-web/out/
+admin-web/build/
+admin-web/coverage/
+admin-web/.env*
+!admin-web/.env.local.example
+admin-web/.vercel/
+admin-web/*.tsbuildinfo

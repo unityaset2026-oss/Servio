@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 
 
 
@@ -55,11 +56,13 @@ class HeroBase extends StatelessWidget {
     required this.initials,
     required this.name,
     required this.pills,
+    this.avatarUrl,
   });
 
   final String initials;
   final String name;
   final List<Widget> pills;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -144,18 +147,52 @@ class HeroBase extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: CircleAvatar(
-                    radius: avatarSize / 2,
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
-                    child: Text(
-                      initials,
-                      style: TextStyle(
-                        fontSize: initSize,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: avatarUrl != null
+                      ? AppCachedImage(
+                          imageUrl: avatarUrl,
+                          fit: BoxFit.cover,
+                          usePlaceholder: true,
+                          placeholder: (context, _) => Container(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            child: Center(
+                              child: Text(
+                                initials,
+                                style: TextStyle(
+                                  fontSize: initSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                          errorWidget: (context, _, _) => Container(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            child: Center(
+                              child: Text(
+                                initials,
+                                style: TextStyle(
+                                  fontSize: initSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Container(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          child: Center(
+                            child: Text(
+                              initials,
+                              style: TextStyle(
+                                fontSize: initSize,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.sm + 4),
                 // Name
@@ -190,5 +227,3 @@ class HeroBase extends StatelessWidget {
 // ═══════════════════════════════════════════════════════
 // AVAILABILITY CARD
 // ═══════════════════════════════════════════════════════
-
-

@@ -1,14 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/auth_providers.dart';
 
-class SocialAuthButtons extends StatelessWidget {
+class SocialAuthButtons extends ConsumerWidget {
   const SocialAuthButtons({super.key});
 
+  Future<void> _handleOAuth(WidgetRef ref, BuildContext context, OAuthProvider provider) async {
+    final success = await ref.read(authControllerProvider.notifier).signInWithOAuth(provider);
+    
+    if (!success && context.mounted) {
+      final failure = ref.read(authControllerProvider).failure;
+      if (failure != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failure.message)),
+        );
+      }
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(authControllerProvider.select((s) => s.isSubmitting));
+
     return Column(
       children: [
         Row(
@@ -26,28 +44,28 @@ class SocialAuthButtons extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         OutlinedButton.icon(
-          onPressed: () {
-            // TODO: Supabase Google OAuth
-          },
+          onPressed: isLoading ? null : () => _handleOAuth(ref, context, OAuthProvider.google),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
             foregroundColor: AppColors.text,
             side: const BorderSide(color: AppColors.border),
           ),
-          icon: const FaIcon(FontAwesomeIcons.google, color: Color(0xFF4285F4)),
+          icon: isLoading 
+            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+            : const FaIcon(FontAwesomeIcons.google, color: Color(0xFF4285F4)),
           label: const Text('Google ile devam et'),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
-          onPressed: () {
-            // TODO: Supabase Apple OAuth
-          },
+          onPressed: isLoading ? null : () => _handleOAuth(ref, context, OAuthProvider.apple),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
             foregroundColor: AppColors.text,
             side: const BorderSide(color: AppColors.border),
           ),
-          icon: const FaIcon(FontAwesomeIcons.apple, color: AppColors.text),
+          icon: isLoading 
+            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+            : const FaIcon(FontAwesomeIcons.apple, color: AppColors.text),
           label: const Text('Apple ile devam et'),
         ),
       ],

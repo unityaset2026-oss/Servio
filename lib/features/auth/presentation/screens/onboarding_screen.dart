@@ -15,7 +15,8 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+  ConsumerState<OnboardingScreen> createState() =>
+      _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
@@ -24,7 +25,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   static const _pages = [
     _OnboardingData(
-      title: 'Teknik servis artık',
+      title: 'Hizmet almak artık',
       titleAccent: ' daha kolay',
       description:
           'Ev, araç, elektronik ve endüstriyel servis ihtiyaçlarınız için doğru hizmet verene hızlıca ulaşın.',
@@ -97,10 +98,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                onPageChanged: (index) => setState(() => _currentPage = index),
+                onPageChanged: (index) =>
+                    setState(() => _currentPage = index),
                 itemCount: _pages.length,
                 itemBuilder: (context, index) {
-                  return _OnboardingPage(data: _pages[index], index: index);
+                  return _OnboardingPage(
+                    data: _pages[index],
+                    index: index,
+                  );
                 },
               ),
             ),
@@ -212,10 +217,13 @@ class _OnboardingPageState extends State<_OnboardingPage>
     parent: _controller,
     curve: Curves.easeOut,
   );
-  late final _slide = Tween<Offset>(
-    begin: const Offset(0.08, 0),
-    end: Offset.zero,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  late final _slide =
+      Tween<Offset>(
+        begin: const Offset(0.08, 0),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+      );
 
   @override
   void initState() {
@@ -235,39 +243,40 @@ class _OnboardingPageState extends State<_OnboardingPage>
       opacity: _fade,
       child: SlideTransition(
         position: _slide,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AuthHeroArt(
-              icon: widget.data.icon,
-              label: widget.data.label,
-              accentColor: widget.data.color,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            RichText(
-              text: TextSpan(
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(letterSpacing: -0.5),
-                children: [
-                  TextSpan(text: widget.data.title),
-                  TextSpan(
-                    text: widget.data.titleAccent,
-                    style: TextStyle(
-                      color: widget.data.color == AppColors.primary
-                          ? AppColors.secondary
-                          : widget.data.color,
-                    ),
-                  ),
-                ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AuthHeroArt(
+                icon: widget.data.icon,
+                label: widget.data.label,
+                accentColor: widget.data.color,
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              widget.data.description,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xl),
+              RichText(
+                text: TextSpan(
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(letterSpacing: -0.5),
+                  children: [
+                    TextSpan(text: widget.data.title),
+                    TextSpan(
+                      text: widget.data.titleAccent,
+                      style: TextStyle(
+                        color: widget.data.color == AppColors.primary
+                            ? AppColors.secondary
+                            : widget.data.color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                widget.data.description,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
+          ),
         ),
       ),
     );

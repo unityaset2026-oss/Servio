@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:servio/features/auth/data/auth_repository.dart';
 import 'package:servio/features/auth/domain/auth_failure.dart';
 import 'package:servio/features/auth/domain/auth_result.dart';
@@ -234,6 +235,14 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<AuthResult<void>> updatePassword({required String password}) async {
+    return const AuthResult.success(null);
+  }
+
+  @override
+  Future<AuthResult<void>> signInWithOAuth({
+    required OAuthProvider provider,
+    required UserRole role,
+  }) async {
     return const AuthResult.success(null);
   }
 

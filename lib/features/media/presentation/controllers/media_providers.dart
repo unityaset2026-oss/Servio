@@ -7,7 +7,10 @@ import '../../domain/media_entity_type.dart';
 import '../../domain/media_file.dart';
 
 final mediaRepositoryProvider = Provider<MediaRepository>((ref) {
-  return MediaRepository(ref.watch(supabaseClientProvider));
+  return MediaRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(r2UploadServiceProvider),
+  );
 });
 
 final mediaControllerProvider =

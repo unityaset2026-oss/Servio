@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'auth_repository.dart';
@@ -14,13 +15,101 @@ class SupabaseAuthRepository implements AuthRepository {
 
   final SupabaseClient _supabase;
 
+  static const _oauthRoleKey = 'last_oauth_role';
+
+  Future<void> _persistOAuthRole(UserRole role) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_oauthRoleKey, role.name);
+  }
+
+  Future<UserRole?> _getPersistedOAuthRole() async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = prefs.getString(_oauthRoleKey);
+    if (name == null) return null;
+    return UserRole.values.firstWhere(
+      (r) => r.name == name,
+      orElse: () => UserRole.customer,
+    );
+  }
+
+  Future<void> _clearPersistedOAuthRole() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_oauthRoleKey);
+  }
+
   @override
   Stream<AuthSession?> authStateChanges() {
-    return _supabase.auth.onAuthStateChange.map((event) {
+    return _supabase.auth.onAuthStateChange.asyncMap((event) async {
       final session = event.session;
       if (session == null) return null;
-      return _mapSession(session, UserRole.customer);
+
+      final persistedRole = await _getPersistedOAuthRole();
+
+      // Bootstrap profile if this is a login event
+      if (event.event == AuthChangeEvent.signedIn ||
+          event.event == AuthChangeEvent.initialSession) {
+        try {
+          await _bootstrapOAuthProfile(
+            session.user,
+            persistedRole ?? UserRole.customer,
+          );
+        } catch (e) {
+          // If bootstrap fails, we must sign out to prevent inconsistent state
+          // (authed without profile). Return null even if signOut fails so the
+          // router treats this as "no valid session" instead of proceeding with
+          // a broken profile.
+          try {
+            await _supabase.auth.signOut();
+          } catch (_) {
+            // Best-effort sign out; ignore failures.
+          }
+          await _clearPersistedOAuthRole();
+          return null;
+        }
+      }
+
+      if (persistedRole != null) {
+        // Clear after first use to avoid using it for subsequent sessions 
+        // that might have different roles (e.g. manual sign in)
+        await _clearPersistedOAuthRole();
+      }
+
+      return _mapSession(session, persistedRole ?? UserRole.customer);
     });
+  }
+
+  Future<void> _bootstrapOAuthProfile(User user, UserRole role) async {
+    final existingProfile = await _supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (existingProfile == null) {
+      final fullName = user.userMetadata?['full_name'] as String? ??
+          user.email?.split('@').first ??
+          'Kullanıcı';
+
+      // Harden against admin role injection via local storage
+      final safeRole = role == UserRole.admin ? UserRole.customer : role;
+
+      await _supabase.from('profiles').insert({
+        'id': user.id,
+        'full_name': fullName,
+        'email': user.email,
+        'phone': user.phone,
+        'role': safeRole.value,
+        'is_profile_completed': false,
+      });
+
+      // Ensure legal consents are bootstrapped ONLY for new users
+      await _upsertLegalConsents(
+        user.id,
+        acceptedKvkk: false,
+        acceptedAgreement: false,
+        acceptedMarketing: false,
+      );
+    }
   }
 
   @override
@@ -30,6 +119,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required UserRole role,
   }) async {
     try {
+      await _clearPersistedOAuthRole();
       final response = await _supabase.auth.signInWithPassword(
         email: email,
         password: password,
@@ -59,6 +149,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required UserRole role,
   }) async {
     try {
+      await _clearPersistedOAuthRole();
       final normalizedPhone = normalizeTurkishMobileNumber(phone);
       await _supabase.auth.signInWithOtp(phone: '+90$normalizedPhone');
       return const AuthResult.success(null);
@@ -76,6 +167,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required UserRole role,
   }) async {
     try {
+      await _clearPersistedOAuthRole();
       final response = await _supabase.auth.verifyOTP(
         phone: '+90${normalizeTurkishMobileNumber(phone)}',
         token: token,
@@ -106,6 +198,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required bool acceptedMarketing,
   }) async {
     try {
+      await _clearPersistedOAuthRole();
       final currentUser = _supabase.auth.currentUser;
       if (currentUser?.email?.toLowerCase() == email.toLowerCase()) {
         return const AuthResult.failure(AuthFailure.emailAlreadyExists());
@@ -226,6 +319,29 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthResult<void>> signInWithOAuth({
+    required OAuthProvider provider,
+    required UserRole role,
+  }) async {
+    try {
+      await _persistOAuthRole(role);
+      await _supabase.auth.signInWithOAuth(
+        provider,
+        redirectTo: kIsWeb ? null : 'io.supabase.servio://login-callback/',
+        queryParams: {
+          'access_type': 'offline',
+          'prompt': 'consent',
+        },
+      );
+      return const AuthResult.success(null);
+    } on AuthException catch (error) {
+      return AuthResult.failure(AuthFailure.fromAuthException(error.message));
+    } catch (_) {
+      return const AuthResult.failure(AuthFailure.unknown());
+    }
+  }
+
+  @override
   Future<AuthResult<void>> requestPasswordReset({required String email}) async {
     try {
       await _supabase.auth.resetPasswordForEmail(email);
@@ -252,6 +368,7 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<AuthResult<void>> signOut() async {
     try {
+      await _clearPersistedOAuthRole();
       await _supabase.auth.signOut();
       return const AuthResult.success(null);
     } on AuthException catch (error) {

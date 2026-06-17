@@ -5,6 +5,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../domain/corporate_profile.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_stats.dart';
@@ -44,9 +45,10 @@ class CorporateBody extends StatelessWidget {
     return ProfileShell(
       hero: CorporateHero(
         name: companyName,
-        phone: profile.phone,
+        phone: profile.phone ?? '',
         sector: sector,
         isVerified: corporateProfile?.isVerified ?? false,
+        avatarUrl: profile.avatarUrl,
       ),
       children: [
         StatsRow(
@@ -206,11 +208,13 @@ class CorporateHero extends StatelessWidget {
     required this.phone,
     required this.isVerified,
     this.sector,
+    this.avatarUrl,
   });
   final String name;
   final String phone;
   final String? sector;
   final bool isVerified;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -290,11 +294,34 @@ class CorporateHero extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.business_rounded,
-                    color: Colors.white.withValues(alpha: 0.8),
-                    size: logoSize * 0.45,
-                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: avatarUrl != null
+                      ? AppCachedImage(
+                          imageUrl: avatarUrl,
+                          fit: BoxFit.cover,
+                          usePlaceholder: true,
+                          placeholder: (context, _) => Container(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            child: Icon(
+                              Icons.business_rounded,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              size: logoSize * 0.45,
+                            ),
+                          ),
+                          errorWidget: (context, _, _) => Container(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            child: Icon(
+                              Icons.business_rounded,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              size: logoSize * 0.45,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          Icons.business_rounded,
+                          color: Colors.white.withValues(alpha: 0.8),
+                          size: logoSize * 0.45,
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // Company name
@@ -368,5 +395,4 @@ class CorporateHero extends StatelessWidget {
 }
 
 // ─── DOC ROW ──────────────────────────────────────────
-
 

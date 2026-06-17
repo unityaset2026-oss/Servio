@@ -1,14 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
+import 'package:path/path.dart' as p;
 
+import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../auth/presentation/widgets/phone_formatter.dart';
+import '../../../auth/presentation/widgets/consent_tile.dart';
+import '../../../media/data/media_repository.dart';
+import '../../../media/domain/media_entity_type.dart';
 import '../../domain/provider_profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
 import 'profile_step_header.dart';
@@ -37,11 +47,25 @@ class _ProviderSetupPersonalInfoStepState
   final _titleFocus = FocusNode();
   final _experienceFocus = FocusNode();
   final _descFocus = FocusNode();
+  String? _avatarUrl;
+  bool _isUploadingAvatar = false;
+
+  var _acceptedKvkk = false;
+  var _acceptedAgreement = false;
+
+  bool get _canContinue => _acceptedKvkk && _acceptedAgreement;
 
   @override
   void initState() {
     super.initState();
     _prefillFromAuthSession();
+    _initConsents();
+  }
+
+  void _initConsents() {
+    final setupState = ref.read(profileSetupControllerProvider);
+    _acceptedKvkk = setupState.acceptedKvkk;
+    _acceptedAgreement = setupState.acceptedAgreement;
   }
 
   @override
@@ -64,8 +88,9 @@ class _ProviderSetupPersonalInfoStepState
     final draft = setupState.providerDraft;
     if (draft != null) {
       _nameCtrl.text = draft.fullName;
-      _phoneCtrl.text = draft.phone;
+      _phoneCtrl.text = draft.phone ?? '';
       _titleCtrl.text = draft.title;
+      _avatarUrl = draft.avatarUrl;
       _experienceCtrl.text =
           draft.experienceYears > 0 ? draft.experienceYears.toString() : '';
       _descCtrl.text = draft.description ?? '';
@@ -75,7 +100,7 @@ class _ProviderSetupPersonalInfoStepState
     final customerDraft = setupState.customerDraft;
     if (customerDraft != null) {
       _nameCtrl.text = customerDraft.fullName;
-      _phoneCtrl.text = customerDraft.phone;
+      _phoneCtrl.text = customerDraft.phone ?? '';
       return;
     }
 
@@ -86,13 +111,14 @@ class _ProviderSetupPersonalInfoStepState
     _phoneCtrl.text = user.phone ?? '';
   }
 
-  void _onNext() {
-    if (!_formKey.currentState!.validate()) {
+  void _onNext() async {
+    if (!_formKey.currentState!.validate() || !_canContinue) {
       _scrollToFirstError();
       return;
     }
 
     final controller = ref.read(profileSetupControllerProvider.notifier);
+    controller.acceptConsents(kvkk: _acceptedKvkk, agreement: _acceptedAgreement);
     final setupState = ref.read(profileSetupControllerProvider);
     final currentDraft = setupState.providerDraft;
     final customerDraft = setupState.customerDraft;
@@ -109,8 +135,9 @@ class _ProviderSetupPersonalInfoStepState
               title: '',
               city: '',
               district: '',
-              email: customerDraft?.email ?? session.user.email ?? '',
-            ))
+      email: customerDraft?.email ?? session.user.email ?? '',
+      avatarUrl: _avatarUrl,
+    ))
         .copyWith(
       userId: userId,
       fullName: _nameCtrl.text.isNotEmpty
@@ -120,6 +147,7 @@ class _ProviderSetupPersonalInfoStepState
           ? normalizeTurkishMobileNumber(_phoneCtrl.text)
           : currentDraft?.phone,
       email: currentDraft?.email ?? customerDraft?.email ?? session.user.email,
+      avatarUrl: _avatarUrl,
       title: _titleCtrl.text.isNotEmpty
           ? _titleCtrl.text.trim()
           : currentDraft?.title,
@@ -132,7 +160,49 @@ class _ProviderSetupPersonalInfoStepState
     );
 
     controller.updateProviderDraft(draft);
-    controller.nextStep();
+    await controller.nextStep();
+  }
+
+  Future<void> _pickAvatar() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+      maxWidth: 512,
+      maxHeight: 512,
+    );
+
+    if (image == null) return;
+
+    final userId = ref.read(authControllerProvider).session?.user.id;
+    if (userId == null) return;
+
+    setState(() => _isUploadingAvatar = true);
+    try {
+      final mediaRepo = ref.read(mediaRepositoryProvider);
+      final file = File(image.path);
+      final fileName = p.basename(image.path);
+      final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
+
+      final mediaFile = await mediaRepo.uploadMedia(
+        entityType: MediaEntityType.avatar,
+        entityId: userId,
+        file: file,
+        fileName: fileName,
+        contentType: contentType,
+      );
+
+      setState(() => _avatarUrl = mediaFile.url);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Profil fotoğrafı yüklenemedi: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isUploadingAvatar = false);
+      }
+    }
   }
 
   void _scrollToFirstError() {
@@ -180,11 +250,17 @@ class _ProviderSetupPersonalInfoStepState
                         color: AppColors.border.withValues(alpha: 0.5),
                       ),
                     ),
-                    child: const Icon(
-                      Icons.add_a_photo_outlined,
-                      size: 28,
-                      color: AppColors.textMuted,
-                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _avatarUrl != null
+                        ? AppCachedImage(
+                            imageUrl: _avatarUrl,
+                            fit: BoxFit.cover,
+                          )
+                        : const Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 28,
+                            color: AppColors.textMuted,
+                          ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -217,10 +293,16 @@ class _ProviderSetupPersonalInfoStepState
               ),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
-                onPressed: null,
-                icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                label: const Text(
-                  'Fotoğraf Yükleme Yakında',
+                onPressed: _isUploadingAvatar ? null : _pickAvatar,
+                icon: _isUploadingAvatar
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                label: Text(
+                  _avatarUrl != null ? 'Fotoğrafı Değiştir' : 'Fotoğraf Yükle',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -292,6 +374,7 @@ class _ProviderSetupPersonalInfoStepState
                 focusNode: _experienceFocus,
                 hintText: 'Örn: 5',
                 keyboardType: TextInputType.number,
+                inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 2)],
                 textInputAction: TextInputAction.next,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) return null;
@@ -336,9 +419,22 @@ class _ProviderSetupPersonalInfoStepState
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          ConsentTile(
+            value: _acceptedKvkk,
+            text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
+            isRequired: true,
+            onChanged: (v) => setState(() => _acceptedKvkk = v),
+          ),
+          ConsentTile(
+            value: _acceptedAgreement,
+            text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
+            isRequired: true,
+            onChanged: (v) => setState(() => _acceptedAgreement = v),
+          ),
           const SizedBox(height: AppSpacing.xl),
           ProviderSetupNextButton(
-              label: 'Devam Et', onPressed: _onNext),
+              label: 'Devam Et', onPressed: _canContinue ? _onNext : null),
           const SizedBox(height: AppSpacing.lg),
         ],
       ),

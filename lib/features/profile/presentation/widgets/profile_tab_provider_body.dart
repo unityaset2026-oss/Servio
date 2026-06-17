@@ -87,6 +87,7 @@ class ProviderBodyState extends State<ProviderBody> {
       hero: HeroBase(
         initials: getInitials(widget.profile.fullName),
         name: widget.profile.fullName,
+        avatarUrl: widget.profile.avatarUrl,
         pills: [
           if (p?.verificationStatus == ProviderVerificationStatus.approved)
             const ProfilePill.green('Doğrulanmış Usta')
@@ -249,21 +250,43 @@ class ProviderBodyState extends State<ProviderBody> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
-                children: List.generate(
-                  3,
-                  (i) => Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        right: i < 2 ? AppSpacing.xs : 0,
-                      ),
-                      child: PortfolioThumb(
-                        imageUrl: i < widget.portfolioImageUrls.length
-                            ? widget.portfolioImageUrls[i]
-                            : null,
+                children: [
+                  ...List.generate(
+                    3,
+                    (i) => Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: PortfolioThumb(
+                          imageUrl: i < widget.portfolioImageUrls.length
+                              ? widget.portfolioImageUrls[i]
+                              : null,
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  GestureDetector(
+                    onTap: () => context.push(
+                      RoutePaths.portfolioEdit,
+                      extra: widget.pp?.id,
+                    ),
+                    child: Container(
+                      width: 44,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(
+                          color: AppColors.border.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.edit_rounded,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -343,5 +366,4 @@ class DocRow extends StatelessWidget {
 // ═══════════════════════════════════════════════════════
 // PROVIDER BODY
 // ═══════════════════════════════════════════════════════
-
 
