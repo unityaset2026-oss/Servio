@@ -8,6 +8,9 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../jobs/presentation/controllers/job_providers.dart';
+import '../../../jobs/presentation/controllers/provider_available_jobs_controller.dart';
+import '../../../offers/presentation/controllers/offer_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/appointment.dart';
@@ -51,6 +54,13 @@ class _AppointmentDetailScreenState
       if (authUserId != null) {
         ref.invalidate(profileViewProvider(authUserId));
       }
+      // Backend RPC also mutates jobs.status on appointment transitions,
+      // so invalidate all job and offer providers to prevent stale state.
+      ref.invalidate(jobControllerProvider);
+      ref.invalidate(jobByIdProvider(_current.jobId));
+      ref.invalidate(providerAvailableJobsControllerProvider);
+      ref.invalidate(offerControllerProvider);
+      ref.invalidate(providerOfferForJobProvider(_current.jobId));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
