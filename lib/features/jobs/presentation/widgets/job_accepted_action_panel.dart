@@ -7,6 +7,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../appointments/domain/appointment_access_policy.dart';
 import '../../../appointments/domain/appointment_status.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../chat/presentation/controllers/conversation_bootstrap_controller.dart';
@@ -140,7 +141,8 @@ class JobAcceptedActionPanel extends ConsumerWidget {
   ) {
     return Column(
       children: [
-        if (state.appointment == null)
+        if (state.appointment == null &&
+            AppointmentAccessPolicy.canScheduleAppointment(state.acceptedOffer))
           _buildActionButton(
             context,
             'Randevu Planla',
@@ -148,7 +150,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
             onPressed: () => _openAppointmentCreate(context, ref, state),
             isPrimary: true,
           )
-        else
+        else if (state.appointment != null)
           _buildActionButton(
             context,
             'Randevu Detayı',

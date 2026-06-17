@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../domain/appointment.dart';
+import '../../domain/appointment_access_policy.dart';
 import '../../domain/appointment_status.dart';
 import '../controllers/appointment_detail_controller.dart';
 
@@ -184,29 +185,41 @@ class _AppointmentDetailScreenState
   }
 
   Widget _buildProviderActions(AppointmentDetailState state) {
-    if (_current.status == AppointmentStatus.completed ||
-        _current.status == AppointmentStatus.cancelled) {
+    if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       return const SizedBox.shrink();
     }
 
+    final canStart = AppointmentAccessPolicy.canStartAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+    final canComplete = AppointmentAccessPolicy.canCompleteAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+    final canCancel = AppointmentAccessPolicy.canCancelAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+
     return Column(
       children: [
-        if (_current.status == AppointmentStatus.scheduled)
+        if (canStart)
           _buildActionButton(
             label: 'İşe Başla / Yoldayım',
             onPressed: () => _updateStatus(AppointmentStatus.inProgress),
             isPrimary: true,
             isLoading: state.isUpdating,
           )
-        else if (_current.status == AppointmentStatus.inProgress)
+        else if (canComplete)
           _buildActionButton(
             label: 'İşi Tamamla',
             onPressed: () => _updateStatus(AppointmentStatus.completed),
             isPrimary: true,
             isLoading: state.isUpdating,
           ),
-        const SizedBox(height: AppSpacing.md),
-        if (_current.status != AppointmentStatus.completed)
+        if (canCancel) ...[
+          const SizedBox(height: AppSpacing.md),
           TextButton(
             onPressed: state.isUpdating
                 ? null
@@ -214,15 +227,20 @@ class _AppointmentDetailScreenState
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Randevuyu İptal Et'),
           ),
+        ],
       ],
     );
   }
 
   Widget _buildCustomerActions(AppointmentDetailState state) {
-    if (_current.status == AppointmentStatus.completed ||
-        _current.status == AppointmentStatus.cancelled) {
+    if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       return const SizedBox.shrink();
     }
+
+    final canCancel = AppointmentAccessPolicy.canCancelAppointment(
+      _current.status,
+      UserRole.customer,
+    );
 
     return Column(
       children: [
@@ -231,14 +249,16 @@ class _AppointmentDetailScreenState
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: AppColors.textMuted),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        _buildActionButton(
-          label: 'Randevuyu İptal Et',
-          onPressed: () => _updateStatus(AppointmentStatus.cancelled),
-          isPrimary: false,
-          isLoading: state.isUpdating,
-          color: AppColors.error,
-        ),
+        if (canCancel) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _buildActionButton(
+            label: 'Randevuyu İptal Et',
+            onPressed: () => _updateStatus(AppointmentStatus.cancelled),
+            isPrimary: false,
+            isLoading: state.isUpdating,
+            color: AppColors.error,
+          ),
+        ],
       ],
     );
   }
