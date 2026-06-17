@@ -148,7 +148,7 @@ export function AdminShell({
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition",
+                      "flex items-center gap-3 rounded-2xl px-4 py-3 text-xs font-medium transition",
                       isActive
                         ? "bg-[rgba(162,76,44,0.10)] text-[var(--color-brand-strong)]"
                         : "text-[var(--color-copy)] hover:bg-[rgba(162,76,44,0.06)] hover:text-[var(--color-ink)]",
