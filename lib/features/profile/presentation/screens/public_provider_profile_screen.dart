@@ -102,7 +102,7 @@ class PublicProviderProfileScreen extends ConsumerWidget {
       ),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Text('Profil yüklenemedi.')),
+        error: (_, _) => const Center(child: Text('Profil yüklenemedi.')),
         data: (data) => _buildContent(context, data),
       ),
     );
@@ -221,7 +221,7 @@ class PublicProviderProfileScreen extends ConsumerWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: data.reviews.length,
-              separatorBuilder: (_, __) => const Divider(),
+              separatorBuilder: (_, _) => const Divider(),
               itemBuilder: (context, index) {
                 final review = data.reviews[index];
                 return ReviewListItem(

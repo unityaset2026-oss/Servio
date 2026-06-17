@@ -64,7 +64,7 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           Text('Kategori', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String?>(
-            value: _categoryId,
+            initialValue: _categoryId,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(
@@ -139,7 +139,7 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           Text('Sıralama', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
-            value: _sortBy,
+            initialValue: _sortBy,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(

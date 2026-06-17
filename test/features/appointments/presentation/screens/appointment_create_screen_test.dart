@@ -49,11 +49,11 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, __) => const Scaffold(body: Center(child: Text('root'))),
+          builder: (_, _) => const Scaffold(body: Center(child: Text('root'))),
           routes: [
             GoRoute(
               path: 'create',
-              builder: (_, __) => widget,
+              builder: (_, _) => widget,
             ),
           ],
         ),
@@ -180,11 +180,11 @@ void main() {
               routes: [
                 GoRoute(
                   path: '/',
-                  builder: (_, __) => const Scaffold(body: Center(child: Text('root'))),
+                  builder: (_, _) => const Scaffold(body: Center(child: Text('root'))),
                   routes: [
                     GoRoute(
                       path: 'create',
-                      builder: (_, __) => AppointmentCreateScreen(
+                      builder: (_, _) => AppointmentCreateScreen(
                         job: testJob,
                         offer: testOffer,
                       ),

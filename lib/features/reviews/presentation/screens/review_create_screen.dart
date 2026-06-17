@@ -37,7 +37,7 @@ class ReviewCreateScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Değerlendirme')),
       body: canReviewAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Text('Kontrol edilemedi.')),
+        error: (_, _) => const Center(child: Text('Kontrol edilemedi.')),
         data: (canReview) {
           if (!canReview) {
             return Center(

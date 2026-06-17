@@ -38,7 +38,7 @@ class FavoriteProviderCard extends ConsumerWidget {
               height: 60,
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             ),
-            error: (_, __) => const Text('Yüklenemedi'),
+            error: (_, _) => const Text('Yüklenemedi'),
             data: (profile) {
               if (profile == null) {
                 return const Text('Hizmet veren bulunamadı.');

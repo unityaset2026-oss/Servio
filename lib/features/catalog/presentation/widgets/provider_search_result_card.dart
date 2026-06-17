@@ -106,7 +106,7 @@ class ProviderSearchResultCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (favoriteIcon != null) favoriteIcon!,
+              ?favoriteIcon,
             ],
           ),
         ),
