@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -11,6 +12,7 @@ import '../../domain/appointment.dart';
 import '../../domain/appointment_access_policy.dart';
 import '../../domain/appointment_status.dart';
 import '../controllers/appointment_detail_controller.dart';
+import '../controllers/appointment_providers.dart';
 
 class AppointmentDetailScreen extends ConsumerStatefulWidget {
   const AppointmentDetailScreen({super.key, required this.appointment});
@@ -39,16 +41,53 @@ class _AppointmentDetailScreenState
 
     if (updated != null && mounted) {
       setState(() => _current = updated);
+      ref.invalidate(appointmentControllerProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
         ),
       );
+      if (AppointmentAccessPolicy.isTerminal(status)) {
+        context.pop(true);
+      }
     } else if (mounted) {
       final failure = ref.read(appointmentDetailControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure?.message ?? 'Durum güncellenemedi.')),
+        SnackBar(
+          content: Text(
+            failure?.message ?? 'Randevu durumu güncellenemedi. '
+                'Lütfen tekrar deneyin.',
+          ),
+        ),
       );
+    }
+  }
+
+  Future<void> _confirmCancel() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Randevuyu İptal Et'),
+        content: const Text(
+          'Randevuyu iptal etmek istediğinize emin misiniz? '
+          'Bu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('İptal Et'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await _updateStatus(AppointmentStatus.cancelled);
     }
   }
 
@@ -221,9 +260,7 @@ class _AppointmentDetailScreenState
         if (canCancel) ...[
           const SizedBox(height: AppSpacing.md),
           TextButton(
-            onPressed: state.isUpdating
-                ? null
-                : () => _updateStatus(AppointmentStatus.cancelled),
+            onPressed: state.isUpdating ? null : _confirmCancel,
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Randevuyu İptal Et'),
           ),
@@ -253,7 +290,7 @@ class _AppointmentDetailScreenState
           const SizedBox(height: AppSpacing.xl),
           _buildActionButton(
             label: 'Randevuyu İptal Et',
-            onPressed: () => _updateStatus(AppointmentStatus.cancelled),
+            onPressed: _confirmCancel,
             isPrimary: false,
             isLoading: state.isUpdating,
             color: AppColors.error,
