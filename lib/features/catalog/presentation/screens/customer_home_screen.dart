@@ -39,9 +39,17 @@ class CustomerHomeScreen extends ConsumerWidget {
     final navIndex = ref.watch(_selectedNavIndexProvider);
     final profileState = ref.watch(profileSetupControllerProvider);
     final showProfile = navIndex == 5 && !profileState.isStatusLoading;
+    final showKesfet = navIndex == 1;
     final showIslerim = navIndex == 2;
     final showRandevular = navIndex == 3;
     final showMesajlar = navIndex == 4;
+
+    if (showKesfet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.push(RoutePaths.providerSearch);
+        ref.read(_selectedNavIndexProvider.notifier).state = 0;
+      });
+    }
 
     if (showIslerim) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -246,7 +254,7 @@ class _SearchEntry extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () {},
+          onTap: () => context.push(RoutePaths.providerSearch),
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             child: Row(

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
 import '../../../reviews/presentation/widgets/rating_stars.dart';
 import '../../../reviews/presentation/widgets/review_list_item.dart';
 import '../../domain/provider_profile.dart';
@@ -95,7 +94,12 @@ class PublicProviderProfileScreen extends ConsumerWidget {
     final state = ref.watch(publicProviderProfileProvider(providerId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hizmet Veren Profili')),
+      appBar: AppBar(
+        title: const Text('Hizmet Veren Profili'),
+        actions: [
+          FavoriteToggleButton(providerId: providerId),
+        ],
+      ),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(child: Text('Profil yüklenemedi.')),
@@ -137,13 +141,12 @@ class PublicProviderProfileScreen extends ConsumerWidget {
                   data.fullName ?? 'İsimsiz',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                if (profile.title != null)
-                  Text(
-                    profile.title!,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                Text(
+                  profile.title,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
                   ),
+                ),
               ],
             ),
           ),
