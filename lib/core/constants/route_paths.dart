@@ -31,6 +31,7 @@ class RoutePaths {
   static const offerDetail = '/offers/detail';
   static const appointmentCreate = '/appointments/create';
   static const appointmentDetail = '/appointments/detail';
+  static const appointmentsList = '/appointments/list';
   static const conversations = '/chat';
   static const chatDetail = '/chat/detail';
 }

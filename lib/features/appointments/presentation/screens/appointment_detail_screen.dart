@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../jobs/presentation/controllers/job_providers.dart';
+import '../../../jobs/presentation/controllers/provider_available_jobs_controller.dart';
+import '../../../offers/presentation/controllers/offer_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/appointment.dart';
+import '../../domain/appointment_access_policy.dart';
 import '../../domain/appointment_status.dart';
 import '../controllers/appointment_detail_controller.dart';
+import '../controllers/appointment_providers.dart';
 
 class AppointmentDetailScreen extends ConsumerStatefulWidget {
   const AppointmentDetailScreen({super.key, required this.appointment});
@@ -38,16 +46,67 @@ class _AppointmentDetailScreenState
 
     if (updated != null && mounted) {
       setState(() => _current = updated);
+      ref.invalidate(appointmentControllerProvider);
+      // Invalidate profile views so stats (totalJobs, avgRating etc.)
+      // reflect the status change without requiring app restart.
+      ref.invalidate(profileViewProvider(_current.customerId));
+      final authUserId = ref.read(authControllerProvider).session?.user.id;
+      if (authUserId != null) {
+        ref.invalidate(profileViewProvider(authUserId));
+      }
+      // Backend RPC also mutates jobs.status on appointment transitions,
+      // so invalidate all job and offer providers to prevent stale state.
+      ref.invalidate(jobControllerProvider);
+      ref.invalidate(jobByIdProvider(_current.jobId));
+      ref.invalidate(providerAvailableJobsControllerProvider);
+      ref.invalidate(offerControllerProvider);
+      ref.invalidate(providerOfferForJobProvider(_current.jobId));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
         ),
       );
+      if (AppointmentAccessPolicy.isTerminal(status)) {
+        context.pop(true);
+      }
     } else if (mounted) {
       final failure = ref.read(appointmentDetailControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure?.message ?? 'Durum güncellenemedi.')),
+        SnackBar(
+          content: Text(
+            failure?.message ?? 'Randevu durumu güncellenemedi. '
+                'Lütfen tekrar deneyin.',
+          ),
+        ),
       );
+    }
+  }
+
+  Future<void> _confirmCancel() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Randevuyu İptal Et'),
+        content: const Text(
+          'Randevuyu iptal etmek istediğinize emin misiniz? '
+          'Bu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('İptal Et'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await _updateStatus(AppointmentStatus.cancelled);
     }
   }
 
@@ -184,45 +243,60 @@ class _AppointmentDetailScreenState
   }
 
   Widget _buildProviderActions(AppointmentDetailState state) {
-    if (_current.status == AppointmentStatus.completed ||
-        _current.status == AppointmentStatus.cancelled) {
+    if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       return const SizedBox.shrink();
     }
 
+    final canStart = AppointmentAccessPolicy.canStartAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+    final canComplete = AppointmentAccessPolicy.canCompleteAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+    final canCancel = AppointmentAccessPolicy.canCancelAppointment(
+      _current.status,
+      UserRole.provider,
+    );
+
     return Column(
       children: [
-        if (_current.status == AppointmentStatus.scheduled)
+        if (canStart)
           _buildActionButton(
             label: 'İşe Başla / Yoldayım',
             onPressed: () => _updateStatus(AppointmentStatus.inProgress),
             isPrimary: true,
             isLoading: state.isUpdating,
           )
-        else if (_current.status == AppointmentStatus.inProgress)
+        else if (canComplete)
           _buildActionButton(
             label: 'İşi Tamamla',
             onPressed: () => _updateStatus(AppointmentStatus.completed),
             isPrimary: true,
             isLoading: state.isUpdating,
           ),
-        const SizedBox(height: AppSpacing.md),
-        if (_current.status != AppointmentStatus.completed)
+        if (canCancel) ...[
+          const SizedBox(height: AppSpacing.md),
           TextButton(
-            onPressed: state.isUpdating
-                ? null
-                : () => _updateStatus(AppointmentStatus.cancelled),
+            onPressed: state.isUpdating ? null : _confirmCancel,
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Randevuyu İptal Et'),
           ),
+        ],
       ],
     );
   }
 
   Widget _buildCustomerActions(AppointmentDetailState state) {
-    if (_current.status == AppointmentStatus.completed ||
-        _current.status == AppointmentStatus.cancelled) {
+    if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       return const SizedBox.shrink();
     }
+
+    final canCancel = AppointmentAccessPolicy.canCancelAppointment(
+      _current.status,
+      UserRole.customer,
+    );
 
     return Column(
       children: [
@@ -231,14 +305,16 @@ class _AppointmentDetailScreenState
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: AppColors.textMuted),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        _buildActionButton(
-          label: 'Randevuyu İptal Et',
-          onPressed: () => _updateStatus(AppointmentStatus.cancelled),
-          isPrimary: false,
-          isLoading: state.isUpdating,
-          color: AppColors.error,
-        ),
+        if (canCancel) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _buildActionButton(
+            label: 'Randevuyu İptal Et',
+            onPressed: _confirmCancel,
+            isPrimary: false,
+            isLoading: state.isUpdating,
+            color: AppColors.error,
+          ),
+        ],
       ],
     );
   }

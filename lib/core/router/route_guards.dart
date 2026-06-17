@@ -45,6 +45,7 @@ class RouteGuards {
     RoutePaths.offerDetail,
     RoutePaths.appointmentCreate,
     RoutePaths.appointmentDetail,
+    RoutePaths.appointmentsList,
     RoutePaths.conversations,
     RoutePaths.chatDetail,
     ..._profileSetupRoutes,

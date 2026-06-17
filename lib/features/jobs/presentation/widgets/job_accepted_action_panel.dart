@@ -7,6 +7,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../appointments/domain/appointment_access_policy.dart';
 import '../../../appointments/domain/appointment_status.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../chat/presentation/controllers/conversation_bootstrap_controller.dart';
@@ -92,6 +93,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
                 'tr',
               ).format(state.appointment!.scheduledAt),
             ),
+          // Faz 5: Odeme alani buraya eklenecek
           const SizedBox(height: AppSpacing.lg),
           if (isCustomer)
             _buildCustomerActions(context, ref, state)
@@ -138,25 +140,55 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     WidgetRef ref,
     PostAcceptanceState state,
   ) {
+    final canSchedule =
+        AppointmentAccessPolicy.canScheduleAppointment(state.acceptedOffer);
+
+    final hasActiveAppointment = state.appointment != null &&
+        !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
+
     return Column(
       children: [
-        if (state.appointment == null)
+        if (!hasActiveAppointment && canSchedule) ...[
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(
+              'Teklif kabul edildi, şimdi randevu planlayarak işlemi '
+              'başlatabilirsiniz.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ),
           _buildActionButton(
             context,
             'Randevu Planla',
             Icons.calendar_today_outlined,
             onPressed: () => _openAppointmentCreate(context, ref, state),
             isPrimary: true,
-          )
-        else
+          ),
+        ] else if (hasActiveAppointment)
           _buildActionButton(
             context,
             'Randevu Detayı',
             Icons.event_available_outlined,
-            onPressed: () => context.push(
-              RoutePaths.appointmentDetail,
-              extra: state.appointment,
-            ),
+            onPressed: () async {
+              await context.push(
+                RoutePaths.appointmentDetail,
+                extra: state.appointment,
+              );
+              if (context.mounted) {
+                await ref
+                    .read(
+                      postAcceptanceControllerProvider((
+                        job.id,
+                        state.acceptedOffer,
+                      )).notifier,
+                    )
+                    .refresh();
+              }
+            },
           ),
         const SizedBox(height: AppSpacing.sm),
         _buildActionButton(
@@ -181,6 +213,9 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     WidgetRef ref,
     PostAcceptanceState state,
   ) {
+    final hasActiveAppointment = state.appointment != null &&
+        !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
+
     return Column(
       children: [
         _buildActionButton(
@@ -191,20 +226,33 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           isPrimary: true,
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (state.appointment != null)
+        if (hasActiveAppointment) ...[
           _buildActionButton(
             context,
             'Randevu Detayı',
             Icons.event_available_outlined,
-            onPressed: () => context.push(
-              RoutePaths.appointmentDetail,
-              extra: state.appointment,
-            ),
-          )
-        else
-          const Text(
-            'Müşteri randevu planlamasını bekliyor.',
-            style: TextStyle(
+            onPressed: () async {
+              await context.push(
+                RoutePaths.appointmentDetail,
+                extra: state.appointment,
+              );
+              if (context.mounted) {
+                await ref
+                    .read(
+                      postAcceptanceControllerProvider((
+                        job.id,
+                        state.acceptedOffer,
+                      )).notifier,
+                    )
+                    .refresh();
+              }
+            },
+          ),
+        ] else
+          Text(
+            'Müşteri randevu planlamasını bekliyor. Planlandığında '
+            'buradan takip edebilirsiniz.',
+            style: const TextStyle(
               fontSize: 13,
               color: AppColors.textMuted,
               fontStyle: FontStyle.italic,
