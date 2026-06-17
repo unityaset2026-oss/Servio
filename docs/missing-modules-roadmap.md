@@ -258,7 +258,7 @@ Kabul kriterleri:
 - Evrak dosyasi admin tarafindan gorulebilir URL olarak saklanir.
 - Upload hata durumlari UI'da anlasilir gosterilir.
 
-### Faz 3: Provider Onay ve Admin MVP
+### Faz 3: Provider Onay ve Admin MVP (TAMAMLANDI)
 
 Hedef: Onayli provider disindaki kullanicilarin marketplace aksiyonlarina
 girememesi ve adminin basvuru yonetebilmesi.
