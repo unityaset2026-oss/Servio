@@ -23,12 +23,15 @@ class MockAuthController extends StateNotifier<AuthControllerState>
 class MockProfileSetupController extends StateNotifier<ProfileSetupState>
     with Mock
     implements ProfileSetupController {
-  MockProfileSetupController({UserRole role = UserRole.customer})
-    : super(
+  MockProfileSetupController({
+    UserRole role = UserRole.customer,
+    String? providerProfileId,
+  }) : super(
         ProfileSetupState(
           selectedRole: role,
           isCompleted: true,
           isStatusLoading: false,
+          providerProfileId: providerProfileId,
         ),
       );
 }

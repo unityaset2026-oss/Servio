@@ -33,14 +33,22 @@ class _AppointmentsListScreenState
   Future<void> _load() {
     final profileState = ref.read(profileSetupControllerProvider);
     final authState = ref.read(authControllerProvider);
-    final userId = authState.session?.user.id;
-    if (userId == null) return Future<void>.value();
+
+    // provider_id in appointments is provider_profiles.id, not auth user id
+    final String? lookupId;
+    if (profileState.selectedRole == UserRole.provider) {
+      lookupId = profileState.providerProfileId;
+    } else {
+      lookupId = authState.session?.user.id;
+    }
+
+    if (lookupId == null) return Future<void>.value();
 
     return ref
         .read(appointmentControllerProvider.notifier)
         .loadAppointmentsForRole(
           role: profileState.selectedRole,
-          userId: userId,
+          userId: lookupId,
         );
   }
 

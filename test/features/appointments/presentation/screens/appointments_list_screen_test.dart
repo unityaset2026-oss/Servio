@@ -31,7 +31,10 @@ void main() {
     mockRepo = MockAppointmentRepository();
   });
 
-  Widget wrap(Widget widget, {UserRole role = UserRole.customer}) {
+  Widget wrap(Widget widget, {
+    UserRole role = UserRole.customer,
+    String? providerProfileId,
+  }) {
     return ProviderScope(
       overrides: [
         appointmentRepositoryProvider.overrideWithValue(mockRepo),
@@ -39,7 +42,10 @@ void main() {
           (ref) => MockAuthController(role: role),
         ),
         profileSetupControllerProvider.overrideWith(
-          (ref) => MockProfileSetupController(role: role),
+          (ref) => MockProfileSetupController(
+            role: role,
+            providerProfileId: providerProfileId,
+          ),
         ),
       ],
       child: MaterialApp(home: widget),
@@ -126,7 +132,11 @@ void main() {
       ).thenAnswer((_) async => [testAppointment]);
 
       await tester.pumpWidget(
-        wrap(const AppointmentsListScreen(), role: UserRole.provider),
+        wrap(
+          const AppointmentsListScreen(),
+          role: UserRole.provider,
+          providerProfileId: 'prov-1',
+        ),
       );
       await tester.pumpAndSettle();
 
