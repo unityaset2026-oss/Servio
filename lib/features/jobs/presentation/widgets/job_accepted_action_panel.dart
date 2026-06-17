@@ -93,6 +93,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
                 'tr',
               ).format(state.appointment!.scheduledAt),
             ),
+          // Faz 5: Odeme alani buraya eklenecek
           const SizedBox(height: AppSpacing.lg),
           if (isCustomer)
             _buildCustomerActions(context, ref, state)
@@ -139,18 +140,32 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     WidgetRef ref,
     PostAcceptanceState state,
   ) {
+    final canSchedule =
+        AppointmentAccessPolicy.canScheduleAppointment(state.acceptedOffer);
+
     return Column(
       children: [
-        if (state.appointment == null &&
-            AppointmentAccessPolicy.canScheduleAppointment(state.acceptedOffer))
+        if (state.appointment == null && canSchedule) ...[
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(
+              'Teklif kabul edildi, şimdi randevu planlayarak işlemi '
+              'başlatabilirsiniz.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ),
           _buildActionButton(
             context,
             'Randevu Planla',
             Icons.calendar_today_outlined,
             onPressed: () => _openAppointmentCreate(context, ref, state),
             isPrimary: true,
-          )
-        else if (state.appointment != null)
+          ),
+        ] else if (state.appointment != null)
           _buildActionButton(
             context,
             'Randevu Detayı',
@@ -193,7 +208,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           isPrimary: true,
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (state.appointment != null)
+        if (state.appointment != null) ...[
           _buildActionButton(
             context,
             'Randevu Detayı',
@@ -202,11 +217,12 @@ class JobAcceptedActionPanel extends ConsumerWidget {
               RoutePaths.appointmentDetail,
               extra: state.appointment,
             ),
-          )
-        else
-          const Text(
-            'Müşteri randevu planlamasını bekliyor.',
-            style: TextStyle(
+          ),
+        ] else
+          Text(
+            'Müşteri randevu planlamasını bekliyor. Planlandığında '
+            'buradan takip edebilirsiniz.',
+            style: const TextStyle(
               fontSize: 13,
               color: AppColors.textMuted,
               fontStyle: FontStyle.italic,
