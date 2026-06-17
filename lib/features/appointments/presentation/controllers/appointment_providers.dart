@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
+import '../../../auth/domain/user_role.dart';
 import '../../data/appointment_repository.dart';
 import '../../domain/appointment.dart';
 import '../../domain/appointment_status.dart';
@@ -41,6 +42,16 @@ class AppointmentController
     return _load(
       () => _repository.getProviderAppointments(providerId, page: page),
     );
+  }
+
+  Future<void> loadAppointmentsForRole({
+    required UserRole role,
+    required String userId,
+    PageRequest page = const PageRequest(),
+  }) {
+    return role == UserRole.provider
+        ? loadProviderAppointments(userId, page: page)
+        : loadCustomerAppointments(userId, page: page);
   }
 
   Future<Appointment?> createAppointment(Appointment appointment) {
