@@ -102,7 +102,7 @@ class FakeMaybeSingleChainBuilder extends Fake
   @override
   Future<U> then<U>(FutureOr<U> Function(List<Map<String, dynamic>>) onValue,
       {Function? onError}) {
-    return Future.value(onValue(_data != null ? [_data!] : []));
+    return Future.value(onValue(_data != null ? [_data] : []));
   }
 }
 

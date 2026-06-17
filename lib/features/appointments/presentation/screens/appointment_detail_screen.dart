@@ -7,7 +7,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/appointment.dart';
 import '../../domain/appointment_access_policy.dart';
 import '../../domain/appointment_status.dart';
@@ -42,6 +44,13 @@ class _AppointmentDetailScreenState
     if (updated != null && mounted) {
       setState(() => _current = updated);
       ref.invalidate(appointmentControllerProvider);
+      // Invalidate profile views so stats (totalJobs, avgRating etc.)
+      // reflect the status change without requiring app restart.
+      ref.invalidate(profileViewProvider(_current.customerId));
+      final authUserId = ref.read(authControllerProvider).session?.user.id;
+      if (authUserId != null) {
+        ref.invalidate(profileViewProvider(authUserId));
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
