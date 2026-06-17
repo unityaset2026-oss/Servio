@@ -680,6 +680,7 @@ class OfferDetailScreen extends ConsumerWidget {
   String _formatAppointmentStatus(AppointmentStatus status) {
     return switch (status) {
       AppointmentStatus.scheduled => 'Planlandı',
+      AppointmentStatus.providerEnRoute => 'Yolda',
       AppointmentStatus.inProgress => 'Devam Ediyor',
       AppointmentStatus.completed => 'Tamamlandı',
       AppointmentStatus.cancelled => 'İptal Edildi',

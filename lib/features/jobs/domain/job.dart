@@ -25,6 +25,8 @@ class Job with _$Job {
     double? budgetMin,
     double? budgetMax,
     @Default(false) bool isUrgent,
+    @Default(5.0) double emergencyRadiusKm,
+    @Default(false) bool liveLocationEnabled,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _Job;

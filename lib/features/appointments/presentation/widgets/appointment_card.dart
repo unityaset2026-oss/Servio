@@ -115,6 +115,7 @@ class AppointmentCard extends StatelessWidget {
   Color get _statusColor {
     return switch (appointment.status) {
       AppointmentStatus.scheduled => AppColors.primary,
+      AppointmentStatus.providerEnRoute => AppColors.secondary,
       AppointmentStatus.inProgress => AppColors.secondary,
       AppointmentStatus.completed => AppColors.tertiary,
       AppointmentStatus.cancelled => AppColors.error,
@@ -152,6 +153,7 @@ class _StatusBadge extends StatelessWidget {
   Color get _color {
     return switch (status) {
       AppointmentStatus.scheduled => AppColors.primary,
+      AppointmentStatus.providerEnRoute => AppColors.secondary,
       AppointmentStatus.inProgress => AppColors.secondary,
       AppointmentStatus.completed => AppColors.tertiary,
       AppointmentStatus.cancelled => AppColors.error,
@@ -161,6 +163,7 @@ class _StatusBadge extends StatelessWidget {
   String get _label {
     return switch (status) {
       AppointmentStatus.scheduled => 'Planlandı',
+      AppointmentStatus.providerEnRoute => 'Yolda',
       AppointmentStatus.inProgress => 'Devam Ediyor',
       AppointmentStatus.completed => 'Tamamlandı',
       AppointmentStatus.cancelled => 'İptal Edildi',

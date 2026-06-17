@@ -432,6 +432,7 @@ class _AppointmentDetailScreenState
   String _statusLabel(AppointmentStatus status) {
     return switch (status) {
       AppointmentStatus.scheduled => 'Planlandı',
+      AppointmentStatus.providerEnRoute => 'Yolda',
       AppointmentStatus.inProgress => 'Devam Ediyor',
       AppointmentStatus.completed => 'Tamamlandı',
       AppointmentStatus.cancelled => 'İptal Edildi',
@@ -441,6 +442,7 @@ class _AppointmentDetailScreenState
   Color _statusColor(AppointmentStatus status) {
     return switch (status) {
       AppointmentStatus.scheduled => AppColors.primary,
+      AppointmentStatus.providerEnRoute => AppColors.secondary,
       AppointmentStatus.inProgress => AppColors.secondary,
       AppointmentStatus.completed => AppColors.tertiary,
       AppointmentStatus.cancelled => AppColors.error,
@@ -450,6 +452,7 @@ class _AppointmentDetailScreenState
   IconData _statusIcon(AppointmentStatus status) {
     return switch (status) {
       AppointmentStatus.scheduled => Icons.event_note,
+      AppointmentStatus.providerEnRoute => Icons.directions_car,
       AppointmentStatus.inProgress => Icons.running_with_errors,
       AppointmentStatus.completed => Icons.check_circle_outline,
       AppointmentStatus.cancelled => Icons.cancel_outlined,
