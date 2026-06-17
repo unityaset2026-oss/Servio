@@ -73,6 +73,10 @@ void main() {
         RouteGuards.accessFor(RoutePaths.appointmentDetail),
         RouteAccess.authenticated,
       );
+      expect(
+        RouteGuards.accessFor(RoutePaths.appointmentsList),
+        RouteAccess.authenticated,
+      );
     });
 
     test('marks chat routes as authenticated', () {
