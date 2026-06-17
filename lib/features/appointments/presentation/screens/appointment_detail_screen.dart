@@ -14,6 +14,7 @@ import '../../../jobs/presentation/controllers/provider_available_jobs_controlle
 import '../../../offers/presentation/controllers/offer_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../reviews/presentation/controllers/review_providers.dart';
 import '../../domain/appointment.dart';
 import '../../domain/appointment_access_policy.dart';
 import '../../domain/appointment_status.dart';
@@ -324,30 +325,50 @@ class _AppointmentDetailScreenState
   }
 
   Widget _buildReviewButton() {
+    final canReviewAsync = ref.watch(
+      canReviewProvider((jobId: _current.jobId, userId: _current.customerId)),
+    );
+
+    final canReview = canReviewAsync.valueOrNull ?? false;
+    final alreadyReviewed = canReviewAsync.hasValue && !canReview;
+
     return Column(
       children: [
-        const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
-        const SizedBox(height: AppSpacing.md),
-        const Text(
-          'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: AppColors.text),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _buildActionButton(
-          label: 'Değerlendir',
-          onPressed: () {
-            context.push(
-              RoutePaths.reviewCreate,
-              extra: (
-                _current.jobId,
-                _current.customerId,
-                _current.providerId,
-              ),
-            );
-          },
-          isPrimary: true,
-        ),
+        if (alreadyReviewed) ...[
+          const Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
+          const SizedBox(height: AppSpacing.md),
+          const Text(
+            'Bu iş için değerlendirmenizi zaten yaptınız.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          ),
+        ] else ...[
+          const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
+          const SizedBox(height: AppSpacing.md),
+          const Text(
+            'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: AppColors.text),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _buildActionButton(
+            label: 'Değerlendir',
+            onPressed: () {
+              if (!canReview) return;
+              context.push(
+                RoutePaths.reviewCreate,
+                extra: (
+                  _current.jobId,
+                  _current.customerId,
+                  _current.providerId,
+                  'Hizmet Veren',
+                ),
+              );
+            },
+            isPrimary: true,
+            isLoading: canReviewAsync.isLoading,
+          ),
+        ],
       ],
     );
   }

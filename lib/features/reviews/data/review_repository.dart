@@ -14,9 +14,16 @@ class ReviewRepository {
 
   Future<Review> createReview(Review review) async {
     return SupabaseErrorMapper.guard('ReviewRepository.createReview', () async {
+      final payload = review.toJson();
+      // Strip empty id so Supabase uses the gen_random_uuid() default.
+      // Freezed puts all fields into the JSON, but the DB owns id generation.
+      if (payload['id'] is String && (payload['id'] as String).isEmpty) {
+        payload.remove('id');
+      }
+
       final response = await _supabase
           .from('reviews')
-          .insert(review.toJson())
+          .insert(payload)
           .select(_reviewColumns)
           .single();
       return Review.fromJson(response);

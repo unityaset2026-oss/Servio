@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../controllers/favorite_providers.dart';
 import '../widgets/favorite_provider_card.dart';
@@ -34,8 +35,20 @@ class _FavoriteProvidersScreenState
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.read(authControllerProvider);
+    final user = authState.session?.user;
+
+    if (user == null || user.role != UserRole.customer) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Favori Ustalarım')),
+        body: const Center(
+          child: Text('Bu özellik sadece müşteriler içindir.'),
+        ),
+      );
+    }
+
     final state = ref.watch(favoriteListControllerProvider);
-    final uid = ref.read(authControllerProvider).session?.user.id;
+    final uid = user.id;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Favori Ustalarım')),

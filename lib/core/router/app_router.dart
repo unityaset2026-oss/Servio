@@ -266,13 +266,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.reviewCreate,
         name: 'review-create',
         builder: (context, state) {
-          final (String jobId, String customerId, String providerId) =
-              state.extra as (String, String, String);
+          final (String jobId, String customerId, String providerId, String providerName) =
+              state.extra as (String, String, String, String);
           return ReviewCreateScreen(
             jobId: jobId,
             customerId: customerId,
             providerId: providerId,
-            providerName: '', // Will be resolved from provider profile if needed
+            providerName: providerName,
           );
         },
       ),

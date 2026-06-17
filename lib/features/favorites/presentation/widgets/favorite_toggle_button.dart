@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../controllers/favorite_providers.dart';
 
@@ -43,8 +44,12 @@ class _FavoriteToggleButtonState extends ConsumerState<FavoriteToggleButton> {
 
   @override
   Widget build(BuildContext context) {
-    final uid = ref.read(authControllerProvider).session?.user.id;
-    if (uid == null) return const SizedBox.shrink();
+    final authState = ref.read(authControllerProvider);
+    final user = authState.session?.user;
+    if (user == null) return const SizedBox.shrink();
+    if (user.role != UserRole.customer) return const SizedBox.shrink();
+
+    final uid = user.id;
 
     final toggleState = ref.watch(
       favoriteToggleControllerProvider((
