@@ -93,13 +93,11 @@ class _FavoriteProvidersScreenState
                             );
                           },
                           onRemove: () {
-                            if (uid != null) {
-                              ref
-                                  .read(
-                                    favoriteListControllerProvider.notifier,
-                                  )
-                                  .remove(uid, fav.providerId);
-                            }
+                            ref
+                                .read(
+                                  favoriteListControllerProvider.notifier,
+                                )
+                                .remove(uid, fav.providerId);
                           },
                         );
                       },

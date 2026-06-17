@@ -328,6 +328,8 @@ class _AppointmentDetailScreenState
     final canReviewAsync = ref.watch(
       canReviewProvider((jobId: _current.jobId, userId: _current.customerId)),
     );
+    final providerProfile = ref.watch(providerProfileByIdProvider(_current.providerId));
+    final providerName = providerProfile.valueOrNull?.title ?? 'Hizmet Veren';
 
     final canReview = canReviewAsync.valueOrNull ?? false;
     final alreadyReviewed = canReviewAsync.hasValue && !canReview;
@@ -361,7 +363,7 @@ class _AppointmentDetailScreenState
                   _current.jobId,
                   _current.customerId,
                   _current.providerId,
-                  'Hizmet Veren',
+                  providerName,
                 ),
               );
             },
