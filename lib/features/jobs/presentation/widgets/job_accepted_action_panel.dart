@@ -143,9 +143,12 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     final canSchedule =
         AppointmentAccessPolicy.canScheduleAppointment(state.acceptedOffer);
 
+    final hasActiveAppointment = state.appointment != null &&
+        !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
+
     return Column(
       children: [
-        if (state.appointment == null && canSchedule) ...[
+        if (!hasActiveAppointment && canSchedule) ...[
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
@@ -165,15 +168,27 @@ class JobAcceptedActionPanel extends ConsumerWidget {
             onPressed: () => _openAppointmentCreate(context, ref, state),
             isPrimary: true,
           ),
-        ] else if (state.appointment != null)
+        ] else if (hasActiveAppointment)
           _buildActionButton(
             context,
             'Randevu Detayı',
             Icons.event_available_outlined,
-            onPressed: () => context.push(
-              RoutePaths.appointmentDetail,
-              extra: state.appointment,
-            ),
+            onPressed: () async {
+              await context.push(
+                RoutePaths.appointmentDetail,
+                extra: state.appointment,
+              );
+              if (context.mounted) {
+                await ref
+                    .read(
+                      postAcceptanceControllerProvider((
+                        job.id,
+                        state.acceptedOffer,
+                      )).notifier,
+                    )
+                    .refresh();
+              }
+            },
           ),
         const SizedBox(height: AppSpacing.sm),
         _buildActionButton(
@@ -198,6 +213,9 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     WidgetRef ref,
     PostAcceptanceState state,
   ) {
+    final hasActiveAppointment = state.appointment != null &&
+        !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
+
     return Column(
       children: [
         _buildActionButton(
@@ -208,15 +226,27 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           isPrimary: true,
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (state.appointment != null) ...[
+        if (hasActiveAppointment) ...[
           _buildActionButton(
             context,
             'Randevu Detayı',
             Icons.event_available_outlined,
-            onPressed: () => context.push(
-              RoutePaths.appointmentDetail,
-              extra: state.appointment,
-            ),
+            onPressed: () async {
+              await context.push(
+                RoutePaths.appointmentDetail,
+                extra: state.appointment,
+              );
+              if (context.mounted) {
+                await ref
+                    .read(
+                      postAcceptanceControllerProvider((
+                        job.id,
+                        state.acceptedOffer,
+                      )).notifier,
+                    )
+                    .refresh();
+              }
+            },
           ),
         ] else
           Text(

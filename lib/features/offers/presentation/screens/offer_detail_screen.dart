@@ -110,7 +110,7 @@ class OfferDetailScreen extends ConsumerWidget {
                 if (postAcceptanceState.isLoading)
                   const _SectionLoading()
                 else ...[
-                  _buildAppointmentSection(context, postAcceptanceState),
+                  _buildAppointmentSection(context, ref, postAcceptanceState),
                   const SizedBox(height: AppSpacing.md),
                   _buildPaymentSection(context, postAcceptanceState),
                 ],
@@ -530,6 +530,7 @@ class OfferDetailScreen extends ConsumerWidget {
 
   Widget _buildAppointmentSection(
     BuildContext context,
+    WidgetRef ref,
     PostAcceptanceState state,
   ) {
     if (state.appointment == null) {
@@ -588,8 +589,20 @@ class OfferDetailScreen extends ConsumerWidget {
           width: double.infinity,
           height: 48,
           child: ElevatedButton.icon(
-            onPressed: () =>
-                context.push(RoutePaths.appointmentDetail, extra: appointment),
+            onPressed: () async {
+              await context.push(
+                RoutePaths.appointmentDetail,
+                extra: appointment,
+              );
+              if (context.mounted) {
+                await ref
+                    .read(
+                      postAcceptanceControllerProvider((offer.jobId, offer))
+                          .notifier,
+                    )
+                    .refresh();
+              }
+            },
             icon: const Icon(Icons.event_available, size: 20),
             label: const Text(
               'Randevu Detayına Git',

@@ -19,9 +19,10 @@ class AppointmentAccessPolicy {
     return role == UserRole.provider && status == AppointmentStatus.inProgress;
   }
 
-  // Faz 4 kurali: sadece scheduled durumundaki randevu iptal edilebilir
+  // Backend allows scheduled/in_progress -> cancelled
   static bool canCancelAppointment(AppointmentStatus status, UserRole role) {
-    return status == AppointmentStatus.scheduled;
+    return status == AppointmentStatus.scheduled ||
+        status == AppointmentStatus.inProgress;
   }
 
   // Terminal durumlarda hic aksiyon gosterilmez

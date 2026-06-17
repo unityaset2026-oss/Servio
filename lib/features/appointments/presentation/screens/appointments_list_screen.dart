@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/appointment.dart';
 import '../controllers/appointment_providers.dart';
 import '../widgets/appointment_card.dart';
@@ -137,13 +138,10 @@ class _AppointmentsListScreenState
         itemCount: appointments.length,
         itemBuilder: (context, index) {
           final appointment = appointments[index];
-          final counterpartInfo = isProvider
-              ? 'Müşteri'
-              : 'Hizmet Veren';
 
-          return AppointmentCard(
+          return _AppointmentListCard(
             appointment: appointment,
-            counterpartInfo: counterpartInfo,
+            isProvider: isProvider,
             onTap: () async {
               await context.push(
                 RoutePaths.appointmentDetail,
@@ -156,5 +154,41 @@ class _AppointmentsListScreenState
         },
       ),
     );
+  }
+}
+
+class _AppointmentListCard extends ConsumerWidget {
+  const _AppointmentListCard({
+    required this.appointment,
+    required this.isProvider,
+    required this.onTap,
+  });
+
+  final Appointment appointment;
+  final bool isProvider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counterpartInfo = isProvider
+        ? _resolveCustomerName(ref, appointment.customerId)
+        : _resolveProviderName(ref, appointment.providerId);
+
+    return AppointmentCard(
+      appointment: appointment,
+      counterpartInfo: counterpartInfo,
+      onTap: onTap,
+    );
+  }
+
+  String _resolveCustomerName(WidgetRef ref, String customerId) {
+    final profileView = ref.watch(profileViewProvider(customerId));
+    return profileView.valueOrNull?.profile?.fullName ?? 'Müşteri';
+  }
+
+  String _resolveProviderName(WidgetRef ref, String providerId) {
+    final providerProfile =
+        ref.watch(providerProfileByIdProvider(providerId));
+    return providerProfile.valueOrNull?.title ?? 'Hizmet Veren';
   }
 }

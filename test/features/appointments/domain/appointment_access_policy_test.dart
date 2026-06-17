@@ -145,7 +145,7 @@ void main() {
   });
 
   group('AppointmentAccessPolicy.canCancelAppointment', () {
-    test('returns true only for scheduled status', () {
+    test('returns true for scheduled status', () {
       expect(
         AppointmentAccessPolicy.canCancelAppointment(
           AppointmentStatus.scheduled,
@@ -162,20 +162,20 @@ void main() {
       );
     });
 
-    test('returns false for inProgress status', () {
+    test('returns true for inProgress status (matching backend RPC)', () {
       expect(
         AppointmentAccessPolicy.canCancelAppointment(
           AppointmentStatus.inProgress,
           UserRole.provider,
         ),
-        isFalse,
+        isTrue,
       );
       expect(
         AppointmentAccessPolicy.canCancelAppointment(
           AppointmentStatus.inProgress,
           UserRole.customer,
         ),
-        isFalse,
+        isTrue,
       );
     });
 
