@@ -51,6 +51,10 @@ import '../../features/appointments/presentation/screens/appointments_list_scree
 import '../../features/chat/domain/conversation.dart';
 import '../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
+import '../../features/reviews/presentation/screens/review_create_screen.dart';
+import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
+import '../../features/catalog/presentation/screens/provider_search_screen.dart';
+import '../../features/favorites/presentation/screens/favorite_providers_screen.dart';
 import '../../features/auth/presentation/navigation/auth_redirector.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -257,6 +261,38 @@ final routerProvider = Provider<GoRouter>((ref) {
           final conversation = state.extra as Conversation;
           return ChatDetailScreen(conversation: conversation);
         },
+      ),
+      GoRoute(
+        path: RoutePaths.reviewCreate,
+        name: 'review-create',
+        builder: (context, state) {
+          final (String jobId, String customerId, String providerId) =
+              state.extra as (String, String, String);
+          return ReviewCreateScreen(
+            jobId: jobId,
+            customerId: customerId,
+            providerId: providerId,
+            providerName: '', // Will be resolved from provider profile if needed
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.providerPublicProfile,
+        name: 'provider-public-profile',
+        builder: (context, state) {
+          final providerId = state.extra as String;
+          return PublicProviderProfileScreen(providerId: providerId);
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.providerSearch,
+        name: 'provider-search',
+        builder: (context, state) => const ProviderSearchScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.favorites,
+        name: 'favorites',
+        builder: (context, state) => const FavoriteProvidersScreen(),
       ),
     ],
     errorBuilder: (context, state) {

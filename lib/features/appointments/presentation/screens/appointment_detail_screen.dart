@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -290,6 +291,9 @@ class _AppointmentDetailScreenState
 
   Widget _buildCustomerActions(AppointmentDetailState state) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
+      if (_current.status == AppointmentStatus.completed) {
+        return _buildReviewButton();
+      }
       return const SizedBox.shrink();
     }
 
@@ -315,6 +319,35 @@ class _AppointmentDetailScreenState
             color: AppColors.error,
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _buildReviewButton() {
+    return Column(
+      children: [
+        const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
+        const SizedBox(height: AppSpacing.md),
+        const Text(
+          'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: AppColors.text),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _buildActionButton(
+          label: 'Değerlendir',
+          onPressed: () {
+            context.push(
+              RoutePaths.reviewCreate,
+              extra: (
+                _current.jobId,
+                _current.customerId,
+                _current.providerId,
+              ),
+            );
+          },
+          isPrimary: true,
+        ),
       ],
     );
   }

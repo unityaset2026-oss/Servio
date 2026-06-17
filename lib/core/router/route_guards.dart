@@ -48,6 +48,10 @@ class RouteGuards {
     RoutePaths.appointmentsList,
     RoutePaths.conversations,
     RoutePaths.chatDetail,
+    RoutePaths.reviewCreate,
+    RoutePaths.providerPublicProfile,
+    RoutePaths.providerSearch,
+    RoutePaths.favorites,
     ..._profileSetupRoutes,
   };
 

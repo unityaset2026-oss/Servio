@@ -1,8 +1,93 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../data/review_repository.dart';
+import '../../domain/review.dart';
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
   return ReviewRepository(ref.watch(supabaseClientProvider));
 });
+
+class ReviewCreateState {
+  const ReviewCreateState({
+    this.isSubmitting = false,
+    this.failure,
+    this.hasSubmitted = false,
+  });
+
+  final bool isSubmitting;
+  final RepositoryException? failure;
+  final bool hasSubmitted;
+
+  ReviewCreateState copyWith({
+    bool? isSubmitting,
+    RepositoryException? failure,
+    bool? hasSubmitted,
+    bool clearFailure = false,
+  }) {
+    return ReviewCreateState(
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      failure: clearFailure ? null : (failure ?? this.failure),
+      hasSubmitted: hasSubmitted ?? this.hasSubmitted,
+    );
+  }
+}
+
+class ReviewCreateController extends StateNotifier<ReviewCreateState> {
+  ReviewCreateController(this._repository) : super(const ReviewCreateState());
+
+  final ReviewRepository _repository;
+
+  Future<bool> submitReview({
+    required String jobId,
+    required String reviewerId,
+    required String providerId,
+    required int rating,
+    String? comment,
+  }) async {
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
+
+    final trimmedComment =
+        (comment != null && comment.trim().isNotEmpty) ? comment.trim() : null;
+
+    final review = Review(
+      id: '',
+      jobId: jobId,
+      reviewerId: reviewerId,
+      providerId: providerId,
+      rating: rating,
+      comment: trimmedComment,
+    );
+
+    try {
+      await _repository.createReview(review);
+      state = state.copyWith(isSubmitting: false, hasSubmitted: true);
+      return true;
+    } on RepositoryException catch (e) {
+      state = state.copyWith(isSubmitting: false, failure: e);
+      return false;
+    }
+  }
+
+  void clearFailure() {
+    state = state.copyWith(clearFailure: true);
+  }
+}
+
+final reviewCreateControllerProvider =
+    StateNotifierProvider.autoDispose<ReviewCreateController, ReviewCreateState>(
+  (ref) {
+    return ReviewCreateController(ref.watch(reviewRepositoryProvider));
+  },
+);
+
+/// Eligible review check provider: watches whether the current user can
+/// review a specific job.
+final canReviewProvider =
+    FutureProvider.family<bool, ({String jobId, String userId})>(
+  (ref, params) async {
+    final repository = ref.watch(reviewRepositoryProvider);
+    return repository.canReview(params.jobId, params.userId);
+  },
+);
