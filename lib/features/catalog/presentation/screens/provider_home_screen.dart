@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -92,6 +95,7 @@ class ProviderHomeScreen extends ConsumerWidget {
     _ProviderNavItem(Icons.dashboard_rounded, 'Panel'),
     _ProviderNavItem(Icons.search_rounded, 'Talepler'),
     _ProviderNavItem(Icons.local_offer_outlined, 'Teklifler'),
+    _ProviderNavItem(Icons.calendar_month_outlined, 'Randevular'),
     _ProviderNavItem(Icons.chat_outlined, 'Mesajlar'),
     _ProviderNavItem(Icons.person_outline_rounded, 'Profil'),
   ];
@@ -103,6 +107,13 @@ class ProviderHomeScreen extends ConsumerWidget {
     final isUnderReview =
         profileState.providerVerificationStatus != null &&
         !profileState.isCompleted;
+
+    if (navIndex == 3) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.push(RoutePaths.appointmentsList);
+        ref.read(_providerNavIndexProvider.notifier).state = 0;
+      });
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -149,13 +160,13 @@ class ProviderHomeScreen extends ConsumerWidget {
         ),
         1 => const ProviderAvailableJobsScreen(),
         2 => const MyOffersScreen(),
-        4 => const ProviderProfileTab(),
+        5 => const ProviderProfileTab(),
         _ => const Center(child: Text('Yakında...')),
       },
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
         onDestinationSelected: (index) {
-          if (isUnderReview && (index == 1 || index == 2)) {
+          if (isUnderReview && (index == 1 || index == 2 || index == 3)) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
