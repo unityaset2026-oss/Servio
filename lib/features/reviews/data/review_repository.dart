@@ -40,4 +40,63 @@ class ReviewRepository {
       },
     );
   }
+
+  /// Returns true if the user can review the given job.
+  ///
+  /// A review is allowed only if:
+  /// - the job belongs to the user (customer_id)
+  /// - the job status is 'completed'
+  /// - no review already exists for this job
+  Future<bool> canReview(String jobId, String userId) async {
+    return SupabaseErrorMapper.guard('ReviewRepository.canReview', () async {
+      final response = await _supabase
+          .from('jobs')
+          .select('id, status')
+          .eq('id', jobId)
+          .eq('customer_id', userId)
+          .eq('status', 'completed')
+          .maybeSingle();
+
+      if (response == null) return false;
+
+      final existing = await _supabase
+          .from('reviews')
+          .select('id')
+          .eq('job_id', jobId)
+          .maybeSingle();
+
+      return existing == null;
+    });
+  }
+
+  /// Returns the review for a specific job, or null if none exists.
+  Future<Review?> getReviewByJob(String jobId) async {
+    return SupabaseErrorMapper.guard(
+      'ReviewRepository.getReviewByJob',
+      () async {
+        final response = await _supabase
+            .from('reviews')
+            .select(_reviewColumns)
+            .eq('job_id', jobId)
+            .maybeSingle();
+        return response == null ? null : Review.fromJson(response);
+      },
+    );
+  }
+
+  /// Returns all reviews written by a specific user.
+  Future<List<Review>> getUserReviews(String userId) async {
+    return SupabaseErrorMapper.guard(
+      'ReviewRepository.getUserReviews',
+      () async {
+        final response = await _supabase
+            .from('reviews')
+            .select(_reviewColumns)
+            .eq('reviewer_id', userId)
+            .order('created_at', ascending: false)
+            .range(0, 99);
+        return response.map(Review.fromJson).toList();
+      },
+    );
+  }
 }
