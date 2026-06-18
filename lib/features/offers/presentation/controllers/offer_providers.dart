@@ -7,10 +7,14 @@ import '../../data/offer_repository.dart';
 import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../notifications/presentation/controllers/notification_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 
 final offerRepositoryProvider = Provider<OfferRepository>((ref) {
-  return OfferRepository(ref.watch(supabaseClientProvider));
+  return OfferRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(notificationRepositoryProvider),
+  );
 });
 
 final providerOfferForJobProvider = FutureProvider.autoDispose

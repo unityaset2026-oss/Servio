@@ -78,4 +78,23 @@ class NotificationRepository {
       },
     );
   }
+
+  Future<void> dispatchNotification({
+    required String recipientProfileId,
+    required String title,
+    required String body,
+    required Map<String, dynamic> data,
+  }) async {
+    await SupabaseErrorMapper.guard(
+      'NotificationRepository.dispatchNotification',
+      () async {
+        await _supabase.functions.invoke('send-notification', body: {
+          'recipient_profile_id': recipientProfileId,
+          'title': title,
+          'body': body,
+          'data': data,
+        });
+      },
+    );
+  }
 }

@@ -4,12 +4,16 @@ import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../../auth/domain/user_role.dart';
+import '../../../notifications/presentation/controllers/notification_providers.dart';
 import '../../data/appointment_repository.dart';
 import '../../domain/appointment.dart';
 import '../../domain/appointment_status.dart';
 
 final appointmentRepositoryProvider = Provider<AppointmentRepository>((ref) {
-  return AppointmentRepository(ref.watch(supabaseClientProvider));
+  return AppointmentRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(notificationRepositoryProvider),
+  );
 });
 
 final appointmentControllerProvider =

@@ -2,20 +2,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
+import '../../notifications/data/notification_repository.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_status.dart';
 
 class AppointmentRepository {
-  const AppointmentRepository(this._supabase);
+  const AppointmentRepository(this._supabase, this._notificationRepo);
 
   static const _appointmentColumns =
       'id, job_id, offer_id, customer_id, provider_id, scheduled_at, status, '
       'address, note, created_at, updated_at';
 
   final SupabaseClient _supabase;
+  final NotificationRepository _notificationRepo;
 
   Future<Appointment> createAppointment(Appointment appointment) async {
-    return SupabaseErrorMapper.guard(
+    final created = await SupabaseErrorMapper.guard(
       'AppointmentRepository.createAppointment',
       () async {
         final response = await _supabase
@@ -26,6 +28,10 @@ class AppointmentRepository {
         return Appointment.fromJson(response);
       },
     );
+
+    _dispatchAppointmentCreated(created);
+
+    return created;
   }
 
   Future<Appointment> createAppointmentForOffer({
@@ -34,7 +40,7 @@ class AppointmentRepository {
     String? address,
     String? note,
   }) async {
-    return SupabaseErrorMapper.guard(
+    final created = await SupabaseErrorMapper.guard(
       'AppointmentRepository.createAppointmentForOffer',
       () async {
         final response = await _supabase.rpc(
@@ -49,6 +55,10 @@ class AppointmentRepository {
         return Appointment.fromJson(response);
       },
     );
+
+    _dispatchAppointmentCreated(created);
+
+    return created;
   }
 
   Future<Appointment?> getAppointmentByJobId(String jobId) async {
@@ -106,7 +116,7 @@ class AppointmentRepository {
     String appointmentId,
     AppointmentStatus status,
   ) async {
-    return SupabaseErrorMapper.guard(
+    final updated = await SupabaseErrorMapper.guard(
       'AppointmentRepository.updateStatus',
       () async {
         final response = await _supabase.rpc(
@@ -119,5 +129,58 @@ class AppointmentRepository {
         return Appointment.fromJson(response);
       },
     );
+
+    _dispatchAppointmentStatusUpdated(updated, status);
+
+    return updated;
+  }
+
+  // ── Notification dispatch helpers ────────────────────────────────────────
+
+  /// Dispatches an `appointment_created` notification to the provider.
+  /// Fire-and-forget — failures are silently ignored.
+  Future<void> _dispatchAppointmentCreated(Appointment appointment) async {
+    try {
+      await _notificationRepo.dispatchNotification(
+        recipientProfileId:
+            appointment.providerId,
+        title: 'Yeni Randevu',
+        body: 'Yeni bir randevu oluşturuldu.',
+        data: {
+          'type': 'appointment_created',
+          'appointment_id': appointment.id,
+          'job_id': appointment.jobId,
+          'offer_id': appointment.offerId,
+          'customer_id': appointment.customerId,
+        },
+      );
+    } catch (_) {
+      // Fire-and-forget — do not block main flow
+    }
+  }
+
+  /// Dispatches an `appointment_updated` notification to the customer.
+  /// Fire-and-forget — failures are silently ignored.
+  Future<void> _dispatchAppointmentStatusUpdated(
+    Appointment appointment,
+    AppointmentStatus newStatus,
+  ) async {
+    try {
+      await _notificationRepo.dispatchNotification(
+        recipientProfileId:
+            appointment.customerId,
+        title: 'Randevu Guncellendi',
+        body: 'Randevunuzun durumu "${newStatus.label}" olarak guncellendi.',
+        data: {
+          'type': 'appointment_updated',
+          'appointment_id': appointment.id,
+          'job_id': appointment.jobId,
+          'offer_id': appointment.offerId,
+          'status': newStatus.value,
+        },
+      );
+    } catch (_) {
+      // Fire-and-forget — do not block main flow
+    }
   }
 }

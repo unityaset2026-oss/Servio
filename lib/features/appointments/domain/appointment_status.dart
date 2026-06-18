@@ -18,4 +18,14 @@ extension AppointmentStatusX on AppointmentStatus {
       _ => name,
     };
   }
+
+  String get label {
+    return switch (this) {
+      AppointmentStatus.scheduled => 'Planlandi',
+      AppointmentStatus.providerEnRoute => 'Yolda',
+      AppointmentStatus.inProgress => 'Devam Ediyor',
+      AppointmentStatus.completed => 'Tamamlandi',
+      AppointmentStatus.cancelled => 'Iptal Edildi',
+    };
+  }
 }

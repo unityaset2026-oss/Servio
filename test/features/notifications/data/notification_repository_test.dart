@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/notifications/data/notification_repository.dart';
 import 'package:servio/features/notifications/domain/notification_platform.dart';
 import 'package:servio/features/notifications/domain/notification_token.dart';
 import '../../../helpers/supabase_mocks.dart';
+
+class MockFunctionsClient extends Mock implements FunctionsClient {}
 
 void main() {
   late NotificationRepository repository;
@@ -159,6 +162,35 @@ void main() {
       final count = await repository.getUnreadCount('profile-1');
 
       expect(count, 0);
+    });
+  });
+
+  group('dispatchNotification', () {
+    test('calls send-notification edge function with correct body', () async {
+      final mockFunctions = MockFunctionsClient();
+      when(() => mockSupabase.functions).thenReturn(mockFunctions);
+      when(
+        () => mockFunctions.invoke('send-notification', body: any(named: 'body')),
+      ).thenAnswer((_) async => FunctionResponse(data: {}, status: 200));
+
+      await repository.dispatchNotification(
+        recipientProfileId: 'profile-1',
+        title: 'Test Title',
+        body: 'Test Body',
+        data: {'type': 'test', 'id': '123'},
+      );
+
+      verify(
+        () => mockFunctions.invoke(
+          'send-notification',
+          body: {
+            'recipient_profile_id': 'profile-1',
+            'title': 'Test Title',
+            'body': 'Test Body',
+            'data': {'type': 'test', 'id': '123'},
+          },
+        ),
+      ).called(1);
     });
   });
 }

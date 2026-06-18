@@ -10,11 +10,13 @@ void main() {
   late OfferRepository repository;
   late MockSupabaseClient mockSupabase;
   late MockSupabaseQueryBuilder mockSupabaseQueryBuilder;
+  late MockNotificationRepository mockNotificationRepo;
 
   setUp(() {
     mockSupabase = MockSupabaseClient();
     mockSupabaseQueryBuilder = MockSupabaseQueryBuilder();
-    repository = OfferRepository(mockSupabase);
+    mockNotificationRepo = MockNotificationRepository();
+    repository = OfferRepository(mockSupabase, mockNotificationRepo);
   });
 
   final tOfferMap = {
@@ -59,6 +61,7 @@ void main() {
       expect(result.id, 'offer-1');
       expect(result.price, 150.0);
     });
+
   });
 
   group('acceptOffer', () {
@@ -75,6 +78,33 @@ void main() {
       ).called(1);
       expect(result.id, 'offer-1');
       expect(result.status, OfferStatus.accepted);
+    });
+
+    test('dispatches offer_accepted notification to provider on success',
+        () async {
+      final acceptedMap = {...tOfferMap, 'status': 'accepted'};
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(acceptedMap));
+      when(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: any(named: 'recipientProfileId'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            data: any(named: 'data'),
+          )).thenAnswer((_) async {});
+
+      await repository.acceptOffer('offer-1');
+
+      verify(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: 'prov-1',
+            title: 'Teklif Kabul Edildi',
+            body: 'Teklifiniz musteri tarafindan kabul edildi.',
+            data: {
+              'type': 'offer_accepted',
+              'offer_id': 'offer-1',
+              'job_id': 'job-1',
+            },
+          )).called(1);
     });
   });
 
