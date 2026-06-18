@@ -4,8 +4,6 @@ import 'package:servio/features/notifications/data/notification_repository.dart'
 import 'package:servio/features/notifications/domain/notification_item.dart';
 import 'package:servio/features/notifications/presentation/controllers/notification_providers.dart';
 
-import '../../../../helpers/supabase_mocks.dart';
-
 class MockNotificationRepository extends Mock
     implements NotificationRepository {}
 
