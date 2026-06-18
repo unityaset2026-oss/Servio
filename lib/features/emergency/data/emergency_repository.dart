@@ -9,12 +9,6 @@ class EmergencyRepository {
 
   final SupabaseClient _supabase;
 
-  static const _jobColumns =
-      'id, customer_id, category_id, title, description, image_urls, district, '
-      'city, address, latitude, longitude, status, preferred_date, budget_min, '
-      'budget_max, is_urgent, emergency_radius_km, live_location_enabled, '
-      'created_at, updated_at';
-
   /// Create an emergency job via the RPC.
   Future<Job> createEmergencyJob(Map<String, dynamic> data) async {
     return SupabaseErrorMapper.guard(
@@ -29,6 +23,10 @@ class EmergencyRepository {
   }
 
   /// Get nearby emergency jobs for a provider.
+  ///
+  /// Calls the server-enforced [get_nearby_emergency_jobs] RPC which performs
+  /// Haversine distance filtering inside PostgreSQL. Clients cannot bypass the
+  /// radius limit because the filter is SECURITY DEFINER.
   Future<List<Job>> getNearbyEmergencyJobs({
     required String categoryId,
     required double latitude,
@@ -40,22 +38,24 @@ class EmergencyRepository {
     return SupabaseErrorMapper.guard(
       'EmergencyRepository.getNearbyEmergencyJobs',
       () async {
-        var query = _supabase
-            .from('jobs')
-            .select(_jobColumns)
-            .eq('is_urgent', true)
-            .eq('category_id', categoryId)
-            .eq('status', 'pending');
+        final response = await _supabase.rpc(
+          'get_nearby_emergency_jobs',
+          params: <String, dynamic>{
+            'p_category_id': categoryId,
+            'p_latitude': latitude,
+            'p_longitude': longitude,
+            'p_max_radius_km': maxRadiusKm,
+            'p_city': city,
+            'p_limit': limit,
+          },
+        );
 
-        if (city != null) {
-          query = query.eq('city', city);
-        }
+        if (response == null) return <Job>[];
 
-        final response = await query
-            .order('created_at', ascending: false)
-            .limit(limit);
-
-        return response.map(Job.fromJson).toList();
+        final list = (response as List<dynamic>)
+            .map((e) => Job.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+        return list;
       },
     );
   }
@@ -68,7 +68,12 @@ class EmergencyRepository {
         .eq('id', jobId);
   }
 
-  /// Accept an emergency call (create offer directly via RPC).
+  /// Atomically accept an emergency call.
+  ///
+  /// Calls [accept_emergency_call] RPC which locks the job row with FOR UPDATE,
+  /// creates an accepted offer, and sets job status to 'accepted' in a single
+  /// transaction. Only the first provider to call this wins — all others get a
+  /// PostgreSQL-level race condition error.
   Future<Map<String, dynamic>> acceptEmergencyCall({
     required String jobId,
     required String providerId,
@@ -79,7 +84,7 @@ class EmergencyRepository {
       'EmergencyRepository.acceptEmergencyCall',
       () async {
         final response = await _supabase.rpc(
-          'create_offer',
+          'accept_emergency_call',
           params: <String, dynamic>{
             'p_job_id': jobId,
             'p_provider_id': providerId,
