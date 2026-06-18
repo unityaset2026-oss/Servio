@@ -11,7 +11,8 @@ class JobRepository {
   static const _jobColumns =
       'id, customer_id, category_id, title, description, image_urls, district, '
       'city, address, latitude, longitude, status, preferred_date, budget_min, '
-      'budget_max, is_urgent, created_at, updated_at';
+      'budget_max, is_urgent, emergency_radius_km, live_location_enabled, '
+      'created_at, updated_at';
 
   final SupabaseClient _supabase;
 
@@ -22,9 +23,7 @@ class JobRepository {
   Future<Job> createJobFromMap(Map<String, dynamic> data) async {
     return SupabaseErrorMapper.guard('JobRepository.createJob', () async {
       final response = await _supabase
-          .from('jobs')
-          .insert(data)
-          .select(_jobColumns)
+          .rpc('create_job', params: {'payload': data})
           .single();
       return Job.fromJson(response);
     });

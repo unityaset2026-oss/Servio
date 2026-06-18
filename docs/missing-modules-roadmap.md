@@ -1,396 +1,296 @@
-# Eksik Moduller ve Uygulama Sirasi
+# Eksik Moduller ve Yol Haritasi
 
-Bu rapor, mevcut kod tabani ile `docs/` altindaki MVP/PRD planlari karsilastirilarak
-hazirlandi. Durum ozeti: proje temel marketplace iskeletini ve talep-teklif omurgasini
-kurmus durumda; ancak production MVP icin kritik entegrasyonlar henuz eksik.
+Bu dokuman, mevcut kod tabani ve MVP gereksinimleri karsilastirilerek hazirlandi.
+Amaç, proje durumunu abartmadan okumak ve kalan isleri urun degeri ile teknik bagimliliklara
+gore siralamak.
 
-Tahmini tamamlanma orani: **%35-40**.
+## Mevcut Durum Ozeti
+
+- Tahmini tamamlanma orani: **%55**
+- Temel marketplace omurgasi var: auth, profil, kategori, talep, teklif, randevu, chat,
+  review, favoriler ve admin web iskeleti mevcut.
+- Kritik bloklayicilar hala kaldi: tam payment/escrow, push notification, acil servis,
+  canli konum, operasyonel admin aksiyonlari ve production hardening.
+- `flutter analyze` temiz.
+- Test altyapisi guclu, ama coverage hedefi hala MVP seviyesi icin yetersiz.
 
 ## Degerlendirme Kriterleri
 
-- Kullanici tarafindan gorulebilen ekran ve akisin varligi.
-- Supabase schema/RLS/RPC destegi.
-- Edge Function veya dis servis entegrasyonunun gercek implementasyonu.
-- Repository/controller/UI baglantisinin tamamlanma seviyesi.
-- Test ve dogrulama kapsami.
+Bu roadmap su sinyallere bakarak siralandi:
 
-## Kritik Bulgular
+- Kullaniciya gorunen ekran ve akisin tamamligi
+- Repository, controller ve UI baglantisinin uclu tamamligi
+- Supabase schema, RPC ve Edge Function destekleri
+- Production riski ve MVP cikisina etkisi
+- Test kapsami ve gercek cihaz dogrulamasi
 
-1. Route guard eksigi var: `offerDetail`, `appointmentCreate`,
-   `appointmentDetail`, `conversations`, `chatDetail` route'lari router'da var
-   ama `RouteGuards.accessFor` icinde authenticated sayilmiyor.
-2. R2/media upload akisi tamam degil: `image_picker` dependency var ama job media
-   ekrani sadece placeholder snackbar gosteriyor. R2 upload servisleri
-   `UnimplementedError` firlatiyor.
-3. `supabase/functions` klasoru yok. Dokumanlarda tarif edilen R2, push ve Iyzico
-   Edge Function implementasyonlari repo'da bulunmuyor.
-4. Odeme/escrow akisi MVP icin bloklayici seviyede eksik.
-5. Admin panel yalnizca iskelet ekran seviyesinde.
-6. Acil servis, canli konum, dispute ve dinamik komisyon icin dokumanlarda tablo
-   ve akistan bahsediliyor; ancak migration ve uygulama entegrasyonu eksik.
-7. Testler geciyor fakat coverage yaklasik **%23.31**. Proje hedefi olan %50'nin
-   altinda.
+## Kisa Kapsam Ozeti
 
-## Modullere Gore Eksikler
+### Buyuk Olcude Hazir
 
-### 1. Routing ve Guvenlik Guard'lari
+- Auth omurgasi
+- Profil ve onboarding akisi
+- Talep olusturma ve listeleme
+- Teklif verme ve teklif akisleri
+- Randevu temel omurgasi
+- Chat veri ve ekran iskeleti
+- Review veri ve ekran iskeleti
+- Favori provider altyapisi
+- Admin web dashboard iskeleti
 
-Durum: Kucuk ama kritik.
+### Kismen Hazir
 
-Eksikler:
-- `offerDetail`, `appointmentCreate`, `appointmentDetail`, `conversations`,
-  `chatDetail` route'lari authenticated route listesine alinmali.
-- Route guard testleri bu yeni route'lari kapsayacak sekilde guncellenmeli.
+- Job medya upload
+- Provider onay sureci
+- Appointment uçtan uca deneyimi
+- Arama ve filtreleme
+- Admin operasyon ekranlari
 
-Neden once:
-- Basit bir degisiklikle hem guvenlik modelini hem de navigasyon tutarliligini
-  duzeltir.
-- Sonraki modullerde eklenecek ekranlar icin dogru zemin saglar.
+### Eksik veya Zayif
 
-### 2. Medya ve R2 Upload
+- R2 upload’in tum akislarda tek altyapi olarak kullanimi
+- FCM ve notification teslimati
+- Iyzico escrow, transfer ve refund
+- Acil servis, harita ve canli konum
+- Dispute, dinamik komisyon ve finans raporlama
+- Coverage ve gercek cihaz testleri
 
-Durum: MVP bloklayici.
+## Fazlar
 
-Eksikler:
-- Job fotograf secimi `image_picker` ile gercek hale getirilmeli.
-- `R2UploadService.uploadWithSignedUrl` implemente edilmeli.
-- `MediaRepository.uploadFile` implemente edilmeli.
-- `create-r2-upload-url` ve `delete-r2-object` Edge Function'lari yazilmali.
-- Job create akisi secilen gorselleri R2'ye yukleyip `image_urls` alanina yazmali.
-- Provider evrak, portfolyo ve avatar upload akislari ayni altyapiyi kullanmali.
+### Faz 0: Stabilizasyon ve Mevcut Omurga
 
-Neden erken:
-- Talep, evrak, portfolyo, chat gorsel paylasimi ve profil avatar akislari buna
-  bagimli.
-- R2 altyapisi oturmadan admin evrak inceleme ve provider onboarding tamamlanamaz.
+Durum: **Buyuk olcude tamamlandi**
 
-### 3. Provider Onay Sureci ve Admin MVP
+Hedef: Mevcut marketplace omurgasini guvenli, test edilebilir ve route/guard acisindan
+tutarlı hale getirmek.
 
-Durum: Backend alanlari kismen var, UI iskelet.
+Kapsam:
 
-Eksikler:
-- Admin dashboard gercek veriyle baglanmali.
-- Provider basvuru listesi, detay sayfasi, evrak goruntuleme, onay/red/revizyon
-  aksiyonlari eklenmeli.
+- Route guard kapsamini tum authenticated ekranlar icin dogrulama
+- Auth, profile, job, offer, appointment ve chat akislarinda state tutarliligi
+- Mevcut repo/controller testlerinin korunmasi
+- Analyze/test temel saglamlik kontrolu
+
+Exit kriterleri:
+
+- Tum aktif route'lar dogru access seviyesinde siniflandirilmis olmali
+- Ana navigation akislari tutarsiz state uretememeli
+- `flutter analyze` temiz kalmali
+
+### Faz 1: Medya ve R2 Altyapisi
+
+Durum: **Oncelikli ve tamamlanmasi gereken ortak altyapi**
+
+Hedef: Tum dosya ihtiyaclarini tek signed upload altyapisinda toplamak.
+
+Kapsam:
+
+- `create-r2-upload-url` ve `delete-r2-object` Edge Function akislari
+- `R2UploadService` ve `MediaRepository` happy/error path davranislari
+- Job foto/video upload akisi
+- Provider evrak upload akisi
+- Portfolio ve avatar upload’larda ortak helper kullanimi
+- Upload hata durumlarinda temiz geri alma
+
+Exit kriterleri:
+
+- Job medya gercek R2 URL olarak kaydedilebilmeli
+- Provider evraklari admin tarafindan gorulebilir sekilde saklanabilmeli
+- Orphan object cleanup calismali
+
+### Faz 2: Provider Onay ve Admin MVP
+
+Durum: **Kismen var, ama operasyonel olarak eksik**
+
+Hedef: Provider basvurusunu admin onay surecine baglamak ve onaysiz provider’in
+marketplace aksiyonlarini kapatmak.
+
+Kapsam:
+
+- Admin dashboard'u gercek Supabase verisiyle beslemek
+- Provider review queue, detay ve belge goruntuleme ekranlari
+- Onay, red, revizyon aksiyonlari
 - `verification_status`, `verification_note`, `verified_at`, `verified_by`
-  alanlari admin UI'dan yonetilmeli.
-- Onay bekleyen provider'larin teklif verememesi zaten kismen var; admin onayi
-  olmadan marketplace'e cikmama akisi uc uca test edilmeli.
-- Admin olmayan kullanicilarin admin route'a erisimi test edilmeli.
+  alanlarinin UI akisinda kullanimi
+- Admin olmayan kullanicilarin admin alanina erisememesi
 
-Neden medyadan sonra:
-- Evrak inceleme upload altyapisina bagli.
-- Provider onayi olmadan teklif ve acil servis kurallari production icin eksik
-  kalir.
+Exit kriterleri:
 
-### 4. Teklif Sonrasi Randevu Akisi
+- Admin provider'i onaylayip reddedebilmeli
+- Provider karar notunu gorebilmeli
+- Onaysiz provider teklif verememeli ve public listelerde gorunmemeli
 
-Durum: Kismen var.
+### Faz 3: Randevu Akisi ve Iș Durumu
 
-Eksikler:
-- Teklif kabulunden sonra randevu planlama aksiyonu daha net ve zorunlu hale
-  getirilmeli.
-- Randevu listesi musteri ve provider ana navigasyona eklenmeli.
-- Randevu detay ekranlari route guard kapsaminda olmali.
-- `update_appointment_status` icin controller/widget testleri eklenmeli.
-- Iptal kurallari product karari olarak netlestirilmeli: iptal edilen randevuda
-  job `accepted`, `pending` veya `cancelled` mi kalacak?
+Durum: **Temel iskelet var, uclu tamamlik eksik**
 
-Neden admin/onaydan sonra:
-- Provider'in onayli oldugu garanti edilmeden randevu akisi production kurallarina
-  oturmaz.
+Hedef: Teklif kabulunden sonra randevu planlama, listeleme ve durum degisikliklerini
+netlestirmek.
 
-### 5. Odeme ve Iyzico Escrow
+Kapsam:
 
-Durum: Repository iskeleti var, gercek akisin buyuk kismi yok.
+- Musteri ve provider randevu listeleri
+- Randevu detay ekranlari
+- Teklif kabulunden sonra appointment olusturma UX'i
+- `update_appointment_status` akisinin UI ile esitlenmesi
+- Iptal kurallarinin product kararina gore net uygulanmasi
 
-Eksikler:
-- `iyzico-init-3ds`, `iyzico-3ds-callback`,
-  `iyzico-create-sub-merchant`, `iyzico-transfer`, `iyzico-refund`
-  Edge Function'lari eklenmeli.
-- Odeme ekrani, kart formu, 3D Secure WebView/callback sonucu eklenmeli.
-- Basarili odeme sonrasi `transactions` kaydi olusmali.
-- Teklif kabul/randevu akisi odeme zorunlulugu ile baglanmali.
-- Is tamamlaninca provider transfer/payout sureci calismali.
-- Iade talebi ve refund akisi eklenmeli.
-- Iyzico secret'lari sadece server/Edge Function tarafinda kalmali.
+Exit kriterleri:
 
-Neden bu sirada:
-- Talep-teklif-randevu omurgasi olmadan odeme akisini dogru baglamak zor.
-- Ancak MVP cikisi icin en kritik ticari bloklayicilardan biridir.
+- Randevu olusturma ve detay goruntuleme iki rolde de calismali
+- Provider isi baslatip tamamlayabilmeli
+- Job ve appointment status kurallari birbiriyle celismemeli
 
-### 6. Bildirim ve FCM
+### Faz 4: Odeme, Escrow ve Iyzico
 
-Durum: Repository var, servis bos.
+Durum: **MVP icin en kritik bloklayicilardan biri**
 
-Eksikler:
-- Firebase config gercek credentials ile etkinlestirilmeli.
-- Notification permission flow eklenmeli.
-- FCM token kaydi uygulama acilisinda veya login sonrasi yapilmali.
-- Background handler ve local notification gosterimi eklenmeli.
-- Edge Function'lar:
-  - yeni mesaj bildirimi
-  - yeni teklif bildirimi
-  - teklif kabul bildirimi
-  - randevu hatirlatma
-  - acil servis bildirimi
-- Bildirim listesi ekrani ve badge/unread sayaci eklenmeli.
-- Bildirime tiklayinca ilgili ekrana deep-link/navigasyon yapilmali.
+Hedef: Escrow temelli odeme akislarini calisir hale getirmek.
 
-Neden odemeden sonra veya paralel:
-- Mesaj/teklif/randevu/odeme olaylari netlesmeden notification payload'lari
-  surekli degisir.
-- Fakat provider ve musteri deneyimi icin MVP'de gereklidir.
+Kapsam:
 
-### 7. Chat Tamamlama
+- Iyzico Edge Function'lari
+- Provider sub merchant onboarding
+- Kart formu ve 3D Secure akisi
+- Basarili odeme sonrasi transaction kaydi
+- İş tamamlaninca transfer/payout akisi
+- Refund request ve admin iade karari
 
-Durum: Basit text chat ve realtime stream var.
+Exit kriterleri:
 
-Eksikler:
-- Conversation listesinde gercek karsi taraf adi/avatar bilgisi gosterilmeli.
-- Okundu bilgisi update edilmeli ve unread count eklenmeli.
-- Gorsel mesaj gonderme R2 upload ile entegre edilmeli.
-- Typing/presence MVP icin opsiyonel, ama dokuman hedefinde var.
-- Chat notification Edge Function ile baglanmali.
-- Chat controller ve screen testleri eklenmeli.
+- Teklif kabul / randevu akisi odeme ile baglanabilmeli
+- Basarili odeme transaction olusturmali
+- Tamamlanan is icin provider aktarimi tetiklenebilmeli
 
-Neden bildirim ve medya ile iliskili:
-- Gorsel mesaj medya altyapisina, yeni mesaj push'u notification altyapisina
-  bagli.
+### Faz 5: Bildirim ve Chat Hardening
 
-### 8. Acil Servis, Harita ve Canli Konum
+Durum: **Veri modeli var, teslimat katmani zayif**
 
-Durum: `is_urgent`, `emergency_service`, `emergency_radius_km` gibi alanlar var;
-uc uca akisi yok.
+Hedef: Yeni mesaj, teklif, randevu ve operasyon olaylarini kullaniciya guvenilir sekilde
+iletmek.
 
-Eksikler:
-- `live_locations` migration'i eklenmeli.
-- Harita/pin ile konum secimi eklenmeli.
-- Geolocator ile kullanici konumu alinmali.
-- Acil servis CTA ve acil talep akisi eklenmeli.
-- Uygun provider bulma radius/kategori/musaitlik kurallari server tarafinda
-  calismali.
-- Acil cagri push bildirimi eklenmeli.
-- Kabul sonrasi canli konum/mesafe takip ekrani eklenmeli.
-- Provider "yola cikti" aksiyonu notification ile baglanmali.
+Kapsam:
 
-Neden sonraya:
-- Medya, provider onayi, notification ve location altyapisi hazir olmadan bu
-  modul cok fazla hareketli parca icerir.
+- FCM init, permission ve token registration
+- Notification Edge Function'lari
+- Notification listesi ve deep-link acilimi
+- Chat unread/read state
+- Chat participant bilgileri
+- Chat gorsel mesaj upload entegrasyonu
 
-### 9. Review, Favori ve Arama
+Exit kriterleri:
 
-Durum: Review repository var; UI/akislari eksik.
+- Yeni teklif, teklif kabul, randevu ve mesaj bildirimleri alinabilmeli
+- Bildirimlerden ilgili ekrana gidilebilmeli
+- Chat okunmamis mesaj sayisi gorulebilmeli
 
-Eksikler:
-- Is tamamlandiktan sonra review formu tetiklenmeli.
-- Provider profilinde yorumlar listelenmeli.
-- Ortalama puan ve toplam yorum senkronizasyonu dogrulanmali.
-- Favori provider tablosu/modeli/repository/UI eklenmeli.
-- Basit arama UI'i kategori + lokasyon + yakinlik ile gelistirilmeli.
-- Full-text search endpoint veya repository metodu netlestirilmeli.
+### Faz 6: Acil Servis, Harita ve Canli Konum
 
-Neden daha sonra:
-- Temel is akisi, odeme ve tamamlanma status'leri stabil olmadan review tetigi
-  dogru calismaz.
+Durum: **PRD'de kritik, kodda henuz parcali**
 
-### 10. Dispute, Iade ve Dinamik Komisyon
+Hedef: Uygulamanin ayirt edici acil servis akisini tamamlamak.
 
-Durum: Dokumanda var, uygulamada yok.
+Kapsam:
 
-Eksikler:
-- `disputes` ve `commission_rules` migration'lari eklenmeli.
-- Dispute repository/controller/admin UI eklenmeli.
-- Komisyon kurallari kategori veya provider bazli yonetilmeli.
-- Odeme aninda aktif komisyon kurali transaction'a yazilmali.
-- Iade talepleri admin tarafindan onay/red/processed durumuna alinmali.
+- `live_locations` model ve RLS yapisi
+- Harita/pin/GPS tabanli konum secimi
+- Acil servis talebi olusturma
+- Radius, kategori ve musaitlik bazli provider dispatch
+- Canli konum ve mesafe takibi
+- `yola cikti` durumunun bildirimle baglanmasi
 
-Neden odemeden sonra:
-- Dispute ve komisyon kurallari transaction/escrow akisi olmadan anlamli
-  calismaz.
+Exit kriterleri:
 
-### 11. Test ve Kalite Borcu
+- Musteri acil servis cagrisi olusturabilmeli
+- Uygun provider'lara bildirim gidebilmeli
+- Kabul sonrasi canli konum/mesafe takibi calismali
 
-Durum: Testler geciyor ama coverage dusuk.
+### Faz 7: Review, Search ve Favorites
 
-Eksikler:
-- Coverage hedefi once %35, sonra %50 seviyesine cikarilmali.
-- Yeni kritik moduller icin testler:
-  - route guard route kapsami
-  - media upload happy/error path
-  - provider admin approval
-  - appointment status transitions
-  - payment repository/function contract
-  - notification token registration
-  - chat send/read/unread
-  - review create/list
-- DB/RPC edge case testleri icin local Supabase test veya SQL test duzeni
-  kurulmalidir.
+Durum: **Temel veri katmani var, UX tamam degil**
+
+Hedef: Tekrar kullanim ve marketplace kalitesini arttirmak.
+
+Kapsam:
+
+- Review formunun tamamlanan is sonrasi tetiklenmesi
+- Provider profilinde yorum ve puan goruntuleme
+- Favori provider deneyiminin tam listelenmesi
+- Basit arama: kategori, lokasyon ve yakinlik
+- Full-text search repository/API baglantisi
+
+Exit kriterleri:
+
+- Tamamlanan is icin yorum yapilabilmeli
+- Provider puani profil ve listelerde gorunmeli
+- Favori provider kaydedilip listelenebilmeli
+
+### Faz 8: Dispute, Komisyon ve Finans Operasyonu
+
+Durum: **Post-payment operasyon katmani**
+
+Hedef: Odeme sonrasi operasyonel ihtiyaclari sistematik hale getirmek.
+
+Kapsam:
+
+- `disputes` ve `commission_rules` migration'lari
+- Dispute olusturma ve admin cozum akisi
+- Dinamik komisyon kurallari
+- Transaction bazli komisyon snapshot'i
+- CSV export ve finans raporlama
+- Yorum/sikayet moderasyonu
+
+Exit kriterleri:
+
+- Admin dispute ve iade taleplerini yonetebilmeli
+- Transaction komisyonu aktif kurala gore hesaplanabilmeli
+- Finans raporlama ciktilari alinabilmeli
+
+### Faz 9: Test, UAT ve Release Hazirligi
+
+Durum: **Suren bir kalite fazi**
+
+Hedef: MVP'yi gercek kullaniciya acmadan once riskleri azaltmak.
+
+Kapsam:
+
+- Coverage'i en az %50 seviyesine cikarmak
+- Ana happy path E2E manuel testleri
+- RLS ve RPC edge case testleri
+- Android ve iOS gercek cihaz testleri
+- Internet kesintisi, token expire ve hizli tiklama senaryolari
+- Store hazirliklari, privacy policy, KVKK ve sozlesme kontrolleri
+
+Exit kriterleri:
+
+- `flutter analyze`, `flutter test`, `flutter test --coverage` temiz
+- Coverage %50 veya uzeri
+- Kritik happy path'ler gercek cihazda dogrulanmis
 
 ## Onerilen Uygulama Sirasi
 
-### Faz 1: Temel Stabilizasyon (TAMAMLANDI)
+Ilk 3 sprint icin en rasyonel siralama:
 
-Hedef: Mevcut akisin guvenli ve test edilebilir hale gelmesi.
+1. R2 medya altyapisini tum dosya akislarinda ortak hale getir.
+2. Provider onay surecini admin tarafinda kapat.
+3. Randevu detay ve status akisini netlestir.
+4. Iyzico escrow ve transaction akisini ayağa kaldir.
+5. FCM ve notification teslimatini kur.
+6. Acil servis ve canli konumu ekle.
+7. Review, favorites ve search deneyimini toparla.
+8. Dispute, komisyon ve finans operasyonunu tamamla.
+9. Son olarak coverage ve gercek cihaz testleri ile release hazirligi yap.
 
-1. Route guard eksiklerini kapat.
-2. Route guard testlerini guncelle.
-3. Mevcut TODO/placeholder listesini issue gibi netlestir.
-4. `flutter analyze`, `flutter test`, `flutter test --coverage` baseline'ini
-   kaydet.
+## Ilk Sprint Icin Dar Kapsam
 
-Kabul kriterleri:
-- Tum aktif route'lar dogru access seviyesinde.
-- Analyze/test temiz.   
+Mevcut durumdan en hizli is degeri uretecek sprint:
 
-### Faz 2: Medya ve Dosya Upload Altyapisi (TAMAMLANDI)
+1. Route guard kapsamini son kez kontrol et.
+2. Job medya upload akisini gercek R2 upload ile bitir.
+3. Provider evrak upload akisini ayni altyapiya bagla.
+4. Admin provider review ekranini veriyle calistir.
+5. Bu akislara controller ve widget testleri ekle.
 
-Hedef: R2 signed upload altyapisini tum dosya ihtiyaclari icin ortak hale getirmek.
-
-1. R2 Edge Function'larini ekle.
-2. R2 upload servislerini implemente et.
-3. Job media picker ve upload akisini tamamla.
-4. Provider evrak upload akisini ayni altyapiya bagla.
-5. Portfolio/avatar upload icin ortak helper veya controller kullan.
-
-Kabul kriterleri:
-- Talep fotografi gercek URL olarak kaydedilir.
-- Evrak dosyasi admin tarafindan gorulebilir URL olarak saklanir.
-- Upload hata durumlari UI'da anlasilir gosterilir.
-
-### Faz 3: Provider Onay ve Admin MVP (TAMAMLANDI)
-
-Hedef: Onayli provider disindaki kullanicilarin marketplace aksiyonlarina
-girememesi ve adminin basvuru yonetebilmesi.
-
-1. Admin dashboard'u repository verisine bagla.
-2. Provider basvuru listesi ve detay ekranlarini ekle.
-3. Evrak goruntuleme, onay, red, revizyon akisini ekle.
-4. Kategori CRUD icin basit admin ekranlari ekle.
-5. Admin guard ve permission testlerini genislet.
-
-Kabul kriterleri:
-- Admin provider'i onaylayabilir/reddedebilir.
-- Provider red/revizyon gerekcesini gorur.
-- Onaysiz provider teklif veremez.
-
-### Faz 4: Randevu Akisini Tamamlama
-
-Hedef: Teklif kabulunden sonra randevu ve is status takibini netlestirmek.
-
-1. Randevu listesi ekranlari ekle.
-2. Teklif kabul sonrasi randevu planlama CTA'sini guclendir.
-3. Appointment status UI ve testlerini tamamla.
-4. Iptal kurallarini urun karari olarak uygulamaya yansit.
-
-Kabul kriterleri:
-- Musteri ve provider randevularini listeleyebilir.
-- Provider isi baslatip tamamlayabilir.
-- Job status appointment status ile tutarli kalir.
-
-### Faz 5: Odeme ve Escrow (ERTELENECEK)
-
-Hedef: MVP'nin ticari cekirdegini calisir hale getirmek.
-
-1. Iyzico Edge Function'larini ekle.
-2. Sub-merchant kaydini provider onboarding/admin surecine bagla.
-3. 3D Secure odeme ekranini ekle.
-4. Transaction kaydini ve status gecislerini tamamla.
-5. Is tamamlaninca transfer/payout akisini ekle.
-6. Refund request ve admin iade karar akisini ekle.
-
-Kabul kriterleri:
-- Teklif kabul/randevu oncesi odeme alinabilir.
-- Basarili odeme transaction olusturur.
-- Tamamlanan is icin provider'a aktarim tetiklenebilir.
-
-### Faz 6: Notification ve Chat Hardening (ERTELENECEK)
-
-Hedef: Kullanici aksiyonlarinin iki tarafa anlik ve guvenilir iletilmesi.
-
-1. FCM init, permission, token registration.
-2. Notification Edge Function'lari.
-3. Notification listesi ve deep link.
-4. Chat unread/read ve participant bilgileri.
-5. Chat gorsel mesaj upload entegrasyonu.
-
-Kabul kriterleri:
-- Yeni teklif, teklif kabul, randevu ve mesaj bildirimleri gelir.
-- Bildirime tiklaninca ilgili ekran acilir.
-- Chat unread bilgisi gorunur.
-
-### Faz 7: Acil Servis ve Canli Konum 
-
-Hedef: PRD'deki ayirt edici acil servis akisini MVP'ye dahil etmek.
-
-1. `live_locations` migration ve RLS.
-2. Harita/pin/GPS konum secimi.
-3. Acil servis talebi olusturma.
-4. Radius/kategori/musait provider dispatch.
-5. Canli konum ve mesafe takip ekrani.
-6. "Yola cikti" bildirimi.
-
-Kabul kriterleri:
-- Musteri acil servis cagrisi olusturabilir.
-- Uygun provider'lara bildirim gider.
-- Kabul sonrasi iki taraf konum/mesafe takibi gorebilir.
-
-### Faz 8: Review, Search, Favorites 
-
-Hedef: Marketplace kalitesini ve tekrar kullanimi tamamlamak.
-
-1. Review formu ve tamamlanan is sonrasi tetik.
-2. Provider profilinde yorumlar.
-3. Favori provider altyapisi.
-4. Basit arama ve filtreleme.
-5. Full-text search repository/API baglantisi.
-
-Kabul kriterleri:
-- Tamamlanan is icin yorum yapilabilir.
-- Provider puani profil ve listelerde gorunur.
-- Musteri favori provider kaydedebilir.
-
-### Faz 9: Dispute, Komisyon ve Operasyonel Admin
-
-Hedef: Odeme sonrasi operasyonel surecleri tamamlamak.
-
-1. `disputes` ve `commission_rules` migration'lari.
-2. Dispute olusturma ve admin cozum ekrani.
-3. Dinamik komisyon yonetimi.
-4. CSV export ve finans raporla
-ri.
-5. Yorum/sikayet moderasyonu.
-
-Kabul kriterleri:
-- Admin dispute/iade/komisyon kararlarini yonetebilir.
-- Transaction komisyonu aktif kurala gore hesaplanir.
-
-### Faz 10: Test, UAT ve Release Hazirligi
-
-Hedef: MVP cikis kalitesini yakalamak.
-
-1. Coverage'i en az %50 seviyesine cikar.
-2. Ana happy path E2E manuel testlerini dokumante et.
-3. RLS ve RPC edge case testlerini calistir.
-4. Android/iOS gercek cihaz testleri.
-5. Store hazirliklari, privacy policy, KVKK ve sozlesme metinleri.
-6. Beta/UAT bulgularini kapat.
-
-Kabul kriterleri:
-- `flutter analyze`, `flutter test`, `flutter test --coverage` temiz.
-- Coverage %50 veya ustu.
-- Kritik happy path'ler gercek cihazda dogrulanmis.
-
-## En Mantikli Kisa Vadeli Sprint
-
-Ilk sprint icin onerilen dar kapsam:
-
-1. Route guard eksiklerini kapat.
-2. R2 upload altyapisini bitir.
-3. Job fotograf upload'u gercek hale getir.
-4. Provider evrak upload'u gercek hale getir.
-5. Admin provider onay/red ekranini ekle.
-6. Bu akislara controller/widget testleri ekle.
-
-Bu sprint tamamlandiginda proje, talep-teklif omurgasinin yanina gercek dosya ve provider
-onay surecini de eklemis olur. Sonraki en mantikli adim odeme/escrow akisini tamamlamaktir.
+Bu sprint tamamlandiginda proje, marketplace omurgasini dosya upload ve admin karar
+akisiyle birlikte daha saglam bir seviyeye tasimis olur. Sonraki dogal adim payment/
+escrow fazidir.

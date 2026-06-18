@@ -1,66 +1,7 @@
-import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/jobs/data/job_repository.dart';
-
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-class MockSupabaseQueryBuilder extends Mock implements SupabaseQueryBuilder {}
-
-class BuilderState {
-  final List<String> calls = [];
-  final Map<String, dynamic> eqFilters = {};
-  String? orderBy;
-  bool? orderAscending;
-  int? rangeFrom;
-  int? rangeTo;
-}
-
-class FakePostgrestBuilder extends Fake
-    implements
-        PostgrestFilterBuilder<List<Map<String, dynamic>>>,
-        PostgrestTransformBuilder<List<Map<String, dynamic>>> {
-  FakePostgrestBuilder(this._data, this.state);
-  final List<Map<String, dynamic>> _data;
-  final BuilderState state;
-
-  @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(String column, Object value) {
-    state.calls.add('eq');
-    state.eqFilters[column] = value;
-    return this;
-  }
-
-  @override
-  PostgrestTransformBuilder<List<Map<String, dynamic>>> order(String column,
-      {bool ascending = false, bool nullsFirst = false, String? referencedTable}) {
-    state.calls.add('order');
-    state.orderBy = column;
-    state.orderAscending = ascending;
-    return this;
-  }
-
-  @override
-  PostgrestTransformBuilder<List<Map<String, dynamic>>> range(int from, int to,
-      {String? referencedTable}) {
-    state.calls.add('range');
-    state.rangeFrom = from;
-    state.rangeTo = to;
-    return this;
-  }
-
-  @override
-  PostgrestTransformBuilder<List<Map<String, dynamic>>> select([String columns = '*']) {
-    state.calls.add('select');
-    return this;
-  }
-
-  @override
-  Future<U> then<U>(FutureOr<U> Function(List<Map<String, dynamic>>) onValue,
-      {Function? onError}) {
-    return Future.value(onValue(_data));
-  }
-}
+import '../../../helpers/supabase_mocks.dart';
 
 void main() {
   late JobRepository repository;

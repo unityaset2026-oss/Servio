@@ -106,7 +106,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('İşe Başla / Yoldayım'), findsOneWidget);
+      expect(find.text('Yola Çıktım'), findsOneWidget);
     });
 
     testWidgets('hides actions for terminal status', (tester) async {

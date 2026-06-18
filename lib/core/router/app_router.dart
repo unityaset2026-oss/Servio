@@ -6,56 +6,21 @@ import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
 import 'route_guards.dart';
-import '../../features/auth/domain/auth_session.dart';
 import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/domain/auth_session.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/controllers/auth_providers.dart';
 import '../../features/auth/presentation/controllers/onboarding_controller.dart';
-import '../../features/auth/presentation/screens/forgot_password_screen.dart';
-import '../../features/auth/presentation/screens/onboarding_screen.dart';
-import '../../features/auth/presentation/screens/login_screen.dart';
-import '../../features/auth/presentation/screens/otp_verification_screen.dart';
-import '../../features/auth/presentation/screens/register_screen.dart';
-import '../../features/auth/presentation/screens/reset_password_screen.dart';
-import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/auth/presentation/screens/welcome_screen.dart';
-import '../../features/catalog/presentation/screens/customer_home_screen.dart';
-import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
-import '../../features/catalog/presentation/screens/provider_home_screen.dart';
 import '../../features/profile/presentation/controllers/profile_setup_controller.dart';
-import '../../features/profile/presentation/screens/profile_setup_select_screen.dart';
-import '../../features/profile/presentation/screens/customer_profile_setup_screen.dart';
-import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
-import '../../features/profile/presentation/screens/application_success_screen.dart';
-import '../../features/profile/presentation/screens/provider_application_status_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/profile/presentation/screens/provider_profile_screen.dart';
-import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
-import '../../features/profile/presentation/screens/profile_edit_screen.dart';
-import '../../features/provider_portfolio/presentation/screens/portfolio_edit_screen.dart';
-import '../../features/profile/domain/corporate_profile.dart';
-import '../../features/profile/domain/profile.dart';
-import '../../features/jobs/domain/job.dart';
-import '../../features/jobs/presentation/screens/job_create_screen.dart';
-import '../../features/jobs/presentation/screens/my_jobs_screen.dart';
-import '../../features/jobs/presentation/screens/job_detail_screen.dart';
-import '../../features/jobs/presentation/screens/provider_available_jobs_screen.dart';
-import '../../features/offers/presentation/screens/offer_create_screen.dart';
-import '../../features/offers/presentation/screens/my_offers_screen.dart';
-import '../../features/offers/presentation/screens/offer_detail_screen.dart';
-import '../../features/offers/domain/offer.dart';
-import '../../features/appointments/domain/appointment.dart';
-import '../../features/appointments/presentation/screens/appointment_create_screen.dart';
-import '../../features/appointments/presentation/screens/appointment_detail_screen.dart';
-import '../../features/appointments/presentation/screens/appointments_list_screen.dart';
-import '../../features/chat/domain/conversation.dart';
-import '../../features/chat/presentation/screens/conversations_screen.dart';
-import '../../features/chat/presentation/screens/chat_detail_screen.dart';
-import '../../features/reviews/presentation/screens/review_create_screen.dart';
-import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
-import '../../features/catalog/presentation/screens/provider_search_screen.dart';
-import '../../features/favorites/presentation/screens/favorite_providers_screen.dart';
 import '../../features/auth/presentation/navigation/auth_redirector.dart';
+
+import 'routes_auth.dart';
+import 'routes_jobs.dart';
+import 'routes_profile.dart';
+import 'routes_offers.dart';
+import 'routes_appointments.dart';
+import 'routes_emergency.dart';
+import 'routes_misc.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -66,234 +31,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refreshNotifier,
     redirect: (context, state) => _redirect(ref, state),
     routes: [
-      GoRoute(
-        path: RoutePaths.home,
-        name: 'home',
-        builder: (context, state) => const CustomerHomeScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.providerHome,
-        name: 'provider-home',
-        builder: (context, state) => const ProviderHomeScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.splash,
-        name: 'splash',
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.onboarding,
-        name: 'onboarding',
-        builder: (context, state) => const OnboardingScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.welcome,
-        name: 'welcome',
-        builder: (context, state) => const WelcomeScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.login,
-        name: 'login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.register,
-        name: 'register',
-        builder: (context, state) => const RegisterScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.otp,
-        name: 'otp',
-        builder: (context, state) {
-          final phone = state.extra is String ? state.extra as String : null;
-          return OtpVerificationScreen(phoneNumber: phone ?? '5XX XXX XX XX');
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.forgotPassword,
-        name: 'forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.resetPassword,
-        name: 'reset-password',
-        builder: (context, state) => const ResetPasswordScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.admin,
-        name: 'admin',
-        builder: (context, state) => const AdminDashboardScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.profileSetup,
-        name: 'profile-setup',
-        builder: (context, state) => const ProfileSetupSelectScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.customerProfileSetup,
-        name: 'customer-profile-setup',
-        builder: (context, state) => const CustomerProfileSetupScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.providerProfileSetup,
-        name: 'provider-profile-setup',
-        builder: (context, state) => const ProviderProfileSetupScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.applicationSuccess,
-        name: 'application-success',
-        builder: (context, state) => const ApplicationSuccessScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.providerApplicationStatus,
-        name: 'provider-application-status',
-        builder: (context, state) => const ProviderApplicationStatusScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.profile,
-        name: 'profile',
-        builder: (context, state) => const ProfileScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.providerProfile,
-        name: 'provider-profile',
-        builder: (context, state) => const ProviderProfileScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.corporateProfile,
-        name: 'corporate-profile',
-        builder: (context, state) => const CorporateProfileScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.profileEdit,
-        name: 'profile-edit',
-        builder: (context, state) {
-          final (Profile profile, CorporateProfile? corporateProfile) =
-              state.extra as (Profile, CorporateProfile?);
-          return ProfileEditScreen(
-            profile: profile,
-            corporateProfile: corporateProfile,
-          );
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.portfolioEdit,
-        name: 'portfolio-edit',
-        builder: (context, state) {
-          final providerId = state.extra as String;
-          return PortfolioEditScreen(providerId: providerId);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.jobCreate,
-        name: 'job-create',
-        builder: (context, state) => const JobCreateScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.myJobs,
-        name: 'my-jobs',
-        builder: (context, state) => const MyJobsScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.jobDetail,
-        name: 'job-detail',
-        builder: (context, state) {
-          final job = state.extra as Job;
-          return JobDetailScreen(job: job);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.providerJobs,
-        name: 'provider-jobs',
-        builder: (context, state) => const ProviderAvailableJobsScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.offerCreate,
-        name: 'offer-create',
-        builder: (context, state) {
-          final job = state.extra as Job;
-          return OfferCreateScreen(job: job);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.myOffers,
-        name: 'my-offers',
-        builder: (context, state) => const MyOffersScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.offerDetail,
-        name: 'offer-detail',
-        builder: (context, state) {
-          final offer = state.extra as Offer;
-          return OfferDetailScreen(offer: offer);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.appointmentCreate,
-        name: 'appointment-create',
-        builder: (context, state) {
-          final (Job job, Offer offer) = state.extra as (Job, Offer);
-          return AppointmentCreateScreen(job: job, offer: offer);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.appointmentDetail,
-        name: 'appointment-detail',
-        builder: (context, state) {
-          final appointment = state.extra as Appointment;
-          return AppointmentDetailScreen(appointment: appointment);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.appointmentsList,
-        name: 'appointments-list',
-        builder: (context, state) => const AppointmentsListScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.conversations,
-        name: 'conversations',
-        builder: (context, state) => const ConversationsScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.chatDetail,
-        name: 'chat-detail',
-        builder: (context, state) {
-          final conversation = state.extra as Conversation;
-          return ChatDetailScreen(conversation: conversation);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.reviewCreate,
-        name: 'review-create',
-        builder: (context, state) {
-          final (String jobId, String customerId, String providerId, String providerName) =
-              state.extra as (String, String, String, String);
-          return ReviewCreateScreen(
-            jobId: jobId,
-            customerId: customerId,
-            providerId: providerId,
-            providerName: providerName,
-          );
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.providerPublicProfile,
-        name: 'provider-public-profile',
-        builder: (context, state) {
-          final providerId = state.extra as String;
-          return PublicProviderProfileScreen(providerId: providerId);
-        },
-      ),
-      GoRoute(
-        path: RoutePaths.providerSearch,
-        name: 'provider-search',
-        builder: (context, state) => const ProviderSearchScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.favorites,
-        name: 'favorites',
-        builder: (context, state) => const FavoriteProvidersScreen(),
-      ),
+      ...miscRoutes,
+      ...authRoutes,
+      ...profileRoutes,
+      ...jobRoutes,
+      ...offerRoutes,
+      ...appointmentRoutes,
+      ...emergencyRoutes,
     ],
     errorBuilder: (context, state) {
       debugPrint('Router error at ${state.uri}: ${state.error}');

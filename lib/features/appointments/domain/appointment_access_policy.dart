@@ -11,17 +11,27 @@ class AppointmentAccessPolicy {
   }
 
   // Provider aksiyonlari gorunurlugu
-  static bool canStartAppointment(AppointmentStatus status, UserRole role) {
+
+  /// Provider can mark as en route when appointment is [scheduled].
+  static bool canMarkEnRoute(AppointmentStatus status, UserRole role) {
     return role == UserRole.provider && status == AppointmentStatus.scheduled;
+  }
+
+  /// Provider can start the appointment when it's [scheduled] or [providerEnRoute].
+  static bool canStartAppointment(AppointmentStatus status, UserRole role) {
+    return role == UserRole.provider &&
+        (status == AppointmentStatus.scheduled ||
+            status == AppointmentStatus.providerEnRoute);
   }
 
   static bool canCompleteAppointment(AppointmentStatus status, UserRole role) {
     return role == UserRole.provider && status == AppointmentStatus.inProgress;
   }
 
-  // Backend allows scheduled/in_progress -> cancelled
+  // Backend allows scheduled/provider_en_route/in_progress -> cancelled
   static bool canCancelAppointment(AppointmentStatus status, UserRole role) {
     return status == AppointmentStatus.scheduled ||
+        status == AppointmentStatus.providerEnRoute ||
         status == AppointmentStatus.inProgress;
   }
 

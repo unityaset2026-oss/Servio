@@ -5,18 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/favorites/data/favorite_provider_repository.dart';
 
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-
-class MockSupabaseQueryBuilder extends Mock implements SupabaseQueryBuilder {}
-
-class BuilderState {
-  final List<String> calls = [];
-  final Map<String, dynamic> eqFilters = {};
-  String? orderBy;
-  bool? orderAscending;
-  int? rangeFrom;
-  int? rangeTo;
-}
+import '../../../helpers/supabase_mocks.dart';
 
 class FakeSingleBuilder extends Fake
     implements PostgrestTransformBuilder<Map<String, dynamic>?> {
@@ -109,7 +98,7 @@ void main() {
 
   group('addFavorite', () {
     test('inserts favorite with correct data', () async {
-      final fakeBuilder = FakePostgrestBuilder([], null);
+      final fakeBuilder = FakePostgrestBuilder([], BuilderState());
       when(() => mockSupabase.from('favorite_providers'))
           .thenAnswer((_) => mockBuilder);
       when(() => mockBuilder.insert(any())).thenAnswer((_) => fakeBuilder);
@@ -155,7 +144,7 @@ void main() {
       when(() => mockBuilder.select(any()))
           .thenAnswer((_) => FakePostgrestBuilder([
             {'id': 'fav-1'},
-          ], null));
+          ], BuilderState()));
 
       final result = await repository.isFavorite(
         customerId: 'cust-1',
@@ -169,7 +158,7 @@ void main() {
       when(() => mockSupabase.from('favorite_providers'))
           .thenAnswer((_) => mockBuilder);
       when(() => mockBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], null));
+          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
       final result = await repository.isFavorite(
         customerId: 'cust-1',

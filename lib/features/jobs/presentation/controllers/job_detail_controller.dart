@@ -16,7 +16,7 @@ import '../../../offers/presentation/controllers/offer_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../data/job_repository.dart';
 import '../../domain/job.dart';
-import '../models/editable_job_image.dart';
+import '../../domain/editable_job_image.dart';
 import '../controllers/job_providers.dart';
 
 class JobDetailState {

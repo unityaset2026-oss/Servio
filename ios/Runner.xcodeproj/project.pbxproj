@@ -195,6 +195,7 @@
 			buildPhases = (
 				EFB6408348ED5D663A50F7A4 /* [CP] Check Pods Manifest.lock */,
 				9740EEB61CF901F6004384FC /* Run Script */,
+				0A1B2C3D4E5F6A7B8C9D0E0F /* Extract Google Maps API Key */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
@@ -359,6 +360,20 @@
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
+		};
+		0A1B2C3D4E5F6A7B8C9D0E0F /* Extract Google Maps API Key */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Extract Google Maps API Key";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ -n \"$DART_DEFINES\" ]; then\n  KEY=$(echo \"$DART_DEFINES\" | tr ',' '\\n' | while read -r encoded; do\n    decoded=$(echo \"$encoded\" | base64 --decode 2>/dev/null)\n    case \"$decoded\" in\n      GOOGLE_MAPS_API_KEY=*) echo \"${decoded#GOOGLE_MAPS_API_KEY=}\"; break ;;\n    esac\n  done)\n  if [ -n \"$KEY\" ]; then\n    /usr/libexec/PlistBuddy -c \"Set :GoogleMapsApiKey $KEY\" \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\" 2>/dev/null || /usr/libexec/PlistBuddy -c \"Add :GoogleMapsApiKey string $KEY\" \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\" 2>/dev/null\n  fi\nfi";
 		};
 		F92916F36B0AD36A65206827 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

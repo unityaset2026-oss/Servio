@@ -28,49 +28,33 @@ class CustomerHomeScreen extends ConsumerWidget {
     _HomeNavItem(
       Icons.calendar_month_outlined,
       Icons.calendar_month_rounded,
-      'Randevular',
+      'Randevu',
     ),
     _HomeNavItem(Icons.chat_outlined, Icons.chat_rounded, 'Mesajlar'),
     _HomeNavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
   ];
+
+  void _onNavChanged(int index, BuildContext context, WidgetRef ref) {
+    switch (index) {
+      case 0:
+      case 5:
+        ref.read(_selectedNavIndexProvider.notifier).state = index;
+      case 1:
+        context.push(RoutePaths.providerSearch);
+      case 2:
+        context.push(RoutePaths.myJobs);
+      case 3:
+        context.push(RoutePaths.appointmentsList);
+      case 4:
+        context.push(RoutePaths.conversations);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navIndex = ref.watch(_selectedNavIndexProvider);
     final profileState = ref.watch(profileSetupControllerProvider);
     final showProfile = navIndex == 5 && !profileState.isStatusLoading;
-    final showKesfet = navIndex == 1;
-    final showIslerim = navIndex == 2;
-    final showRandevular = navIndex == 3;
-    final showMesajlar = navIndex == 4;
-
-    if (showKesfet) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.push(RoutePaths.providerSearch);
-        ref.read(_selectedNavIndexProvider.notifier).state = 0;
-      });
-    }
-
-    if (showIslerim) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.push(RoutePaths.myJobs);
-        ref.read(_selectedNavIndexProvider.notifier).state = 0;
-      });
-    }
-
-    if (showRandevular) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.push(RoutePaths.appointmentsList);
-        ref.read(_selectedNavIndexProvider.notifier).state = 0;
-      });
-    }
-
-    if (showMesajlar) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.push(RoutePaths.conversations);
-        ref.read(_selectedNavIndexProvider.notifier).state = 0;
-      });
-    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -136,9 +120,7 @@ class CustomerHomeScreen extends ConsumerWidget {
           : null,
       bottomNavigationBar: _CustomerBottomNav(
         currentIndex: navIndex,
-        onChanged: (index) {
-          ref.read(_selectedNavIndexProvider.notifier).state = index;
-        },
+        onChanged: (index) => _onNavChanged(index, context, ref),
       ),
     );
   }
@@ -285,7 +267,7 @@ class _EmergencyBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () {},
+          onTap: () => context.push(RoutePaths.emergencyRequest),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
