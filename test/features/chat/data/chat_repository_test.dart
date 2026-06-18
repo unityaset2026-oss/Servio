@@ -112,6 +112,76 @@ void main() {
     });
   });
 
+  group('sendChatMessage', () {
+    test('calls send_chat_message RPC with text', () async {
+      final tMessageMap = {
+        'id': 'msg-1',
+        'conversation_id': 'conv-1',
+        'sender_id': 'cust-1',
+        'text': 'Hello',
+        'image_url': null,
+        'is_read': false,
+        'created_at': '2026-06-10T12:00:00Z',
+      };
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(tMessageMap));
+
+      final result = await repository.sendChatMessage(
+        conversationId: 'conv-1',
+        text: 'Hello',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'send_chat_message',
+          params: {
+            'p_conversation_id': 'conv-1',
+            'p_text': 'Hello',
+            'p_image_url': null,
+          },
+        ),
+      ).called(1);
+      expect(result.id, 'msg-1');
+      expect(result.text, 'Hello');
+    });
+
+    test('calls send_chat_message RPC with image_url', () async {
+      final tMessageMap = {
+        'id': 'msg-2',
+        'conversation_id': 'conv-1',
+        'sender_id': 'cust-1',
+        'text': null,
+        'image_url': 'https://r2.example.com/img.jpg',
+        'is_read': false,
+        'created_at': '2026-06-10T12:00:00Z',
+      };
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(tMessageMap));
+
+      final result = await repository.sendChatMessage(
+        conversationId: 'conv-1',
+        imageUrl: 'https://r2.example.com/img.jpg',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'send_chat_message',
+          params: {
+            'p_conversation_id': 'conv-1',
+            'p_text': null,
+            'p_image_url': 'https://r2.example.com/img.jpg',
+          },
+        ),
+      ).called(1);
+      expect(result.id, 'msg-2');
+      expect(result.imageUrl, 'https://r2.example.com/img.jpg');
+    });
+  });
+
   group('getMyConversations', () {
     final tSummaryMap = {
       'id': 'conv-1',

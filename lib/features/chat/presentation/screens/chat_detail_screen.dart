@@ -49,16 +49,10 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   void _sendMessage() {
     final text = _messageCtrl.text.trim();
     if (text.isNotEmpty) {
-      final currentUserId =
-          ref.read(authControllerProvider).session?.user.id ?? '';
-      final message = Message(
-        id: '',
+      ref.read(chatControllerProvider.notifier).sendChatMessage(
         conversationId: widget.conversationId,
-        senderId: currentUserId,
         text: text,
-        createdAt: DateTime.now(),
       );
-      ref.read(chatControllerProvider.notifier).sendMessage(message);
       _messageCtrl.clear();
     }
   }

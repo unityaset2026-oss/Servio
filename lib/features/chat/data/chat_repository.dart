@@ -111,6 +111,7 @@ class ChatRepository {
     );
   }
 
+  @Deprecated('Use sendChatMessage instead')
   Future<Message> sendMessage(Message message) async {
     return SupabaseErrorMapper.guard('ChatRepository.sendMessage', () async {
       final response = await _supabase
@@ -120,6 +121,27 @@ class ChatRepository {
           .single();
       return Message.fromJson(response);
     });
+  }
+
+  Future<Message> sendChatMessage({
+    required String conversationId,
+    String? text,
+    String? imageUrl,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.sendChatMessage',
+      () async {
+        final response = await _supabase.rpc(
+          'send_chat_message',
+          params: {
+            'p_conversation_id': conversationId,
+            'p_text': text,
+            'p_image_url': imageUrl,
+          },
+        );
+        return Message.fromJson(response as Map<String, dynamic>);
+      },
+    );
   }
 
   Future<List<Message>> getMessages(
