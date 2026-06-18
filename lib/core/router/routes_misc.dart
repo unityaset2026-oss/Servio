@@ -7,6 +7,7 @@ import '../../features/chat/domain/conversation.dart';
 import '../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
 import '../../features/reviews/presentation/screens/review_create_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 
 final List<GoRoute> miscRoutes = [
   GoRoute(
@@ -23,6 +24,11 @@ final List<GoRoute> miscRoutes = [
     path: RoutePaths.conversations,
     name: 'conversations',
     builder: (context, state) => const ConversationsScreen(),
+  ),
+  GoRoute(
+    path: RoutePaths.notifications,
+    name: 'notifications',
+    builder: (context, state) => const NotificationsScreen(),
   ),
   GoRoute(
     path: RoutePaths.chatDetail,
