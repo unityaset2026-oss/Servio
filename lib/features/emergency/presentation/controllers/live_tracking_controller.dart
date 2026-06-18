@@ -60,9 +60,13 @@ class LiveTrackingController extends StateNotifier<LiveTrackingState> {
   Timer? _updateTimer;
 
   /// Start tracking locations for a job.
+  ///
+  /// [customerProfileId] and [providerProfileId] are both `profiles.id`
+  /// (auth.uid) — not provider_profiles.id.
   void startTracking({
     required String jobId,
-    required String providerId,
+    required String customerProfileId,
+    required String providerProfileId,
   }) {
     _subscription?.cancel();
     _updateTimer?.cancel();
@@ -77,12 +81,12 @@ class LiveTrackingController extends StateNotifier<LiveTrackingState> {
           // Skip expired records
           if (loc.expiresAt.isBefore(now)) continue;
 
-          if (loc.profileId == providerId) {
+          if (loc.profileId == providerProfileId) {
             state = state.copyWith(
               providerLocation: loc,
               lastUpdate: loc.createdAt,
             );
-          } else {
+          } else if (loc.profileId == customerProfileId) {
             state = state.copyWith(
               customerLocation: loc,
               lastUpdate: loc.createdAt,

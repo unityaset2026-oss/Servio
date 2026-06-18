@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../appointments/domain/appointment.dart';
 import '../../../appointments/domain/appointment_status.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../auth/domain/user_role.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../controllers/live_tracking_controller.dart';
 
 class LiveTrackingScreen extends ConsumerStatefulWidget {
@@ -16,8 +22,13 @@ class LiveTrackingScreen extends ConsumerStatefulWidget {
     required this.providerId,
   });
 
+  /// The appointment.
   final Appointment appointment;
+
+  /// The job ID.
   final String jobId;
+
+  /// The provider_profiles.id.
   final String providerId;
 
   @override
@@ -26,15 +37,56 @@ class LiveTrackingScreen extends ConsumerStatefulWidget {
 }
 
 class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
+  bool _isProvider = false;
+  String? _myProfileId;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initialize();
+    });
+  }
+
+  void _initialize() {
+    final role = ref.read(profileSetupControllerProvider).selectedRole;
+    _isProvider = role == UserRole.provider;
+    _myProfileId = ref.read(authControllerProvider).session?.user.id;
+    if (_myProfileId == null) return;
+
+    final customerProfileId = widget.appointment.customerId;
+    // Resolve provider's profile_id from provider_profiles.id.
+    final providerProfileAsync =
+        ref.read(providerProfileByIdProvider(widget.providerId));
+
+    providerProfileAsync.whenData((providerProfile) {
+      if (providerProfile == null) return;
+      final providerProfileId = providerProfile.profileId;
+
       ref.read(liveTrackingControllerProvider.notifier).startTracking(
             jobId: widget.jobId,
-            providerId: widget.providerId,
+            customerProfileId: customerProfileId,
+            providerProfileId: providerProfileId,
           );
+
+      // Provider starts periodic GPS updates.
+      if (_isProvider) {
+        ref.read(liveTrackingControllerProvider.notifier).startPeriodicUpdates(
+              jobId: widget.jobId,
+              profileId: _myProfileId!,
+              getPosition: _getCurrentPosition,
+            );
+      }
     });
+  }
+
+  Future<({double lat, double lng})> _getCurrentPosition() async {
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+      ),
+    );
+    return (lat: position.latitude, lng: position.longitude);
   }
 
   @override
@@ -59,7 +111,7 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
         children: [
           // Status chips
           _StatusHeader(status: status),
-          // Map placeholder + location info
+          // Map + location info
           Expanded(child: _TrackingBody(state: trackingState, theme: theme)),
           // Distance and action buttons
           _TrackingFooter(
@@ -68,6 +120,7 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
             updating: trackingState.updating,
             errorMessage: trackingState.errorMessage,
             status: status,
+            isProvider: _isProvider,
             onMarkEnRoute: () {
               ref
                   .read(liveTrackingControllerProvider.notifier)
@@ -164,74 +217,79 @@ class _TrackingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.surfaceVariant,
-      child: Center(
+    final providerLoc = state.providerLocation;
+    final customerLoc = state.customerLocation;
+
+    // Build marker set.
+    final markers = <Marker>{};
+    if (providerLoc != null) {
+      markers.add(
+        Marker(
+          markerId: const MarkerId('provider'),
+          position: LatLng(providerLoc.latitude, providerLoc.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(
+            BitmapDescriptor.hueOrange,
+          ),
+          infoWindow: const InfoWindow(title: 'Usta'),
+        ),
+      );
+    }
+    if (customerLoc != null) {
+      markers.add(
+        Marker(
+          markerId: const MarkerId('customer'),
+          position: LatLng(customerLoc.latitude, customerLoc.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(
+            BitmapDescriptor.hueViolet,
+          ),
+          infoWindow: const InfoWindow(title: 'Müşteri'),
+        ),
+      );
+    }
+
+    // Determine initial camera position.
+    LatLng initialPos;
+    if (providerLoc != null && customerLoc != null) {
+      initialPos = LatLng(
+        (providerLoc.latitude + customerLoc.latitude) / 2,
+        (providerLoc.longitude + customerLoc.longitude) / 2,
+      );
+    } else if (providerLoc != null) {
+      initialPos = LatLng(providerLoc.latitude, providerLoc.longitude);
+    } else if (customerLoc != null) {
+      initialPos = LatLng(customerLoc.latitude, customerLoc.longitude);
+    } else {
+      initialPos = const LatLng(41.0082, 28.9784); // Default Istanbul
+    }
+
+    if (providerLoc == null && customerLoc == null) {
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Map placeholder
-            Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.map_rounded,
-                      size: 64, color: AppColors.textMuted),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Harita',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
+            const Icon(Icons.location_searching_rounded,
+                size: 48, color: AppColors.textMuted),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Konum bekleniyor...',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppColors.textMuted,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            // Provider location info
-            if (state.providerLocation != null) ...[
-              const Icon(Icons.person_pin_circle_rounded,
-                  size: 40, color: AppColors.secondary),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Usta konumu: ${state.providerLocation!.latitude.toStringAsFixed(4)}, '
-                '${state.providerLocation!.longitude.toStringAsFixed(4)}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            if (state.customerLocation != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              const Icon(Icons.location_on_rounded,
-                  size: 40, color: AppColors.primary),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Müşteri konumu: ${state.customerLocation!.latitude.toStringAsFixed(4)}, '
-                '${state.customerLocation!.longitude.toStringAsFixed(4)}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            if (state.providerLocation == null &&
-                state.customerLocation == null) ...[
-              const Icon(Icons.location_searching_rounded,
-                  size: 48, color: AppColors.textMuted),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Konum bekleniyor...',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
           ],
         ),
+      );
+    }
+
+    return GoogleMap(
+      initialCameraPosition: CameraPosition(
+        target: initialPos,
+        zoom: 14,
       ),
+      markers: markers,
+      zoomControlsEnabled: false,
+      myLocationEnabled: true,
+      myLocationButtonEnabled: false,
     );
   }
 }
@@ -243,6 +301,7 @@ class _TrackingFooter extends StatelessWidget {
     required this.updating,
     required this.errorMessage,
     required this.status,
+    required this.isProvider,
     required this.onMarkEnRoute,
   });
 
@@ -251,6 +310,7 @@ class _TrackingFooter extends StatelessWidget {
   final bool updating;
   final String? errorMessage;
   final AppointmentStatus status;
+  final bool isProvider;
   final VoidCallback onMarkEnRoute;
 
   @override
@@ -304,25 +364,13 @@ class _TrackingFooter extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.md),
             // Provider action: mark en route
-            if (status == AppointmentStatus.scheduled)
+            if (isProvider && status == AppointmentStatus.scheduled)
               FilledButton.icon(
                 onPressed: onMarkEnRoute,
                 icon: const Icon(Icons.directions_car_rounded),
                 label: const Text('Yola Çıktım'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.secondary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-            if (status == AppointmentStatus.providerEnRoute)
-              FilledButton.icon(
-                onPressed: () {
-                  // Navigate to chat with customer
-                },
-                icon: const Icon(Icons.chat_rounded),
-                label: const Text('Müşteriye Mesaj Gönder'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
