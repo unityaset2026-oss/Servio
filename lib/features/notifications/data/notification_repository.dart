@@ -51,4 +51,31 @@ class NotificationRepository {
       },
     );
   }
+
+  Future<void> markAllAsRead(String profileId) async {
+    return SupabaseErrorMapper.guard(
+      'NotificationRepository.markAllAsRead',
+      () async {
+        await _supabase
+            .from('notifications')
+            .update({'is_read': true})
+            .eq('profile_id', profileId)
+            .eq('is_read', false);
+      },
+    );
+  }
+
+  Future<int> getUnreadCount(String profileId) async {
+    return SupabaseErrorMapper.guard(
+      'NotificationRepository.getUnreadCount',
+      () async {
+        final response = await _supabase
+            .from('notifications')
+            .select(_notificationColumns)
+            .eq('profile_id', profileId)
+            .eq('is_read', false);
+        return response.length;
+      },
+    );
+  }
 }

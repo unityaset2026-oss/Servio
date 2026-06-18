@@ -107,4 +107,58 @@ void main() {
       expect(state.eqFilters['id'], 'notif-1');
     });
   });
+
+  group('markAllAsRead', () {
+    test('updates is_read for all unread notifications of profile', () async {
+      final state = BuilderState();
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], state);
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.update(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      await repository.markAllAsRead('profile-1');
+
+      verify(() => mockQueryBuilder.update({'is_read': true})).called(1);
+      expect(state.eqFilters['profile_id'], 'profile-1');
+      expect(state.eqFilters['is_read'], false);
+    });
+  });
+
+  group('getUnreadCount', () {
+    test('returns count of unread notifications', () async {
+      final rawData = <Map<String, dynamic>>[
+        {'id': 'n1'},
+        {'id': 'n2'},
+        {'id': 'n3'},
+      ];
+
+      final state = BuilderState();
+      final fakeBuilder = FakePostgrestBuilder(rawData, state);
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.select(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      final count = await repository.getUnreadCount('profile-1');
+
+      expect(count, 3);
+      expect(state.calls, contains('eq'));
+      expect(state.eqFilters['profile_id'], 'profile-1');
+    });
+
+    test('returns 0 when no unread notifications', () async {
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], BuilderState());
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.select(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      final count = await repository.getUnreadCount('profile-1');
+
+      expect(count, 0);
+    });
+  });
 }
