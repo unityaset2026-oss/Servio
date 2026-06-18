@@ -55,8 +55,8 @@ BEGIN
     c.created_at
   FROM public.conversations c
   LEFT JOIN public.profiles cust ON cust.id = c.customer_id
-  LEFT JOIN public.profiles p ON p.id = c.provider_id
   LEFT JOIN public.provider_profiles pp ON pp.id = c.provider_id
+  LEFT JOIN public.profiles p ON p.id = pp.profile_id
   WHERE
     CASE
       WHEN p_role = 'customer' THEN c.customer_id = p_profile_id
