@@ -94,4 +94,45 @@ void main() {
       expect(result.providerId, 'prov-1');
     });
   });
+
+  group('getMyConversations', () {
+    final tSummaryMap = {
+      'id': 'conv-1',
+      'job_id': 'job-1',
+      'customer_id': 'cust-1',
+      'provider_id': 'prov-1',
+      'other_party_name': 'Ahmet Usta',
+      'other_party_avatar_url': null,
+      'last_message_text': 'Merhaba',
+      'last_message_at': '2026-06-10T12:00:00Z',
+      'unread_count': 2,
+      'created_at': '2026-06-09T12:00:00Z',
+    };
+
+    test('calls get_my_conversations RPC with correct params', () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder([tSummaryMap]));
+
+      final result = await repository.getMyConversations(
+        role: 'customer',
+        profileId: 'cust-1',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'get_my_conversations',
+          params: {
+            'p_role': 'customer',
+            'p_profile_id': 'cust-1',
+            'p_from': 0,
+            'p_to': 19,
+          },
+        ),
+      ).called(1);
+      expect(result, hasLength(1));
+      expect(result.first.otherPartyName, 'Ahmet Usta');
+      expect(result.first.unreadCount, 2);
+    });
+  });
 }

@@ -5,6 +5,7 @@ import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../data/chat_repository.dart';
 import '../../domain/conversation.dart';
+import '../../domain/conversation_summary.dart';
 import '../../domain/message.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
@@ -21,15 +22,15 @@ final chatControllerProvider =
       return ChatController(ref.watch(chatRepositoryProvider));
     });
 
-final customerConversationsProvider =
-    FutureProvider.family<List<Conversation>, String>((ref, customerId) async {
-      return ref.watch(chatRepositoryProvider).getCustomerConversations(customerId);
-    });
-
-final providerConversationsProvider =
-    FutureProvider.family<List<Conversation>, String>((ref, providerId) async {
-      return ref.watch(chatRepositoryProvider).getProviderConversations(providerId);
-    });
+final conversationSummariesProvider =
+    FutureProvider.family<List<ConversationSummary>, ({String role, String profileId})>(
+  (ref, params) async {
+    return ref.watch(chatRepositoryProvider).getMyConversations(
+      role: params.role,
+      profileId: params.profileId,
+    );
+  },
+);
 
 class ChatControllerState {
   const ChatControllerState({

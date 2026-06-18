@@ -6,13 +6,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../controllers/chat_providers.dart';
-import '../../domain/conversation.dart';
 import '../../domain/message.dart';
 
 class ChatDetailScreen extends ConsumerStatefulWidget {
-  const ChatDetailScreen({super.key, required this.conversation});
+  const ChatDetailScreen({super.key, required this.conversationId});
 
-  final Conversation conversation;
+  final String conversationId;
 
   @override
   ConsumerState<ChatDetailScreen> createState() => _ChatDetailScreenState();
@@ -36,7 +35,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           ref.read(authControllerProvider).session?.user.id ?? '';
       final message = Message(
         id: '',
-        conversationId: widget.conversation.id,
+        conversationId: widget.conversationId,
         senderId: currentUserId,
         text: text,
         createdAt: DateTime.now(),
@@ -49,7 +48,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final messagesAsync = ref.watch(
-      chatMessagesStreamProvider(widget.conversation.id),
+      chatMessagesStreamProvider(widget.conversationId),
     );
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
 

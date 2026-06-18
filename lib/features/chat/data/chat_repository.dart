@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/conversation.dart';
+import '../domain/conversation_summary.dart';
 import '../domain/message.dart';
 
 class ChatRepository {
@@ -81,6 +82,31 @@ class ChatRepository {
             .order('last_message_at', ascending: false)
             .range(page.from, page.to);
         return response.map(Conversation.fromJson).toList();
+      },
+    );
+  }
+
+  Future<List<ConversationSummary>> getMyConversations({
+    required String role,
+    required String profileId,
+    PageRequest page = const PageRequest(),
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.getMyConversations',
+      () async {
+        final response = await _supabase.rpc(
+          'get_my_conversations',
+          params: {
+            'p_role': role,
+            'p_profile_id': profileId,
+            'p_from': page.from,
+            'p_to': page.to,
+          },
+        );
+        return (response as List)
+            .map(
+                (j) => ConversationSummary.fromJson(j as Map<String, dynamic>))
+            .toList();
       },
     );
   }
