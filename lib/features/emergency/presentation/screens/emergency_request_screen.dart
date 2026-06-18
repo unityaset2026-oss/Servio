@@ -6,6 +6,8 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../catalog/domain/category.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../controllers/emergency_request_controller.dart';
 import 'emergency_location_picker_screen.dart';
 
@@ -225,7 +227,7 @@ class _EmergencyHeader extends StatelessWidget {
   }
 }
 
-class _CategoryPicker extends StatelessWidget {
+class _CategoryPicker extends ConsumerWidget {
   const _CategoryPicker({
     required this.selectedId,
     required this.selectedName,
@@ -237,7 +239,7 @@ class _CategoryPicker extends StatelessWidget {
   final void Function(String id, String name) onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
     return ListTile(
@@ -257,10 +259,11 @@ class _CategoryPicker extends StatelessWidget {
         side: BorderSide(color: AppColors.border),
       ),
       onTap: () async {
-        // Navigate to category selection; for MVP use a simple dialog.
         final result = await showDialog<({String id, String name})>(
           context: context,
-          builder: (_) => const _CategoryDialog(),
+          builder: (_) => _CategoryDialog(
+            categories: ref.read(activeCategoriesProvider).valueOrNull ?? [],
+          ),
         );
         if (result != null) {
           onSelected(result.id, result.name);
@@ -271,36 +274,58 @@ class _CategoryPicker extends StatelessWidget {
 }
 
 class _CategoryDialog extends StatelessWidget {
-  const _CategoryDialog();
+  const _CategoryDialog({required this.categories});
 
-  static const _categories = [
-    ('Tesisat', Icons.plumbing_rounded),
-    ('Elektrik', Icons.bolt_rounded),
-    ('Boyama', Icons.format_paint_rounded),
-    ('Temizlik', Icons.cleaning_services_rounded),
-    ('Mobilya', Icons.chair_rounded),
-    ('Kilit/Çilingir', Icons.vpn_key_rounded),
-  ];
+  final List<Category> categories;
+
+  IconData _iconForCategory(String name, String slug) {
+    final lower = '$name$slug'.toLowerCase();
+    if (lower.contains('tesisat') || lower.contains('plumbing')) {
+      return Icons.plumbing_rounded;
+    }
+    if (lower.contains('elektrik') || lower.contains('electrical')) {
+      return Icons.bolt_rounded;
+    }
+    if (lower.contains('boya') || lower.contains('paint')) {
+      return Icons.format_paint_rounded;
+    }
+    if (lower.contains('temizlik') || lower.contains('clean')) {
+      return Icons.cleaning_services_rounded;
+    }
+    if (lower.contains('mobilya') || lower.contains('furniture')) {
+      return Icons.chair_rounded;
+    }
+    if (lower.contains('kilit') || lower.contains('çilingir') || lower.contains('locksmith')) {
+      return Icons.vpn_key_rounded;
+    }
+    return Icons.handyman_rounded;
+  }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Kategori Seç'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: _categories.map((cat) {
-          return ListTile(
-            leading: Icon(cat.$2, color: AppColors.secondary),
-            title: Text(cat.$1),
-            onTap: () {
-              // For MVP, use static UUIDs matching the seed data pattern.
-              // In production, this should come from a category provider.
-              Navigator.of(context).pop(
-                (id: 'cat-${cat.$1.toLowerCase()}', name: cat.$1),
-              );
-            },
-          );
-        }).toList(),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: categories.length,
+          itemBuilder: (context, index) {
+            final cat = categories[index];
+            return ListTile(
+              leading: Icon(
+                _iconForCategory(cat.name, cat.slug),
+                color: AppColors.secondary,
+              ),
+              title: Text(cat.name),
+              onTap: () {
+                Navigator.of(context).pop(
+                  (id: cat.id, name: cat.name),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

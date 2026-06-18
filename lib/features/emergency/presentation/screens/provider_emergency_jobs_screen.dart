@@ -6,6 +6,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/distance.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../profile/domain/provider_verification_status.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../controllers/emergency_providers.dart';
 
@@ -17,6 +18,8 @@ final _emergencyJobsProvider = FutureProvider.autoDispose<List<_EmergencyJobView
     final profileView = await ref.read(profileViewProvider(uid).future);
     final providerProfile = profileView.providerProfile;
     if (providerProfile == null) return [];
+    // Only approved providers can see emergency jobs.
+    if (!providerProfile.verificationStatus.isApproved) return [];
 
     final repository = ref.read(emergencyRepositoryProvider);
     final profile = profileView.profile;
@@ -49,6 +52,7 @@ final _emergencyJobsProvider = FutureProvider.autoDispose<List<_EmergencyJobView
         distanceKm: distance,
         emergencyRadiusKm: job.emergencyRadiusKm,
         createdAt: job.createdAt ?? DateTime.now(),
+        providerProfileId: providerProfile.id,
       );
     }).toList();
   },
@@ -65,6 +69,7 @@ class _EmergencyJobViewModel {
     this.distanceKm,
     required this.emergencyRadiusKm,
     required this.createdAt,
+    required this.providerProfileId,
   });
 
   final String jobId;
@@ -76,6 +81,7 @@ class _EmergencyJobViewModel {
   final double? distanceKm;
   final double emergencyRadiusKm;
   final DateTime createdAt;
+  final String providerProfileId;
 }
 
 class ProviderEmergencyJobsScreen extends ConsumerWidget {
@@ -208,7 +214,7 @@ class _EmergencyJobCard extends ConsumerWidget {
       final repository = ref.read(emergencyRepositoryProvider);
       await repository.acceptEmergencyCall(
         jobId: job.jobId,
-        providerId: ref.read(authControllerProvider).session?.user.id ?? '',
+        providerId: job.providerProfileId,
         price: price,
         description: 'Acil servis çağrısı kabul edildi.',
       );

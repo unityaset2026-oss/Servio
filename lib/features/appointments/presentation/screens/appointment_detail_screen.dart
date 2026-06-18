@@ -249,10 +249,15 @@ class _AppointmentDetailScreenState
       return const SizedBox.shrink();
     }
 
-    final canStart = AppointmentAccessPolicy.canStartAppointment(
+    final canMarkEnRoute = AppointmentAccessPolicy.canMarkEnRoute(
       _current.status,
       UserRole.provider,
     );
+    final canStart = AppointmentAccessPolicy.canStartAppointment(
+          _current.status,
+          UserRole.provider,
+        ) &&
+        _current.status == AppointmentStatus.providerEnRoute;
     final canComplete = AppointmentAccessPolicy.canCompleteAppointment(
       _current.status,
       UserRole.provider,
@@ -261,17 +266,29 @@ class _AppointmentDetailScreenState
       _current.status,
       UserRole.provider,
     );
+    final jobAsync = ref.watch(jobByIdProvider(_current.jobId));
+    final isUrgentJob = jobAsync.valueOrNull?.isUrgent ?? false;
 
     return Column(
       children: [
+        if (isUrgentJob)
+          _buildTrackingButton(state),
+        if (canMarkEnRoute)
+          _buildActionButton(
+            label: 'Yola Çıktım',
+            onPressed: () =>
+                _updateStatus(AppointmentStatus.providerEnRoute),
+            isPrimary: true,
+            isLoading: state.isUpdating,
+          ),
         if (canStart)
           _buildActionButton(
-            label: 'İşe Başla / Yoldayım',
+            label: 'İşe Başladı',
             onPressed: () => _updateStatus(AppointmentStatus.inProgress),
             isPrimary: true,
             isLoading: state.isUpdating,
-          )
-        else if (canComplete)
+          ),
+        if (canComplete)
           _buildActionButton(
             label: 'İşi Tamamla',
             onPressed: () => _updateStatus(AppointmentStatus.completed),
@@ -302,9 +319,13 @@ class _AppointmentDetailScreenState
       _current.status,
       UserRole.customer,
     );
+    final jobAsync = ref.watch(jobByIdProvider(_current.jobId));
+    final isUrgentJob = jobAsync.valueOrNull?.isUrgent ?? false;
 
     return Column(
       children: [
+        if (isUrgentJob)
+          _buildTrackingButton(state),
         const Text(
           'Hizmet veren randevu durumunu güncellediğinde buradan takip edebilirsiniz.',
           textAlign: TextAlign.center,
@@ -372,6 +393,36 @@ class _AppointmentDetailScreenState
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildTrackingButton(AppointmentDetailState state) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: OutlinedButton.icon(
+        onPressed: state.isUpdating
+            ? null
+            : () {
+                context.push(
+                  RoutePaths.emergencyLiveTracking,
+                  extra: (
+                    _current,
+                    _current.jobId,
+                    _current.providerId,
+                  ),
+                );
+              },
+        icon: const Icon(Icons.location_on_rounded),
+        label: const Text('Canlı Takip'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.secondary,
+          minimumSize: const Size(double.infinity, 52),
+          side: const BorderSide(color: AppColors.secondary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      ),
     );
   }
 
