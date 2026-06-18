@@ -1,24 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/emergency/data/emergency_repository.dart';
 
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-
-/// Fake PostgrestFilterBuilder that resolves to [data] when awaited.
-class _FakeRpcBuilder extends Fake
-    implements PostgrestFilterBuilder<dynamic> {
-  _FakeRpcBuilder(this._data);
-  final dynamic _data;
-
-  @override
-  Future<U> then<U>(FutureOr<U> Function(dynamic) onValue,
-      {Function? onError}) {
-    return Future.value(onValue(_data));
-  }
-}
+import '../../../helpers/supabase_mocks.dart';
 
 void main() {
   late EmergencyRepository repository;
@@ -64,7 +48,7 @@ void main() {
               'p_city': 'Istanbul',
               'p_limit': 20,
             },
-          )).thenAnswer((_) => _FakeRpcBuilder([tJobMap]));
+          )).thenAnswer((_) => FakeRpcBuilder([tJobMap]));
 
       final jobs = await repository.getNearbyEmergencyJobs(
         categoryId: 'cat-1',
@@ -85,7 +69,7 @@ void main() {
       when(() => mockSupabase.rpc(
             'get_nearby_emergency_jobs',
             params: any(named: 'params'),
-          )).thenAnswer((_) => _FakeRpcBuilder(null));
+          )).thenAnswer((_) => FakeRpcBuilder(null));
 
       final jobs = await repository.getNearbyEmergencyJobs(
         categoryId: 'cat-1',
@@ -106,7 +90,7 @@ void main() {
               'p_price': 500.0,
               'p_description': 'Acil kabul',
             },
-          )).thenAnswer((_) => _FakeRpcBuilder({
+          )).thenAnswer((_) => FakeRpcBuilder({
             'offer': {'id': 'offer-1', 'status': 'accepted'},
             'job_id': 'job-1',
             'accepted': true,
