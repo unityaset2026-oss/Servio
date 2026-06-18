@@ -95,6 +95,23 @@ void main() {
     });
   });
 
+  group('markConversationRead', () {
+    test('calls mark_conversation_read RPC', () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(null));
+
+      await repository.markConversationRead('conv-1');
+
+      verify(
+        () => mockSupabase.rpc(
+          'mark_conversation_read',
+          params: {'p_conversation_id': 'conv-1'},
+        ),
+      ).called(1);
+    });
+  });
+
   group('getMyConversations', () {
     final tSummaryMap = {
       'id': 'conv-1',

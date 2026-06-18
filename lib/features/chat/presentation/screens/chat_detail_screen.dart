@@ -22,6 +22,24 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   final _scrollController = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
+    });
+    ref.listen(
+      chatMessagesStreamProvider(widget.conversationId),
+      (previous, next) {
+        next.whenOrNull(
+          data: (_) {
+            ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
+          },
+        );
+      },
+    );
+  }
+
+  @override
   void dispose() {
     _messageCtrl.dispose();
     _scrollController.dispose();

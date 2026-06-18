@@ -137,6 +137,18 @@ class ChatRepository {
     });
   }
 
+  Future<void> markConversationRead(String conversationId) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.markConversationRead',
+      () async {
+        await _supabase.rpc(
+          'mark_conversation_read',
+          params: {'p_conversation_id': conversationId},
+        );
+      },
+    );
+  }
+
   Stream<List<Message>> streamMessages(String conversationId) {
     return _supabase
         .from('messages')
