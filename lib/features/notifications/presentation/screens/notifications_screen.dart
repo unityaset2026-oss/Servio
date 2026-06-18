@@ -6,7 +6,6 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../chat/domain/conversation.dart';
 import '../../domain/notification_item.dart';
 import '../controllers/notification_providers.dart';
 import '../widgets/notification_tile.dart';
@@ -116,7 +115,7 @@ class NotificationsScreen extends ConsumerWidget {
         if (convId != null) {
           context.push(
             RoutePaths.chatDetail,
-            extra: Conversation(id: convId, customerId: '', providerId: ''),
+            extra: convId,
           );
         }
       case 'offer_created':
