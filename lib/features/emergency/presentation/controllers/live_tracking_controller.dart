@@ -1,12 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../../../../core/errors/supabase_error_mapper.dart';
-import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/utils/distance.dart';
-import '../../../appointments/domain/appointment_status.dart';
 import '../../data/emergency_repository.dart';
 import '../../domain/live_location.dart';
 import 'emergency_providers.dart';
@@ -51,11 +46,9 @@ class LiveTrackingState {
 }
 
 class LiveTrackingController extends StateNotifier<LiveTrackingState> {
-  LiveTrackingController(this._repository, this._supabase)
-      : super(const LiveTrackingState());
+  LiveTrackingController(this._repository) : super(const LiveTrackingState());
 
   final EmergencyRepository _repository;
-  final SupabaseClient _supabase;
   StreamSubscription<List<Map<String, dynamic>>>? _subscription;
   Timer? _updateTimer;
 
@@ -160,19 +153,8 @@ class LiveTrackingController extends StateNotifier<LiveTrackingState> {
   }
 
   /// Mark provider as en route.
-  Future<void> markProviderEnRoute(String appointmentId) async {
-    return SupabaseErrorMapper.guard(
-      'LiveTrackingController.markProviderEnRoute',
-      () async {
-        await _supabase.rpc(
-          'update_appointment_status',
-          params: {
-            'p_appointment_id': appointmentId,
-            'p_status': AppointmentStatus.providerEnRoute.value,
-          },
-        );
-      },
-    );
+  Future<void> markProviderEnRoute(String appointmentId) {
+    return _repository.markProviderEnRoute(appointmentId, 'provider_en_route');
   }
 
   void _recalculateDistance() {
@@ -207,7 +189,6 @@ final liveTrackingControllerProvider =
     StateNotifierProvider<LiveTrackingController, LiveTrackingState>(
   (ref) {
     final repository = ref.watch(emergencyRepositoryProvider);
-    final supabase = ref.watch(supabaseClientProvider);
-    return LiveTrackingController(repository, supabase);
+    return LiveTrackingController(repository);
   },
 );
