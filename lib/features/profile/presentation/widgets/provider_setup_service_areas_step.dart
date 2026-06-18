@@ -141,6 +141,17 @@ class _ProviderSetupServiceAreasStepState
     final citiesAsync = ref.watch(activeServiceCitiesProvider);
     final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
 
+    // Listen for cities loading to correct invalid city selection.
+    ref.listen(activeServiceCitiesProvider, (prev, next) {
+      next.whenOrNull(data: (cities) {
+        if (cities.isEmpty) return;
+        final cityNames = cities.map((city) => city.name).toSet();
+        if (!cityNames.contains(_selectedCity)) {
+          setState(() => _selectedCity = cities.first.name);
+        }
+      });
+    });
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,18 +202,8 @@ class _ProviderSetupServiceAreasStepState
                     ),
                   );
                 }
-                final cityNames = cities.map((city) => city.name).toSet();
-                final selectedCity = cityNames.contains(_selectedCity)
-                    ? _selectedCity
-                    : cities.first.name;
-                if (selectedCity != _selectedCity) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted) return;
-                    setState(() => _selectedCity = selectedCity);
-                  });
-                }
                 return DropdownButtonFormField<String>(
-                  initialValue: selectedCity,
+                  initialValue: _selectedCity,
                   decoration: const InputDecoration(
                     labelText: 'Hizmet Şehri',
                     border: OutlineInputBorder(),
