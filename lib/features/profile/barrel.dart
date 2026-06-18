@@ -1,0 +1,13 @@
+export 'domain/profile.dart';
+export 'domain/profile_draft.dart';
+export 'domain/profile_failure.dart';
+export 'domain/profile_result.dart';
+export 'domain/provider_profile.dart';
+export 'domain/provider_profile_draft.dart';
+export 'domain/provider_verification_status.dart';
+export 'domain/profile_setup_step.dart';
+export 'domain/profile_setup_metadata.dart';
+export 'domain/profile_stats.dart';
+export 'data/profile_repository.dart';
+export 'presentation/controllers/profile_setup_controller.dart';
+export 'presentation/controllers/profile_view_providers.dart';

@@ -1,0 +1,110 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:servio/features/notifications/data/notification_repository.dart';
+import 'package:servio/features/notifications/domain/notification_platform.dart';
+import 'package:servio/features/notifications/domain/notification_token.dart';
+import '../../../helpers/supabase_mocks.dart';
+
+void main() {
+  late NotificationRepository repository;
+  late MockSupabaseClient mockSupabase;
+  late MockSupabaseQueryBuilder mockQueryBuilder;
+
+  setUp(() {
+    mockSupabase = MockSupabaseClient();
+    mockQueryBuilder = MockSupabaseQueryBuilder();
+    repository = NotificationRepository(mockSupabase);
+  });
+
+  group('registerToken', () {
+    test('calls upsert on notification_tokens', () async {
+      final token = NotificationToken(
+        id: 'tok-1',
+        profileId: 'profile-1',
+        fcmToken: 'fcm-token',
+        platform: NotificationPlatform.android,
+      );
+
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], BuilderState());
+      when(() => mockSupabase.from('notification_tokens'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.upsert(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      await repository.registerToken(token);
+
+      verify(() => mockSupabase.from('notification_tokens')).called(1);
+      verify(() => mockQueryBuilder.upsert(token.toJson())).called(1);
+    });
+  });
+
+  group('getNotifications', () {
+    test('returns notifications list for profile', () async {
+      final rawData = <Map<String, dynamic>>[
+        {
+          'id': 'notif-1',
+          'profile_id': 'profile-1',
+          'title': 'Test title',
+          'body': 'Test body',
+          'data': null,
+          'is_read': false,
+          'created_at': '2026-06-18T12:00:00Z',
+        },
+      ];
+
+      final state = BuilderState();
+      final fakeBuilder = FakePostgrestBuilder(rawData, state);
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.select(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      final result = await repository.getNotifications('profile-1');
+
+      expect(result, hasLength(1));
+      expect(result.first.id, 'notif-1');
+      expect(result.first.title, 'Test title');
+      expect(result.first.body, 'Test body');
+      expect(result.first.isRead, false);
+
+      expect(state.calls, contains('eq'));
+      expect(state.eqFilters['profile_id'], 'profile-1');
+      expect(state.calls, contains('order'));
+      expect(state.orderBy, 'created_at');
+      expect(state.orderAscending, false);
+      expect(state.calls, contains('range'));
+    });
+
+    test('returns empty list when no notifications', () async {
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], BuilderState());
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.select(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      final result = await repository.getNotifications('profile-1');
+
+      expect(result, isEmpty);
+    });
+  });
+
+  group('markAsRead', () {
+    test('updates is_read on notification', () async {
+      final state = BuilderState();
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], state);
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.update(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      await repository.markAsRead('notif-1');
+
+      verify(() => mockQueryBuilder.update({'is_read': true})).called(1);
+      expect(state.calls, contains('eq'));
+      expect(state.eqFilters['id'], 'notif-1');
+    });
+  });
+}

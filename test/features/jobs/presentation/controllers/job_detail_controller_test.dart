@@ -6,7 +6,7 @@ import 'package:servio/features/jobs/domain/job.dart';
 import 'package:servio/features/jobs/presentation/controllers/job_detail_controller.dart';
 import 'package:servio/features/media/data/media_repository.dart';
 import 'package:servio/features/offers/data/offer_repository.dart';
-import 'package:servio/features/jobs/presentation/models/editable_job_image.dart';
+import 'package:servio/features/jobs/domain/editable_job_image.dart';
 import 'package:servio/features/media/domain/media_file.dart';
 import 'package:servio/features/media/domain/media_entity_type.dart';
 import 'dart:io';

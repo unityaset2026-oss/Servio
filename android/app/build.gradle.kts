@@ -5,6 +5,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Extract Google Maps API key from --dart-define values.
+val googleMapsApiKey: String = run {
+    if (project.hasProperty("dart-defines")) {
+        project.property("dart-defines").toString()
+            .split(",")
+            .mapNotNull { encoded ->
+                try {
+                    String(java.util.Base64.getDecoder().decode(encoded)).split("=", limit = 2)
+                } catch (_: Exception) { null }
+            }
+            .firstOrNull { it.size == 2 && it[0] == "GOOGLE_MAPS_API_KEY" }
+            ?.get(1) ?: ""
+    } else ""
+}
+
 android {
     namespace = "com.servio.servio"
     compileSdk = flutter.compileSdkVersion
@@ -28,6 +43,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
     }
 
     buildTypes {

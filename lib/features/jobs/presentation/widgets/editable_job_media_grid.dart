@@ -7,7 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
-import '../models/editable_job_image.dart';
+import '../../domain/editable_job_image.dart';
 
 class EditableJobMediaGrid extends StatelessWidget {
   const EditableJobMediaGrid({

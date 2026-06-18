@@ -1,27 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/emergency/data/emergency_repository.dart';
 import 'package:servio/features/emergency/domain/live_location.dart';
 import 'package:servio/features/emergency/presentation/controllers/live_tracking_controller.dart';
 
 class MockEmergencyRepository extends Mock implements EmergencyRepository {}
-class MockSupabaseClient extends Mock implements SupabaseClient {}
 class FakeLiveLocation extends Fake implements LiveLocation {}
 
 void main() {
   late LiveTrackingController controller;
   late MockEmergencyRepository mockRepository;
-  late MockSupabaseClient mockSupabase;
-
   setUpAll(() {
     registerFallbackValue(FakeLiveLocation());
   });
 
   setUp(() {
     mockRepository = MockEmergencyRepository();
-    mockSupabase = MockSupabaseClient();
-    controller = LiveTrackingController(mockRepository, mockSupabase);
+    controller = LiveTrackingController(mockRepository);
   });
 
   group('LiveTrackingController', () {

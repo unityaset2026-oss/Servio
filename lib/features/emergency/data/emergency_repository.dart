@@ -155,4 +155,20 @@ class EmergencyRepository {
       },
     );
   }
+
+  /// Mark provider as en route for an appointment.
+  Future<void> markProviderEnRoute(String appointmentId, String statusValue) async {
+    return SupabaseErrorMapper.guard(
+      'EmergencyRepository.markProviderEnRoute',
+      () async {
+        await _supabase.rpc(
+          'update_appointment_status',
+          params: {
+            'p_appointment_id': appointmentId,
+            'p_status': statusValue,
+          },
+        );
+      },
+    );
+  }
 }

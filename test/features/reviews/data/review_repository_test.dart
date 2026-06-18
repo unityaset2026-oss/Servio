@@ -6,18 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/reviews/data/review_repository.dart';
 import 'package:servio/features/reviews/domain/review.dart';
 
-class MockSupabaseClient extends Mock implements SupabaseClient {}
-
-class MockSupabaseQueryBuilder extends Mock implements SupabaseQueryBuilder {}
-
-class BuilderState {
-  final List<String> calls = [];
-  final Map<String, dynamic> eqFilters = {};
-  String? orderBy;
-  bool? orderAscending;
-  int? rangeFrom;
-  int? rangeTo;
-}
+import '../../../helpers/supabase_mocks.dart';
 
 class FakeSingleBuilder extends Fake
     implements PostgrestTransformBuilder<Map<String, dynamic>?> {
@@ -199,13 +188,13 @@ void main() {
       when(() => mockSupabase.from('jobs'))
           .thenAnswer((_) => mockJobsBuilder);
       when(() => mockJobsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder(jobData, null));
+          .thenAnswer((_) => FakePostgrestBuilder(jobData, BuilderState()));
 
       // Reviews query returns no review
       when(() => mockSupabase.from('reviews'))
           .thenAnswer((_) => mockCanReviewReviewsBuilder);
       when(() => mockCanReviewReviewsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], null));
+          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
       final result = await repository.canReview('job-1', 'cust-1');
 
@@ -216,7 +205,7 @@ void main() {
       when(() => mockSupabase.from('jobs'))
           .thenAnswer((_) => mockJobsBuilder);
       when(() => mockJobsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], null));
+          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
       final result = await repository.canReview('job-1', 'cust-1');
 
@@ -230,7 +219,7 @@ void main() {
       when(() => mockJobsBuilder.select(any()))
           .thenAnswer((_) => FakePostgrestBuilder([
             {'id': 'job-1', 'status': 'completed'},
-          ], null));
+          ], BuilderState()));
 
       // Reviews query returns existing review
       when(() => mockSupabase.from('reviews'))
@@ -238,7 +227,7 @@ void main() {
       when(() => mockCanReviewReviewsBuilder.select(any()))
           .thenAnswer((_) => FakePostgrestBuilder([
             {'id': 'rev-existing'},
-          ], null));
+          ], BuilderState()));
 
       final result = await repository.canReview('job-1', 'cust-1');
 
@@ -267,7 +256,7 @@ void main() {
       when(() => mockSupabase.from('reviews'))
           .thenAnswer((_) => mockReviewsBuilder);
       when(() => mockReviewsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], null));
+          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
       final result = await repository.getReviewByJob('nonexistent');
 
