@@ -86,15 +86,6 @@ function FinansIcon() {
   );
 }
 
-function RefundsIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-      <path d="M3 6l5-4 5 4M4 6v7h10V6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M7 11l2-2-2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 type AdminShellProps = {
   children: React.ReactNode;
   profile: AdminProfile | null;
@@ -118,7 +109,6 @@ export function AdminShell({
       { href: "/admin/offers", label: "Teklifler", icon: <OffersIcon /> },
       { href: "/admin/appointments", label: "Randevular", icon: <AppointmentsIcon /> },
       { href: "/admin/transactions", label: "Finans", icon: <FinansIcon /> },
-      { href: "/admin/refunds", label: "Iade Talepleri", icon: <RefundsIcon /> },
     ],
     [],
   );
