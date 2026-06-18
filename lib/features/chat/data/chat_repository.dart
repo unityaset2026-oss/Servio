@@ -50,6 +50,7 @@ class ChatRepository {
     );
   }
 
+  @Deprecated('Use getMyConversations instead')
   Future<List<Conversation>> getCustomerConversations(
     String customerId, {
     PageRequest page = const PageRequest(),
@@ -68,6 +69,7 @@ class ChatRepository {
     );
   }
 
+  @Deprecated('Use getMyConversations instead')
   Future<List<Conversation>> getProviderConversations(
     String providerId, {
     PageRequest page = const PageRequest(),

@@ -111,35 +111,8 @@ class FakePostgrestBuilder extends Fake
 }
 
 // ---------------------------------------------------------------------------
-// Fake single-row result chain: .select() → .eq() → .single()
-// Split into filter part (List-typed) and result part (Map-typed).
+// Fake single-row result chain: .single() result part (Map-typed).
 // ---------------------------------------------------------------------------
-
-class FakeSingleFilterChain extends Fake
-    implements PostgrestFilterBuilder<List<Map<String, dynamic>>> {
-  FakeSingleFilterChain(this._data);
-  final Map<String, dynamic>? _data;
-
-  @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> select([
-    String columns = '*',
-  ]) {
-    return this;
-  }
-
-  @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(
-    String column,
-    Object value,
-  ) {
-    return this;
-  }
-
-  @override
-  PostgrestTransformBuilder<Map<String, dynamic>> single() {
-    return FakeSingleResultBuilder(_data);
-  }
-}
 
 class FakeSingleResultBuilder extends Fake
     implements PostgrestTransformBuilder<Map<String, dynamic>> {

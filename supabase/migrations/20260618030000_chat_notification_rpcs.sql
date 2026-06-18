@@ -28,7 +28,19 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+DECLARE
+  v_auth_uid uuid;
 BEGIN
+  v_auth_uid := auth.uid();
+
+  -- Verify the profile_id belongs to the authenticated user
+  IF NOT EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = p_profile_id AND id = v_auth_uid
+  ) THEN
+    RAISE EXCEPTION 'profile_id does not match authenticated user'
+      USING ERRCODE = 'P0001';
+  END IF;
+
   RETURN QUERY
   SELECT
     c.id,
@@ -58,10 +70,8 @@ BEGIN
   LEFT JOIN public.provider_profiles pp ON pp.id = c.provider_id
   LEFT JOIN public.profiles p ON p.id = pp.profile_id
   WHERE
-    CASE
-      WHEN p_role = 'customer' THEN c.customer_id = p_profile_id
-      ELSE pp.profile_id = p_profile_id
-    END
+    (p_role = 'customer' AND c.customer_id = p_profile_id)
+    OR (p_role = 'provider' AND pp.profile_id = p_profile_id)
   ORDER BY c.last_message_at DESC NULLS LAST, c.created_at DESC
   OFFSET p_from
   LIMIT p_to - p_from + 1;

@@ -118,12 +118,14 @@ class NotificationsScreen extends ConsumerWidget {
             extra: convId,
           );
         }
+        return;
       case 'offer_created':
       case 'offer_accepted':
         final offerId = data['offer_id'] as String?;
         if (offerId != null) {
           context.push(RoutePaths.offerDetail, extra: offerId);
         }
+        return;
       case 'appointment_created':
       case 'appointment_updated':
       case 'provider_en_route':
@@ -131,11 +133,13 @@ class NotificationsScreen extends ConsumerWidget {
         if (appointmentId != null) {
           context.push(RoutePaths.appointmentDetail, extra: appointmentId);
         }
+        return;
       case 'emergency_call':
         final jobId = data['job_id'] as String?;
         if (jobId != null) {
           context.push(RoutePaths.providerEmergencyJobs);
         }
+        return;
     }
   }
 }
