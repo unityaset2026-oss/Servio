@@ -55,6 +55,10 @@ import '../../features/reviews/presentation/screens/review_create_screen.dart';
 import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
 import '../../features/catalog/presentation/screens/provider_search_screen.dart';
 import '../../features/favorites/presentation/screens/favorite_providers_screen.dart';
+import '../../features/emergency/presentation/screens/emergency_request_screen.dart';
+import '../../features/emergency/presentation/screens/emergency_location_picker_screen.dart';
+import '../../features/emergency/presentation/screens/provider_emergency_jobs_screen.dart';
+import '../../features/emergency/presentation/screens/live_tracking_screen.dart';
 import '../../features/auth/presentation/navigation/auth_redirector.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -293,6 +297,34 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.favorites,
         name: 'favorites',
         builder: (context, state) => const FavoriteProvidersScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.emergencyRequest,
+        name: 'emergency-request',
+        builder: (context, state) => const EmergencyRequestScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.emergencyLocationPicker,
+        name: 'emergency-location-picker',
+        builder: (context, state) => const EmergencyLocationPickerScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.providerEmergencyJobs,
+        name: 'provider-emergency-jobs',
+        builder: (context, state) => const ProviderEmergencyJobsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.emergencyLiveTracking,
+        name: 'emergency-live-tracking',
+        builder: (context, state) {
+          final (Appointment appointment, String jobId, String providerId) =
+              state.extra as (Appointment, String, String);
+          return LiveTrackingScreen(
+            appointment: appointment,
+            jobId: jobId,
+            providerId: providerId,
+          );
+        },
       ),
     ],
     errorBuilder: (context, state) {

@@ -38,4 +38,8 @@ class RoutePaths {
   static const providerPublicProfile = '/providers/detail';
   static const providerSearch = '/providers/search';
   static const favorites = '/favorites/providers';
+  static const emergencyRequest = '/emergency/request';
+  static const emergencyLocationPicker = '/emergency/location';
+  static const emergencyLiveTracking = '/emergency/tracking';
+  static const providerEmergencyJobs = '/provider/emergency-jobs';
 }

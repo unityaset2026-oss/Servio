@@ -44,6 +44,7 @@ Map<String, dynamic> _$$AppointmentImplToJson(_$AppointmentImpl instance) =>
 
 const _$AppointmentStatusEnumMap = {
   AppointmentStatus.scheduled: 'scheduled',
+  AppointmentStatus.providerEnRoute: 'provider_en_route',
   AppointmentStatus.inProgress: 'in_progress',
   AppointmentStatus.completed: 'completed',
   AppointmentStatus.cancelled: 'cancelled',

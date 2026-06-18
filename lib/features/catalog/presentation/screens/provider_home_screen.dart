@@ -95,7 +95,7 @@ class ProviderHomeScreen extends ConsumerWidget {
     _ProviderNavItem(Icons.dashboard_rounded, 'Panel'),
     _ProviderNavItem(Icons.search_rounded, 'Talepler'),
     _ProviderNavItem(Icons.local_offer_outlined, 'Teklifler'),
-    _ProviderNavItem(Icons.calendar_month_outlined, 'Randevular'),
+    _ProviderNavItem(Icons.calendar_month_outlined, 'Randevu'),
     _ProviderNavItem(Icons.chat_outlined, 'Mesajlar'),
     _ProviderNavItem(Icons.person_outline_rounded, 'Profil'),
   ];
@@ -137,6 +137,8 @@ class ProviderHomeScreen extends ConsumerWidget {
               ),
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
               const _ProviderJobList(items: _activeJobs),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              const SliverToBoxAdapter(child: _EmergencyJobsBanner()),
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
               SliverToBoxAdapter(
                 child: HomeSectionHeader(
@@ -413,6 +415,66 @@ class _ProviderJobItem {
   final String status;
   final String remainingText;
   final bool isUrgent;
+}
+
+class _EmergencyJobsBanner extends ConsumerWidget {
+  const _EmergencyJobsBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isUnderReview =
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
+
+    if (isUnderReview) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Material(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => context.push(RoutePaths.providerEmergencyJobs),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: AppColors.surface,
+                  child: Icon(Icons.bolt_rounded, color: AppColors.secondary),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Acil Çağrılar',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: AppColors.surface,
+                        ),
+                      ),
+                      Text(
+                        'Yakındaki acil talepleri gör',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.surface.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded,
+                    color: AppColors.surface),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ProviderNavItem {

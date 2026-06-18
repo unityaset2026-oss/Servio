@@ -28,7 +28,7 @@ class CustomerHomeScreen extends ConsumerWidget {
     _HomeNavItem(
       Icons.calendar_month_outlined,
       Icons.calendar_month_rounded,
-      'Randevular',
+      'Randevu',
     ),
     _HomeNavItem(Icons.chat_outlined, Icons.chat_rounded, 'Mesajlar'),
     _HomeNavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
@@ -285,7 +285,7 @@ class _EmergencyBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () {},
+          onTap: () => context.push(RoutePaths.emergencyRequest),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(

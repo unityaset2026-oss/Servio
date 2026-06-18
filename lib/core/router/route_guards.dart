@@ -52,6 +52,10 @@ class RouteGuards {
     RoutePaths.providerPublicProfile,
     RoutePaths.providerSearch,
     RoutePaths.favorites,
+    RoutePaths.emergencyRequest,
+    RoutePaths.emergencyLocationPicker,
+    RoutePaths.emergencyLiveTracking,
+    RoutePaths.providerEmergencyJobs,
     ..._profileSetupRoutes,
   };
 
