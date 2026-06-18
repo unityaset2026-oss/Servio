@@ -106,7 +106,6 @@ class JobCreateController extends StateNotifier<JobCreateState> {
     try {
       // 1. Create the pending job
       final data = draft.toInsertMap(customerId);
-      debugPrint('submitJob: customerId=$customerId');
       final createdJob = await _repository.createJobFromMap(data);
       createdJobId = createdJob.id;
 
