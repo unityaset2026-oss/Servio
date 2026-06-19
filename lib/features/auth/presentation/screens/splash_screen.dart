@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,11 +25,27 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _autoStartTimer;
   var _isStarting = false;
+  var _initComplete = false;
 
   @override
   void initState() {
     super.initState();
     _autoStartTimer = Timer(const Duration(seconds: 10), _start);
+    _initializeAsync();
+  }
+
+  Future<void> _initializeAsync() async {
+    try {
+      await initializeDateFormatting('tr_TR', null);
+    } catch (_) {}
+    if (!kIsWeb && AppConfig.fcmEnabled) {
+      try {
+        await Firebase.initializeApp();
+      } catch (_) {}
+    }
+    if (mounted) {
+      setState(() => _initComplete = true);
+    }
   }
 
   @override
@@ -69,8 +89,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _start,
-                      child: const Text('Başla'),
+                      onPressed: _initComplete ? _start : null,
+                      child: _initComplete
+                          ? const Text('Başla')
+                          : const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.surface,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
