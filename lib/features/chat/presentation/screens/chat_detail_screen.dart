@@ -34,16 +34,6 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
     });
-    ref.listen(
-      chatMessagesStreamProvider(widget.conversationId),
-      (previous, next) {
-        next.whenOrNull(
-          data: (_) {
-            ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
-          },
-        );
-      },
-    );
   }
 
   @override
@@ -108,6 +98,17 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      chatMessagesStreamProvider(widget.conversationId),
+      (previous, next) {
+        next.whenOrNull(
+          data: (_) {
+            ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
+          },
+        );
+      },
+    );
+
     final messagesAsync = ref.watch(
       chatMessagesStreamProvider(widget.conversationId),
     );

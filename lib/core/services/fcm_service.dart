@@ -7,10 +7,13 @@ class FcmService {
   FcmService();
 
   StreamSubscription<String>? _tokenSubscription;
+  void Function(Map<String, dynamic> data)? _onNotificationTap;
 
   Future<void> initialize({
     required Future<void> Function(String token) onToken,
+    void Function(Map<String, dynamic> data)? onNotificationTap,
   }) async {
+    _onNotificationTap = onNotificationTap;
     try {
       final messaging = FirebaseMessaging.instance;
 
@@ -54,7 +57,9 @@ class FcmService {
   }
 
   void _handleNotificationTap(RemoteMessage message) {
-    debugPrint('FCM: Notification tap -- ${message.data}');
+    final data = message.data;
+    debugPrint('FCM: Notification tap -- $data');
+    _onNotificationTap?.call(data);
   }
 
   void dispose() {

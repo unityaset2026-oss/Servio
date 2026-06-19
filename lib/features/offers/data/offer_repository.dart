@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
@@ -206,8 +207,10 @@ class OfferRepository {
   /// Fire-and-forget — failures are silently ignored.
   Future<void> _dispatchOfferAccepted(Offer offer) async {
     try {
+      final profileId = await fetchProviderProfileId(offer.providerId);
+      if (profileId == null) return;
       await _notificationRepo.dispatchNotification(
-        recipientProfileId: offer.providerId,
+        recipientProfileId: profileId,
         title: 'Teklif Kabul Edildi',
         body: 'Teklifiniz musteri tarafindan kabul edildi.',
         data: {
@@ -218,6 +221,19 @@ class OfferRepository {
       );
     } catch (_) {
       // Fire-and-forget — do not block main flow
+    }
+  }
+
+  @visibleForTesting
+  Future<String?> fetchProviderProfileId(String providerProfileId) async {
+    try {
+      final response = await _supabase.rpc(
+        'get_profile_id_for_provider',
+        params: {'p_provider_id': providerProfileId},
+      );
+      return response as String?;
+    } catch (_) {
+      return null;
     }
   }
 

@@ -101,6 +101,13 @@ class FakePostgrestBuilder extends Fake
     return this;
   }
 
+  /// Returns a single-row result builder (Map-typed) by taking the first
+  /// element or null if the list is empty.
+  @override
+  PostgrestTransformBuilder<Map<String, dynamic>> single() {
+    return FakeSingleResultBuilder(_data.isNotEmpty ? _data.first : null);
+  }
+
   @override
   Future<U> then<U>(
     FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {

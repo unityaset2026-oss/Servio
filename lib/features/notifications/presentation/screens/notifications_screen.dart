@@ -10,11 +10,31 @@ import '../../domain/notification_item.dart';
 import '../controllers/notification_providers.dart';
 import '../widgets/notification_tile.dart';
 
-class NotificationsScreen extends ConsumerWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final profileId =
+          ref.read(authControllerProvider).session?.user.id;
+      if (profileId != null) {
+        ref
+            .read(notificationControllerProvider.notifier)
+            .loadNotifications(profileId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final profileId = ref.watch(authControllerProvider).session?.user.id ?? '';
     final state = ref.watch(notificationControllerProvider);
     final controller = ref.read(notificationControllerProvider.notifier);

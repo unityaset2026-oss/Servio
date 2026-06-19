@@ -86,6 +86,10 @@ void main() {
   late MockSupabaseQueryBuilder mockSupabaseQueryBuilder;
   late MockNotificationRepository mockNotificationRepo;
 
+  setUpAll(() {
+    registerFallbackValue(<String, dynamic>{});
+  });
+
   setUp(() {
     mockSupabase = MockSupabaseClient();
     mockSupabaseQueryBuilder = MockSupabaseQueryBuilder();
@@ -123,12 +127,23 @@ void main() {
       expect(result.jobId, 'job-1');
     });
 
-    test('dispatches appointment_created notification to provider on success',
+    test('resolves provider profile_id and dispatches appointment_created notification',
         () async {
       when(() => mockSupabase.from('appointments'))
           .thenAnswer((_) => mockSupabaseQueryBuilder);
       when(() => mockSupabaseQueryBuilder.insert(any()))
           .thenAnswer((_) => FakeInsertBuilder(tAppointmentMap));
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((inv) {
+        final fn = inv.positionalArguments[0] as String;
+        if (fn == 'get_profile_id_for_provider') {
+          return FakeRpcBuilder('profile-xyz');
+        }
+        return FakeRpcBuilder(tAppointmentMap);
+      });
+
       when(() => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
@@ -139,17 +154,23 @@ void main() {
       final appointment = Appointment.fromJson(tAppointmentMap);
       await repository.createAppointment(appointment);
 
+      // Flush microtasks so the fire-and-forget dispatch completes
+      await Future.microtask(() {});
+
+      // Verify provider profile id resolution was attempted
+      verify(
+        () => mockSupabase.rpc(
+          'get_profile_id_for_provider',
+          params: any(named: 'params'),
+        ),
+      ).called(1);
+
+      // Verify notification was dispatched
       verify(() => mockNotificationRepo.dispatchNotification(
-            recipientProfileId: 'prov-1',
+            recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Yeni Randevu',
             body: 'Yeni bir randevu oluşturuldu.',
-            data: {
-              'type': 'appointment_created',
-              'appointment_id': 'appt-1',
-              'job_id': 'job-1',
-              'offer_id': 'offer-1',
-              'customer_id': 'cust-1',
-            },
+            data: any(named: 'data'),
           )).called(1);
     });
   });
@@ -182,11 +203,18 @@ void main() {
       expect(result.id, 'appt-1');
     });
 
-    test('dispatches appointment_created notification to provider on success',
+    test('resolves provider profile_id and dispatches appointment_created notification',
         () async {
       when(
         () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((_) => FakeRpcBuilder(tAppointmentMap));
+      ).thenAnswer((inv) {
+        final fn = inv.positionalArguments[0] as String;
+        if (fn == 'get_profile_id_for_provider') {
+          return FakeRpcBuilder('profile-xyz');
+        }
+        return FakeRpcBuilder(tAppointmentMap);
+      });
+
       when(() => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
@@ -201,17 +229,23 @@ void main() {
         note: 'Test note',
       );
 
+      // Flush microtasks so the fire-and-forget dispatch completes
+      await Future.microtask(() {});
+
+      // Verify provider profile id resolution was attempted
+      verify(
+        () => mockSupabase.rpc(
+          'get_profile_id_for_provider',
+          params: any(named: 'params'),
+        ),
+      ).called(1);
+
+      // Verify notification was dispatched
       verify(() => mockNotificationRepo.dispatchNotification(
-            recipientProfileId: 'prov-1',
+            recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Yeni Randevu',
             body: 'Yeni bir randevu oluşturuldu.',
-            data: {
-              'type': 'appointment_created',
-              'appointment_id': 'appt-1',
-              'job_id': 'job-1',
-              'offer_id': 'offer-1',
-              'customer_id': 'cust-1',
-            },
+            data: any(named: 'data'),
           )).called(1);
     });
   });

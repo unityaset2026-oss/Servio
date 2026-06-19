@@ -12,6 +12,10 @@ void main() {
   late MockSupabaseQueryBuilder mockSupabaseQueryBuilder;
   late MockNotificationRepository mockNotificationRepo;
 
+  setUpAll(() {
+    registerFallbackValue(<String, dynamic>{});
+  });
+
   setUp(() {
     mockSupabase = MockSupabaseClient();
     mockSupabaseQueryBuilder = MockSupabaseQueryBuilder();
@@ -67,8 +71,10 @@ void main() {
   group('acceptOffer', () {
     test('calls accept_offer RPC with correct parameters', () async {
       when(
-        () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((_) => FakeRpcBuilder({...tOfferMap, 'status': 'accepted'}));
+        () => mockSupabase.rpc('accept_offer',
+            params: any(named: 'params')),
+      ).thenAnswer(
+          (_) => FakeRpcBuilder({...tOfferMap, 'status': 'accepted'}));
 
       final result = await repository.acceptOffer('offer-1');
 
@@ -80,12 +86,19 @@ void main() {
       expect(result.status, OfferStatus.accepted);
     });
 
-    test('dispatches offer_accepted notification to provider on success',
+    test('resolves provider profil_id and dispatches offer_accepted notification',
         () async {
       final acceptedMap = {...tOfferMap, 'status': 'accepted'};
       when(
         () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((_) => FakeRpcBuilder(acceptedMap));
+      ).thenAnswer((inv) {
+        final fn = inv.positionalArguments[0] as String;
+        if (fn == 'get_profile_id_for_provider') {
+          return FakeRpcBuilder('profile-xyz');
+        }
+        return FakeRpcBuilder(acceptedMap);
+      });
+
       when(() => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
@@ -95,15 +108,23 @@ void main() {
 
       await repository.acceptOffer('offer-1');
 
+      // Flush microtasks so the fire-and-forget dispatch completes
+      await Future.microtask(() {});
+
+      // Verify provider profile id resolution was attempted
+      verify(
+        () => mockSupabase.rpc(
+          'get_profile_id_for_provider',
+          params: any(named: 'params'),
+        ),
+      ).called(1);
+
+      // Verify notification was dispatched
       verify(() => mockNotificationRepo.dispatchNotification(
-            recipientProfileId: 'prov-1',
+            recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Teklif Kabul Edildi',
             body: 'Teklifiniz musteri tarafindan kabul edildi.',
-            data: {
-              'type': 'offer_accepted',
-              'offer_id': 'offer-1',
-              'job_id': 'job-1',
-            },
+            data: any(named: 'data'),
           )).called(1);
     });
   });

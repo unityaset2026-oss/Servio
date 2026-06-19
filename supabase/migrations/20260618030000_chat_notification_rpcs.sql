@@ -179,8 +179,30 @@ END;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- get_profile_id_for_provider: Resolves provider_profiles.id to profiles.id.
+-- Used by notification dispatch to ensure correct FK reference.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION get_profile_id_for_provider(p_provider_id uuid)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_profile_id uuid;
+BEGIN
+  SELECT profile_id INTO v_profile_id
+  FROM public.provider_profiles
+  WHERE id = p_provider_id;
+
+  RETURN v_profile_id;
+END;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Grant execute permissions
 -- ---------------------------------------------------------------------------
 GRANT EXECUTE ON FUNCTION get_my_conversations(text, uuid, int, int) TO authenticated;
 GRANT EXECUTE ON FUNCTION mark_conversation_read(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION send_chat_message(uuid, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION get_profile_id_for_provider(uuid) TO authenticated;

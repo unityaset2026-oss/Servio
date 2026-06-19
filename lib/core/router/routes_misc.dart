@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
@@ -33,7 +34,12 @@ final List<GoRoute> miscRoutes = [
     path: RoutePaths.chatDetail,
     name: 'chat-detail',
     builder: (context, state) {
-      final conversationId = state.extra as String;
+      final conversationId = state.extra;
+      if (conversationId is! String) {
+        return const Scaffold(
+          body: Center(child: Text('Sohbet bulunamadı.')),
+        );
+      }
       return ChatDetailScreen(conversationId: conversationId);
     },
   ),

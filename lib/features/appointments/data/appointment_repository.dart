@@ -141,9 +141,10 @@ class AppointmentRepository {
   /// Fire-and-forget — failures are silently ignored.
   Future<void> _dispatchAppointmentCreated(Appointment appointment) async {
     try {
+      final profileId = await fetchProviderProfileId(appointment.providerId);
+      if (profileId == null) return;
       await _notificationRepo.dispatchNotification(
-        recipientProfileId:
-            appointment.providerId,
+        recipientProfileId: profileId,
         title: 'Yeni Randevu',
         body: 'Yeni bir randevu oluşturuldu.',
         data: {
@@ -181,6 +182,18 @@ class AppointmentRepository {
       );
     } catch (_) {
       // Fire-and-forget — do not block main flow
+    }
+  }
+
+  Future<String?> fetchProviderProfileId(String providerProfileId) async {
+    try {
+      final response = await _supabase.rpc(
+        'get_profile_id_for_provider',
+        params: {'p_provider_id': providerProfileId},
+      );
+      return response as String?;
+    } catch (_) {
+      return null;
     }
   }
 }
