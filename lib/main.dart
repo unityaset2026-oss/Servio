@@ -14,11 +14,8 @@ Future<void> main() async {
   await SupabaseConfig.initialize();
   await initializeDateFormatting('tr_TR', null);
 
-  // Initialize Firebase for FCM push notifications (non-web platforms).
-  // Requires native config files (google-services.json for Android,
-  // GoogleService-Info.plist for iOS). If missing, generate via:
-  //   dart pub global activate flutterfire_cli
-  //   flutterfire configure --project=<firebase-project-id>
+  // Firebase is required before FCM. Must complete before runApp
+  // so FcmInitializer does not start without Firebase ready.
   if (!kIsWeb && AppConfig.fcmEnabled) {
     try {
       await Firebase.initializeApp();

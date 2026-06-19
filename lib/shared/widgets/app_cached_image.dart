@@ -16,6 +16,7 @@ class AppCachedImage extends StatelessWidget {
     this.placeholder,
     this.errorWidget,
     this.usePlaceholder = true,
+    this.variant = MediaImageVariant.full,
   });
 
   final String? imageUrl;
@@ -26,6 +27,7 @@ class AppCachedImage extends StatelessWidget {
   final Widget Function(BuildContext, String)? placeholder;
   final Widget Function(BuildContext, String, dynamic)? errorWidget;
   final bool usePlaceholder;
+  final MediaImageVariant variant;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class AppCachedImage extends StatelessWidget {
       return _buildErrorWidget(context, '', 'Empty URL');
     }
 
-    final resolvedUrl = MediaUrlResolver.resolve(imageUrl!);
+    final resolvedUrl = MediaUrlResolver.resolve(imageUrl!, variant: variant);
 
     Widget image = CachedNetworkImage(
       imageUrl: resolvedUrl,
