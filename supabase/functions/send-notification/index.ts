@@ -88,19 +88,47 @@ serve(async (req: Request) => {
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
+        // Expected recipient is the other participant
+        const expectedRecipient = callerId === conv.customer_id
+          ? providerProfileId
+          : conv.customer_id;
+        if (payload.recipient_profile_id !== expectedRecipient) {
+          return new Response(
+            JSON.stringify({ error: 'recipient_profile_id does not match expected recipient' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
         break;
       }
       case 'offer_created': {
         // Caller is the provider creating the offer — must not be the job owner
-        if (!payload.data?.job_id) break;
+        if (!payload.data?.job_id) {
+          return new Response(
+            JSON.stringify({ error: 'job_id required for offer_created' }),
+            { status: 400, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
         const { data: job } = await userSupabase
           .from('jobs')
           .select('customer_id')
           .eq('id', payload.data!.job_id)
           .single();
-        if (job && callerId === job.customer_id) {
+        if (!job) {
+          return new Response(
+            JSON.stringify({ error: 'Job not found' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (callerId === job.customer_id) {
           return new Response(
             JSON.stringify({ error: 'Cannot notify yourself for your own job' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        // Expected recipient is the job owner
+        if (payload.recipient_profile_id !== job.customer_id) {
+          return new Response(
+            JSON.stringify({ error: 'recipient_profile_id does not match expected recipient' }),
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
@@ -116,13 +144,32 @@ serve(async (req: Request) => {
         }
         const { data: offer } = await userSupabase
           .from('offers')
-          .select('job:jobs!offers_job_id_fkey(customer_id)')
+          .select('provider_id, job:jobs!offers_job_id_fkey(customer_id)')
           .eq('id', payload.data!.offer_id)
           .single();
+        if (!offer) {
+          return new Response(
+            JSON.stringify({ error: 'Offer not found' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
         const jobCustomerId = offer?.job?.customer_id;
         if (callerId !== jobCustomerId) {
           return new Response(
             JSON.stringify({ error: 'Not authorized — only the job owner can accept offers' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        // Expected recipient is the offer's provider's profile_id
+        const { data: offerPp } = await userSupabase
+          .from('provider_profiles')
+          .select('profile_id')
+          .eq('id', offer.provider_id)
+          .single();
+        const offerProviderProfileId = offerPp?.profile_id;
+        if (payload.recipient_profile_id !== offerProviderProfileId) {
+          return new Response(
+            JSON.stringify({ error: 'recipient_profile_id does not match expected recipient' }),
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
@@ -156,6 +203,23 @@ serve(async (req: Request) => {
         if (callerId !== appt.customer_id && callerId !== apptProviderProfileId) {
           return new Response(
             JSON.stringify({ error: 'Not an appointment participant' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        // Validate recipient
+        let apptExpectedRecipient: string | undefined;
+        if (eventType === 'appointment_created') {
+          // When appointment is created, recipient is the provider
+          apptExpectedRecipient = apptProviderProfileId;
+        } else {
+          // When appointment is updated, recipient is the OTHER participant
+          apptExpectedRecipient = callerId === appt.customer_id
+            ? apptProviderProfileId
+            : appt.customer_id;
+        }
+        if (payload.recipient_profile_id !== apptExpectedRecipient) {
+          return new Response(
+            JSON.stringify({ error: 'recipient_profile_id does not match expected recipient' }),
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }

@@ -17,7 +17,9 @@ class NotificationRepository {
     return SupabaseErrorMapper.guard(
       'NotificationRepository.registerToken',
       () async {
-        await _supabase.from('notification_tokens').upsert(token.toJson());
+        final json = Map<String, dynamic>.from(token.toJson());
+        json.remove('id'); // Let DB generate UUID on insert
+        await _supabase.from('notification_tokens').upsert(json);
       },
     );
   }

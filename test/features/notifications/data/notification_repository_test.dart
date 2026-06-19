@@ -38,7 +38,11 @@ void main() {
       await repository.registerToken(token);
 
       verify(() => mockSupabase.from('notification_tokens')).called(1);
-      verify(() => mockQueryBuilder.upsert(token.toJson())).called(1);
+      final captured = verify(() => mockQueryBuilder.upsert(captureAny()))
+          .captured
+          .single as Map;
+      expect(captured.containsKey('id'), isFalse);
+      expect(captured['fcm_token'], 'fcm-token');
     });
   });
 
