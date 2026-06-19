@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/metadata_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/errors/repository_exception.dart';
@@ -15,8 +18,54 @@ final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
 
 final activeCategoriesProvider = FutureProvider<List<Category>>((ref) async {
   if (!SupabaseConfig.hasCredentials) return const <Category>[];
-  return ref.watch(catalogRepositoryProvider).getCategories();
+
+  // Return cached data while refreshing in background
+  final cacheEntry = await MetadataCacheStore.read(MetadataCacheStore.keyCategories);
+  if (cacheEntry != null && !cacheEntry.isExpired(MetadataCacheStore.ttlCategories)) {
+    try {
+      final cached = (jsonDecode(cacheEntry.payload) as List)
+          .map((e) => Category.fromJson(e as Map<String, dynamic>))
+          .toList();
+      // Trigger background refresh
+      _refreshCategoriesInBackground(ref);
+      return cached;
+    } catch (_) {
+      // Corrupt cache, fall through to network
+    }
+  }
+
+  return _fetchAndCacheCategories(ref);
 });
+
+Future<List<Category>> _fetchAndCacheCategories(Ref ref) async {
+  final categories = await ref.watch(catalogRepositoryProvider).getCategories();
+  final payload = jsonEncode(categories.map((c) => c.toJson()).toList());
+  await MetadataCacheStore.write(
+    MetadataCacheStore.keyCategories,
+    payload,
+    1,
+  );
+  return categories;
+}
+
+void _refreshCategoriesInBackground(Ref ref) {
+  // Use Future.microtask to avoid blocking the current build
+  Future.microtask(() async {
+    try {
+      final categories = await ref.read(catalogRepositoryProvider).getCategories();
+      final payload = jsonEncode(categories.map((c) => c.toJson()).toList());
+      await MetadataCacheStore.write(
+        MetadataCacheStore.keyCategories,
+        payload,
+        1,
+      );
+      // Invalidate to trigger UI update with fresh data
+      ref.invalidate(activeCategoriesProvider);
+    } catch (_) {
+      // Silently fail — stale cache is better than nothing
+    }
+  });
+}
 
 final categoriesProvider = activeCategoriesProvider;
 
