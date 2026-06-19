@@ -36,36 +36,23 @@ export async function computeDocStats(
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) return statsMap;
 
-  const [docsRes, docTypesRes] = await Promise.all([
-    adminClient
-      .from("provider_documents")
-      .select("provider_id, document_type_id, status")
-      .in("provider_id", providerIds),
-    adminClient
-      .from("provider_document_types")
-      .select("*")
-      .eq("is_active", true),
-  ]);
+  const { data, error } = await adminClient.rpc(
+    "get_provider_document_stats",
+    { p_provider_ids: providerIds },
+  );
 
-  const totalTypes = docTypesRes.data?.length ?? 0;
-  if (totalTypes === 0) {
+  if (error || !data) {
+    console.warn("get_provider_document_stats RPC failed, falling back to defaults", error);
     for (const pid of providerIds) {
       statsMap.set(pid, { completionRate: 100, missingDocuments: 0 });
     }
     return statsMap;
   }
 
-  for (const pid of providerIds) {
-    const providerDocs =
-      (docsRes.data as Array<Record<string, unknown>> | undefined)?.filter(
-        (d) => d.provider_id === pid,
-      ) ?? [];
-    const approved = providerDocs.filter(
-      (d) => d.status === "approved",
-    ).length;
-    statsMap.set(pid, {
-      completionRate: Math.round((approved / totalTypes) * 100),
-      missingDocuments: totalTypes - approved,
+  for (const row of data as Array<Record<string, unknown>>) {
+    statsMap.set(row.provider_id as string, {
+      completionRate: (row.completion_rate as number) ?? 100,
+      missingDocuments: (row.missing_documents as number) ?? 0,
     });
   }
 
