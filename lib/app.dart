@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,13 +13,14 @@ class ServioApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
 
-    return FcmInitializer(
-      child: MaterialApp.router(
-        title: 'Servio',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        routerConfig: router,
-      ),
+    final app = MaterialApp.router(
+      title: 'Servio',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      routerConfig: router,
     );
+
+    if (kIsWeb) return app;
+    return FcmInitializer(child: app);
   }
 }

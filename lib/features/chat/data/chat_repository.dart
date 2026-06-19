@@ -152,7 +152,7 @@ class ChatRepository {
 
     // Dispatch push notification to the other party
     if (_notificationRepo != null) {
-      _dispatchMessageNotification(conversationId, text);
+      _dispatchMessageNotification(conversationId, text, message.id);
     }
 
     return message;
@@ -197,6 +197,7 @@ class ChatRepository {
   Future<void> _dispatchMessageNotification(
     String conversationId,
     String? text,
+    String messageId,
   ) async {
     try {
       final response = await _supabase
@@ -234,6 +235,7 @@ class ChatRepository {
         data: {
           'type': 'message',
           'conversation_id': conversationId,
+          'message_id': messageId,
         },
       );
     } catch (_) {

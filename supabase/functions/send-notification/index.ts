@@ -15,6 +15,7 @@ interface NotificationRequest {
   data?: {
     type: string;
     conversation_id?: string;
+    message_id?: string;
     job_id?: string;
     offer_id?: string;
     appointment_id?: string;
@@ -98,6 +99,32 @@ serve(async (req: Request) => {
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
+        // If message_id provided, verify it's a real message from this caller
+        if (payload.data?.message_id) {
+          const { data: msg, error: msgErr } = await userSupabase
+            .from('messages')
+            .select('sender_id, conversation_id')
+            .eq('id', payload.data!.message_id)
+            .single();
+          if (msgErr || !msg) {
+            return new Response(
+              JSON.stringify({ error: 'Message not found' }),
+              { status: 403, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
+          if (msg.sender_id !== callerId) {
+            return new Response(
+              JSON.stringify({ error: 'Message was not sent by caller' }),
+              { status: 403, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
+          if (msg.conversation_id !== payload.data!.conversation_id) {
+            return new Response(
+              JSON.stringify({ error: 'Message does not belong to this conversation' }),
+              { status: 403, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
+        }
         break;
       }
       case 'offer_created': {
@@ -131,6 +158,37 @@ serve(async (req: Request) => {
             JSON.stringify({ error: 'recipient_profile_id does not match expected recipient' }),
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
+        }
+        // If offer_id provided, verify it belongs to this job and the caller
+        if (payload.data?.offer_id) {
+          const { data: offerForJob, error: offerErr } = await userSupabase
+            .from('offers')
+            .select('provider_id, job_id')
+            .eq('id', payload.data!.offer_id)
+            .single();
+          if (offerErr || !offerForJob) {
+            return new Response(
+              JSON.stringify({ error: 'Offer not found' }),
+              { status: 403, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
+          if (offerForJob.job_id !== payload.data!.job_id) {
+            return new Response(
+              JSON.stringify({ error: 'Offer does not belong to this job' }),
+              { status: 403, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
+          const { data: offerCreatorPp } = await userSupabase
+            .from('provider_profiles')
+            .select('profile_id')
+            .eq('id', offerForJob.provider_id)
+            .single();
+          if (!offerCreatorPp || callerId !== offerCreatorPp.profile_id) {
+            return new Response(
+              JSON.stringify({ error: 'Caller is not the provider who created this offer' }),
+              { status: 403, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
         }
         break;
       }

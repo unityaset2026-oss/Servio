@@ -32,17 +32,20 @@ void main() {
           FakePostgrestBuilder(<Map<String, dynamic>>[], BuilderState());
       when(() => mockSupabase.from('notification_tokens'))
           .thenAnswer((_) => mockQueryBuilder);
-      when(() => mockQueryBuilder.upsert(any()))
+      when(() => mockQueryBuilder.upsert(any(), onConflict: any(named: 'onConflict')))
           .thenAnswer((_) => fakeBuilder);
 
       await repository.registerToken(token);
 
       verify(() => mockSupabase.from('notification_tokens')).called(1);
-      final captured = verify(() => mockQueryBuilder.upsert(captureAny()))
-          .captured
-          .single as Map;
-      expect(captured.containsKey('id'), isFalse);
-      expect(captured['fcm_token'], 'fcm-token');
+      final captured = verify(() => mockQueryBuilder.upsert(
+            captureAny(),
+            onConflict: 'profile_id, fcm_token',
+          )).captured;
+      expect(captured, hasLength(1));
+      final json = captured.single as Map;
+      expect(json.containsKey('id'), isFalse);
+      expect(json['fcm_token'], 'fcm-token');
     });
   });
 
