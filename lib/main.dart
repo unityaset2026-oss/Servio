@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
+import 'core/config/app_config.dart';
 import 'core/config/supabase_config.dart';
 
 Future<void> main() async {
@@ -18,7 +19,7 @@ Future<void> main() async {
   // GoogleService-Info.plist for iOS). If missing, generate via:
   //   dart pub global activate flutterfire_cli
   //   flutterfire configure --project=<firebase-project-id>
-  if (!kIsWeb) {
+  if (!kIsWeb && AppConfig.fcmEnabled) {
     try {
       await Firebase.initializeApp();
     } catch (e) {
