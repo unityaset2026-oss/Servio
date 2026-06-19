@@ -3,7 +3,6 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const fcmServerKey = Deno.env.get('FCM_SERVER_KEY');
 const fcmProjectId = Deno.env.get('FCM_PROJECT_ID');
 const fcmServiceAccountJson = Deno.env.get('FCM_SERVICE_ACCOUNT_JSON');
 
@@ -37,6 +36,7 @@ async function getV1AccessToken(): Promise<string | null> {
       scope: 'https://www.googleapis.com/auth/firebase.messaging',
       aud: sa.token_uri,
       exp: now + 3600,
+      iat: now,
     };
 
     // Sign JWT with private key
@@ -46,7 +46,15 @@ async function getV1AccessToken(): Promise<string | null> {
     const claimB64 = btoa(JSON.stringify(claimSet))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const toSign = `${headerB64}.${claimB64}`;
-    const keyData = encoder.encode(sa.private_key.replace(/\\n/g, '\n'));
+
+    // Convert PEM private key to DER ArrayBuffer for WebCrypto
+    const pemBody = sa.private_key
+      .replace(/\\n/g, '')
+      .replace('-----BEGIN PRIVATE KEY-----', '')
+      .replace('-----END PRIVATE KEY-----', '')
+      .replace(/\s/g, '');
+    const binaryDer = Uint8Array.from(atob(pemBody), (c) => c.charCodeAt(0));
+    const keyData = binaryDer.buffer;
 
     const cryptoKey = await crypto.subtle.importKey(
       'pkcs8',
@@ -215,48 +223,24 @@ serve(async (req: Request) => {
         },
       });
 
-      // Send FCM push notification to each token (dual-stack: v1 preferred, legacy fallback).
+      // Send FCM push notification to each token (HTTP v1 only).
       const v1Token = await getV1AccessToken();
-      if (fcmProjectId && v1Token) {
-        const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
-        for (const token of tokens) {
-          try {
-            await fetch(v1Url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${v1Token}`,
-              },
-              body: JSON.stringify({
-                message: {
-                  token: token.fcm_token,
-                  notification: {
-                    title: 'Acil Çağrı',
-                    body: `${customerName} acil servis çağrısı yaptı: ${job.title}`,
-                  },
-                  data: {
-                    type: 'emergency_call',
-                    job_id: job.id,
-                    category_id: job.category_id,
-                  },
-                },
-              }),
-            });
-          } catch (e) {
-            console.warn(`FCM v1 send error: ${(e as Error).message}`);
-          }
-        }
-      } else if (fcmServerKey) {
-        for (const token of tokens) {
-          try {
-            await fetch('https://fcm.googleapis.com/fcm/send', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `key=${fcmServerKey}`,
-              },
-              body: JSON.stringify({
-                to: token.fcm_token,
+      if (!v1Token) {
+        console.warn('Failed to obtain FCM v1 access token — push skipped for provider');
+        continue;
+      }
+      const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+      for (const token of tokens) {
+        try {
+          await fetch(v1Url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${v1Token}`,
+            },
+            body: JSON.stringify({
+              message: {
+                token: token.fcm_token,
                 notification: {
                   title: 'Acil Çağrı',
                   body: `${customerName} acil servis çağrısı yaptı: ${job.title}`,
@@ -266,11 +250,11 @@ serve(async (req: Request) => {
                   job_id: job.id,
                   category_id: job.category_id,
                 },
-              }),
-            });
-          } catch (e) {
-            console.warn(`FCM legacy send error: ${(e as Error).message}`);
-          }
+              },
+            }),
+          });
+        } catch (e) {
+          console.warn(`FCM v1 send error: ${(e as Error).message}`);
         }
       }
 
