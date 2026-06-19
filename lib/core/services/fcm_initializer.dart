@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../constants/route_paths.dart';
+import '../config/app_config.dart';
 import '../router/app_router.dart';
+import '../router/notification_router.dart';
 import '../../features/notifications/domain/notification_platform.dart';
 import '../../features/notifications/domain/notification_token.dart';
 import '../../features/notifications/data/notification_repository.dart';
@@ -15,6 +17,9 @@ import 'fcm_service.dart';
 import 'supabase_provider.dart';
 
 final fcmServiceProvider = Provider<FcmService>((ref) => FcmService());
+
+final _foregroundNotificationPlugin = FlutterLocalNotificationsPlugin();
+bool _foregroundPluginInitialized = false;
 
 class FcmInitializer extends ConsumerStatefulWidget {
   const FcmInitializer({super.key, required this.child});
@@ -39,6 +44,26 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
     if (_initialized) return;
     _initialized = true;
 
+    if (!AppConfig.fcmEnabled) {
+      debugPrint('FCM: disabled via FCM_ENABLED=false');
+      return;
+    }
+
+    // Initialize local notifications for foreground FCM display
+    if (!_foregroundPluginInitialized) {
+      _foregroundPluginInitialized = true;
+      try {
+        await _foregroundNotificationPlugin.initialize(
+          const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            iOS: DarwinInitializationSettings(),
+          ),
+        );
+      } catch (e) {
+        debugPrint('Local notifications init failed: $e');
+      }
+    }
+
     try {
       final fcmService = ref.read(fcmServiceProvider);
       final notificationRepo = ref.read(notificationRepositoryProvider);
@@ -49,6 +74,30 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
           _tryRegisterToken(token, notificationRepo);
         },
         onNotificationTap: (data) => _handleNavigation(data, router),
+        onForegroundMessage: (message) {
+          final notif = message.notification;
+          if (notif == null) return;
+          final id = DateTime.now().microsecondsSinceEpoch % 100000;
+          try {
+            _foregroundNotificationPlugin.show(
+              id,
+              notif.title,
+              notif.body,
+              const NotificationDetails(
+                android: AndroidNotificationDetails(
+                  'servio_fg',
+                  'Servio',
+                  channelDescription: 'On plan bildirimleri',
+                  importance: Importance.high,
+                  priority: Priority.high,
+                ),
+                iOS: DarwinNotificationDetails(),
+              ),
+            );
+          } catch (e) {
+            debugPrint('Foreground notification show failed: $e');
+          }
+        },
       );
     } catch (e) {
       debugPrint('FCM Initializer: $e');
@@ -87,34 +136,9 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
   }
 
   void _handleNavigation(Map<String, dynamic> data, GoRouter router) {
-    final type = data['type'] as String?;
-    if (type == null) return;
-
-    switch (type) {
-      case 'message':
-        final convId = data['conversation_id'] as String?;
-        if (convId != null) {
-          router.push(RoutePaths.chatDetail, extra: convId);
-        }
-        return;
-      case 'offer_created':
-      case 'offer_accepted':
-        final offerId = data['offer_id'] as String?;
-        if (offerId != null) {
-          router.push(RoutePaths.offerDetail, extra: offerId);
-        }
-        return;
-      case 'appointment_created':
-      case 'appointment_updated':
-      case 'provider_en_route':
-        final appointmentId = data['appointment_id'] as String?;
-        if (appointmentId != null) {
-          router.push(RoutePaths.appointmentDetail, extra: appointmentId);
-        }
-        return;
-      case 'emergency_call':
-        router.push(RoutePaths.providerEmergencyJobs);
-        return;
+    final route = NotificationRouter.routeFromData(data);
+    if (route != null) {
+      router.push(route.path, extra: route.extra);
     }
   }
 

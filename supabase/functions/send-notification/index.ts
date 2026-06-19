@@ -5,6 +5,8 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')!;
+const fcmProjectId = Deno.env.get('FCM_PROJECT_ID');
+const fcmV1AccessToken = Deno.env.get('FCM_V1_ACCESS_TOKEN');
 
 const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -331,47 +333,82 @@ serve(async (req: Request) => {
       );
     }
 
-    // 3. Send FCM push (Firebase Cloud Messaging HTTP v1 / legacy)
-    if (!fcmServerKey) {
-      console.warn('FCM_SERVER_KEY not configured — push skipped');
+    // 3. Send FCM push — prefer HTTP v1, fall back to legacy API
+    let sentCount = 0;
+
+    if (fcmProjectId && fcmV1AccessToken) {
+      // HTTP v1 API
+      const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+      for (const token of tokens) {
+        try {
+          const fcmResponse = await fetch(v1Url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${fcmV1AccessToken}`,
+            },
+            body: JSON.stringify({
+              message: {
+                token: token.fcm_token,
+                notification: {
+                  title: payload.title,
+                  body: payload.body,
+                },
+                data: payload.data ?? {},
+              },
+            }),
+          });
+          if (fcmResponse.ok) {
+            sentCount++;
+          } else {
+            console.warn(
+              `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status}`,
+            );
+          }
+        } catch (e) {
+          console.warn(`FCM v1 send error: ${(e as Error).message}`);
+        }
+      }
+    } else if (fcmServerKey) {
+      // Legacy HTTP API (deprecated but still functional)
+      for (const token of tokens) {
+        try {
+          const fcmResponse = await fetch(
+            'https://fcm.googleapis.com/fcm/send',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `key=${fcmServerKey}`,
+              },
+              body: JSON.stringify({
+                to: token.fcm_token,
+                notification: {
+                  title: payload.title,
+                  body: payload.body,
+                },
+                data: payload.data ?? {},
+              }),
+            },
+          );
+
+          if (fcmResponse.ok) {
+            sentCount++;
+          } else {
+            console.warn(
+              `FCM send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status}`,
+            );
+          }
+        } catch (e) {
+          console.warn(`FCM send error: ${(e as Error).message}`);
+        }
+      }
+    } else {
+      console.warn('No FCM credentials configured — push skipped');
       return new Response(
         JSON.stringify({ success: true, push_sent: false, reason: 'no_fcm_key' }),
         { headers: { 'Content-Type': 'application/json' } },
       );
-    }
-
-    let sentCount = 0;
-    for (const token of tokens) {
-      try {
-        const fcmResponse = await fetch(
-          'https://fcm.googleapis.com/fcm/send',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `key=${fcmServerKey}`,
-            },
-            body: JSON.stringify({
-              to: token.fcm_token,
-              notification: {
-                title: payload.title,
-                body: payload.body,
-              },
-              data: payload.data ?? {},
-            }),
-          },
-        );
-
-        if (fcmResponse.ok) {
-          sentCount++;
-        } else {
-          console.warn(
-            `FCM send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status}`,
-          );
-        }
-      } catch (e) {
-        console.warn(`FCM send error: ${(e as Error).message}`);
-      }
     }
 
     return new Response(

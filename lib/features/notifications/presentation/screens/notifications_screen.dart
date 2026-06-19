@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/route_paths.dart';
+import '../../../../core/router/notification_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
@@ -126,40 +126,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final data = notif.data;
     if (data == null) return;
 
-    final type = data['type'] as String?;
-    if (type == null) return;
-
-    switch (type) {
-      case 'message':
-        final convId = data['conversation_id'] as String?;
-        if (convId != null) {
-          context.push(
-            RoutePaths.chatDetail,
-            extra: convId,
-          );
-        }
-        return;
-      case 'offer_created':
-      case 'offer_accepted':
-        final offerId = data['offer_id'] as String?;
-        if (offerId != null) {
-          context.push(RoutePaths.offerDetail, extra: offerId);
-        }
-        return;
-      case 'appointment_created':
-      case 'appointment_updated':
-      case 'provider_en_route':
-        final appointmentId = data['appointment_id'] as String?;
-        if (appointmentId != null) {
-          context.push(RoutePaths.appointmentDetail, extra: appointmentId);
-        }
-        return;
-      case 'emergency_call':
-        final jobId = data['job_id'] as String?;
-        if (jobId != null) {
-          context.push(RoutePaths.providerEmergencyJobs);
-        }
-        return;
+    final route = NotificationRouter.routeFromData(data);
+    if (route != null) {
+      context.push(route.path, extra: route.extra);
     }
   }
 }
