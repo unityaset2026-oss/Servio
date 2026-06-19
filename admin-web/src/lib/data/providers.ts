@@ -42,17 +42,57 @@ export async function computeDocStats(
   );
 
   if (error || !data) {
-    console.warn("get_provider_document_stats RPC failed, falling back to defaults", error);
-    for (const pid of providerIds) {
-      statsMap.set(pid, { completionRate: 100, missingDocuments: 0 });
-    }
-    return statsMap;
+    console.warn(
+      "get_provider_document_stats RPC failed, falling back to client-side aggregation",
+      error,
+    );
+    return computeDocStatsLegacy(adminClient, providerIds);
   }
 
   for (const row of data as Array<Record<string, unknown>>) {
     statsMap.set(row.provider_id as string, {
       completionRate: (row.completion_rate as number) ?? 100,
       missingDocuments: (row.missing_documents as number) ?? 0,
+    });
+  }
+
+  return statsMap;
+}
+
+async function computeDocStatsLegacy(
+  adminClient: Awaited<ReturnType<typeof getSupabaseAdminClient>>,
+  providerIds: string[],
+): Promise<Map<string, DocStats>> {
+  if (!adminClient) return new Map();
+
+  const statsMap = new Map<string, DocStats>();
+
+  const [docsRes, docTypesRes] = await Promise.all([
+    adminClient
+      .from("provider_documents")
+      .select("provider_id, status")
+      .in("provider_id", providerIds),
+    adminClient
+      .from("provider_document_types")
+      .select("id")
+      .eq("is_active", true),
+  ]);
+
+  const totalTypes = docTypesRes.data?.length ?? 0;
+  if (totalTypes === 0) {
+    for (const pid of providerIds) {
+      statsMap.set(pid, { completionRate: 100, missingDocuments: 0 });
+    }
+    return statsMap;
+  }
+
+  for (const pid of providerIds) {
+    const approved = (docsRes.data as Array<Record<string, unknown>> | undefined)
+      ?.filter((d) => d.provider_id === pid && d.status === "approved")
+      .length ?? 0;
+    statsMap.set(pid, {
+      completionRate: Math.round((approved / totalTypes) * 100),
+      missingDocuments: totalTypes - approved,
     });
   }
 

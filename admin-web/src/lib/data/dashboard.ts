@@ -60,6 +60,9 @@ export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
     supabase.rpc("get_admin_recent_activity", { p_limit: 10 }),
   ]);
 
+  if (aggregatesRes.error) throw new Error(aggregatesRes.error.message);
+  if (recentActivityRes.error) throw new Error(recentActivityRes.error.message);
+
   const agg = aggregatesRes.data as Record<string, unknown> | null;
   const todaySummaryRaw = (agg?.todaySummary as Record<string, number>) || { jobsCreated: 0, offersMade: 0, appointmentsScheduled: 0 };
   const jobBreakdownRaw = (agg?.jobBreakdown as Record<string, number>) || { pending: 0, inProgress: 0, completed: 0, cancelled: 0 };
