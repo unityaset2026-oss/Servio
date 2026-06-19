@@ -42,6 +42,9 @@ void main() {
         ),
       );
 
+      // Wait for async init (date formatting) to complete
+      await tester.pumpAndSettle();
+
       expect(find.text('Başla'), findsOneWidget);
       expect(find.text('Hizmet ihtiyaçlarınız için güvenli pazaryeri'), findsOneWidget);
     });

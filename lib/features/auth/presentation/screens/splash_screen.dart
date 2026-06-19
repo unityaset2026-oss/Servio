@@ -1,13 +1,10 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,11 +35,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     try {
       await initializeDateFormatting('tr_TR', null);
     } catch (_) {}
-    if (!kIsWeb && AppConfig.fcmEnabled) {
-      try {
-        await Firebase.initializeApp();
-      } catch (_) {}
-    }
     if (mounted) {
       setState(() => _initComplete = true);
     }

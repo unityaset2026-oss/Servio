@@ -39,9 +39,12 @@ class MediaUrlResolver {
 
     final isR2DevUrl = uri.host.endsWith('.r2.dev');
     if (!isR2DevUrl) {
-      // Custom domain URL — apply variant parameters directly.
-      // Effective when the domain is behind Cloudflare with Image Resizing enabled.
-      return variant.isOriginal ? url : _appendVariant(url, variant);
+      // Custom domain URL — apply variant via Cloudflare Image Resizing path.
+      // Standard format: /cdn-cgi/image/width=W,height=H,fit=F,format=A/<path>
+      if (!variant.isOriginal) {
+        return _buildCdnUrl(url, variant);
+      }
+      return url;
     }
 
     final objectKey = uri.pathSegments.join('/');
@@ -64,6 +67,13 @@ class MediaUrlResolver {
   static String _appendVariant(String url, MediaImageVariant variant) {
     final separator = url.contains('?') ? '&' : '?';
     return '$url${separator}w=${variant.width}&h=${variant.height}&fit=cover&format=auto';
+  }
+
+  static String _buildCdnUrl(String url, MediaImageVariant variant) {
+    final uri = Uri.parse(url);
+    final transformPath =
+        '/cdn-cgi/image/width=${variant.width},height=${variant.height},fit=cover,format=auto${uri.path}';
+    return uri.replace(path: transformPath, query: uri.query).toString();
   }
 
   static List<String> resolveAll(
