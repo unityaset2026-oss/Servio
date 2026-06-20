@@ -36,14 +36,45 @@ export async function computeDocStats(
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) return statsMap;
 
+  const { data, error } = await adminClient.rpc(
+    "get_provider_document_stats",
+    { p_provider_ids: providerIds },
+  );
+
+  if (error || !data) {
+    console.warn(
+      "get_provider_document_stats RPC failed, falling back to client-side aggregation",
+      error,
+    );
+    return computeDocStatsLegacy(adminClient, providerIds);
+  }
+
+  for (const row of data as Array<Record<string, unknown>>) {
+    statsMap.set(row.provider_id as string, {
+      completionRate: (row.completion_rate as number) ?? 100,
+      missingDocuments: (row.missing_documents as number) ?? 0,
+    });
+  }
+
+  return statsMap;
+}
+
+async function computeDocStatsLegacy(
+  adminClient: Awaited<ReturnType<typeof getSupabaseAdminClient>>,
+  providerIds: string[],
+): Promise<Map<string, DocStats>> {
+  if (!adminClient) return new Map();
+
+  const statsMap = new Map<string, DocStats>();
+
   const [docsRes, docTypesRes] = await Promise.all([
     adminClient
       .from("provider_documents")
-      .select("provider_id, document_type_id, status")
+      .select("provider_id, status")
       .in("provider_id", providerIds),
     adminClient
       .from("provider_document_types")
-      .select("*")
+      .select("id")
       .eq("is_active", true),
   ]);
 
@@ -56,13 +87,9 @@ export async function computeDocStats(
   }
 
   for (const pid of providerIds) {
-    const providerDocs =
-      (docsRes.data as Array<Record<string, unknown>> | undefined)?.filter(
-        (d) => d.provider_id === pid,
-      ) ?? [];
-    const approved = providerDocs.filter(
-      (d) => d.status === "approved",
-    ).length;
+    const approved = (docsRes.data as Array<Record<string, unknown>> | undefined)
+      ?.filter((d) => d.provider_id === pid && d.status === "approved")
+      .length ?? 0;
     statsMap.set(pid, {
       completionRate: Math.round((approved / totalTypes) * 100),
       missingDocuments: totalTypes - approved,

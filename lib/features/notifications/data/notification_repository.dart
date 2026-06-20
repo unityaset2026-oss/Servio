@@ -17,7 +17,11 @@ class NotificationRepository {
     return SupabaseErrorMapper.guard(
       'NotificationRepository.registerToken',
       () async {
-        await _supabase.from('notification_tokens').upsert(token.toJson());
+        final json = Map<String, dynamic>.from(token.toJson());
+        json.remove('id'); // Let DB generate UUID on insert
+        await _supabase
+            .from('notification_tokens')
+            .upsert(json, onConflict: 'profile_id, fcm_token');
       },
     );
   }
@@ -48,6 +52,52 @@ class NotificationRepository {
             .from('notifications')
             .update({'is_read': true})
             .eq('id', notificationId);
+      },
+    );
+  }
+
+  Future<void> markAllAsRead(String profileId) async {
+    return SupabaseErrorMapper.guard(
+      'NotificationRepository.markAllAsRead',
+      () async {
+        await _supabase
+            .from('notifications')
+            .update({'is_read': true})
+            .eq('profile_id', profileId)
+            .eq('is_read', false);
+      },
+    );
+  }
+
+  Future<int> getUnreadCount(String profileId) async {
+    return SupabaseErrorMapper.guard(
+      'NotificationRepository.getUnreadCount',
+      () async {
+        final response = await _supabase
+            .from('notifications')
+            .select(_notificationColumns)
+            .eq('profile_id', profileId)
+            .eq('is_read', false);
+        return response.length;
+      },
+    );
+  }
+
+  Future<void> dispatchNotification({
+    required String recipientProfileId,
+    required String title,
+    required String body,
+    required Map<String, dynamic> data,
+  }) async {
+    await SupabaseErrorMapper.guard(
+      'NotificationRepository.dispatchNotification',
+      () async {
+        await _supabase.functions.invoke('send-notification', body: {
+          'recipient_profile_id': recipientProfileId,
+          'title': title,
+          'body': body,
+          'data': data,
+        });
       },
     );
   }

@@ -9,8 +9,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
+import '../../domain/conversation_summary.dart';
 import '../controllers/chat_providers.dart';
-import '../../domain/conversation.dart';
 
 class ConversationsScreen extends ConsumerWidget {
   const ConversationsScreen({super.key});
@@ -21,9 +21,11 @@ class ConversationsScreen extends ConsumerWidget {
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
     final isProvider = profileState.selectedRole == UserRole.provider;
 
-    final conversationsAsync = isProvider
-        ? ref.watch(providerConversationsProvider(currentUserId ?? ''))
-        : ref.watch(customerConversationsProvider(currentUserId ?? ''));
+    final params = (
+      role: isProvider ? 'provider' : 'customer',
+      profileId: currentUserId ?? '',
+    );
+    final summariesAsync = ref.watch(conversationSummariesProvider(params));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -41,18 +43,18 @@ class ConversationsScreen extends ConsumerWidget {
         elevation: 0,
         scrolledUnderElevation: 0.5,
       ),
-      body: conversationsAsync.when(
-        data: (conversations) {
-          if (conversations.isEmpty) {
+      body: summariesAsync.when(
+        data: (summaries) {
+          if (summaries.isEmpty) {
             return const Center(child: Text('Henüz mesajlaşmanız bulunmuyor.'));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.md),
-            itemCount: conversations.length,
+            itemCount: summaries.length,
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
-              final conversation = conversations[index];
-              return _ConversationTile(conversation: conversation);
+              final summary = summaries[index];
+              return _ConversationTile(summary: summary);
             },
           );
         },
@@ -64,34 +66,58 @@ class ConversationsScreen extends ConsumerWidget {
 }
 
 class _ConversationTile extends StatelessWidget {
-  const _ConversationTile({required this.conversation});
+  const _ConversationTile({required this.summary});
 
-  final Conversation conversation;
+  final ConversationSummary summary;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      onTap: () => context.push(RoutePaths.chatDetail, extra: conversation),
+      onTap: () =>
+          context.push(RoutePaths.chatDetail, extra: summary.id),
       contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       leading: CircleAvatar(
+        backgroundImage: summary.otherPartyAvatarUrl != null
+            ? NetworkImage(summary.otherPartyAvatarUrl!)
+            : null,
         backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-        child: const Icon(Icons.person, color: AppColors.primary),
+        child: summary.otherPartyAvatarUrl == null
+            ? const Icon(Icons.person, color: AppColors.primary)
+            : null,
       ),
       title: Text(
-        'Sohbet #${conversation.id.substring(0, 8)}',
+        summary.otherPartyName,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
-        conversation.lastMessageText ?? 'Henüz mesaj yok',
+        summary.lastMessageText ?? 'Henüz mesaj yok',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: conversation.lastMessageAt != null
-          ? Text(
-              DateFormat('HH:mm').format(conversation.lastMessageAt!),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (summary.lastMessageAt != null)
+            Text(
+              DateFormat('HH:mm').format(summary.lastMessageAt!),
               style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-            )
-          : null,
+            ),
+          if (summary.unreadCount > 0) ...[
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '${summary.unreadCount}',
+                style: const TextStyle(color: Colors.white, fontSize: 11),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

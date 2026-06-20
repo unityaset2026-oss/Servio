@@ -1,12 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
+import '../../notifications/data/notification_repository.dart';
 import '../domain/offer.dart';
 import '../domain/offer_status.dart';
 
 class OfferRepository {
-  const OfferRepository(this._supabase);
+  const OfferRepository(this._supabase, this._notificationRepo);
 
   static const _offerColumns =
       'id, job_id, provider_id, price, description, estimated_duration, '
@@ -22,16 +24,27 @@ class OfferRepository {
       '))';
 
   final SupabaseClient _supabase;
+  final NotificationRepository _notificationRepo;
 
   Future<Offer> createOffer(Offer offer) async {
-    return SupabaseErrorMapper.guard('OfferRepository.createOffer', () async {
-      final response = await _supabase
-          .from('offers')
-          .insert(offer.toJson())
-          .select(_offerColumns)
-          .single();
-      return Offer.fromJson(response);
-    });
+    final created = await SupabaseErrorMapper.guard(
+      'OfferRepository.createOffer',
+      () async {
+        final response = await _supabase
+            .from('offers')
+            .insert(offer.toJson())
+            .select(_offerColumns)
+            .single();
+        return Offer.fromJson(response);
+      },
+    );
+
+    _dispatchOfferCreatedIfNeeded(
+      created,
+      offer.providerId,
+    );
+
+    return created;
   }
 
   Future<Offer> createOfferFromMap(Map<String, dynamic> data) async {
@@ -55,7 +68,7 @@ class OfferRepository {
     String? description,
     String? estimatedDuration,
   }) async {
-    return SupabaseErrorMapper.guard(
+    final created = await SupabaseErrorMapper.guard(
       'OfferRepository.createOfferForJob',
       () async {
         final response = await _supabase.rpc(
@@ -71,6 +84,10 @@ class OfferRepository {
         return Offer.fromJson(response);
       },
     );
+
+    _dispatchOfferCreatedIfNeeded(created, providerId);
+
+    return created;
   }
 
   Future<Offer?> getProviderOfferForJob({
@@ -143,13 +160,94 @@ class OfferRepository {
   }
 
   Future<Offer> acceptOffer(String offerId) async {
-    return SupabaseErrorMapper.guard('OfferRepository.acceptOffer', () async {
-      final response = await _supabase.rpc(
-        'accept_offer',
-        params: {'p_offer_id': offerId},
+    final accepted = await SupabaseErrorMapper.guard(
+      'OfferRepository.acceptOffer',
+      () async {
+        final response = await _supabase.rpc(
+          'accept_offer',
+          params: {'p_offer_id': offerId},
+        );
+        return Offer.fromJson(response);
+      },
+    );
+
+    _dispatchOfferAccepted(accepted);
+
+    return accepted;
+  }
+
+  // ── Notification dispatch helpers ────────────────────────────────────────
+
+  /// Fetches the job to find its customer, then dispatches an `offer_created`
+  /// notification. Fire-and-forget — failures are silently ignored.
+  Future<void> _dispatchOfferCreatedIfNeeded(
+    Offer offer,
+    String providerProfileId,
+  ) async {
+    try {
+      final customerId = await _fetchJobCustomerId(offer.jobId);
+      if (customerId == null) return;
+      await _notificationRepo.dispatchNotification(
+        recipientProfileId: customerId,
+        title: 'Yeni Teklif',
+        body: 'İşiniz için yeni bir teklif alındı.',
+        data: {
+          'type': 'offer_created',
+          'offer_id': offer.id,
+          'job_id': offer.jobId,
+          'provider_id': providerProfileId,
+        },
       );
-      return Offer.fromJson(response);
-    });
+    } catch (_) {
+      // Fire-and-forget — do not block main flow
+    }
+  }
+
+  /// Dispatches an `offer_accepted` notification to the provider.
+  /// Fire-and-forget — failures are silently ignored.
+  Future<void> _dispatchOfferAccepted(Offer offer) async {
+    try {
+      final profileId = await fetchProviderProfileId(offer.providerId);
+      if (profileId == null) return;
+      await _notificationRepo.dispatchNotification(
+        recipientProfileId: profileId,
+        title: 'Teklif Kabul Edildi',
+        body: 'Teklifiniz musteri tarafindan kabul edildi.',
+        data: {
+          'type': 'offer_accepted',
+          'offer_id': offer.id,
+          'job_id': offer.jobId,
+        },
+      );
+    } catch (_) {
+      // Fire-and-forget — do not block main flow
+    }
+  }
+
+  @visibleForTesting
+  Future<String?> fetchProviderProfileId(String providerProfileId) async {
+    try {
+      final response = await _supabase.rpc(
+        'get_profile_id_for_provider',
+        params: {'p_provider_id': providerProfileId},
+      );
+      return response as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _fetchJobCustomerId(String jobId) async {
+    try {
+      final response = await _supabase
+          .from('jobs')
+          .select('customer_id')
+          .eq('id', jobId)
+          .single();
+      return response['customer_id'] as String?;
+    } catch (_) {
+      return null;
+    }
   }
 
   Offer _offerFromJson(Map<String, dynamic> json) {

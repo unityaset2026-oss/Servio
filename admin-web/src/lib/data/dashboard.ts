@@ -55,131 +55,61 @@ export const getDashboardStats = cache(async (): Promise<DashboardStats> => {
   const supabase = await getSupabaseAdminClient();
   if (!supabase) throw new Error("Supabase baglantisi kurulamadi.");
 
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-
-  const [
-    usersRes, providersRes, jobsRes,
-    newUsersRes, completedJobsRes,
-    todayJobsRes, todayOffersRes, todayApptsRes,
-    aggregatesRes,
-    recentJobsRes, recentOffersRes, recentApptsRes,
-  ] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("provider_profiles").select("id", { count: "exact", head: true }).eq("verification_status", "pending"),
-    supabase.from("jobs").select("id", { count: "exact", head: true }).in("status", ["pending", "in_progress"]),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", startOfMonth),
-    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "completed").gte("created_at", startOfMonth),
-    // Today
-    supabase.from("jobs").select("id", { count: "exact", head: true }).gte("created_at", todayStart),
-    supabase.from("offers").select("id", { count: "exact", head: true }).gte("created_at", todayStart),
-    supabase.from("appointments").select("id", { count: "exact", head: true }).gte("scheduled_at", todayStart),
-    // Server-side aggregates (RPC replaces client-side row fetching)
+  const [aggregatesRes, recentActivityRes] = await Promise.all([
     supabase.rpc("get_admin_dashboard_aggregates"),
-    // Recent activity
-    supabase.from("jobs").select("id, title, created_at, profiles!customer_id(full_name)").order("created_at", { ascending: false }).limit(5),
-    supabase.from("offers").select("id, price, created_at, provider_profiles!provider_id(profiles!profile_id(full_name)), jobs!job_id(title)").order("created_at", { ascending: false }).limit(5),
-    supabase.from("appointments").select("id, scheduled_at, created_at, profiles!customer_id(full_name), provider_profiles!provider_id(profiles!profile_id(full_name))").order("created_at", { ascending: false }).limit(5),
+    supabase.rpc("get_admin_recent_activity", { p_limit: 10 }),
   ]);
 
-  // Server-side aggregates
+  if (aggregatesRes.error) throw new Error(aggregatesRes.error.message);
+  if (recentActivityRes.error) throw new Error(recentActivityRes.error.message);
+
   const agg = aggregatesRes.data as Record<string, unknown> | null;
-
-  const totalCommission = (agg?.totalCommission as number) || 0;
-
-  const jobBreakdown = (agg?.jobBreakdown as Record<string, number>) || { pending: 0, inProgress: 0, completed: 0, cancelled: 0 };
-  const breakdown: JobBreakdown = {
-    pending: jobBreakdown.pending || 0,
-    inProgress: jobBreakdown.inProgress || 0,
-    completed: jobBreakdown.completed || 0,
-    cancelled: jobBreakdown.cancelled || 0,
-  };
-
-  const categoryDistribution: CategoryDistribution[] = (agg?.categoryDistribution as Array<{ name: string; count: number }>) || [];
-
+  const todaySummaryRaw = (agg?.todaySummary as Record<string, number>) || { jobsCreated: 0, offersMade: 0, appointmentsScheduled: 0 };
+  const jobBreakdownRaw = (agg?.jobBreakdown as Record<string, number>) || { pending: 0, inProgress: 0, completed: 0, cancelled: 0 };
   const funnelRaw = (agg?.onboardingFunnel as Record<string, number>) || { total: 0, pending: 0, needsRevision: 0, approved: 0, rejected: 0 };
-  const funnel: OnboardingFunnel = {
-    total: funnelRaw.total || 0,
-    pending: funnelRaw.pending || 0,
-    needsRevision: funnelRaw.needsRevision || 0,
-    approved: funnelRaw.approved || 0,
-    rejected: funnelRaw.rejected || 0,
-  };
 
-  // Recent activity (combined and sorted)
-  const activities: ActivityItem[] = [];
-
-  if (recentJobsRes.data) {
-    for (const j of recentJobsRes.data as Array<Record<string, unknown>>) {
-      const customer = j.profiles as Record<string, unknown> | undefined;
-      activities.push({
-        id: `job-${j.id}`,
-        type: "job_created",
-        title: "Yeni is olusturuldu",
-        detail: `${(customer?.full_name as string) || "Bilinmiyor"} — ${(j.title as string) || ""}`,
-        time: (j.created_at as string) || "",
-      });
-    }
-  }
-
-  if (recentOffersRes.data) {
-    for (const o of recentOffersRes.data as Array<Record<string, unknown>>) {
-      const pp = o.provider_profiles as Record<string, unknown> | undefined;
-      const profile = pp?.profiles as Record<string, unknown> | undefined;
-      const job = o.jobs as Record<string, unknown> | undefined;
-      activities.push({
-        id: `offer-${o.id}`,
-        type: "offer_created",
-        title: "Yeni teklif verildi",
-        detail: `${(profile?.full_name as string) || "Bilinmiyor"} — ${formatCurrency(Number(o.price))} TL — ${(job?.title as string) || ""}`,
-        time: (o.created_at as string) || "",
-      });
-    }
-  }
-
-  if (recentApptsRes.data) {
-    for (const a of recentApptsRes.data as Array<Record<string, unknown>>) {
-      const customer = a.profiles as Record<string, unknown> | undefined;
-      const pp = a.provider_profiles as Record<string, unknown> | undefined;
-      const profile = pp?.profiles as Record<string, unknown> | undefined;
-      activities.push({
-        id: `appt-${a.id}`,
-        type: "appointment_scheduled",
-        title: "Randevu planlandi",
-        detail: `${(customer?.full_name as string) || "Bilinmiyor"} ↔ ${(profile?.full_name as string) || "Bilinmiyor"}`,
-        time: (a.created_at as string) || "",
-      });
-    }
-  }
-
-  activities.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
-  const recentActivity = activities.slice(0, 10);
+  const recentActivity: ActivityItem[] = ((recentActivityRes.data || []) as Array<Record<string, unknown>>).map(
+    (row) => ({
+      id: (row.id as string) || "",
+      type: (row.activity_type as ActivityItem["type"]) || "job_created",
+      title: (row.title as string) || "",
+      detail: (row.detail as string) || "",
+      time: (row.created_at as string) || "",
+    }),
+  );
 
   return {
-    totalUsers: usersRes.count || 0,
-    pendingProviders: providersRes.count || 0,
-    activeJobs: jobsRes.count || 0,
-    totalCommission,
-    newUsersThisMonth: newUsersRes.count || 0,
-    completedJobsThisMonth: completedJobsRes.count || 0,
-    jobBreakdown: breakdown,
-    categoryDistribution,
-    onboardingFunnel: funnel,
+    totalUsers: (agg?.totalUsers as number) || 0,
+    pendingProviders: (agg?.pendingProviders as number) || 0,
+    activeJobs: (agg?.activeJobs as number) || 0,
+    totalCommission: (agg?.totalCommission as number) || 0,
+    newUsersThisMonth: (agg?.newUsersThisMonth as number) || 0,
+    completedJobsThisMonth: (agg?.completedJobsThisMonth as number) || 0,
+    jobBreakdown: {
+      pending: jobBreakdownRaw.pending || 0,
+      inProgress: jobBreakdownRaw.inProgress || 0,
+      completed: jobBreakdownRaw.completed || 0,
+      cancelled: jobBreakdownRaw.cancelled || 0,
+    },
+    categoryDistribution: (agg?.categoryDistribution as CategoryDistribution[]) || [],
+    onboardingFunnel: {
+      total: funnelRaw.total || 0,
+      pending: funnelRaw.pending || 0,
+      needsRevision: funnelRaw.needsRevision || 0,
+      approved: funnelRaw.approved || 0,
+      rejected: funnelRaw.rejected || 0,
+    },
     todaySummary: {
-      jobsCreated: todayJobsRes.count || 0,
-      offersMade: todayOffersRes.count || 0,
-      appointmentsScheduled: todayApptsRes.count || 0,
+      jobsCreated: todaySummaryRaw.jobsCreated || 0,
+      offersMade: todaySummaryRaw.offersMade || 0,
+      appointmentsScheduled: todaySummaryRaw.appointmentsScheduled || 0,
     },
     recentActivity,
   };
 });
 
-function formatCurrency(n: number): string {
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 0 }).format(n);
-}
-
 export const getDashboardProviders = cache(async (): Promise<ProviderReviewItem[]> => {
+
   const supabase = await getSupabaseAdminClient();
   if (!supabase) throw new Error("Supabase baglantisi kurulamadi.");
 

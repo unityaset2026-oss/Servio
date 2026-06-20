@@ -80,27 +80,21 @@ class FakeInsertBuilder extends Fake
   }
 }
 
-class FakeSingleResultBuilder extends Fake
-    implements PostgrestTransformBuilder<Map<String, dynamic>> {
-  FakeSingleResultBuilder(this._data);
-  final Map<String, dynamic> _data;
-
-  @override
-  Future<U> then<U>(FutureOr<U> Function(Map<String, dynamic>) onValue,
-      {Function? onError}) {
-    return Future.value(onValue(_data));
-  }
-}
-
 void main() {
   late AppointmentRepository repository;
   late MockSupabaseClient mockSupabase;
   late MockSupabaseQueryBuilder mockSupabaseQueryBuilder;
+  late MockNotificationRepository mockNotificationRepo;
+
+  setUpAll(() {
+    registerFallbackValue(<String, dynamic>{});
+  });
 
   setUp(() {
     mockSupabase = MockSupabaseClient();
     mockSupabaseQueryBuilder = MockSupabaseQueryBuilder();
-    repository = AppointmentRepository(mockSupabase);
+    mockNotificationRepo = MockNotificationRepository();
+    repository = AppointmentRepository(mockSupabase, mockNotificationRepo);
   });
 
   final tAppointmentMap = {
@@ -132,6 +126,53 @@ void main() {
       expect(result.id, 'appt-1');
       expect(result.jobId, 'job-1');
     });
+
+    test('resolves provider profile_id and dispatches appointment_created notification',
+        () async {
+      when(() => mockSupabase.from('appointments'))
+          .thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(() => mockSupabaseQueryBuilder.insert(any()))
+          .thenAnswer((_) => FakeInsertBuilder(tAppointmentMap));
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((inv) {
+        final fn = inv.positionalArguments[0] as String;
+        if (fn == 'get_profile_id_for_provider') {
+          return FakeRpcBuilder('profile-xyz');
+        }
+        return FakeRpcBuilder(tAppointmentMap);
+      });
+
+      when(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: any(named: 'recipientProfileId'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            data: any(named: 'data'),
+          )).thenAnswer((_) async {});
+
+      final appointment = Appointment.fromJson(tAppointmentMap);
+      await repository.createAppointment(appointment);
+
+      // Flush microtasks so the fire-and-forget dispatch completes
+      await Future.microtask(() {});
+
+      // Verify provider profile id resolution was attempted
+      verify(
+        () => mockSupabase.rpc(
+          'get_profile_id_for_provider',
+          params: any(named: 'params'),
+        ),
+      ).called(1);
+
+      // Verify notification was dispatched
+      verify(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: any(named: 'recipientProfileId'),
+            title: 'Yeni Randevu',
+            body: 'Yeni bir randevu oluşturuldu.',
+            data: any(named: 'data'),
+          )).called(1);
+    });
   });
 
   group('createAppointmentForOffer', () {
@@ -160,6 +201,52 @@ void main() {
       ).called(1);
 
       expect(result.id, 'appt-1');
+    });
+
+    test('resolves provider profile_id and dispatches appointment_created notification',
+        () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((inv) {
+        final fn = inv.positionalArguments[0] as String;
+        if (fn == 'get_profile_id_for_provider') {
+          return FakeRpcBuilder('profile-xyz');
+        }
+        return FakeRpcBuilder(tAppointmentMap);
+      });
+
+      when(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: any(named: 'recipientProfileId'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            data: any(named: 'data'),
+          )).thenAnswer((_) async {});
+
+      await repository.createAppointmentForOffer(
+        offerId: 'offer-1',
+        scheduledAt: DateTime(2026, 6, 15, 14),
+        address: 'Test Address',
+        note: 'Test note',
+      );
+
+      // Flush microtasks so the fire-and-forget dispatch completes
+      await Future.microtask(() {});
+
+      // Verify provider profile id resolution was attempted
+      verify(
+        () => mockSupabase.rpc(
+          'get_profile_id_for_provider',
+          params: any(named: 'params'),
+        ),
+      ).called(1);
+
+      // Verify notification was dispatched
+      verify(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: any(named: 'recipientProfileId'),
+            title: 'Yeni Randevu',
+            body: 'Yeni bir randevu oluşturuldu.',
+            data: any(named: 'data'),
+          )).called(1);
     });
   });
 
@@ -245,6 +332,35 @@ void main() {
         ),
       ).called(1);
       expect(result.status, AppointmentStatus.completed);
+    });
+
+    test('dispatches appointment_updated notification to customer on status change',
+        () async {
+      final completedMap = {...tAppointmentMap, 'status': 'completed'};
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(completedMap));
+      when(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: any(named: 'recipientProfileId'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            data: any(named: 'data'),
+          )).thenAnswer((_) async {});
+
+      await repository.updateStatus('appt-1', AppointmentStatus.completed);
+
+      verify(() => mockNotificationRepo.dispatchNotification(
+            recipientProfileId: 'cust-1',
+            title: 'Randevu Guncellendi',
+            body: 'Randevunuzun durumu "Tamamlandi" olarak guncellendi.',
+            data: {
+              'type': 'appointment_updated',
+              'appointment_id': 'appt-1',
+              'job_id': 'job-1',
+              'offer_id': 'offer-1',
+              'status': 'completed',
+            },
+          )).called(1);
     });
   });
 }

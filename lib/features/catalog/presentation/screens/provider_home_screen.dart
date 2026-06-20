@@ -289,7 +289,7 @@ class _ProviderGreeting extends ConsumerWidget {
                   tooltip: 'Bildirimler',
                   color: AppColors.surface,
                   icon: const Icon(Icons.notifications_outlined),
-                  onPressed: () {},
+                  onPressed: () => context.push(RoutePaths.notifications),
                 ),
               ],
             ),

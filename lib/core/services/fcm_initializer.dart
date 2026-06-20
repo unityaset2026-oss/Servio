@@ -1,0 +1,159 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../config/app_config.dart';
+import '../router/app_router.dart';
+import '../router/notification_router.dart';
+import '../../features/notifications/domain/notification_platform.dart';
+import '../../features/notifications/domain/notification_token.dart';
+import '../../features/notifications/data/notification_repository.dart';
+import '../../features/notifications/presentation/controllers/notification_providers.dart';
+import '../../features/auth/presentation/controllers/auth_providers.dart';
+import 'fcm_service.dart';
+import 'supabase_provider.dart';
+
+final fcmServiceProvider = Provider<FcmService>((ref) => FcmService());
+
+final _foregroundNotificationPlugin = FlutterLocalNotificationsPlugin();
+bool _foregroundPluginInitialized = false;
+
+class FcmInitializer extends ConsumerStatefulWidget {
+  const FcmInitializer({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<FcmInitializer> createState() => _FcmInitializerState();
+}
+
+class _FcmInitializerState extends ConsumerState<FcmInitializer> {
+  bool _initialized = false;
+  String? _pendingToken;
+
+  @override
+  void initState() {
+    super.initState();
+    _initFcm();
+  }
+
+  Future<void> _initFcm() async {
+    if (_initialized) return;
+    _initialized = true;
+
+    if (!AppConfig.fcmEnabled) {
+      debugPrint('FCM: disabled via FCM_ENABLED=false');
+      return;
+    }
+
+    // Initialize local notifications for foreground FCM display
+    if (!_foregroundPluginInitialized) {
+      _foregroundPluginInitialized = true;
+      try {
+        await _foregroundNotificationPlugin.initialize(
+          const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            iOS: DarwinInitializationSettings(),
+          ),
+        );
+      } catch (e) {
+        debugPrint('Local notifications init failed: $e');
+      }
+    }
+
+    try {
+      final fcmService = ref.read(fcmServiceProvider);
+      final notificationRepo = ref.read(notificationRepositoryProvider);
+      final router = ref.read(routerProvider);
+
+      await fcmService.initialize(
+        onToken: (token) async {
+          _tryRegisterToken(token, notificationRepo);
+        },
+        onNotificationTap: (data) => _handleNavigation(data, router),
+        onForegroundMessage: (message) {
+          final notif = message.notification;
+          if (notif == null) return;
+          final id = DateTime.now().microsecondsSinceEpoch % 100000;
+          try {
+            _foregroundNotificationPlugin.show(
+              id,
+              notif.title,
+              notif.body,
+              const NotificationDetails(
+                android: AndroidNotificationDetails(
+                  'servio_fg',
+                  'Servio',
+                  channelDescription: 'On plan bildirimleri',
+                  importance: Importance.high,
+                  priority: Priority.high,
+                ),
+                iOS: DarwinNotificationDetails(),
+              ),
+            );
+          } catch (e) {
+            debugPrint('Foreground notification show failed: $e');
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint('FCM Initializer: $e');
+    }
+  }
+
+  void _tryRegisterToken(String token, NotificationRepository repo) {
+    final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
+    if (userId == null) {
+      _pendingToken = token;
+      return;
+    }
+    _doRegister(token, userId, repo);
+  }
+
+  Future<void> _doRegister(
+    String token,
+    String userId,
+    NotificationRepository repo,
+  ) async {
+    final platform = Platform.isAndroid
+        ? NotificationPlatform.android
+        : NotificationPlatform.ios;
+    final tokenModel = NotificationToken(
+      id: '',
+      profileId: userId,
+      fcmToken: token,
+      platform: platform,
+    );
+    try {
+      await repo.registerToken(tokenModel);
+      debugPrint('FCM: Token registered for user $userId');
+    } catch (e) {
+      debugPrint('FCM token registration failed: $e');
+    }
+  }
+
+  void _handleNavigation(Map<String, dynamic> data, GoRouter router) {
+    final route = NotificationRouter.routeFromData(data);
+    if (route != null) {
+      router.push(route.path, extra: route.extra);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Listen for auth state changes to register pending token
+    ref.listen(authControllerProvider, (prev, next) {
+      final userId = next.session?.user.id;
+      final pending = _pendingToken;
+      if (userId != null && pending != null) {
+        _pendingToken = null;
+        final repo = ref.read(notificationRepositoryProvider);
+        _doRegister(pending, userId, repo);
+      }
+    });
+    return widget.child;
+  }
+}

@@ -22,6 +22,16 @@ class ServiceCity {
       sortOrder: json['sort_order'] as int? ?? 0,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'slug': slug,
+      'plate_code': plateCode,
+      'sort_order': sortOrder,
+    };
+  }
 }
 
 class ServiceRegion {
@@ -52,6 +62,17 @@ class ServiceRegion {
       districtName: district['name'] as String,
       sortOrder: json['sort_order'] as int? ?? 0,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'city_id': cityId,
+      'city_name': cityName,
+      'district_id': districtId,
+      'district_name': districtName,
+      'sort_order': sortOrder,
+    };
   }
 }
 
@@ -84,5 +105,17 @@ class ProviderDocumentType {
       isRequired: json['is_required'] as bool? ?? true,
       sortOrder: json['sort_order'] as int? ?? 0,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'code': code,
+      'title': title,
+      'description': description,
+      'icon': icon,
+      'is_required': isRequired,
+      'sort_order': sortOrder,
+    };
   }
 }

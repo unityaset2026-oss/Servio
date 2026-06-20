@@ -5,6 +5,7 @@ const R2_ACCESS_KEY_ID = Deno.env.get('R2_ACCESS_KEY_ID')!
 const R2_SECRET_ACCESS_KEY = Deno.env.get('R2_SECRET_ACCESS_KEY')!
 const R2_BUCKET_NAME = Deno.env.get('R2_BUCKET_NAME')!
 const R2_ACCOUNT_ID = Deno.env.get('R2_ACCOUNT_ID')!
+const R2_PUBLIC_MEDIA_DOMAIN = Deno.env.get('R2_PUBLIC_MEDIA_DOMAIN')
 
 const r2 = new AwsClient({
   accessKeyId: R2_ACCESS_KEY_ID,
@@ -46,6 +47,27 @@ serve(async (req) => {
       })
     }
 
+    // When variant params (w, h, fit, format) are present and a public media
+    // domain is configured, redirect to Cloudflare Image Resizing delivery URL.
+    const width = url.searchParams.get('w');
+    const height = url.searchParams.get('h');
+    const fit = url.searchParams.get('fit') || 'cover';
+    const format = url.searchParams.get('format') || 'auto';
+
+    if (width && height && R2_PUBLIC_MEDIA_DOMAIN) {
+      const transformPath = `/cdn-cgi/image/width=${width},height=${height},fit=${fit},format=${format}/${objectKey}`;
+      const redirectUrl = `https://${R2_PUBLIC_MEDIA_DOMAIN}${transformPath}`;
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...corsHeaders,
+          Location: redirectUrl,
+        },
+      });
+    }
+
+    // Strip variant query params before proxying to R2.
+    // R2 ignores them but keeping the URL clean avoids confusion.
     const endpoint = `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET_NAME}/${objectKey}`
     const r2Response = await r2.fetch(endpoint, { method: req.method })
 

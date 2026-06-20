@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
+import '../../../notifications/presentation/controllers/notification_providers.dart';
 import '../../data/chat_repository.dart';
-import '../../domain/conversation.dart';
+import '../../domain/conversation_summary.dart';
 import '../../domain/message.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
-  return ChatRepository(ref.watch(supabaseClientProvider));
+  return ChatRepository(
+    ref.watch(supabaseClientProvider),
+    notificationRepo: ref.watch(notificationRepositoryProvider),
+  );
 });
 
 final chatMessagesStreamProvider = StreamProvider.autoDispose
@@ -21,32 +25,32 @@ final chatControllerProvider =
       return ChatController(ref.watch(chatRepositoryProvider));
     });
 
-final customerConversationsProvider =
-    FutureProvider.family<List<Conversation>, String>((ref, customerId) async {
-      return ref.watch(chatRepositoryProvider).getCustomerConversations(customerId);
-    });
-
-final providerConversationsProvider =
-    FutureProvider.family<List<Conversation>, String>((ref, providerId) async {
-      return ref.watch(chatRepositoryProvider).getProviderConversations(providerId);
-    });
+final conversationSummariesProvider =
+    FutureProvider.family<List<ConversationSummary>, ({String role, String profileId})>(
+  (ref, params) async {
+    return ref.watch(chatRepositoryProvider).getMyConversations(
+      role: params.role,
+      profileId: params.profileId,
+    );
+  },
+);
 
 class ChatControllerState {
   const ChatControllerState({
     this.isLoading = false,
-    this.conversations = const <Conversation>[],
+    this.conversations = const <ConversationSummary>[],
     this.messages = const <Message>[],
     this.error,
   });
 
   final bool isLoading;
-  final List<Conversation> conversations;
+  final List<ConversationSummary> conversations;
   final List<Message> messages;
   final Object? error;
 
   ChatControllerState copyWith({
     bool? isLoading,
-    List<Conversation>? conversations,
+    List<ConversationSummary>? conversations,
     List<Message>? messages,
     Object? error,
     bool clearError = false,
@@ -64,24 +68,6 @@ class ChatController extends StateNotifier<ChatControllerState> {
   ChatController(this._repository) : super(const ChatControllerState());
 
   final ChatRepository _repository;
-
-  Future<void> loadCustomerConversations(
-    String customerId, {
-    PageRequest page = const PageRequest(),
-  }) {
-    return _loadConversations(
-      () => _repository.getCustomerConversations(customerId, page: page),
-    );
-  }
-
-  Future<void> loadProviderConversations(
-    String providerId, {
-    PageRequest page = const PageRequest(),
-  }) {
-    return _loadConversations(
-      () => _repository.getProviderConversations(providerId, page: page),
-    );
-  }
 
   Future<void> loadMessages(
     String conversationId, {
@@ -102,6 +88,33 @@ class ChatController extends StateNotifier<ChatControllerState> {
     }
   }
 
+  Future<Message?> sendChatMessage({
+    required String conversationId,
+    String? text,
+    String? imageUrl,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final sentMessage = await _repository.sendChatMessage(
+        conversationId: conversationId,
+        text: text,
+        imageUrl: imageUrl,
+      );
+      state = state.copyWith(
+        isLoading: false,
+        messages: [...state.messages, sentMessage],
+      );
+      return sentMessage;
+    } catch (error) {
+      state = state.copyWith(
+        isLoading: false,
+        error: repositoryExceptionFromObject(error),
+      );
+      return null;
+    }
+  }
+
+  @Deprecated('Use sendChatMessage instead')
   Future<Message?> sendMessage(Message message) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
@@ -117,21 +130,6 @@ class ChatController extends StateNotifier<ChatControllerState> {
         error: repositoryExceptionFromObject(error),
       );
       return null;
-    }
-  }
-
-  Future<void> _loadConversations(
-    Future<List<Conversation>> Function() operation,
-  ) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-    try {
-      final conversations = await operation();
-      state = state.copyWith(isLoading: false, conversations: conversations);
-    } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        error: repositoryExceptionFromObject(error),
-      );
     }
   }
 }

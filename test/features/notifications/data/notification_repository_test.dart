@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:servio/features/notifications/data/notification_repository.dart';
 import 'package:servio/features/notifications/domain/notification_platform.dart';
 import 'package:servio/features/notifications/domain/notification_token.dart';
 import '../../../helpers/supabase_mocks.dart';
+
+class MockFunctionsClient extends Mock implements FunctionsClient {}
 
 void main() {
   late NotificationRepository repository;
@@ -29,13 +32,20 @@ void main() {
           FakePostgrestBuilder(<Map<String, dynamic>>[], BuilderState());
       when(() => mockSupabase.from('notification_tokens'))
           .thenAnswer((_) => mockQueryBuilder);
-      when(() => mockQueryBuilder.upsert(any()))
+      when(() => mockQueryBuilder.upsert(any(), onConflict: any(named: 'onConflict')))
           .thenAnswer((_) => fakeBuilder);
 
       await repository.registerToken(token);
 
       verify(() => mockSupabase.from('notification_tokens')).called(1);
-      verify(() => mockQueryBuilder.upsert(token.toJson())).called(1);
+      final captured = verify(() => mockQueryBuilder.upsert(
+            captureAny(),
+            onConflict: 'profile_id, fcm_token',
+          )).captured;
+      expect(captured, hasLength(1));
+      final json = captured.single as Map;
+      expect(json.containsKey('id'), isFalse);
+      expect(json['fcm_token'], 'fcm-token');
     });
   });
 
@@ -105,6 +115,89 @@ void main() {
       verify(() => mockQueryBuilder.update({'is_read': true})).called(1);
       expect(state.calls, contains('eq'));
       expect(state.eqFilters['id'], 'notif-1');
+    });
+  });
+
+  group('markAllAsRead', () {
+    test('updates is_read for all unread notifications of profile', () async {
+      final state = BuilderState();
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], state);
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.update(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      await repository.markAllAsRead('profile-1');
+
+      verify(() => mockQueryBuilder.update({'is_read': true})).called(1);
+      expect(state.eqFilters['profile_id'], 'profile-1');
+      expect(state.eqFilters['is_read'], false);
+    });
+  });
+
+  group('getUnreadCount', () {
+    test('returns count of unread notifications', () async {
+      final rawData = <Map<String, dynamic>>[
+        {'id': 'n1'},
+        {'id': 'n2'},
+        {'id': 'n3'},
+      ];
+
+      final state = BuilderState();
+      final fakeBuilder = FakePostgrestBuilder(rawData, state);
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.select(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      final count = await repository.getUnreadCount('profile-1');
+
+      expect(count, 3);
+      expect(state.calls, contains('eq'));
+      expect(state.eqFilters['profile_id'], 'profile-1');
+    });
+
+    test('returns 0 when no unread notifications', () async {
+      final fakeBuilder =
+          FakePostgrestBuilder(<Map<String, dynamic>>[], BuilderState());
+      when(() => mockSupabase.from('notifications'))
+          .thenAnswer((_) => mockQueryBuilder);
+      when(() => mockQueryBuilder.select(any()))
+          .thenAnswer((_) => fakeBuilder);
+
+      final count = await repository.getUnreadCount('profile-1');
+
+      expect(count, 0);
+    });
+  });
+
+  group('dispatchNotification', () {
+    test('calls send-notification edge function with correct body', () async {
+      final mockFunctions = MockFunctionsClient();
+      when(() => mockSupabase.functions).thenReturn(mockFunctions);
+      when(
+        () => mockFunctions.invoke('send-notification', body: any(named: 'body')),
+      ).thenAnswer((_) async => FunctionResponse(data: {}, status: 200));
+
+      await repository.dispatchNotification(
+        recipientProfileId: 'profile-1',
+        title: 'Test Title',
+        body: 'Test Body',
+        data: {'type': 'test', 'id': '123'},
+      );
+
+      verify(
+        () => mockFunctions.invoke(
+          'send-notification',
+          body: {
+            'recipient_profile_id': 'profile-1',
+            'title': 'Test Title',
+            'body': 'Test Body',
+            'data': {'type': 'test', 'id': '123'},
+          },
+        ),
+      ).called(1);
     });
   });
 }

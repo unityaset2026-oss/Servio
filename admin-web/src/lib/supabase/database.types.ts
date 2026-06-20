@@ -1523,6 +1523,25 @@ export type Database = {
         Args: never
         Returns: Json
       }
+      get_admin_recent_activity: {
+        Args: { p_limit?: number }
+        Returns: {
+          activity_type: string
+          created_at: string
+          detail: string
+          id: string
+          title: string
+        }[]
+      }
+      get_provider_document_stats: {
+        Args: { p_provider_ids: string[] }
+        Returns: {
+          approved_count: number
+          completion_rate: number
+          missing_documents: number
+          provider_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

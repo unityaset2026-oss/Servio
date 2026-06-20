@@ -1,18 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../media/data/media_repository.dart';
+import '../../../media/domain/media_entity_type.dart';
 import '../controllers/chat_providers.dart';
-import '../../domain/conversation.dart';
-import '../../domain/message.dart';
+import '../widgets/message_bubble.dart';
 
 class ChatDetailScreen extends ConsumerStatefulWidget {
-  const ChatDetailScreen({super.key, required this.conversation});
+  const ChatDetailScreen({super.key, required this.conversationId});
 
-  final Conversation conversation;
+  final String conversationId;
 
   @override
   ConsumerState<ChatDetailScreen> createState() => _ChatDetailScreenState();
@@ -21,6 +26,15 @@ class ChatDetailScreen extends ConsumerStatefulWidget {
 class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   final _messageCtrl = TextEditingController();
   final _scrollController = ScrollController();
+  bool _isUploading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
+    });
+  }
 
   @override
   void dispose() {
@@ -32,24 +46,71 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   void _sendMessage() {
     final text = _messageCtrl.text.trim();
     if (text.isNotEmpty) {
-      final currentUserId =
-          ref.read(authControllerProvider).session?.user.id ?? '';
-      final message = Message(
-        id: '',
-        conversationId: widget.conversation.id,
-        senderId: currentUserId,
+      ref.read(chatControllerProvider.notifier).sendChatMessage(
+        conversationId: widget.conversationId,
         text: text,
-        createdAt: DateTime.now(),
       );
-      ref.read(chatControllerProvider.notifier).sendMessage(message);
       _messageCtrl.clear();
+    }
+  }
+
+  Future<void> _pickAndUploadImage() async {
+    final picker = ImagePicker();
+    final xFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1920,
+      maxHeight: 1920,
+    );
+    if (xFile == null) return; // User cancelled
+
+    setState(() => _isUploading = true);
+
+    try {
+      final file = File(xFile.path);
+      final fileName = p.basename(xFile.path);
+      final contentType = lookupMimeType(xFile.path) ?? 'image/jpeg';
+
+      final mediaRepo = ref.read(mediaRepositoryProvider);
+      final mediaFile = await mediaRepo.uploadMedia(
+        entityType: MediaEntityType.chat,
+        entityId: widget.conversationId,
+        file: file,
+        fileName: fileName,
+        contentType: contentType,
+      );
+
+      if (mounted) {
+        await ref.read(chatControllerProvider.notifier).sendChatMessage(
+          conversationId: widget.conversationId,
+          imageUrl: mediaFile.url,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Görsel gönderilemedi.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      chatMessagesStreamProvider(widget.conversationId),
+      (previous, next) {
+        next.whenOrNull(
+          data: (_) {
+            ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
+          },
+        );
+      },
+    );
+
     final messagesAsync = ref.watch(
-      chatMessagesStreamProvider(widget.conversation.id),
+      chatMessagesStreamProvider(widget.conversationId),
     );
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
 
@@ -87,7 +148,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   itemBuilder: (context, index) {
                     final message = messages[messages.length - 1 - index];
                     final isMe = message.senderId == currentUserId;
-                    return _MessageBubble(message: message, isMe: isMe);
+                    return MessageBubble(message: message, isMe: isMe);
                   },
                 );
               },
@@ -113,6 +174,16 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       child: SafeArea(
         child: Row(
           children: [
+            IconButton(
+              icon: _isUploading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.image_outlined, color: AppColors.primary),
+              onPressed: _isUploading ? null : _pickAndUploadImage,
+            ),
             Expanded(
               child: TextField(
                 controller: _messageCtrl,
@@ -128,75 +199,6 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             IconButton(
               icon: const Icon(Icons.send, color: AppColors.primary),
               onPressed: _sendMessage,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.isMe});
-
-  final Message message;
-  final bool isMe;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: isMe ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(16).copyWith(
-            bottomRight: isMe
-                ? const Radius.circular(0)
-                : const Radius.circular(16),
-            bottomLeft: isMe
-                ? const Radius.circular(16)
-                : const Radius.circular(0),
-          ),
-          border: isMe
-              ? null
-              : Border.all(color: AppColors.border.withValues(alpha: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        child: Column(
-          crossAxisAlignment: isMe
-              ? CrossAxisAlignment.end
-              : CrossAxisAlignment.start,
-          children: [
-            Text(
-              message.text ?? '',
-              style: TextStyle(
-                color: isMe ? Colors.white : AppColors.text,
-                fontSize: 15,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              DateFormat('HH:mm').format(message.createdAt!),
-              style: TextStyle(
-                color: (isMe ? Colors.white : AppColors.textMuted).withValues(
-                  alpha: 0.7,
-                ),
-                fontSize: 10,
-              ),
             ),
           ],
         ),

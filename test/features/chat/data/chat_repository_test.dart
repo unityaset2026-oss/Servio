@@ -94,4 +94,132 @@ void main() {
       expect(result.providerId, 'prov-1');
     });
   });
+
+  group('markConversationRead', () {
+    test('calls mark_conversation_read RPC', () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(null));
+
+      await repository.markConversationRead('conv-1');
+
+      verify(
+        () => mockSupabase.rpc(
+          'mark_conversation_read',
+          params: {'p_conversation_id': 'conv-1'},
+        ),
+      ).called(1);
+    });
+  });
+
+  group('sendChatMessage', () {
+    test('calls send_chat_message RPC with text', () async {
+      final tMessageMap = {
+        'id': 'msg-1',
+        'conversation_id': 'conv-1',
+        'sender_id': 'cust-1',
+        'text': 'Hello',
+        'image_url': null,
+        'is_read': false,
+        'created_at': '2026-06-10T12:00:00Z',
+      };
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(tMessageMap));
+
+      final result = await repository.sendChatMessage(
+        conversationId: 'conv-1',
+        text: 'Hello',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'send_chat_message',
+          params: {
+            'p_conversation_id': 'conv-1',
+            'p_text': 'Hello',
+            'p_image_url': null,
+          },
+        ),
+      ).called(1);
+      expect(result.id, 'msg-1');
+      expect(result.text, 'Hello');
+    });
+
+    test('calls send_chat_message RPC with image_url', () async {
+      final tMessageMap = {
+        'id': 'msg-2',
+        'conversation_id': 'conv-1',
+        'sender_id': 'cust-1',
+        'text': null,
+        'image_url': 'https://r2.example.com/img.jpg',
+        'is_read': false,
+        'created_at': '2026-06-10T12:00:00Z',
+      };
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(tMessageMap));
+
+      final result = await repository.sendChatMessage(
+        conversationId: 'conv-1',
+        imageUrl: 'https://r2.example.com/img.jpg',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'send_chat_message',
+          params: {
+            'p_conversation_id': 'conv-1',
+            'p_text': null,
+            'p_image_url': 'https://r2.example.com/img.jpg',
+          },
+        ),
+      ).called(1);
+      expect(result.id, 'msg-2');
+      expect(result.imageUrl, 'https://r2.example.com/img.jpg');
+    });
+  });
+
+  group('getMyConversations', () {
+    final tSummaryMap = {
+      'id': 'conv-1',
+      'job_id': 'job-1',
+      'customer_id': 'cust-1',
+      'provider_id': 'prov-1',
+      'other_party_name': 'Ahmet Usta',
+      'other_party_avatar_url': null,
+      'last_message_text': 'Merhaba',
+      'last_message_at': '2026-06-10T12:00:00Z',
+      'unread_count': 2,
+      'created_at': '2026-06-09T12:00:00Z',
+    };
+
+    test('calls get_my_conversations RPC with correct params', () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder([tSummaryMap]));
+
+      final result = await repository.getMyConversations(
+        role: 'customer',
+        profileId: 'cust-1',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'get_my_conversations',
+          params: {
+            'p_role': 'customer',
+            'p_profile_id': 'cust-1',
+            'p_from': 0,
+            'p_to': 19,
+          },
+        ),
+      ).called(1);
+      expect(result, hasLength(1));
+      expect(result.first.otherPartyName, 'Ahmet Usta');
+      expect(result.first.unreadCount, 2);
+    });
+  });
 }

@@ -1,0 +1,24 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'conversation_summary.freezed.dart';
+part 'conversation_summary.g.dart';
+
+@freezed
+class ConversationSummary with _$ConversationSummary {
+  @JsonSerializable(fieldRename: FieldRename.snake)
+  const factory ConversationSummary({
+    required String id,
+    String? jobId,
+    required String customerId,
+    required String providerId,
+    required String otherPartyName,
+    String? otherPartyAvatarUrl,
+    String? lastMessageText,
+    DateTime? lastMessageAt,
+    @Default(0) int unreadCount,
+    DateTime? createdAt,
+  }) = _ConversationSummary;
+
+  factory ConversationSummary.fromJson(Map<String, dynamic> json) =>
+      _$ConversationSummaryFromJson(json);
+}
