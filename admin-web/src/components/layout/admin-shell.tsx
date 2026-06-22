@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -98,6 +98,12 @@ export function AdminShell({
   showSetupBanner = false,
 }: AdminShellProps) {
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount detection for hydration safety
+    setMounted(true);
+  }, []);
 
   const navItems = useMemo(
     () => [
@@ -132,7 +138,9 @@ export function AdminShell({
 
             <nav className="space-y-1">
               {navItems.map((item) => {
-                const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+                const isActive =
+                  mounted &&
+                  (pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href)));
                 return (
                   <Link
                     key={item.href}
