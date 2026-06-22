@@ -32,8 +32,7 @@ class LiveTrackingScreen extends ConsumerStatefulWidget {
   final String providerId;
 
   @override
-  ConsumerState<LiveTrackingScreen> createState() =>
-      _LiveTrackingScreenState();
+  ConsumerState<LiveTrackingScreen> createState() => _LiveTrackingScreenState();
 }
 
 class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
@@ -56,14 +55,17 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
 
     final customerProfileId = widget.appointment.customerId;
     // Resolve provider's profile_id from provider_profiles.id.
-    final providerProfileAsync =
-        ref.read(providerProfileByIdProvider(widget.providerId));
+    final providerProfileAsync = ref.read(
+      providerProfileByIdProvider(widget.providerId),
+    );
 
     providerProfileAsync.whenData((providerProfile) {
       if (providerProfile == null) return;
       final providerProfileId = providerProfile.profileId;
 
-      ref.read(liveTrackingControllerProvider.notifier).startTracking(
+      ref
+          .read(liveTrackingControllerProvider.notifier)
+          .startTracking(
             jobId: widget.jobId,
             customerProfileId: customerProfileId,
             providerProfileId: providerProfileId,
@@ -71,7 +73,9 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
 
       // Provider starts periodic GPS updates.
       if (_isProvider) {
-        ref.read(liveTrackingControllerProvider.notifier).startPeriodicUpdates(
+        ref
+            .read(liveTrackingControllerProvider.notifier)
+            .startPeriodicUpdates(
               jobId: widget.jobId,
               profileId: _myProfileId!,
               getPosition: _getCurrentPosition,
@@ -81,10 +85,22 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
   }
 
   Future<({double lat, double lng})> _getCurrentPosition() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      throw Exception('Konum servisi kapalı.');
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      throw Exception('Konum izni verilmedi.');
+    }
+
     final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-      ),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
     return (lat: position.latitude, lng: position.longitude);
   }
@@ -112,7 +128,9 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
           // Status chips
           _StatusHeader(status: status),
           // Map + location info
-          Expanded(child: _TrackingBody(state: trackingState, theme: theme)),
+          Expanded(
+            child: _TrackingBody(state: trackingState, theme: theme),
+          ),
           // Distance and action buttons
           _TrackingFooter(
             distanceKm: trackingState.distanceKm,
@@ -153,20 +171,29 @@ class _StatusHeader extends StatelessWidget {
             label: 'Planlandı',
             active: status == AppointmentStatus.scheduled,
           ),
-          const Icon(Icons.chevron_right_rounded,
-              size: 18, color: AppColors.textMuted),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: AppColors.textMuted,
+          ),
           _StatusChip(
             label: 'Yolda',
             active: status == AppointmentStatus.providerEnRoute,
           ),
-          const Icon(Icons.chevron_right_rounded,
-              size: 18, color: AppColors.textMuted),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: AppColors.textMuted,
+          ),
           _StatusChip(
             label: 'Başladı',
             active: status == AppointmentStatus.inProgress,
           ),
-          const Icon(Icons.chevron_right_rounded,
-              size: 18, color: AppColors.textMuted),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: AppColors.textMuted,
+          ),
           _StatusChip(
             label: 'Tamamlandı',
             active: status == AppointmentStatus.completed,
@@ -207,10 +234,7 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _TrackingBody extends StatelessWidget {
-  const _TrackingBody({
-    required this.state,
-    required this.theme,
-  });
+  const _TrackingBody({required this.state, required this.theme});
 
   final LiveTrackingState state;
   final ThemeData theme;
@@ -267,8 +291,11 @@ class _TrackingBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.location_searching_rounded,
-                size: 48, color: AppColors.textMuted),
+            const Icon(
+              Icons.location_searching_rounded,
+              size: 48,
+              color: AppColors.textMuted,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Konum bekleniyor...',
@@ -282,10 +309,7 @@ class _TrackingBody extends StatelessWidget {
     }
 
     return GoogleMap(
-      initialCameraPosition: CameraPosition(
-        target: initialPos,
-        zoom: 14,
-      ),
+      initialCameraPosition: CameraPosition(target: initialPos, zoom: 14),
       markers: markers,
       zoomControlsEnabled: false,
       myLocationEnabled: true,
@@ -345,8 +369,9 @@ class _TrackingFooter extends StatelessWidget {
               Text(
                 'Son güncelleme: ${_formatTime(lastUpdate!)}',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(color: AppColors.textMuted),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textMuted,
+                ),
               ),
             if (updating)
               const Padding(
@@ -358,8 +383,9 @@ class _TrackingFooter extends StatelessWidget {
               Text(
                 errorMessage!,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: AppColors.error),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.error,
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.md),

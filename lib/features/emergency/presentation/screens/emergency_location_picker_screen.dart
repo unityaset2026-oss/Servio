@@ -75,6 +75,7 @@ class _EmergencyLocationPickerScreenState
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
+        if (!mounted) return;
         setState(() {
           _loading = false;
           _errorMessage =
@@ -87,6 +88,7 @@ class _EmergencyLocationPickerScreenState
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
+          if (!mounted) return;
           setState(() {
             _loading = false;
             _errorMessage =
@@ -97,6 +99,7 @@ class _EmergencyLocationPickerScreenState
       }
 
       if (permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
         setState(() {
           _loading = false;
           _errorMessage =
@@ -112,6 +115,7 @@ class _EmergencyLocationPickerScreenState
       );
       final latLng = LatLng(position.latitude, position.longitude);
 
+      if (!mounted) return;
       setState(() {
         _currentPosition = position;
         _selectedLatLng = latLng;
@@ -119,13 +123,12 @@ class _EmergencyLocationPickerScreenState
       });
 
       // Animate camera to current position.
-      _mapController?.animateCamera(
-        CameraUpdate.newLatLng(latLng),
-      );
+      _mapController?.animateCamera(CameraUpdate.newLatLng(latLng));
 
       // Reverse geocode the GPS position.
       _reverseGeocode(latLng);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
         _errorMessage = 'Konum alınamadı: $e';
@@ -151,10 +154,10 @@ class _EmergencyLocationPickerScreenState
             p.subAdministrativeArea!.isNotEmpty) {
           parts.add(p.subAdministrativeArea!);
         }
-        if (p.administrativeArea != null &&
-            p.administrativeArea!.isNotEmpty) {
+        if (p.administrativeArea != null && p.administrativeArea!.isNotEmpty) {
           parts.add(p.administrativeArea!);
         }
+        if (!mounted) return;
         setState(() {
           _addressText = parts.join(', ');
           _city = p.administrativeArea;
@@ -187,6 +190,7 @@ class _EmergencyLocationPickerScreenState
   void _onCameraIdle() async {
     if (_mapController == null) return;
     final bounds = await _mapController!.getVisibleRegion();
+    if (!mounted) return;
     final center = LatLng(
       (bounds.northeast.latitude + bounds.southwest.latitude) / 2,
       (bounds.northeast.longitude + bounds.southwest.longitude) / 2,
@@ -217,7 +221,8 @@ class _EmergencyLocationPickerScreenState
 
   /// Build the result from the current selected position (GPS or manual).
   EmergencyLocationResult _buildResultFromPosition() {
-    final pos = _selectedLatLng ??
+    final pos =
+        _selectedLatLng ??
         LatLng(
           _currentPosition?.latitude ?? 41.0082,
           _currentPosition?.longitude ?? 28.9784,
@@ -274,10 +279,7 @@ class _EmergencyLocationPickerScreenState
                 onMapCreated: (controller) {
                   _mapController = controller;
                 },
-                initialCameraPosition: CameraPosition(
-                  target: pos,
-                  zoom: 16,
-                ),
+                initialCameraPosition: CameraPosition(target: pos, zoom: 16),
                 markers: {
                   Marker(
                     markerId: _markerId,
@@ -318,14 +320,18 @@ class _EmergencyLocationPickerScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.location_off_rounded,
-                size: 64, color: AppColors.textMuted),
+            const Icon(
+              Icons.location_off_rounded,
+              size: 64,
+              color: AppColors.textMuted,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               _errorMessage!,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
@@ -371,8 +377,11 @@ class _EmergencyLocationPickerScreenState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on_rounded,
-                        size: 16, color: AppColors.secondary),
+                    const Icon(
+                      Icons.location_on_rounded,
+                      size: 16,
+                      color: AppColors.secondary,
+                    ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
