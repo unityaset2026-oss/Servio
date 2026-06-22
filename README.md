@@ -7,7 +7,7 @@ Servio, hizmet arayan müşteriler ile teknik servis/hizmet veren profesyoneller
 | Katman | Teknoloji |
 |---|---|
 | Mobile | Flutter |
-| Admin Web | Flutter Web |
+| Admin Web | Next.js |
 | Backend | Supabase Auth, PostgreSQL, Realtime, Edge Functions |
 | Medya Storage | Cloudflare R2 |
 | Push Notification | Firebase Cloud Messaging |
@@ -52,3 +52,5 @@ konfigürasyonunu seçin. Bu konfigürasyon `.env.local` dosyasını
 | [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions |
 | [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository/API sözleşmeleri |
 | [docs/09-iyzico-payment.md](docs/09-iyzico-payment.md) | İyzico ödeme entegrasyonu |
+| [docs/manual-test-mvp.md](docs/manual-test-mvp.md) | MVP manuel uçtan uca test planı |
+| [docs/manual-test-maps.md](docs/manual-test-maps.md) | Harita ve canlı konum manuel testleri |
