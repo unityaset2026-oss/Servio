@@ -5,9 +5,10 @@
 if [ -n "$DART_DEFINES" ]; then
   KEY=$(echo "$DART_DEFINES" | tr ',' '\n' | while read -r encoded; do
     decoded=$(echo "$encoded" | base64 --decode 2>/dev/null || echo "$encoded" | base64 -D 2>/dev/null)
-    case "$decoded" in
-      GOOGLE_MAPS_API_KEY=*) echo "${decoded#GOOGLE_MAPS_API_KEY=}"; break ;;
-    esac
+    if [ "${decoded#GOOGLE_MAPS_API_KEY=}" != "$decoded" ]; then
+      echo "${decoded#GOOGLE_MAPS_API_KEY=}"
+      break
+    fi
   done)
 
   if [ -n "$KEY" ]; then
