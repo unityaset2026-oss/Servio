@@ -37,15 +37,16 @@ class FcmService {
       );
 
       if (settings.authorizationStatus != AuthorizationStatus.authorized &&
-          settings.authorizationStatus !=
-              AuthorizationStatus.provisional) {
+          settings.authorizationStatus != AuthorizationStatus.provisional) {
         debugPrint('FCM: Permission denied');
         return;
       }
 
-      final token = await messaging.getToken();
+      final token = await _getTokenWithRetry(messaging);
       if (token != null) {
         await onToken(token);
+      } else {
+        debugPrint('FCM: Token unavailable after retries');
       }
 
       _tokenSubscription = messaging.onTokenRefresh.listen((newToken) {
@@ -63,6 +64,35 @@ class FcmService {
     } catch (e) {
       debugPrint('FCM: Initialization error -- $e');
     }
+  }
+
+  Future<String?> _getTokenWithRetry(FirebaseMessaging messaging) async {
+    const maxAttempts = 15;
+
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          final apnsToken = await messaging.getAPNSToken();
+          if (apnsToken == null) {
+            debugPrint('FCM: APNs token not ready, attempt $attempt');
+            await Future<void>.delayed(const Duration(seconds: 2));
+            continue;
+          }
+        }
+
+        final token = await messaging.getToken();
+        if (token != null && token.isNotEmpty) {
+          debugPrint('FCM: Token obtained');
+          return token;
+        }
+      } catch (e) {
+        debugPrint('FCM: Token fetch attempt $attempt failed -- $e');
+      }
+
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+
+    return null;
   }
 
   @pragma('vm:entry-point')

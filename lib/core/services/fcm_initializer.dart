@@ -127,11 +127,16 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
       fcmToken: token,
       platform: platform,
     );
-    try {
-      await repo.registerToken(tokenModel);
-      debugPrint('FCM: Token registered for user $userId');
-    } catch (e) {
-      debugPrint('FCM token registration failed: $e');
+
+    for (var attempt = 1; attempt <= 5; attempt++) {
+      try {
+        await repo.registerToken(tokenModel);
+        debugPrint('FCM: Token registered for user $userId');
+        return;
+      } catch (e) {
+        debugPrint('FCM token registration attempt $attempt failed: $e');
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
     }
   }
 
