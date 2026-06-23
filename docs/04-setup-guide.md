@@ -177,32 +177,35 @@ class SupabaseConfig {
 
 ---
 
-## 6. Firebase Yapılandırması (Flutter)
+## 6. Firebase Bildirim Servisi (Flutter)
 
 ```dart
-// lib/core/config/firebase_config.dart
+// lib/core/services/fcm_service.dart
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 @pragma('vm:entry-point')
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+Future<void> fcmBackgroundHandler(RemoteMessage message) async {
   // Arka planda gelen bildirimi işle
   // Supabase notifications tablosuna kaydet
 }
 
-class FirebaseConfig {
-  static Future<String?> getFCMToken() async {
-    final messaging = FirebaseMessaging.instance;
-    final token = await messaging.getToken();
-    return token;
-  }
-
-  static Future<void> requestPermission() async {
+class FcmService {
+  Future<void> initialize({
+    required Future<void> Function(String token) onToken,
+  }) async {
     final messaging = FirebaseMessaging.instance;
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
+
+    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      final token = await messaging.getToken();
+      if (token != null) {
+        await onToken(token);
+      }
+    }
   }
 }
 ```
