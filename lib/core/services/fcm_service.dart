@@ -50,7 +50,7 @@ class FcmService {
       }
 
       _tokenSubscription = messaging.onTokenRefresh.listen((newToken) {
-        onToken(newToken);
+        unawaited(_handleTokenRefresh(newToken, onToken));
       });
 
       FirebaseMessaging.onBackgroundMessage(fcmBackgroundHandler);
@@ -105,6 +105,18 @@ class FcmService {
     final data = message.data;
     debugPrint('FCM: Notification tap -- $data');
     _onNotificationTap?.call(data);
+  }
+
+  Future<void> _handleTokenRefresh(
+    String token,
+    Future<void> Function(String token) onToken,
+  ) async {
+    try {
+      debugPrint('FCM: Token refreshed');
+      await onToken(token);
+    } catch (e) {
+      debugPrint('FCM: Token refresh registration failed -- $e');
+    }
   }
 
   void dispose() {

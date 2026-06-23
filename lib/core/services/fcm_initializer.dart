@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -71,7 +72,7 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
 
       await fcmService.initialize(
         onToken: (token) async {
-          _tryRegisterToken(token, notificationRepo);
+          await _tryRegisterToken(token, notificationRepo);
         },
         onNotificationTap: (data) => _handleNavigation(data, router),
         onForegroundMessage: (message) {
@@ -104,13 +105,19 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
     }
   }
 
-  void _tryRegisterToken(String token, NotificationRepository repo) {
-    final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
+  Future<void> _tryRegisterToken(
+    String token,
+    NotificationRepository repo,
+  ) async {
+    final userId =
+        ref.read(authControllerProvider).session?.user.id ??
+        ref.read(supabaseClientProvider).auth.currentUser?.id;
     if (userId == null) {
       _pendingToken = token;
+      debugPrint('FCM: Token pending until auth session is ready');
       return;
     }
-    _doRegister(token, userId, repo);
+    await _doRegister(token, userId, repo);
   }
 
   Future<void> _doRegister(
@@ -156,7 +163,7 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
       if (userId != null && pending != null) {
         _pendingToken = null;
         final repo = ref.read(notificationRepositoryProvider);
-        _doRegister(pending, userId, repo);
+        unawaited(_doRegister(pending, userId, repo));
       }
     });
     return widget.child;
