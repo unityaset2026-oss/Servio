@@ -241,6 +241,7 @@ class _CategoryPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -259,10 +260,14 @@ class _CategoryPicker extends ConsumerWidget {
         side: BorderSide(color: AppColors.border),
       ),
       onTap: () async {
+        final categories = categoriesAsync.valueOrNull;
+        if (categories == null || categories.isEmpty) {
+          return;
+        }
         final result = await showDialog<({String id, String name})>(
           context: context,
           builder: (_) => _CategoryDialog(
-            categories: ref.read(activeCategoriesProvider).valueOrNull ?? [],
+            categories: categories,
           ),
         );
         if (result != null) {
