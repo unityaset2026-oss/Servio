@@ -10,7 +10,7 @@ sağlayıcılarını buluşturan hibrit teknik servis pazaryeri.
 | Katman | Teknoloji |
 |---|---|
 | Mobile | Flutter (Riverpod state management) |
-| Admin Web | Flutter Web (`admin.domain.com` / `panel.domain.com`) |
+| Admin Web | Next.js (`admin-web`, `admin.domain.com` / `panel.domain.com`) |
 | Backend (BaaS) | Supabase (Auth, DB, Realtime, Edge Functions) |
 | Ödeme | İyzico Pazaryeri Çözümü (Marketplace) |
 | Push Notification | Firebase Cloud Messaging |
@@ -56,6 +56,8 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [07-edge-functions.md](./07-edge-functions.md) | Supabase Edge Functions |
 | [08-api-specifications.md](./08-api-specifications.md) | Servis katmanı API spesifikasyonları |
 | [09-iyzico-payment.md](./09-iyzico-payment.md) | İyzico pazaryeri ödeme entegrasyonu |
+| [manual-test-mvp.md](./manual-test-mvp.md) | MVP manuel uçtan uca test planı |
+| [manual-test-maps.md](./manual-test-maps.md) | Harita ve canlı konum manuel testleri |
 | [prd.pdf](./prd.pdf) | Müşteri tarafından gönderilen teknik ve fonksiyonel şartname |
 | [design/](./design/) | PRD vizyonunu destekleyen ekran/akış görsel referansları |
 

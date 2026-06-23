@@ -43,99 +43,106 @@ minimum çalışan ürün.
 
 ## MVP Doğrulama Kontrol Listesi
 
+**Son güncelleme:** 2026-06-20
+
+Durum notu:
+- `[x]` kod/test/build seviyesinde doğrulandı veya uygulamada ilgili ekran/akış bağlı.
+- `[ ]` gerçek cihaz, staging Supabase, FCM/APNs, Google Maps, Cloudflare R2 veya İyzico
+  sandbox ile manuel uçtan uca doğrulama bekliyor.
+
 ### Auth Akışı
-- [ ] Telefon numarası girilebiliyor
-- [ ] SMS OTP kodu geliyor ve doğrulanabiliyor
-- [ ] E-posta ile kayıt/giriş yapılabiliyor
-- [ ] Google/Apple Sign-In çalışıyor
-- [ ] KVKK ve Kullanıcı Sözleşmesi onayı alınmadan kayıt tamamlanmıyor
-- [ ] Rol/tip seçimi yapılabiliyor (Bireysel / Kurumsal / Hizmet Veren)
-- [ ] Profil oluşturma formu rolüne göre gösteriliyor
-- [ ] Kurumsal kullanıcı için firma profili formu gösteriliyor
-- [ ] Avatar yüklenebiliyor
-- [ ] Çıkış yapılabiliyor
-- [ ] Oturum kalıcı (uygulama kapatılıp açılsa da)
+- [x] Telefon numarası girilebiliyor
+- [ ] SMS OTP kodu geliyor ve doğrulanabiliyor (Supabase SMS provider ile manuel test bekliyor)
+- [x] E-posta ile kayıt/giriş yapılabiliyor
+- [ ] Google/Apple Sign-In çalışıyor (OAuth bootstrap kodu var; provider yapılandırması ve cihaz testi bekliyor)
+- [x] KVKK ve Kullanıcı Sözleşmesi onayı alınmadan kayıt tamamlanmıyor
+- [x] Rol/tip seçimi yapılabiliyor (Bireysel / Kurumsal / Hizmet Veren)
+- [x] Profil oluşturma formu rolüne göre gösteriliyor
+- [x] Kurumsal kullanıcı için firma profili formu gösteriliyor
+- [x] Avatar yüklenebiliyor
+- [x] Çıkış yapılabiliyor
+- [ ] Oturum kalıcı (uygulama kapatılıp açılsa da) (gerçek cihaz testi bekliyor)
 
 ### Müşteri Akışı (Happy Path)
-- [ ] Ana ekranda Bireysel/Kurumsal ayrımı net görünüyor
-- [ ] Kategoriler seçilen akışa göre grid olarak görünüyor
-- [ ] Kategori seçilip talep oluşturma formu açılabiliyor
-- [ ] Talep oluşturulabiliyor (başlık, açıklama, lokasyon, fotoğraf/video)
-- [ ] Taleplerim sayfasında oluşturulan talep görünüyor
+- [x] Ana ekranda Bireysel/Kurumsal ayrımı net görünüyor
+- [x] Kategoriler seçilen akışa göre grid olarak görünüyor
+- [x] Kategori seçilip talep oluşturma formu açılabiliyor
+- [x] Talep oluşturulabiliyor (başlık, açıklama, lokasyon, fotoğraf/video)
+- [x] Taleplerim sayfasında oluşturulan talep görünüyor
 - [x] Gelen teklifler görüntülenebiliyor
 - [x] Teklif onaylanabiliyor
-- [ ] Randevu otomatik oluşuyor
-- [ ] Randevu detayı görüntülenebiliyor
-- [ ] İş tamamlandıktan sonra değerlendirme yapılabiliyor
+- [x] Randevu otomatik oluşuyor
+- [x] Randevu detayı görüntülenebiliyor
+- [x] İş tamamlandıktan sonra değerlendirme yapılabiliyor
 
 ### Acil Servis Akışı
-- [ ] "Acil Servis Çağır" CTA'sı ana ekranda görünür
-- [ ] Kullanıcı konumu pin/GPS ile doğrulanır
-- [ ] Acil talep varsayılan radius içinde uygun hizmet verenlere bildirilir
-- [ ] Hizmet veren acil çağrıyı kabul edebilir veya teklif verebilir
-- [ ] Kabul sonrası müşteri ve hizmet veren canlı konum/mesafe bilgisini görebilir
-- [ ] Hizmet veren "yola çıktı" durumuna geçtiğinde push notification gider
+- [x] "Acil Servis Çağır" CTA'sı ana ekranda görünür
+- [ ] Kullanıcı konumu pin/GPS ile doğrulanır (Google Maps/Geolocator cihaz testi bekliyor)
+- [ ] Acil talep varsayılan radius içinde uygun hizmet verenlere bildirilir (staging + FCM testi bekliyor)
+- [x] Hizmet veren acil çağrıyı kabul edebilir veya teklif verebilir
+- [ ] Kabul sonrası müşteri ve hizmet veren canlı konum/mesafe bilgisini görebilir (iki cihazla manuel test bekliyor)
+- [ ] Hizmet veren "yola çıktı" durumuna geçtiğinde push notification gider (FCM/APNs manuel test bekliyor)
 
 ### Hizmet Veren Akışı (Happy Path)
-- [ ] Hizmet veren profili oluşturulabiliyor (kategori, deneyim, çalışma bölgesi)
-- [ ] Hizmet veren evrakları yüklenebiliyor ve admin onayına düşüyor
-- [ ] Başvuru sonrası hizmet veren `pending` durum ekranına yönlendiriliyor
-- [ ] Onay bekleyen hizmet veren teklif veremiyor ve public listelerde görünmüyor
-- [ ] Admin başvuruyu onaylayabiliyor, reddedebiliyor veya revizyon isteyebiliyor
-- [ ] Red/revizyon durumunda hizmet veren gerekçeyi görüp başvuruyu güncelleyebiliyor
-- [ ] Portfolyo eklenebiliyor
+- [x] Hizmet veren profili oluşturulabiliyor (kategori, deneyim, çalışma bölgesi)
+- [x] Hizmet veren evrakları yüklenebiliyor ve admin onayına düşüyor
+- [x] Başvuru sonrası hizmet veren `pending` durum ekranına yönlendiriliyor
+- [x] Onay bekleyen hizmet veren teklif veremiyor ve public listelerde görünmüyor
+- [x] Admin başvuruyu onaylayabiliyor, reddedebiliyor veya revizyon isteyebiliyor
+- [x] Red/revizyon durumunda hizmet veren gerekçeyi görüp başvuruyu güncelleyebiliyor
+- [x] Portfolyo eklenebiliyor
 - [x] Ana sayfada kendi kategorisindeki açık talepler görünüyor
-- [ ] Acil çağrılar mesafe önceliğiyle görünüyor
+- [x] Acil çağrılar mesafe önceliğiyle görünüyor
 - [x] Talep detayı görüntülenebiliyor
 - [x] Teklif verilebiliyor (fiyat, açıklama, süre)
 - [x] Teklifim sayfasında verilen teklifler görünüyor
-- [ ] Randevu onaylandığında bildirim geliyor
-- [ ] Randevu detayı görüntülenebiliyor
-- [ ] İş durumu güncellenebiliyor (başladı/tamamlandı)
+- [ ] Randevu onaylandığında bildirim geliyor (FCM/APNs manuel test bekliyor)
+- [x] Randevu detayı görüntülenebiliyor
+- [x] İş durumu güncellenebiliyor (başladı/tamamlandı)
 
 ### Mesajlaşma
-- [ ] Sohbet başlatılabiliyor
-- [ ] Mesajlar anlık geliyor (Realtime)
-- [ ] Görsel gönderilebiliyor
-- [ ] Okundu bilgisi çalışıyor
-- [ ] Okunmamış mesaj sayısı gösteriliyor
+- [x] Sohbet başlatılabiliyor
+- [ ] Mesajlar anlık geliyor (Realtime) (iki kullanıcıyla staging testi bekliyor)
+- [x] Görsel gönderilebiliyor
+- [x] Okundu bilgisi çalışıyor
+- [x] Okunmamış mesaj sayısı gösteriliyor
 
 ### Bildirim
-- [ ] Yeni mesajda push notification geliyor
-- [ ] Yeni teklifte push notification geliyor
-- [ ] Acil servis çağrısında uygun hizmet verenlere push notification gidiyor
-- [ ] Teklif onaylandığında push notification geliyor
-- [ ] Hizmet veren yola çıktığında müşteriye push notification geliyor
-- [ ] Randevu hatırlatması geliyor
-- [ ] Bildirim listesi sayfası var
-- [ ] Bildirime tıklanınca ilgili ekran açılıyor
-- [ ] Uygulama kapalıyken bildirim geliyor
+- [ ] Yeni mesajda push notification geliyor (FCM/APNs manuel test bekliyor)
+- [ ] Yeni teklifte push notification geliyor (FCM/APNs manuel test bekliyor)
+- [ ] Acil servis çağrısında uygun hizmet verenlere push notification gidiyor (FCM/APNs manuel test bekliyor)
+- [ ] Teklif onaylandığında push notification geliyor (FCM/APNs manuel test bekliyor)
+- [ ] Hizmet veren yola çıktığında müşteriye push notification geliyor (FCM/APNs manuel test bekliyor)
+- [ ] Randevu hatırlatması geliyor (zamanlayıcı/cron akışı bekliyor)
+- [x] Bildirim listesi sayfası var
+- [x] Bildirime tıklanınca ilgili ekran açılıyor
+- [ ] Uygulama kapalıyken bildirim geliyor (gerçek cihaz testi bekliyor)
 
 ### Ödeme (İyzico)
-- [ ] Hizmet veren alt işletme (sub merchant) kaydı yapılabiliyor
-- [ ] Müşteri kartla ödeme yapabiliyor
-- [ ] 3D Secure doğrulama çalışıyor
-- [ ] Başarılı ödeme sonrası transaction kaydı oluşuyor
-- [ ] İş tamamlanınca hizmet verene ödeme aktarılıyor
-- [ ] İade talebi oluşturulabiliyor
-- [ ] Ödeme geçmişi görüntülenebiliyor
+- [ ] Hizmet veren alt işletme (sub merchant) kaydı yapılabiliyor (repository/model var; Edge Function + sandbox test bekliyor)
+- [ ] Müşteri kartla ödeme yapabiliyor (İyzico sandbox UI/3DS akışı bekliyor)
+- [ ] 3D Secure doğrulama çalışıyor (İyzico sandbox callback testi bekliyor)
+- [ ] Başarılı ödeme sonrası transaction kaydı oluşuyor (sandbox test bekliyor)
+- [ ] İş tamamlanınca hizmet verene ödeme aktarılıyor (payout/split payment testi bekliyor)
+- [ ] İade talebi oluşturulabiliyor (admin/customer akışı manuel test bekliyor)
+- [x] Ödeme geçmişi görüntülenebiliyor
 
 ### Admin Panel
-- [ ] Admin girişi yapılabiliyor
-- [ ] Admin panel Flutter Web olarak ayrı URL'de açılıyor
-- [ ] Admin olmayan kullanıcı web paneline erişemiyor
-- [ ] Dashboard istatistikleri görünüyor
-- [ ] Kullanıcı listesi görüntülenebiliyor
-- [ ] Bireysel/kurumsal kullanıcı ayrımıyla filtreleme yapılabiliyor
-- [ ] Hizmet veren onay mekanizması çalışıyor
-- [ ] Hizmet veren evrakları görüntülenip onay/red verilebiliyor
-- [ ] Talepler yönetilebiliyor
-- [ ] Kategoriler yönetilebiliyor
-- [ ] Komisyon oranları kategori veya kullanıcı bazlı yönetilebiliyor
-- [ ] Ödeme işlemleri görüntülenebiliyor
-- [ ] İade talepleri yönetilebiliyor
-- [ ] Dispute/itiraz talepleri yönetilebiliyor
-- [ ] Yorum/şikayet moderasyonu yapılabiliyor
+- [x] Admin girişi yapılabiliyor
+- [x] Admin panel ayrı URL'de açılıyor (Next.js `admin-web`)
+- [x] Admin olmayan kullanıcı web paneline erişemiyor
+- [x] Dashboard istatistikleri görünüyor
+- [x] Kullanıcı listesi görüntülenebiliyor
+- [x] Bireysel/kurumsal kullanıcı ayrımıyla filtreleme yapılabiliyor
+- [x] Hizmet veren onay mekanizması çalışıyor
+- [x] Hizmet veren evrakları görüntülenip onay/red verilebiliyor
+- [x] Talepler yönetilebiliyor
+- [x] Kategoriler yönetilebiliyor
+- [ ] Komisyon oranları kategori veya kullanıcı bazlı yönetilebiliyor (admin UI/DB kuralı manuel doğrulama bekliyor)
+- [x] Ödeme işlemleri görüntülenebiliyor
+- [x] İade talepleri yönetilebiliyor
+- [ ] Dispute/itiraz talepleri yönetilebiliyor (ayrı dispute workflow doğrulaması bekliyor)
+- [ ] Yorum/şikayet moderasyonu yapılabiliyor (moderasyon aksiyonu doğrulaması bekliyor)
 
 ---
 
@@ -171,6 +178,13 @@ geriye dönük uyumluluk için korunabilir; ancak başvuru sürecini yönetmek i
 eklenmelidir.
 
 ## Teknik Doğrulama
+
+### Son Otomatik Doğrulama
+- [x] `flutter analyze` — 2026-06-20, hata yok
+- [x] `flutter test` — 2026-06-20, 643 test geçti
+- [x] `admin-web: npm run lint` — 2026-06-20, hata yok
+- [x] `admin-web: npm run typecheck` — 2026-06-20, hata yok
+- [x] `admin-web: npm run build` — 2026-06-20, production build başarılı
 
 ### Her Faz Sonunda
 ```bash
