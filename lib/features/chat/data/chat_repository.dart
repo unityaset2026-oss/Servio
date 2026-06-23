@@ -45,50 +45,9 @@ class ChatRepository {
       () async {
         final response = await _supabase.rpc(
           'get_or_create_conversation_for_job',
-          params: {
-            'p_job_id': jobId,
-            'p_provider_id': providerId,
-          },
+          params: {'p_job_id': jobId, 'p_provider_id': providerId},
         );
         return Conversation.fromJson(response);
-      },
-    );
-  }
-
-  @Deprecated('Use getMyConversations instead')
-  Future<List<Conversation>> getCustomerConversations(
-    String customerId, {
-    PageRequest page = const PageRequest(),
-  }) async {
-    return SupabaseErrorMapper.guard(
-      'ChatRepository.getCustomerConversations',
-      () async {
-        final response = await _supabase
-            .from('conversations')
-            .select(_conversationColumns)
-            .eq('customer_id', customerId)
-            .order('last_message_at', ascending: false)
-            .range(page.from, page.to);
-        return response.map(Conversation.fromJson).toList();
-      },
-    );
-  }
-
-  @Deprecated('Use getMyConversations instead')
-  Future<List<Conversation>> getProviderConversations(
-    String providerId, {
-    PageRequest page = const PageRequest(),
-  }) async {
-    return SupabaseErrorMapper.guard(
-      'ChatRepository.getProviderConversations',
-      () async {
-        final response = await _supabase
-            .from('conversations')
-            .select(_conversationColumns)
-            .eq('provider_id', providerId)
-            .order('last_message_at', ascending: false)
-            .range(page.from, page.to);
-        return response.map(Conversation.fromJson).toList();
       },
     );
   }
@@ -111,23 +70,10 @@ class ChatRepository {
           },
         );
         return (response as List)
-            .map(
-                (j) => ConversationSummary.fromJson(j as Map<String, dynamic>))
+            .map((j) => ConversationSummary.fromJson(j as Map<String, dynamic>))
             .toList();
       },
     );
-  }
-
-  @Deprecated('Use sendChatMessage instead')
-  Future<Message> sendMessage(Message message) async {
-    return SupabaseErrorMapper.guard('ChatRepository.sendMessage', () async {
-      final response = await _supabase
-          .from('messages')
-          .insert(message.toJson())
-          .select(_messageColumns)
-          .single();
-      return Message.fromJson(response);
-    });
   }
 
   Future<Message> sendChatMessage({

@@ -10,8 +10,6 @@ class CorporateProfileDraft {
     this.address,
     this.district,
     this.city,
-    this.latitude,
-    this.longitude,
   });
 
   final String userId;
@@ -24,8 +22,6 @@ class CorporateProfileDraft {
   final String? address;
   final String? district;
   final String? city;
-  final double? latitude;
-  final double? longitude;
 
   CorporateProfileDraft copyWith({
     String? userId,
@@ -38,8 +34,6 @@ class CorporateProfileDraft {
     String? address,
     String? district,
     String? city,
-    double? latitude,
-    double? longitude,
   }) {
     return CorporateProfileDraft(
       userId: userId ?? this.userId,
@@ -53,8 +47,6 @@ class CorporateProfileDraft {
       address: address ?? this.address,
       district: district ?? this.district,
       city: city ?? this.city,
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
     );
   }
 }

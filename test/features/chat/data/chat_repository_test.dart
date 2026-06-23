@@ -35,30 +35,16 @@ void main() {
     'created_at': '2026-06-10T12:00:00Z',
   };
 
-  group('getCustomerConversations', () {
-    test('calls select with correct filters and ordering', () async {
-      final state = BuilderState();
-      final fakeBuilder = FakePostgrestBuilder([tConversationMap], state);
-      when(() => mockSupabase.from('conversations')).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((_) => fakeBuilder);
-
-      final result = await repository.getCustomerConversations('cust-1');
-
-      verify(() => mockSupabase.from('conversations')).called(1);
-      expect(state.eqFilters['customer_id'], 'cust-1');
-      expect(state.orderBy, 'last_message_at');
-      expect(state.orderAscending, isFalse);
-      expect(result.length, 1);
-      expect(result.first.id, 'conv-1');
-    });
-  });
-
   group('getMessages', () {
     test('calls select with conversation_id filter', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tMessageMap], state);
-      when(() => mockSupabase.from('messages')).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('messages'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getMessages('conv-1');
 
