@@ -62,11 +62,18 @@ class _EmergencyLocationPickerScreenState
     _determinePosition();
   }
 
+  @override
+  void dispose() {
+    _mapController = null;
+    super.dispose();
+  }
+
   // ---------------------------------------------------------------------------
   // GPS
   // ---------------------------------------------------------------------------
 
   Future<void> _determinePosition() async {
+    _mapController = null;
     setState(() {
       _loading = true;
       _errorMessage = null;
@@ -122,8 +129,7 @@ class _EmergencyLocationPickerScreenState
         _loading = false;
       });
 
-      // Animate camera to current position.
-      _mapController?.animateCamera(CameraUpdate.newLatLng(latLng));
+      await _animateCameraTo(latLng);
 
       // Reverse geocode the GPS position.
       _reverseGeocode(latLng);
@@ -188,15 +194,38 @@ class _EmergencyLocationPickerScreenState
   /// Camera stopped moving (e.g. after a pan). Update the selected position
   /// to the center of the visible region.
   void _onCameraIdle() async {
-    if (_mapController == null) return;
-    final bounds = await _mapController!.getVisibleRegion();
+    final controller = _mapController;
+    if (controller == null) return;
+
+    final LatLngBounds bounds;
+    try {
+      bounds = await controller.getVisibleRegion();
+    } on StateError {
+      return;
+    }
+
     if (!mounted) return;
+    if (!identical(controller, _mapController)) return;
+
     final center = LatLng(
       (bounds.northeast.latitude + bounds.southwest.latitude) / 2,
       (bounds.northeast.longitude + bounds.southwest.longitude) / 2,
     );
     setState(() => _selectedLatLng = center);
     _reverseGeocode(center);
+  }
+
+  Future<void> _animateCameraTo(LatLng pos) async {
+    final controller = _mapController;
+    if (controller == null) return;
+
+    try {
+      await controller.animateCamera(CameraUpdate.newLatLng(pos));
+    } on StateError {
+      if (identical(controller, _mapController)) {
+        _mapController = null;
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
