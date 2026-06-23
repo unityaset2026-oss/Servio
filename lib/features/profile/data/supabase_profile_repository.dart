@@ -253,6 +253,8 @@ class SupabaseProfileRepository implements ProfileRepository {
       if (draft.city != null) 'city': draft.city,
       if (draft.district != null) 'district': draft.district,
       if (draft.address != null) 'address': draft.address,
+      if (draft.latitude != null) 'latitude': draft.latitude,
+      if (draft.longitude != null) 'longitude': draft.longitude,
       'customer_type': draft.customerType,
       'preferred_category_ids': draft.preferredCategories,
       'is_profile_completed': true,

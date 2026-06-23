@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/validators/validators.dart';
-import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../../domain/profile_setup_metadata.dart';
-import '../controllers/profile_setup_metadata_providers.dart';
+import '../../../../shared/domain/location_result.dart';
+import '../../../../shared/widgets/location_picker_tile.dart';
+import '../../../../shared/widgets/static_map_preview.dart';
 import 'customer_setup_section_card.dart';
 
 class CustomerSetupLocationStep extends ConsumerStatefulWidget {
   final TextEditingController cityCtrl;
   final TextEditingController districtCtrl;
   final TextEditingController addressCtrl;
+  final double? latitude;
+  final double? longitude;
+  final void Function(LocationResult result) onLocationSelected;
   final FocusNode cityFocus;
   final FocusNode districtFocus;
   final FocusNode addressFocus;
@@ -22,6 +24,9 @@ class CustomerSetupLocationStep extends ConsumerStatefulWidget {
     required this.cityCtrl,
     required this.districtCtrl,
     required this.addressCtrl,
+    this.latitude,
+    this.longitude,
+    required this.onLocationSelected,
     required this.cityFocus,
     required this.districtFocus,
     required this.addressFocus,
@@ -32,127 +37,59 @@ class CustomerSetupLocationStep extends ConsumerStatefulWidget {
       _CustomerSetupLocationStepState();
 }
 
-class _CustomerSetupLocationStepState extends ConsumerState<CustomerSetupLocationStep> {
-  List<String> _customerDistricts(List<ServiceRegion> regions) {
-    final selectedCity = widget.cityCtrl.text.trim();
-    if (selectedCity.isEmpty) return const <String>[];
-    return (regions
-        .where((region) => region.cityName == selectedCity)
-        .map((region) => region.districtName)
-        .toSet()
-        .toList()
-      ..sort());
-  }
+class _CustomerSetupLocationStepState
+    extends ConsumerState<CustomerSetupLocationStep> {
+  bool get _hasLocation =>
+      widget.latitude != null &&
+      widget.longitude != null &&
+      widget.latitude != 0 &&
+      widget.longitude != 0;
 
   @override
   Widget build(BuildContext context) {
-    final citiesAsync = ref.watch(activeServiceCitiesProvider);
-    final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
+    final selected = _hasLocation
+        ? LocationResult(
+            latitude: widget.latitude!,
+            longitude: widget.longitude!,
+            city: widget.cityCtrl.text.isNotEmpty ? widget.cityCtrl.text : null,
+            district: widget.districtCtrl.text.isNotEmpty
+                ? widget.districtCtrl.text
+                : null,
+            address: widget.addressCtrl.text.isNotEmpty
+                ? widget.addressCtrl.text
+                : null,
+          )
+        : null;
 
     return CustomerSetupSectionCard(
       icon: Icons.location_on_outlined,
       title: 'Adres & Konum',
       children: [
         const SizedBox(height: AppSpacing.md),
-        citiesAsync.when(
-          data: (cities) {
-            if (cities.isEmpty) {
-              return const Text(
-                'Şehir listesi yüklenemedi.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              );
-            }
-            final cityNames = cities.map((city) => city.name).toSet();
-            final selectedCity = cityNames.contains(widget.cityCtrl.text)
-                ? widget.cityCtrl.text
-                : null;
-            return DropdownButtonFormField<String>(
-              initialValue: selectedCity,
-              focusNode: widget.cityFocus,
-              decoration: const InputDecoration(
-                labelText: 'Şehir',
-                border: OutlineInputBorder(),
-              ),
-              items: cities
-                  .map(
-                    (city) => DropdownMenuItem(
-                      value: city.name,
-                      child: Text(city.name),
-                    ),
-                  )
-                  .toList(),
-              validator: Validators.required,
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() {
-                  widget.cityCtrl.text = value;
-                  widget.districtCtrl.clear();
-                });
-              },
-            );
+        LocationPickerTile(
+          selected: selected,
+          required: true,
+          onSelected: (result) {
+            widget.cityCtrl.text = result.city ?? '';
+            widget.districtCtrl.text = result.district ?? '';
+            widget.addressCtrl.text = result.address ?? '';
+            widget.onLocationSelected(result);
           },
-          loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => const Text(
-            'Şehirler yüklenemedi. Daha sonra tekrar deneyin.',
-            style: TextStyle(fontSize: 13, color: AppColors.error),
+        ),
+        if (selected != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: StaticMapPreview(
+              latitude: selected.latitude,
+              longitude: selected.longitude,
+              height: 140,
+              city: selected.city,
+              district: selected.district,
+              address: selected.address,
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        serviceRegionsAsync.when(
-          data: (regions) {
-            final districts = _customerDistricts(regions);
-            if (districts.isEmpty) {
-              return const Text(
-                'Seçili şehir için aktif ilçe bulunamadı.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              );
-            }
-            final selectedDistrict = districts.contains(widget.districtCtrl.text)
-                ? widget.districtCtrl.text
-                : null;
-            return DropdownButtonFormField<String>(
-              initialValue: selectedDistrict,
-              focusNode: widget.districtFocus,
-              decoration: const InputDecoration(
-                labelText: 'İlçe',
-                border: OutlineInputBorder(),
-              ),
-              items: districts
-                  .map(
-                    (district) => DropdownMenuItem(
-                      value: district,
-                      child: Text(district),
-                    ),
-                  )
-                  .toList(),
-              validator: Validators.required,
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => widget.districtCtrl.text = value);
-              },
-            );
-          },
-          loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => const Text(
-            'İlçeler yüklenemedi. Daha sonra tekrar deneyin.',
-            style: TextStyle(fontSize: 13, color: AppColors.error),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AuthTextField(
-          label: 'Açık adres',
-          controller: widget.addressCtrl,
-          focusNode: widget.addressFocus,
-          hintText: 'Mahalle, sokak, bina ve daire no...',
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: 2,
-        ),
+        ],
       ],
     );
   }

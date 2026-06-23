@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/static_map_preview.dart';
 import '../../domain/job_draft.dart';
 import '../../domain/job_step.dart';
 import '../controllers/job_create_controller.dart';
@@ -73,6 +74,24 @@ class JobSummaryReview extends ConsumerWidget {
               : null,
         ),
         // Location
+        if (draft != null &&
+            draft.latitude != null &&
+            draft.longitude != null) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: StaticMapPreview(
+                latitude: draft.latitude!,
+                longitude: draft.longitude!,
+                height: 140,
+                city: draft.city,
+                district: draft.district,
+                address: draft.address,
+              ),
+            ),
+          ),
+        ],
         _buildSummaryItem(
           ref: ref,
           title: 'Konum',

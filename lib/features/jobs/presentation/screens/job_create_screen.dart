@@ -203,9 +203,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
       JobStep.details =>
         (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
       JobStep.location =>
-        draft?.city != null &&
-            draft?.address != null &&
-            draft!.address!.trim().isNotEmpty,
+        draft?.latitude != null && draft?.longitude != null,
       JobStep.media => true, // All fields optional
       JobStep.budgetDate => () {
         final min = draft?.budgetMin;
@@ -226,8 +224,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     final step = ref.read(jobCreateControllerProvider).currentStep;
 
     // Validate form fields for detail, location, and budgetDate steps
-    if (step == JobStep.details ||
-        step == JobStep.location ||
+      if (step == JobStep.details ||
         step == JobStep.budgetDate) {
       if (!_formKey.currentState!.validate()) {
         _scrollToFirstError();

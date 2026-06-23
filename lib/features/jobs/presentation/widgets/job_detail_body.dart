@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../../shared/widgets/static_map_preview.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../catalog/domain/category.dart';
 import '../../domain/editable_job_image.dart';
@@ -236,10 +237,25 @@ class JobDetailBody extends StatelessWidget {
 
   Widget _buildLocationSection() {
     final job = state.job;
+    final hasCoords = job.latitude != null && job.longitude != null;
     return JobDetailSection(
       icon: Icons.location_on_outlined,
       title: 'Konum',
       children: [
+        if (hasCoords) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: StaticMapPreview(
+              latitude: job.latitude!,
+              longitude: job.longitude!,
+              height: 140,
+              city: job.city,
+              district: job.district,
+              address: job.address,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (job.city != null)
           JobDetailInfoRow(
             'Şehir / İlçe',

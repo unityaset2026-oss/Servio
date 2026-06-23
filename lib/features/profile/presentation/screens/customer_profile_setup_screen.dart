@@ -44,6 +44,8 @@ class _CustomerProfileSetupScreenState
   final _addressCtrl = TextEditingController();
 
   final _selectedCategories = <String>{};
+  double? _latitude;
+  double? _longitude;
 
   // --- corporate controllers ---
   final _sectorCtrl = TextEditingController();
@@ -101,6 +103,8 @@ class _CustomerProfileSetupScreenState
       _cityCtrl.text = draft.city ?? '';
       _districtCtrl.text = draft.district ?? '';
       _addressCtrl.text = draft.address ?? '';
+      _latitude = draft.latitude;
+      _longitude = draft.longitude;
       _selectedCategories
         ..clear()
         ..addAll(draft.preferredCategories);
@@ -164,6 +168,8 @@ class _CustomerProfileSetupScreenState
       address: _addressCtrl.text.trim().isEmpty
           ? null
           : _addressCtrl.text.trim(),
+      latitude: _latitude,
+      longitude: _longitude,
       customerType: isCorporate ? 'corporate' : 'individual',
       role: setupState.selectedRole,
       preferredCategories: _selectedCategories.toList(),
@@ -299,6 +305,12 @@ class _CustomerProfileSetupScreenState
               cityCtrl: _cityCtrl,
               districtCtrl: _districtCtrl,
               addressCtrl: _addressCtrl,
+              latitude: _latitude,
+              longitude: _longitude,
+              onLocationSelected: (result) {
+                _latitude = result.latitude;
+                _longitude = result.longitude;
+              },
               cityFocus: _cityFocus,
               districtFocus: _districtFocus,
               addressFocus: _addressFocus,

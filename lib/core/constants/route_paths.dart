@@ -43,4 +43,6 @@ class RoutePaths {
   static const emergencyLocationPicker = '/emergency/location';
   static const emergencyLiveTracking = '/emergency/tracking';
   static const providerEmergencyJobs = '/provider/emergency-jobs';
+  static const locationPicker = '/location/picker';
+  static const locationView = '/location/view';
 }

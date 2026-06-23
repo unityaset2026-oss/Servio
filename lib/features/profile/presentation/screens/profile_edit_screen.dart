@@ -18,9 +18,7 @@ import '../../domain/corporate_profile.dart';
 import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_draft.dart';
-import '../../domain/profile_setup_metadata.dart';
 import '../controllers/profile_providers.dart';
-import '../controllers/profile_setup_metadata_providers.dart';
 import '../controllers/profile_view_providers.dart';
 import '../widgets/profile_edit_categories.dart';
 import '../widgets/profile_edit_corporate.dart';
@@ -52,6 +50,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   final _addressCtrl = TextEditingController();
 
   final _selectedCategories = <String>{};
+  double? _latitude;
+  double? _longitude;
   String? _avatarUrl;
   bool _isUploadingAvatar = false;
 
@@ -74,6 +74,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _cityCtrl.text = p.city ?? '';
     _districtCtrl.text = p.district ?? '';
     _addressCtrl.text = p.address ?? '';
+    _latitude = p.latitude;
+    _longitude = p.longitude;
     _selectedCategories.addAll(p.preferredCategoryIds);
     _avatarUrl = p.avatarUrl;
 
@@ -105,17 +107,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   }
 
   bool get _isCorporate => widget.corporateProfile != null;
-
-  List<String> _districtOptions(List<ServiceRegion> regions) {
-    final selectedCity = _cityCtrl.text.trim();
-    if (selectedCity.isEmpty) return const <String>[];
-    return (regions
-        .where((region) => region.cityName == selectedCity)
-        .map((region) => region.districtName)
-        .toSet()
-        .toList()
-      ..sort());
-  }
 
   Future<void> _onAvatarChanged() async {
     final picker = ImagePicker();
@@ -177,6 +168,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         address: _addressCtrl.text.trim().isEmpty
             ? null
             : _addressCtrl.text.trim(),
+        latitude: _latitude,
+        longitude: _longitude,
         customerType: profile.customerType ?? 'individual',
         role: profile.role,
         preferredCategories: _selectedCategories.toList(),
@@ -270,8 +263,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final citiesAsync = ref.watch(activeServiceCitiesProvider);
-    final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
     final categoriesAsync = ref.watch(activeCategoriesProvider);
 
     return Scaffold(
@@ -312,19 +303,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 cityController: _cityCtrl,
                 districtController: _districtCtrl,
                 addressController: _addressCtrl,
-                citiesAsync: citiesAsync,
-                serviceRegionsAsync: serviceRegionsAsync,
-                districtOptions: _districtOptions,
-                onCityChanged: (value) {
-                  if (value == null) return;
-                  setState(() {
-                    _cityCtrl.text = value;
-                    _districtCtrl.clear();
-                  });
-                },
-                onDistrictChanged: (value) {
-                  if (value == null) return;
-                  setState(() => _districtCtrl.text = value);
+                latitude: _latitude,
+                longitude: _longitude,
+                onLocationSelected: (result) {
+                  _latitude = result.latitude;
+                  _longitude = result.longitude;
                 },
               ),
               const SizedBox(height: AppSpacing.lg),

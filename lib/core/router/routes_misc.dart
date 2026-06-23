@@ -8,6 +8,8 @@ import '../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
 import '../../features/reviews/presentation/screens/review_create_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../shared/domain/location_view_extra.dart';
+import '../../shared/widgets/location_picker_screen.dart';
 
 final List<GoRoute> miscRoutes = [
   GoRoute(
@@ -41,6 +43,38 @@ final List<GoRoute> miscRoutes = [
         );
       }
       return ChatDetailScreen(conversationId: conversationId);
+    },
+  ),
+  GoRoute(
+    path: RoutePaths.locationPicker,
+    name: 'location-picker',
+    builder: (context, state) {
+      final extra = state.extra;
+      if (extra is (double, double)) {
+        return LocationPickerScreen(
+          initialLatitude: extra.$1,
+          initialLongitude: extra.$2,
+        );
+      }
+      return const LocationPickerScreen();
+    },
+  ),
+  GoRoute(
+    path: RoutePaths.locationView,
+    name: 'location-view',
+    builder: (context, state) {
+      final extra = state.extra;
+      if (extra is LocationViewExtra) {
+        return LocationPickerScreen(
+          initialLatitude: extra.latitude,
+          initialLongitude: extra.longitude,
+          readOnly: true,
+          initialCity: extra.city,
+          initialDistrict: extra.district,
+          initialAddress: extra.address,
+        );
+      }
+      return const LocationPickerScreen(readOnly: true);
     },
   ),
   GoRoute(

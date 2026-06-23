@@ -6,10 +6,12 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/domain/location_result.dart';
+import '../../../../shared/widgets/location_picker_tile.dart';
+import '../../../../shared/widgets/static_map_preview.dart';
 import '../../../catalog/domain/category.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../controllers/emergency_request_controller.dart';
-import 'emergency_location_picker_screen.dart';
 
 class EmergencyRequestScreen extends ConsumerStatefulWidget {
   const EmergencyRequestScreen({super.key});
@@ -118,26 +120,7 @@ class _EmergencyRequestScreenState
             const SizedBox(height: AppSpacing.md),
 
             // ---- Location ----
-            _LocationRow(
-              hasLocation: state.latitude != null && state.longitude != null,
-              onTap: () async {
-                final result =
-                    await context.push<EmergencyLocationResult>(
-                  RoutePaths.emergencyLocationPicker,
-                );
-                if (result != null && mounted) {
-                  ref
-                      .read(emergencyRequestControllerProvider.notifier)
-                      .setLocation(
-                        latitude: result.latitude,
-                        longitude: result.longitude,
-                        city: result.city,
-                        district: result.district,
-                        address: result.address,
-                      );
-                }
-              },
-            ),
+            const _EmergencyLocationPicker(),
             const SizedBox(height: AppSpacing.md),
 
             // ---- Radius ----
@@ -336,41 +319,57 @@ class _CategoryDialog extends StatelessWidget {
   }
 }
 
-class _LocationRow extends StatelessWidget {
-  const _LocationRow({required this.hasLocation, required this.onTap});
-
-  final bool hasLocation;
-  final VoidCallback onTap;
+class _EmergencyLocationPicker extends ConsumerWidget {
+  const _EmergencyLocationPicker();
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(emergencyRequestControllerProvider);
 
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        hasLocation ? Icons.location_on_rounded : Icons.location_off_rounded,
-        color: hasLocation ? AppColors.tertiary : AppColors.textMuted,
-      ),
-      title: Text(
-        hasLocation ? 'Konum Seçildi' : 'Konum Seç (Zorunlu)',
-        style: theme.textTheme.bodyLarge?.copyWith(
-          color: hasLocation ? AppColors.tertiary : AppColors.text,
+    final selected = (state.latitude != null && state.longitude != null)
+        ? LocationResult(
+            latitude: state.latitude!,
+            longitude: state.longitude!,
+            city: state.city,
+            district: state.district,
+            address: state.address,
+          )
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LocationPickerTile(
+          selected: selected,
+          required: true,
+          pickerRoute: RoutePaths.emergencyLocationPicker,
+          onSelected: (result) {
+            ref
+                .read(emergencyRequestControllerProvider.notifier)
+                .setLocation(
+                  latitude: result.latitude,
+                  longitude: result.longitude,
+                  city: result.city,
+                  district: result.district,
+                  address: result.address,
+                );
+          },
         ),
-      ),
-      subtitle: Text(
-        hasLocation
-            ? 'Konumunuz başarıyla alındı'
-            : 'GPS ile mevcut konumunuzu alın',
-      ),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(
-          color: hasLocation ? AppColors.tertiary : AppColors.border,
-        ),
-      ),
-      onTap: onTap,
+        if (selected != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: StaticMapPreview(
+              latitude: selected.latitude,
+              longitude: selected.longitude,
+              height: 140,
+              city: selected.city,
+              district: selected.district,
+              address: selected.address,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

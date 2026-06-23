@@ -56,6 +56,8 @@ class RouteGuards {
     RoutePaths.emergencyLocationPicker,
     RoutePaths.emergencyLiveTracking,
     RoutePaths.providerEmergencyJobs,
+    RoutePaths.locationPicker,
+    RoutePaths.locationView,
     ..._profileSetupRoutes,
   };
 
