@@ -193,17 +193,17 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
-				EFB6408348ED5D663A50F7A4 /* [CP] Check Pods Manifest.lock */,
-				9740EEB61CF901F6004384FC /* Run Script */,
-				0A1B2C3D4E5F6A7B8C9D0E0F /* Extract Google Maps API Key */,
-				97C146EA1CF9000F007C117D /* Sources */,
-				97C146EB1CF9000F007C117D /* Frameworks */,
-				97C146EC1CF9000F007C117D /* Resources */,
-				9705A1C41CF9048500538489 /* Embed Frameworks */,
-				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
-				41D49727AA9DC4B47290FADD /* [CP] Embed Pods Frameworks */,
-				08364AE561627DD7232EB08B /* [CP] Copy Pods Resources */,
-				60C2AA91DEB2A5D831172B6A /* FlutterFire: "flutterfire bundle-service-file" */,
+					EFB6408348ED5D663A50F7A4 /* [CP] Check Pods Manifest.lock */,
+					9740EEB61CF901F6004384FC /* Run Script */,
+					97C146EA1CF9000F007C117D /* Sources */,
+					97C146EB1CF9000F007C117D /* Frameworks */,
+					97C146EC1CF9000F007C117D /* Resources */,
+					9705A1C41CF9048500538489 /* Embed Frameworks */,
+					0A1B2C3D4E5F6A7B8C9D0E0F /* Extract Google Maps API Key */,
+					3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+					41D49727AA9DC4B47290FADD /* [CP] Embed Pods Frameworks */,
+					08364AE561627DD7232EB08B /* [CP] Copy Pods Resources */,
+					60C2AA91DEB2A5D831172B6A /* FlutterFire: "flutterfire bundle-service-file" */,
 			);
 			buildRules = (
 			);
@@ -300,12 +300,12 @@
 			inputPaths = (
 			);
 			name = "Extract Google Maps API Key";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ -n \"$DART_DEFINES\" ]; then\n  KEY=$(echo \"$DART_DEFINES\" | tr ',' '\\n' | while read -r encoded; do\n    decoded=$(echo \"$encoded\" | base64 --decode 2>/dev/null || echo \"$encoded\" | base64 -D 2>/dev/null)\n    if [ \"${decoded#GOOGLE_MAPS_API_KEY=}\" != \"$decoded\" ]; then\n      echo \"${decoded#GOOGLE_MAPS_API_KEY=}\"\n      break\n    fi\n  done)\n  if [ -n \"$KEY\" ]; then\n    /usr/libexec/PlistBuddy -c \"Set :GoogleMapsApiKey $KEY\" \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\" 2>/dev/null || /usr/libexec/PlistBuddy -c \"Add :GoogleMapsApiKey string $KEY\" \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\" 2>/dev/null\n  fi\nfi";
-		};
+				outputPaths = (
+				);
+				runOnlyForDeploymentPostprocessing = 0;
+				shellPath = /bin/sh;
+				shellScript = "/bin/sh \"$SRCROOT/Runner/extract_maps_key.sh\"";
+			};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
