@@ -352,6 +352,12 @@ ALTER TABLE public.notification_tokens ENABLE ROW LEVEL SECURITY;
 -- Kullanıcı kendi token'larını yönetebilir
 CREATE POLICY "Users can manage own tokens" ON public.notification_tokens
   FOR ALL USING (profile_id = auth.uid());
+
+-- Admin tüm notification token kayıtlarını yönetebilir
+CREATE POLICY "Admin can manage all notification tokens" ON public.notification_tokens
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 ```
 
 ## 12. notifications

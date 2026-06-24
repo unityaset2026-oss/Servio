@@ -12,7 +12,7 @@ import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_setup_select_screen.dart';
 import '../../features/profile/presentation/screens/customer_profile_setup_screen.dart';
-import '../../features/profile/presentation/screens/provider_profile_setup_screen.dart';
+import '../../features/profile/presentation/widgets/provider_profile_setup_content.dart';
 import '../../features/profile/presentation/screens/application_success_screen.dart';
 import '../../features/profile/presentation/screens/provider_application_status_screen.dart';
 

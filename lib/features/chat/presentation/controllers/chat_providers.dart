@@ -3,16 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
-import '../../../notifications/presentation/controllers/notification_providers.dart';
 import '../../data/chat_repository.dart';
 import '../../domain/conversation_summary.dart';
 import '../../domain/message.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
-  return ChatRepository(
-    ref.watch(supabaseClientProvider),
-    notificationRepo: ref.watch(notificationRepositoryProvider),
-  );
+  return ChatRepository(ref.watch(supabaseClientProvider));
 });
 
 final chatMessagesStreamProvider = StreamProvider.autoDispose
@@ -26,14 +22,14 @@ final chatControllerProvider =
     });
 
 final conversationSummariesProvider =
-    FutureProvider.family<List<ConversationSummary>, ({String role, String profileId})>(
-  (ref, params) async {
-    return ref.watch(chatRepositoryProvider).getMyConversations(
-      role: params.role,
-      profileId: params.profileId,
-    );
-  },
-);
+    FutureProvider.family<
+      List<ConversationSummary>,
+      ({String role, String profileId})
+    >((ref, params) async {
+      return ref
+          .watch(chatRepositoryProvider)
+          .getMyConversations(role: params.role, profileId: params.profileId);
+    });
 
 class ChatControllerState {
   const ChatControllerState({
@@ -100,25 +96,6 @@ class ChatController extends StateNotifier<ChatControllerState> {
         text: text,
         imageUrl: imageUrl,
       );
-      state = state.copyWith(
-        isLoading: false,
-        messages: [...state.messages, sentMessage],
-      );
-      return sentMessage;
-    } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        error: repositoryExceptionFromObject(error),
-      );
-      return null;
-    }
-  }
-
-  @Deprecated('Use sendChatMessage instead')
-  Future<Message?> sendMessage(Message message) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-    try {
-      final sentMessage = await _repository.sendMessage(message);
       state = state.copyWith(
         isLoading: false,
         messages: [...state.messages, sentMessage],

@@ -310,7 +310,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     );
 
     if (conversation != null && context.mounted) {
-      context.push(RoutePaths.chatDetail, extra: conversation);
+      context.push(RoutePaths.chatDetail, extra: conversation.id);
     } else if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Mesajlaşma başlatılamadı.')),
