@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/router/app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
@@ -76,7 +77,8 @@ class CustomerBody extends StatelessWidget {
               trailing: stats.activeJobs > 0
                   ? ProfileBadge.orange('${stats.activeJobs} Aktif')
                   : null,
-              onTap: () => context.push(RoutePaths.myJobs),
+              onTap: () =>
+                  NavigationShellProvider.of(context)?.goToTab(2),
             ),
             const ProfileDivider(),
             MenuRow(

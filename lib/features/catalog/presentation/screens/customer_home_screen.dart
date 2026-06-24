@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/router/app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -12,115 +13,62 @@ import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
-import '../../../profile/presentation/widgets/profile_tab_body.dart';
-
-final _selectedNavIndexProvider = StateProvider<int>((ref) => 0);
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
 
-  static const _navItems = [
-    _HomeNavItem(Icons.home_rounded, Icons.home_filled, 'Anasayfa'),
-    _HomeNavItem(Icons.search_rounded, Icons.search, 'Keşfet'),
-    _HomeNavItem(Icons.work_outline_rounded, Icons.work_rounded, 'İşlerim'),
-    _HomeNavItem(
-      Icons.calendar_month_outlined,
-      Icons.calendar_month_rounded,
-      'Randevu',
-    ),
-    _HomeNavItem(Icons.chat_outlined, Icons.chat_rounded, 'Mesajlar'),
-    _HomeNavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
-  ];
-
-  void _onNavChanged(int index, BuildContext context, WidgetRef ref) {
-    switch (index) {
-      case 0:
-      case 5:
-        ref.read(_selectedNavIndexProvider.notifier).state = index;
-      case 1:
-        context.push(RoutePaths.providerSearch);
-      case 2:
-        context.push(RoutePaths.myJobs);
-      case 3:
-        context.push(RoutePaths.appointmentsList);
-      case 4:
-        context.push(RoutePaths.conversations);
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final navIndex = ref.watch(_selectedNavIndexProvider);
-    final profileState = ref.watch(profileSetupControllerProvider);
-    final showProfile = navIndex == 5 && !profileState.isStatusLoading;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: showProfile
-          ? const CustomerProfileTab()
-          : RefreshIndicator(
-              onRefresh: () async =>
-                  Future<void>.delayed(const Duration(milliseconds: 350)),
-              child: CustomScrollView(
-                slivers: [
-                  _CustomerSliverHeader(),
-                  const _CustomerGreeting(),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const SliverToBoxAdapter(child: _SearchEntry()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(child: _EmergencyBanner()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(child: _CategorySection()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(
-                      title: 'Popüler Hizmetler',
-                      actionLabel: 'Tümünü Gör',
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const SliverToBoxAdapter(child: _PopularServices()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xl),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: HomeSectionHeader(
-                      title: 'Yakınındakiler',
-                      actionLabel: 'Tümünü Gör',
-                    ),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                  const SliverToBoxAdapter(child: _NearbyJobs()),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.lg),
-                  ),
-                ],
-              ),
+    return RefreshIndicator(
+      onRefresh: () async =>
+          Future<void>.delayed(const Duration(milliseconds: 350)),
+      child: CustomScrollView(
+        slivers: [
+          const _CustomerSliverHeader(),
+          const _CustomerGreeting(),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.md),
+          ),
+          const SliverToBoxAdapter(child: _SearchEntry()),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.xl),
+          ),
+          const SliverToBoxAdapter(child: _EmergencyBanner()),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.xl),
+          ),
+          const SliverToBoxAdapter(child: _CategorySection()),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.xl),
+          ),
+          const SliverToBoxAdapter(
+            child: HomeSectionHeader(
+              title: 'Popüler Hizmetler',
+              actionLabel: 'Tümünü Gör',
             ),
-      floatingActionButton: navIndex != 5
-          ? FloatingActionButton(
-              onPressed: () => context.go(RoutePaths.jobCreate),
-              backgroundColor: AppColors.secondary,
-              child: const Icon(Icons.add_rounded, color: Colors.white),
-            )
-          : null,
-      bottomNavigationBar: _CustomerBottomNav(
-        currentIndex: navIndex,
-        onChanged: (index) => _onNavChanged(index, context, ref),
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.md),
+          ),
+          const SliverToBoxAdapter(child: _PopularServices()),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.xl),
+          ),
+          const SliverToBoxAdapter(
+            child: HomeSectionHeader(
+              title: 'Yakınındakiler',
+              actionLabel: 'Tümünü Gör',
+            ),
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.md),
+          ),
+          const SliverToBoxAdapter(child: _NearbyJobs()),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.lg),
+          ),
+        ],
       ),
     );
   }
@@ -236,7 +184,8 @@ class _SearchEntry extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () => context.push(RoutePaths.providerSearch),
+          onTap: () =>
+              NavigationShellProvider.of(context)?.goToTab(1),
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             child: Row(
@@ -396,35 +345,3 @@ class _NearbyJobs extends StatelessWidget {
   }
 }
 
-class _CustomerBottomNav extends StatelessWidget {
-  const _CustomerBottomNav({
-    required this.currentIndex,
-    required this.onChanged,
-  });
-
-  final int currentIndex;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: currentIndex,
-      onDestinationSelected: onChanged,
-      destinations: CustomerHomeScreen._navItems.map((item) {
-        return NavigationDestination(
-          icon: Icon(item.icon),
-          selectedIcon: Icon(item.selectedIcon),
-          label: item.label,
-        );
-      }).toList(),
-    );
-  }
-}
-
-class _HomeNavItem {
-  const _HomeNavItem(this.icon, this.selectedIcon, this.label);
-
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-}
