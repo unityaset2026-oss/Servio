@@ -3,24 +3,12 @@ import 'package:go_router/go_router.dart';
 import '../constants/route_paths.dart';
 import '../../features/profile/domain/corporate_profile.dart';
 import '../../features/profile/domain/profile.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/profile/presentation/screens/provider_profile_screen.dart';
 import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_edit_screen.dart';
 import '../../features/provider_portfolio/presentation/screens/portfolio_edit_screen.dart';
 import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
 
 final List<GoRoute> profileRoutes = [
-  GoRoute(
-    path: RoutePaths.profile,
-    name: 'profile',
-    builder: (context, state) => const ProfileScreen(),
-  ),
-  GoRoute(
-    path: RoutePaths.providerProfile,
-    name: 'provider-profile',
-    builder: (context, state) => const ProviderProfileScreen(),
-  ),
   GoRoute(
     path: RoutePaths.corporateProfile,
     name: 'corporate-profile',
