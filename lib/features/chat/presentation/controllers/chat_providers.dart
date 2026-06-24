@@ -3,16 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
-import '../../../notifications/presentation/controllers/notification_providers.dart';
 import '../../data/chat_repository.dart';
 import '../../domain/conversation_summary.dart';
 import '../../domain/message.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
-  return ChatRepository(
-    ref.watch(supabaseClientProvider),
-    notificationRepo: ref.watch(notificationRepositoryProvider),
-  );
+  return ChatRepository(ref.watch(supabaseClientProvider));
 });
 
 final chatMessagesStreamProvider = StreamProvider.autoDispose

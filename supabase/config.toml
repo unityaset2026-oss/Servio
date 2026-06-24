@@ -29,3 +29,6 @@ enabled = false
 
 [functions.r2-public-object]
 verify_jwt = false
+
+[functions.send-message-notification]
+verify_jwt = false
