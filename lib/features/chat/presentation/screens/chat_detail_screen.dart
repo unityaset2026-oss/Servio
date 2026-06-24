@@ -143,10 +143,10 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                 return ListView.builder(
                   controller: _scrollController,
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  reverse: true, // Show newest at bottom
+                  reverse: true,
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
-                    final message = messages[messages.length - 1 - index];
+                    final message = messages[index];
                     final isMe = message.senderId == currentUserId;
                     return MessageBubble(message: message, isMe: isMe);
                   },

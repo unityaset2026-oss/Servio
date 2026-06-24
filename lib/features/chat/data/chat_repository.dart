@@ -64,7 +64,8 @@ class ChatRepository {
             'p_to': page.to,
           },
         );
-        return (response as List)
+        final list = response as List;
+        return list
             .map((j) => ConversationSummary.fromJson(j as Map<String, dynamic>))
             .toList();
       },
@@ -126,7 +127,7 @@ class ChatRepository {
         .from('messages')
         .stream(primaryKey: ['id'])
         .eq('conversation_id', conversationId)
-        .order('created_at')
+        .order('created_at', ascending: false)
         .map((rows) => rows.map(Message.fromJson).toList());
   }
 }

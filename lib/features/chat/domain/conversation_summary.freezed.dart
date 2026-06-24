@@ -25,6 +25,7 @@ mixin _$ConversationSummary {
   String? get jobId => throw _privateConstructorUsedError;
   String get customerId => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'other_party_name')
   String get otherPartyName => throw _privateConstructorUsedError;
   String? get otherPartyAvatarUrl => throw _privateConstructorUsedError;
   String? get lastMessageText => throw _privateConstructorUsedError;
@@ -54,7 +55,7 @@ abstract class $ConversationSummaryCopyWith<$Res> {
     String? jobId,
     String customerId,
     String providerId,
-    String otherPartyName,
+    @JsonKey(name: 'other_party_name') String otherPartyName,
     String? otherPartyAvatarUrl,
     String? lastMessageText,
     DateTime? lastMessageAt,
@@ -151,7 +152,7 @@ abstract class _$$ConversationSummaryImplCopyWith<$Res>
     String? jobId,
     String customerId,
     String providerId,
-    String otherPartyName,
+    @JsonKey(name: 'other_party_name') String otherPartyName,
     String? otherPartyAvatarUrl,
     String? lastMessageText,
     DateTime? lastMessageAt,
@@ -241,7 +242,8 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
     this.jobId,
     required this.customerId,
     required this.providerId,
-    required this.otherPartyName,
+    @JsonKey(name: 'other_party_name')
+    this.otherPartyName = 'Bilinmeyen Kullanıcı',
     this.otherPartyAvatarUrl,
     this.lastMessageText,
     this.lastMessageAt,
@@ -261,6 +263,7 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
   @override
   final String providerId;
   @override
+  @JsonKey(name: 'other_party_name')
   final String otherPartyName;
   @override
   final String? otherPartyAvatarUrl;
@@ -343,7 +346,7 @@ abstract class _ConversationSummary implements ConversationSummary {
     final String? jobId,
     required final String customerId,
     required final String providerId,
-    required final String otherPartyName,
+    @JsonKey(name: 'other_party_name') final String otherPartyName,
     final String? otherPartyAvatarUrl,
     final String? lastMessageText,
     final DateTime? lastMessageAt,
@@ -363,6 +366,7 @@ abstract class _ConversationSummary implements ConversationSummary {
   @override
   String get providerId;
   @override
+  @JsonKey(name: 'other_party_name')
   String get otherPartyName;
   @override
   String? get otherPartyAvatarUrl;

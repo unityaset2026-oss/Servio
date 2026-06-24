@@ -21,9 +21,30 @@ class ConversationsScreen extends ConsumerWidget {
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
     final isProvider = profileState.selectedRole == UserRole.provider;
 
+    if (currentUserId == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Mesajlar'),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.text,
+          titleTextStyle: const TextStyle(
+            color: AppColors.text,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            height: 1.25,
+          ),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0.5,
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final params = (
       role: isProvider ? 'provider' : 'customer',
-      profileId: currentUserId ?? '',
+      profileId: currentUserId,
     );
     final summariesAsync = ref.watch(conversationSummariesProvider(params));
 
@@ -59,7 +80,16 @@ class ConversationsScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Hata: $e')),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              '$e',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -11,7 +11,7 @@ class ConversationSummary with _$ConversationSummary {
     String? jobId,
     required String customerId,
     required String providerId,
-    required String otherPartyName,
+    @JsonKey(name: 'other_party_name') @Default('Bilinmeyen Kullanıcı') String otherPartyName,
     String? otherPartyAvatarUrl,
     String? lastMessageText,
     DateTime? lastMessageAt,
