@@ -58,6 +58,8 @@ class RouteGuards {
     RoutePaths.providerEmergencyJobs,
     RoutePaths.locationPicker,
     RoutePaths.locationView,
+    RoutePaths.providerAppointments,
+    RoutePaths.providerChat,
     ..._profileSetupRoutes,
   };
 
@@ -79,6 +81,32 @@ class RouteGuards {
 
   static bool isAllowedWhenProviderPending(String location) {
     return _providerPendingAllowedRoutes.contains(location);
+  }
+
+  static const customerShellPaths = {
+    RoutePaths.home,
+    RoutePaths.profile,
+    RoutePaths.providerSearch,
+    RoutePaths.myJobs,
+    RoutePaths.appointmentsList,
+    RoutePaths.conversations,
+  };
+
+  static const providerShellPaths = {
+    RoutePaths.providerHome,
+    RoutePaths.providerProfile,
+    RoutePaths.providerJobs,
+    RoutePaths.myOffers,
+    RoutePaths.providerAppointments,
+    RoutePaths.providerChat,
+  };
+
+  static bool isCustomerOnly(String location) {
+    return customerShellPaths.contains(location);
+  }
+
+  static bool isProviderOnly(String location) {
+    return providerShellPaths.contains(location);
   }
 
   static String homeForRole(UserRole role) {

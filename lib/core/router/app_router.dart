@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
 import 'route_guards.dart';
+import 'app_shell.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/domain/auth_session.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
@@ -13,6 +14,16 @@ import '../../features/auth/presentation/controllers/auth_providers.dart';
 import '../../features/auth/presentation/controllers/onboarding_controller.dart';
 import '../../features/profile/presentation/controllers/profile_setup_controller.dart';
 import '../../features/auth/presentation/navigation/auth_redirector.dart';
+
+import '../../features/catalog/presentation/screens/customer_home_screen.dart';
+import '../../features/catalog/presentation/screens/provider_home_screen.dart';
+import '../../features/catalog/presentation/screens/provider_search_screen.dart';
+import '../../features/jobs/presentation/screens/my_jobs_screen.dart';
+import '../../features/jobs/presentation/screens/provider_available_jobs_screen.dart';
+import '../../features/offers/presentation/screens/my_offers_screen.dart';
+import '../../features/appointments/presentation/screens/appointments_list_screen.dart';
+import '../../features/chat/presentation/screens/conversations_screen.dart';
+import '../../features/profile/presentation/widgets/profile_tab_body.dart';
 
 import 'routes_auth.dart';
 import 'routes_jobs.dart';
@@ -31,6 +42,129 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refreshNotifier,
     redirect: (context, state) => _redirect(ref, state),
     routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            CustomerNavigationShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.home,
+                name: 'home',
+                builder: (context, state) => const CustomerHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.providerSearch,
+                name: 'provider-search',
+                builder: (context, state) => const ProviderSearchScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.myJobs,
+                name: 'my-jobs',
+                builder: (context, state) => const MyJobsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.appointmentsList,
+                name: 'appointments-list',
+                builder: (context, state) =>
+                    const AppointmentsListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.conversations,
+                name: 'conversations',
+                builder: (context, state) => const ConversationsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.profile,
+                name: 'profile',
+                builder: (context, state) => const CustomerProfileTab(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            ProviderNavigationShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.providerHome,
+                name: 'provider-home',
+                builder: (context, state) => const ProviderHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.providerJobs,
+                name: 'provider-jobs',
+                builder: (context, state) =>
+                    const ProviderAvailableJobsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.myOffers,
+                name: 'my-offers',
+                builder: (context, state) => const MyOffersScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.providerAppointments,
+                name: 'provider-appointments',
+                builder: (context, state) =>
+                    const AppointmentsListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.providerChat,
+                name: 'provider-chat',
+                builder: (context, state) => const ConversationsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.providerProfile,
+                name: 'provider-profile',
+                builder: (context, state) => const ProviderProfileTab(),
+              ),
+            ],
+          ),
+        ],
+      ),
       ...miscRoutes,
       ...authRoutes,
       ...profileRoutes,
@@ -109,10 +243,14 @@ String? _redirect(Ref ref, GoRouterState state) {
       return AuthRedirector.getTargetLocation(ref);
     }
 
-    // Role-based home check
+    // Role-based shell path checks
     if (profileState.selectedRole == UserRole.provider &&
-        location == RoutePaths.home) {
+        RouteGuards.isCustomerOnly(location)) {
       return RoutePaths.providerHome;
+    }
+    if (profileState.selectedRole == UserRole.customer &&
+        RouteGuards.isProviderOnly(location)) {
+      return RoutePaths.home;
     }
 
     if (access == RouteAccess.admin &&
