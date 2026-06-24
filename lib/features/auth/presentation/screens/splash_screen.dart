@@ -67,6 +67,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     color: AppColors.surface,
                     accentColor: AppColors.secondary,
                     fontSize: 42,
+                    showIoUnderline: true,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
