@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/route_paths.dart';
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
 import '../../features/catalog/presentation/screens/provider_home_screen.dart';
+import '../../features/chat/domain/conversation_summary.dart';
 import '../../features/chat/presentation/screens/conversations_screen.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
 import '../../features/reviews/presentation/screens/review_create_screen.dart';
@@ -36,13 +37,14 @@ final List<GoRoute> miscRoutes = [
     path: RoutePaths.chatDetail,
     name: 'chat-detail',
     builder: (context, state) {
-      final conversationId = state.extra;
-      if (conversationId is! String) {
-        return const Scaffold(
-          body: Center(child: Text('Sohbet bulunamadı.')),
-        );
+      final extra = state.extra;
+      if (extra is ConversationSummary) {
+        return ChatDetailScreen(conversationId: extra.id, summary: extra);
       }
-      return ChatDetailScreen(conversationId: conversationId);
+      if (extra is! String) {
+        return const Scaffold(body: Center(child: Text('Sohbet bulunamadı.')));
+      }
+      return ChatDetailScreen(conversationId: extra);
     },
   ),
   GoRoute(
@@ -81,8 +83,12 @@ final List<GoRoute> miscRoutes = [
     path: RoutePaths.reviewCreate,
     name: 'review-create',
     builder: (context, state) {
-      final (String jobId, String customerId, String providerId, String providerName) =
-          state.extra as (String, String, String, String);
+      final (
+        String jobId,
+        String customerId,
+        String providerId,
+        String providerName,
+      ) = state.extra as (String, String, String, String);
       return ReviewCreateScreen(
         jobId: jobId,
         customerId: customerId,

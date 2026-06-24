@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
@@ -22,23 +23,8 @@ class ConversationsScreen extends ConsumerWidget {
     final isProvider = profileState.selectedRole == UserRole.provider;
 
     if (currentUserId == null) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Mesajlar'),
-          backgroundColor: AppColors.background,
-          foregroundColor: AppColors.text,
-          titleTextStyle: const TextStyle(
-            color: AppColors.text,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            height: 1.25,
-          ),
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0.5,
-        ),
-        body: const Center(child: CircularProgressIndicator()),
+      return const _ConversationsScaffold(
+        child: Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -48,45 +34,195 @@ class ConversationsScreen extends ConsumerWidget {
     );
     final summariesAsync = ref.watch(conversationSummariesProvider(params));
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Mesajlar'),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.text,
-        titleTextStyle: const TextStyle(
-          color: AppColors.text,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          height: 1.25,
-        ),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0.5,
-      ),
-      body: summariesAsync.when(
+    return _ConversationsScaffold(
+      child: summariesAsync.when(
         data: (summaries) {
           if (summaries.isEmpty) {
-            return const Center(child: Text('Henüz mesajlaşmanız bulunmuyor.'));
+            return const _ConversationEmptyState();
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.md),
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             itemCount: summaries.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final summary = summaries[index];
-              return _ConversationTile(summary: summary);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _ConversationTile(
+                  summary: summary,
+                  isProvider: isProvider,
+                ),
+              );
             },
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              '$e',
+        error: (e, _) => _ConversationErrorState(message: '$e'),
+      ),
+    );
+  }
+}
+
+class _ConversationsScaffold extends StatelessWidget {
+  const _ConversationsScaffold({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Mesajlar'),
+        centerTitle: true,
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.text,
+        titleTextStyle: const TextStyle(
+          color: AppColors.text,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          height: 1.2,
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Ara',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () {},
+          ),
+        ],
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      body: Column(
+        children: [
+          const _ConversationSearchField(),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConversationSearchField extends StatelessWidget {
+  const _ConversationSearchField();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      child: TextField(
+        enabled: false,
+        decoration: InputDecoration(
+          hintText: 'Mesaj veya kişi ara...',
+          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.textMuted,
+            size: 20,
+          ),
+          filled: true,
+          fillColor: AppColors.surface,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConversationEmptyState extends StatelessWidget {
+  const _ConversationEmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.chat_bubble_outline_rounded,
+                color: AppColors.primary,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const Text(
+              'Henüz mesajlaşmanız bulunmuyor.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.error),
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              'Kabul edilen teklifler sonrası sohbetleriniz burada görünür.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 13,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConversationErrorState extends StatelessWidget {
+  const _ConversationErrorState({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: AppColors.error.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.error.withValues(alpha: 0.18)),
+          ),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.error,
+              fontSize: 14,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -96,57 +232,243 @@ class ConversationsScreen extends ConsumerWidget {
 }
 
 class _ConversationTile extends StatelessWidget {
-  const _ConversationTile({required this.summary});
+  const _ConversationTile({required this.summary, required this.isProvider});
+
+  final ConversationSummary summary;
+  final bool isProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasUnread = summary.unreadCount > 0;
+
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      elevation: 0,
+      child: InkWell(
+        onTap: () => context.push(RoutePaths.chatDetail, extra: summary),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(
+              color: hasUnread
+                  ? AppColors.primary.withValues(alpha: 0.18)
+                  : AppColors.border.withValues(alpha: 0.45),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow.withValues(alpha: 0.28),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ConversationAvatar(summary: summary),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            summary.otherPartyName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.text,
+                              fontSize: 14.5,
+                              fontWeight: hasUnread
+                                  ? FontWeight.w800
+                                  : FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (summary.lastMessageAt != null) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                _formatConversationTime(summary.lastMessageAt!),
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: hasUnread
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
+                                  fontWeight: hasUnread
+                                      ? FontWeight.w800
+                                      : FontWeight.w700,
+                                ),
+                              ),
+                              if (hasUnread) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                _UnreadBadge(count: summary.unreadCount),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            summary.lastMessageText ?? 'Henüz mesaj yok',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: hasUnread
+                                  ? AppColors.textSecondary
+                                  : AppColors.textMuted,
+                              fontSize: 12,
+                              height: 1.3,
+                              fontWeight: hasUnread
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _JobChip(isProvider: isProvider),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatConversationTime(DateTime value) {
+    final now = DateTime.now();
+    final isToday =
+        value.year == now.year &&
+        value.month == now.month &&
+        value.day == now.day;
+    if (isToday) return DateFormat('HH:mm').format(value);
+    final yesterday = now.subtract(const Duration(days: 1));
+    final isYesterday =
+        value.year == yesterday.year &&
+        value.month == yesterday.month &&
+        value.day == yesterday.day;
+    if (isYesterday) return 'Dün';
+    return DateFormat('dd.MM').format(value);
+  }
+}
+
+class _ConversationAvatar extends StatelessWidget {
+  const _ConversationAvatar({required this.summary});
 
   final ConversationSummary summary;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: () =>
-          context.push(RoutePaths.chatDetail, extra: summary.id),
-      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      leading: CircleAvatar(
-        backgroundImage: summary.otherPartyAvatarUrl != null
-            ? NetworkImage(summary.otherPartyAvatarUrl!)
-            : null,
-        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-        child: summary.otherPartyAvatarUrl == null
-            ? const Icon(Icons.person, color: AppColors.primary)
-            : null,
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CircleAvatar(
+          radius: 22,
+          backgroundImage: summary.otherPartyAvatarUrl != null
+              ? NetworkImage(summary.otherPartyAvatarUrl!)
+              : null,
+          backgroundColor: AppColors.primary.withValues(alpha: 0.07),
+          child: summary.otherPartyAvatarUrl == null
+              ? Text(
+                  _initials(summary.otherPartyName),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                )
+              : null,
+        ),
+      ],
+    );
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first.characters.first.toUpperCase();
+    return '${parts.first.characters.first}${parts.last.characters.first}'
+        .toUpperCase();
+  }
+}
+
+class _JobChip extends StatelessWidget {
+  const _JobChip({required this.isProvider});
+
+  final bool isProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = isProvider ? 'İş: Servio Talebi' : 'İş: Hizmet Talebi';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
-      title: Text(
-        summary.otherPartyName,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        summary.lastMessageText ?? 'Henüz mesaj yok',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (summary.lastMessageAt != null)
-            Text(
-              DateFormat('HH:mm').format(summary.lastMessageAt!),
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          const Icon(
+            Icons.build_rounded,
+            size: 11,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
             ),
-          if (summary.unreadCount > 0) ...[
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${summary.unreadCount}',
-                style: const TextStyle(color: Colors.white, fontSize: 11),
-              ),
-            ),
-          ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 22),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.secondary,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        count > 99 ? '99+' : '$count',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
