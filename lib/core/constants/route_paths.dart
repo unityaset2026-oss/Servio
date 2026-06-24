@@ -45,4 +45,6 @@ class RoutePaths {
   static const providerEmergencyJobs = '/provider/emergency-jobs';
   static const locationPicker = '/location/picker';
   static const locationView = '/location/view';
+  static const providerAppointments = '/provider/appointments';
+  static const providerChat = '/provider/chat';
 }
