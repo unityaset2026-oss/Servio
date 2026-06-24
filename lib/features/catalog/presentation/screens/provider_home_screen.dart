@@ -16,10 +16,12 @@ import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_stat_card.dart';
 
+import '../../../chat/presentation/screens/conversations_screen.dart';
 import '../../../jobs/presentation/screens/provider_available_jobs_screen.dart';
 import '../../../offers/presentation/screens/my_offers_screen.dart';
 
-final _providerNavIndexProvider = StateProvider<int>((ref) => 0);
+@visibleForTesting
+final providerNavIndexProvider = StateProvider<int>((ref) => 0);
 
 const _activeJobs = [
   _ProviderJobItem(
@@ -102,7 +104,7 @@ class ProviderHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final navIndex = ref.watch(_providerNavIndexProvider);
+    final navIndex = ref.watch(providerNavIndexProvider);
     final profileState = ref.watch(profileSetupControllerProvider);
     final isUnderReview =
         profileState.providerVerificationStatus != null &&
@@ -111,7 +113,7 @@ class ProviderHomeScreen extends ConsumerWidget {
     if (navIndex == 3) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         context.push(RoutePaths.appointmentsList);
-        ref.read(_providerNavIndexProvider.notifier).state = 0;
+        ref.read(providerNavIndexProvider.notifier).state = 0;
       });
     }
 
@@ -145,7 +147,7 @@ class ProviderHomeScreen extends ConsumerWidget {
                   title: 'Yakındaki Talepler',
                   actionLabel: 'Tümünü Gör',
                   onActionTap: () =>
-                      ref.read(_providerNavIndexProvider.notifier).state = 1,
+                      ref.read(providerNavIndexProvider.notifier).state = 1,
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
@@ -162,6 +164,7 @@ class ProviderHomeScreen extends ConsumerWidget {
         ),
         1 => const ProviderAvailableJobsScreen(),
         2 => const MyOffersScreen(),
+        4 => const ConversationsScreen(),
         5 => const ProviderProfileTab(),
         _ => const Center(child: Text('Yakında...')),
       },
@@ -179,7 +182,7 @@ class ProviderHomeScreen extends ConsumerWidget {
             );
             return;
           }
-          ref.read(_providerNavIndexProvider.notifier).state = index;
+          ref.read(providerNavIndexProvider.notifier).state = index;
         },
         destinations: _navItems.map((item) {
           return NavigationDestination(

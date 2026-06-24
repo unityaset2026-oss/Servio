@@ -15,6 +15,7 @@ import '../../../profile/presentation/controllers/profile_setup_controller.dart'
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
+import '../widgets/offer_detail_actions_section.dart';
 import '../widgets/offer_detail_appointment_section.dart';
 import '../widgets/offer_detail_payment_section.dart';
 import '../widgets/offer_detail_profile_section.dart';
@@ -99,6 +100,12 @@ class OfferDetailScreen extends ConsumerWidget {
               ),
 
               const SizedBox(height: AppSpacing.md),
+
+              // Accepted Offer Actions Section
+              if (isAccepted && postAcceptanceState != null) ...[
+                OfferDetailActionsSection(offer: offer),
+                const SizedBox(height: AppSpacing.md),
+              ],
 
               // Appointment Section (if accepted)
               if (isAccepted && postAcceptanceState != null) ...[
