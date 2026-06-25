@@ -5,9 +5,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 
 class LoginHintCard extends StatelessWidget {
-  const LoginHintCard({required this.isProvider, super.key});
-
-  final bool isProvider;
+  const LoginHintCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +13,7 @@ class LoginHintCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: isProvider ? AppColors.infoBg : AppColors.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         boxShadow: [
           BoxShadow(
@@ -24,23 +22,14 @@ class LoginHintCard extends StatelessWidget {
             offset: const Offset(0, 2),
           ),
         ],
-        border: isProvider
-            ? Border.all(color: AppColors.infoBorder)
-            : null,
       ),
-      child: Row(
+      child: const Row(
         children: [
-          Icon(
-            isProvider ? Icons.verified_user_rounded : Icons.handshake_rounded,
-            color: isProvider ? AppColors.primary : AppColors.secondary,
-          ),
-          const SizedBox(width: AppSpacing.sm),
+          Icon(Icons.handshake_rounded, color: AppColors.secondary),
+          SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              isProvider
-                  ? 'Hizmet veren hesabınız admin onayından sonra aktifleşir.'
-                  : 'Bireysel veya kurumsal taleplerinizi tek hesapla yönetebilirsiniz.',
-              style: Theme.of(context).textTheme.bodyMedium,
+              'Hesabınıza giriş yaparak taleplerinizi ve tekliflerinizi yönetebilirsiniz.',
             ),
           ),
         ],

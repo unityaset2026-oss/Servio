@@ -5,13 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
-import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
 import '../controllers/auth_controller.dart';
 import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
-import '../widgets/auth_segmented_tabs.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/login_hint_card.dart';
@@ -74,7 +72,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     final authState = ref.watch(authControllerProvider);
-    final isProvider = authState.selectedRole == UserRole.provider;
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -90,18 +87,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   'Talep oluşturmak ve tekliflerinizi takip etmek için hesabınıza erişin.',
             ),
             const SizedBox(height: AppSpacing.xl),
-            AuthSegmentedTabs<UserRole>(
-              selected: authState.selectedRole,
-              onChanged: ref.read(authControllerProvider.notifier).selectRole,
-              items: const [
-                AuthSegmentItem(label: 'Hizmet Alan', value: UserRole.customer),
-                AuthSegmentItem(
-                  label: 'Hizmet Veren',
-                  value: UserRole.provider,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
             AuthTextField(
               label: 'E-posta',
               hintText: 'ornek@servio.com',
@@ -156,7 +141,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: AppSpacing.lg),
             const SocialAuthButtons(),
             const SizedBox(height: AppSpacing.lg),
-            LoginHintCard(isProvider: isProvider),
+            const LoginHintCard(),
             const SizedBox(height: AppSpacing.md),
             Center(
               child: TextButton(
