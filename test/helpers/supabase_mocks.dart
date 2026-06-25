@@ -23,6 +23,7 @@ class MockNotificationRepository extends Mock
 class BuilderState {
   final List<String> calls = [];
   final Map<String, dynamic> eqFilters = {};
+  final Map<String, dynamic> neqFilters = {};
   String? orFilter;
   double? gteValue;
   String? gteColumn;
@@ -30,6 +31,7 @@ class BuilderState {
   bool? orderAscending;
   int? rangeFrom;
   int? rangeTo;
+  int? limitCount;
 }
 
 // ---------------------------------------------------------------------------
@@ -53,11 +55,43 @@ class FakePostgrestBuilder extends Fake
   }
 
   @override
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> neq(
+      String column, Object value) {
+    state.calls.add('neq');
+    state.neqFilters[column] = value;
+    return this;
+  }
+
+  @override
   PostgrestFilterBuilder<List<Map<String, dynamic>>> or(
       String filter, {String? referencedTable}) {
     state.calls.add('or');
     state.orFilter = filter;
     return this;
+  }
+
+  @override
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> inFilter(
+      String column, List<Object?> values) {
+    state.calls.add('inFilter');
+    return this;
+  }
+
+  @override
+  PostgrestTransformBuilder<List<Map<String, dynamic>>> limit(
+    int count, {
+    String? referencedTable,
+  }) {
+    state.calls.add('limit');
+    state.limitCount = count;
+    return this;
+  }
+
+  @override
+  PostgrestTransformBuilder<Map<String, dynamic>?> maybeSingle() {
+    return FakeMaybeSingleResultBuilder(
+      _data.isNotEmpty ? _data.first : null,
+    );
   }
 
   @override
@@ -111,6 +145,24 @@ class FakePostgrestBuilder extends Fake
   @override
   Future<U> then<U>(
     FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {
+    Function? onError,
+  }) {
+    return Future.value(onValue(_data));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Fake maybe-single result chain: .maybeSingle() result (nullable Map-typed).
+// ---------------------------------------------------------------------------
+
+class FakeMaybeSingleResultBuilder extends Fake
+    implements PostgrestTransformBuilder<Map<String, dynamic>?> {
+  FakeMaybeSingleResultBuilder(this._data);
+  final Map<String, dynamic>? _data;
+
+  @override
+  Future<U> then<U>(
+    FutureOr<U> Function(Map<String, dynamic>?) onValue, {
     Function? onError,
   }) {
     return Future.value(onValue(_data));

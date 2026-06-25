@@ -3,8 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/repository_exception.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../../../core/utils/phone_number.dart';
-import '../domain/corporate_profile.dart';
-import '../domain/corporate_profile_draft.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_failure.dart';
@@ -15,7 +13,6 @@ import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
 import 'profile_repository.dart';
-import 'supabase_corporate_profile_repository.dart';
 import 'supabase_provider_profile_repository.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
@@ -28,8 +25,6 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   final SupabaseClient _supabase;
 
-  SupabaseCorporateProfileRepository get _corporate =>
-      SupabaseCorporateProfileRepository(_supabase);
   SupabaseProviderProfileRepository get _provider =>
       SupabaseProviderProfileRepository(_supabase);
 
@@ -127,24 +122,6 @@ class SupabaseProfileRepository implements ProfileRepository {
         onConflict: 'user_id,consent_type',
       );
     });
-  }
-
-  // ---------------------------------------------------------------------------
-  // Corporate profile — delegated
-  // ---------------------------------------------------------------------------
-
-  @override
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  ) {
-    return _corporate.getByUserId(userId);
-  }
-
-  @override
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  ) {
-    return _corporate.upsert(draft);
   }
 
   // ---------------------------------------------------------------------------

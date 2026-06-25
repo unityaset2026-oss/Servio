@@ -8,8 +8,6 @@ import 'package:servio/features/media/data/media_repository.dart';
 import 'package:servio/features/media/domain/media_entity_type.dart';
 import 'package:servio/features/media/domain/media_file.dart';
 import 'package:servio/features/profile/data/profile_repository.dart';
-import 'package:servio/features/profile/domain/corporate_profile.dart';
-import 'package:servio/features/profile/domain/corporate_profile_draft.dart';
 import 'package:servio/features/profile/domain/profile.dart';
 import 'package:servio/features/profile/domain/profile_draft.dart';
 import 'package:servio/features/profile/domain/profile_failure.dart';
@@ -874,11 +872,6 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  ) async {
-    return const ProfileResult.success(null);
-  }
 
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
@@ -941,11 +934,6 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  ) async {
-    return const ProfileResult.failure(ProfileFailure.notConfigured());
-  }
 
   @override
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
@@ -1009,11 +997,6 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  ) async {
-    return const ProfileResult.success(null);
-  }
 
   @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
@@ -1084,11 +1067,6 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  ) async {
-    return const ProfileResult.failure(ProfileFailure.notConfigured());
-  }
 
   @override
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
@@ -1151,11 +1129,6 @@ class _CountingPendingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  ) async {
-    return const ProfileResult.success(null);
-  }
 
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
@@ -1218,11 +1191,6 @@ class _CountingPendingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  ) async {
-    return const ProfileResult.failure(ProfileFailure.notConfigured());
-  }
 
   @override
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({

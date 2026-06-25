@@ -11,8 +11,6 @@ import 'package:servio/features/auth/presentation/controllers/auth_providers.dar
 import 'package:servio/features/catalog/domain/category.dart';
 import 'package:servio/features/catalog/presentation/controllers/catalog_providers.dart';
 import 'package:servio/features/media/data/media_repository.dart';
-import 'package:servio/features/profile/domain/corporate_profile.dart';
-import 'package:servio/features/profile/domain/corporate_profile_draft.dart';
 import 'package:servio/features/profile/domain/profile.dart';
 import 'package:servio/features/profile/domain/profile_failure.dart';
 import 'package:servio/features/profile/domain/profile_result.dart';
@@ -44,18 +42,7 @@ class _FakeProfileRepository implements ProfileRepository {
   ) async => const ProfileResult.success(ProfileStats());
 
   @override
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  ) async => const ProfileResult.success(null);
-
-  @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async =>
-      const ProfileResult.failure(ProfileFailure.notConfigured());
-
-  @override
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  ) async =>
       const ProfileResult.failure(ProfileFailure.notConfigured());
 
   @override

@@ -1,5 +1,3 @@
-import '../domain/corporate_profile.dart';
-import '../domain/corporate_profile_draft.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_result.dart';
@@ -13,9 +11,6 @@ abstract class ProfileRepository {
   Future<ProfileResult<Profile?>> getCurrentProfile(String userId);
   Future<ProfileResult<ProfileStats>> getCustomerProfileStats(String userId);
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft);
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  );
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
   );
@@ -39,9 +34,6 @@ abstract class ProfileRepository {
     ProviderProfileDraft draft, {
     bool isCompleted = true,
   });
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  );
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
     required String providerId,
     required String documentTypeId,

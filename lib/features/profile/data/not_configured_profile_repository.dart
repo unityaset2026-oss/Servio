@@ -1,5 +1,3 @@
-import '../domain/corporate_profile.dart';
-import '../domain/corporate_profile_draft.dart';
 import '../domain/profile.dart';
 import '../domain/profile_draft.dart';
 import '../domain/profile_failure.dart';
@@ -28,13 +26,6 @@ class NotConfiguredProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
-    return const ProfileResult.failure(ProfileFailure.notConfigured());
-  }
-
-  @override
-  Future<ProfileResult<CorporateProfile?>> getCorporateProfileByUserId(
-    String userId,
-  ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 
@@ -90,13 +81,6 @@ class NotConfiguredProfileRepository implements ProfileRepository {
     ProviderProfileDraft draft, {
     bool isCompleted = true,
   }) async {
-    return const ProfileResult.failure(ProfileFailure.notConfigured());
-  }
-
-  @override
-  Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
-    CorporateProfileDraft draft,
-  ) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 

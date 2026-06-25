@@ -222,4 +222,31 @@ void main() {
     });
   });
 
+  group('getProviderOfferForJob', () {
+    test('filters out cancelled offers using neq and limit', () async {
+      final state = BuilderState();
+      final fakeBuilder = FakePostgrestBuilder([tOfferMap], state);
+      when(
+        () => mockSupabase.from('offers'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
+
+      final result = await repository.getProviderOfferForJob(
+        jobId: 'job-1',
+        providerId: 'prov-1',
+      );
+
+      expect(state.eqFilters['job_id'], 'job-1');
+      expect(state.eqFilters['provider_id'], 'prov-1');
+      expect(state.neqFilters['status'], 'cancelled');
+      expect(state.orderBy, 'created_at');
+      expect(state.orderAscending, isFalse);
+      expect(state.limitCount, 1);
+      expect(result, isNotNull);
+      expect(result!.id, 'offer-1');
+    });
+  });
+
 }
