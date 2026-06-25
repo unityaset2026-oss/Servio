@@ -7,9 +7,9 @@ import '../../../../core/router/app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/customer_home_provider.dart';
 import '../widgets/home_category_chips.dart';
 import '../widgets/home_identity_widgets.dart';
-import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
@@ -20,9 +20,11 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final homeData = ref.watch(customerHomeDataProvider);
+
     return RefreshIndicator(
       onRefresh: () async =>
-          Future<void>.delayed(const Duration(milliseconds: 350)),
+          ref.invalidate(customerHomeDataProvider),
       child: CustomScrollView(
         slivers: [
           const _CustomerSliverHeader(),
@@ -38,20 +40,9 @@ class CustomerHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.xl),
           ),
-          const SliverToBoxAdapter(child: _CategorySection()),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.xl),
+          SliverToBoxAdapter(
+            child: _CategorySection(homeData: homeData),
           ),
-          const SliverToBoxAdapter(
-            child: HomeSectionHeader(
-              title: 'Popüler Hizmetler',
-              actionLabel: 'Tümünü Gör',
-            ),
-          ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.md),
-          ),
-          const SliverToBoxAdapter(child: _PopularServices()),
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.xl),
           ),
@@ -64,7 +55,9 @@ class CustomerHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.md),
           ),
-          const SliverToBoxAdapter(child: _NearbyJobs()),
+          SliverToBoxAdapter(
+            child: _NearbyProviders(homeData: homeData),
+          ),
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.lg),
           ),
@@ -256,89 +249,76 @@ class _EmergencyBanner extends StatelessWidget {
   }
 }
 
-class _CategorySection extends StatelessWidget {
-  const _CategorySection();
+class _CategorySection extends ConsumerWidget {
+  const _CategorySection({required this.homeData});
+
+  final AsyncValue<CustomerHomeData> homeData;
 
   @override
-  Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        HomeSectionHeader(title: 'Kategoriler'),
-        SizedBox(height: AppSpacing.md),
-        HomeCategoryChips(
-          categories: [
-            HomeCategoryChip(label: 'Tesisat', icon: Icons.plumbing_rounded),
-            HomeCategoryChip(label: 'Elektrik', icon: Icons.bolt_rounded),
-            HomeCategoryChip(label: 'Boyama', icon: Icons.format_paint_rounded),
-            HomeCategoryChip(
-              label: 'Temizlik',
-              icon: Icons.cleaning_services_rounded,
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return homeData.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (data) {
+        if (data.categories.isEmpty) return const SizedBox.shrink();
+        final chips = data.categories
+            .take(6)
+            .map((c) => HomeCategoryChip(label: c.name, icon: Icons.category_rounded))
+            .toList();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const HomeSectionHeader(title: 'Kategoriler'),
+            const SizedBox(height: AppSpacing.md),
+            HomeCategoryChips(categories: chips),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
-class _PopularServices extends StatelessWidget {
-  const _PopularServices();
+class _NearbyProviders extends ConsumerWidget {
+  const _NearbyProviders({required this.homeData});
+
+  final AsyncValue<CustomerHomeData> homeData;
 
   @override
-  Widget build(BuildContext context) {
-    return const SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.only(left: AppSpacing.md),
-      child: Row(
-        children: [
-          HomeServiceCard(
-            title: 'Kombi Bakımı',
-            category: 'Tesisat',
-            price: '₺750',
-            rating: 4.8,
-            reviewCount: 42,
-          ),
-          HomeServiceCard(
-            title: 'Priz Tamiri',
-            category: 'Elektrik',
-            price: '₺350',
-            rating: 4.7,
-            reviewCount: 31,
-          ),
-        ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    return homeData.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
       ),
-    );
-  }
-}
-
-class _NearbyJobs extends StatelessWidget {
-  const _NearbyJobs();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Column(
-        children: [
-          HomeJobCard(
-            title: 'Su Tesisatı Onarımı',
-            customerName: 'Servio müşterisi',
-            location: 'Kadıköy',
-            price: '₺500',
-            status: '3 teklif',
-            remainingText: 'Bugün',
+      error: (_, __) => const SizedBox.shrink(),
+      data: (data) {
+        if (data.nearbyProviders.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Text(
+              'Yakınınızda hizmet veren bulunmuyor.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Column(
+            children: data.nearbyProviders.take(4).map((p) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: HomeServiceCard(
+                  title: p.title ?? p.fullName ?? 'Hizmet Veren',
+                  category: p.categoryName ?? '',
+                  price: '',
+                  rating: p.avgRating ?? 0,
+                  reviewCount: p.totalReviews ?? 0,
+                ),
+              );
+            }).toList(),
           ),
-          HomeJobCard(
-            title: 'Klima Montajı',
-            customerName: 'Servio müşterisi',
-            location: 'Ataşehir',
-            price: '₺1.800',
-            status: '5 teklif',
-            remainingText: 'Yarın',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

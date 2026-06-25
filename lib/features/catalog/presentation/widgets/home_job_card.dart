@@ -9,11 +9,11 @@ class HomeJobCard extends StatelessWidget {
   const HomeJobCard({
     super.key,
     required this.title,
-    required this.customerName,
+    this.customerName = '',
     required this.location,
     required this.price,
     required this.status,
-    required this.remainingText,
+    this.remainingText = '',
     this.isUrgent = false,
     this.imageUrls = const <String>[],
     this.onTap,

@@ -8,79 +8,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../jobs/domain/job.dart';
+import '../../../jobs/domain/job_status.dart';
+import '../../../offers/domain/offer.dart';
+import '../../../offers/domain/offer_status.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../controllers/provider_home_provider.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_stat_card.dart';
-
-const _activeJobs = [
-  _ProviderJobItem(
-    title: 'Kombi bakım ve onarım',
-    customerName: 'Ahmet Yılmaz',
-    location: 'Kadıköy',
-    price: '₺750',
-    status: 'Devam Ediyor',
-    remainingText: 'Yarın 14:00',
-    isUrgent: true,
-  ),
-  _ProviderJobItem(
-    title: 'Elektrik tesisatı kontrolü',
-    customerName: 'Mehmet Demir',
-    location: 'Üsküdar',
-    price: '₺450',
-    status: 'Bekliyor',
-    remainingText: 'Onay bekliyor',
-  ),
-];
-
-const _nearbyRequests = [
-  _ProviderJobItem(
-    title: 'Su kaçağı tespiti ve onarım',
-    customerName: 'Ayşe Kaya',
-    location: 'Kadıköy',
-    price: '₺500 - ₺1,000',
-    status: 'Yeni Talep',
-    remainingText: '2 saat önce',
-    isUrgent: true,
-  ),
-  _ProviderJobItem(
-    title: '3+1 ev boyama',
-    customerName: 'Can Tekin',
-    location: 'Maltepe',
-    price: '₺3,000 - ₺5,000',
-    status: 'Yeni Talep',
-    remainingText: '4 saat önce',
-  ),
-  _ProviderJobItem(
-    title: 'Klima montajı',
-    customerName: 'Zeynep Öz',
-    location: 'Ataşehir',
-    price: '₺1,500',
-    status: 'Yeni Talep',
-    remainingText: '5 saat önce',
-  ),
-];
-
-const _recentOffers = [
-  _ProviderJobItem(
-    title: 'Su tesisatı yenileme',
-    customerName: 'Ali Yıldız',
-    location: 'Beşiktaş',
-    price: '₺2,200',
-    status: 'Teklif Verildi',
-    remainingText: 'Dün 16:30',
-  ),
-  _ProviderJobItem(
-    title: 'Parke döşeme işi',
-    customerName: 'Selin Arslan',
-    location: 'Bakırköy',
-    price: '₺4,500',
-    status: 'Teklif Verildi',
-    remainingText: 'Dün 12:00',
-  ),
-];
 
 class ProviderHomeScreen extends ConsumerWidget {
   const ProviderHomeScreen({super.key});
@@ -92,9 +30,11 @@ class ProviderHomeScreen extends ConsumerWidget {
         profileState.providerVerificationStatus != null &&
         !profileState.isCompleted;
 
+    final homeData = ref.watch(providerHomeDataProvider);
+
     return RefreshIndicator(
       onRefresh: () async =>
-          Future<void>.delayed(const Duration(milliseconds: 350)),
+          ref.invalidate(providerHomeDataProvider),
       child: CustomScrollView(
         slivers: [
           const _ProviderSliverHeader(),
@@ -104,13 +44,17 @@ class ProviderHomeScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: _ProviderReviewBanner()),
             SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           ],
-          const SliverToBoxAdapter(child: _StatsRow()),
+          SliverToBoxAdapter(
+            child: _StatsRow(homeData: homeData),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(
             child: HomeSectionHeader(title: 'Aktif İşler'),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          const _ProviderJobList(items: _activeJobs),
+          SliverToBoxAdapter(
+            child: _ActiveJobList(homeData: homeData),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(child: _EmergencyJobsBanner()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
@@ -118,13 +62,17 @@ class ProviderHomeScreen extends ConsumerWidget {
             child: _NearbyRequestsHeader(),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          const _ProviderJobList(items: _nearbyRequests),
+          SliverToBoxAdapter(
+            child: _AvailableJobList(homeData: homeData),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(
             child: HomeSectionHeader(title: 'Son Teklifler'),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          const _ProviderJobList(items: _recentOffers),
+          SliverToBoxAdapter(
+            child: _RecentOfferList(homeData: homeData),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         ],
       ),
@@ -281,36 +229,41 @@ class _ProviderGreeting extends ConsumerWidget {
 }
 
 class _StatsRow extends StatelessWidget {
-  const _StatsRow();
+  const _StatsRow({required this.homeData});
+
+  final AsyncValue<ProviderHomeData> homeData;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    final data = homeData.valueOrNull;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Row(
         children: [
           Expanded(
             child: HomeStatCard(
               label: 'Aktif iş',
-              value: '2',
+              value: data != null ? '${data.activeJobCount}' : '-',
               icon: Icons.work_rounded,
               color: AppColors.primary,
             ),
           ),
-          SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: HomeStatCard(
               label: 'Yeni talep',
-              value: '3',
+              value: data != null ? '${data.availableJobCount}' : '-',
               icon: Icons.near_me_rounded,
               color: AppColors.secondary,
             ),
           ),
-          SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: HomeStatCard(
               label: 'Puan',
-              value: '4.8',
+              value: data != null && data.avgRating > 0
+                  ? data.avgRating.toStringAsFixed(1)
+                  : '-',
               icon: Icons.star_rounded,
               color: AppColors.tertiary,
             ),
@@ -321,53 +274,190 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _ProviderJobList extends StatelessWidget {
-  const _ProviderJobList({required this.items});
+class _ActiveJobList extends StatelessWidget {
+  const _ActiveJobList({required this.homeData});
 
-  final List<_ProviderJobItem> items;
+  final AsyncValue<ProviderHomeData> homeData;
 
   @override
   Widget build(BuildContext context) {
-    return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      sliver: SliverList.builder(
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final item = items[index];
-
-          return HomeJobCard(
-            title: item.title,
-            customerName: item.customerName,
-            location: item.location,
-            price: item.price,
-            status: item.status,
-            remainingText: item.remainingText,
-            isUrgent: item.isUrgent,
+    return homeData.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (data) {
+        if (data.activeJobs.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Text(
+              'Şu anda aktif işiniz yok.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
           );
-        },
+        }
+        return _JobList(jobs: data.activeJobs);
+      },
+    );
+  }
+}
+
+class _AvailableJobList extends StatelessWidget {
+  const _AvailableJobList({required this.homeData});
+
+  final AsyncValue<ProviderHomeData> homeData;
+
+  @override
+  Widget build(BuildContext context) {
+    return homeData.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (data) {
+        if (data.availableJobs.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Text(
+              'Uygun talep bulunmuyor.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          );
+        }
+        return _JobList(jobs: data.availableJobs);
+      },
+    );
+  }
+}
+
+class _RecentOfferList extends StatelessWidget {
+  const _RecentOfferList({required this.homeData});
+
+  final AsyncValue<ProviderHomeData> homeData;
+
+  @override
+  Widget build(BuildContext context) {
+    return homeData.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (data) {
+        if (data.recentOffers.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Text(
+              'Henüz teklif vermediniz.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          );
+        }
+        return _OfferList(offers: data.recentOffers);
+      },
+    );
+  }
+}
+
+class _JobList extends StatelessWidget {
+  const _JobList({required this.jobs});
+
+  final List<Job> jobs;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        children: jobs.map((job) {
+          final location = [
+            if (job.district != null && job.district!.isNotEmpty) job.district!,
+            if (job.city != null && job.city!.isNotEmpty) job.city!,
+          ].join(', ');
+
+          final budgetMin = job.budgetMin;
+          final budgetMax = job.budgetMax;
+          final priceStr = budgetMin != null && budgetMax != null
+              ? '₺${budgetMin.toStringAsFixed(0)} - ₺${budgetMax.toStringAsFixed(0)}'
+              : 'Bütçe belirtilmedi';
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: HomeJobCard(
+              title: job.title,
+              location: location,
+              price: priceStr,
+              status: _jobStatusLabel(job.status),
+              remainingText: job.preferredDate != null
+                  ? '${job.preferredDate!.day}/${job.preferredDate!.month}'
+                  : '',
+              isUrgent: job.isUrgent,
+            ),
+          );
+        }).toList(),
       ),
     );
   }
 }
 
-class _ProviderJobItem {
-  const _ProviderJobItem({
-    required this.title,
-    required this.customerName,
-    required this.location,
-    required this.price,
-    required this.status,
-    required this.remainingText,
-    this.isUrgent = false,
-  });
+class _OfferList extends StatelessWidget {
+  const _OfferList({required this.offers});
 
-  final String title;
-  final String customerName;
-  final String location;
-  final String price;
-  final String status;
-  final String remainingText;
-  final bool isUrgent;
+  final List<Offer> offers;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        children: offers.map((offer) {
+          final priceStr =
+              '₺${offer.price.toStringAsFixed(0)}';
+          String statusLabel;
+          switch (offer.status) {
+            case OfferStatus.pending:
+              statusLabel = 'Teklif Verildi';
+            case OfferStatus.accepted:
+              statusLabel = 'Kabul Edildi';
+            case OfferStatus.rejected:
+              statusLabel = 'Reddedildi';
+            case OfferStatus.cancelled:
+              statusLabel = 'İptal Edildi';
+          }
+
+          final jobTitle = offer.job?.title ?? 'Talep';
+          final location = offer.job != null
+              ? [
+                  if (offer.job!.district != null &&
+                      offer.job!.district!.isNotEmpty)
+                    offer.job!.district!,
+                  if (offer.job!.city != null &&
+                      offer.job!.city!.isNotEmpty)
+                    offer.job!.city!,
+                ].join(', ')
+              : '';
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: HomeJobCard(
+              title: jobTitle,
+              location: location,
+              price: priceStr,
+              status: statusLabel,
+              remainingText: '',
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+String _jobStatusLabel(JobStatus status) {
+  return switch (status) {
+    JobStatus.pending => 'Yeni Talep',
+    JobStatus.offered => 'Teklif Alıyor',
+    JobStatus.accepted => 'Devam Ediyor',
+    JobStatus.inProgress => 'Devam Ediyor',
+    JobStatus.completed => 'Tamamlandı',
+    JobStatus.cancelled => 'İptal Edildi',
+  };
 }
 
 class _EmergencyJobsBanner extends ConsumerWidget {
