@@ -38,7 +38,7 @@
                     android:host="login-callback" />
             </intent-filter>
         </activity>
-        <!-- Google Maps API Key (set via build.gradle from --dart-define) -->
+        <!-- Google Maps API Key (set via build.gradle from dart define) -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${googleMapsApiKey}" />
