@@ -69,19 +69,58 @@ serve(async (req) => {
       })
     }
 
+    const documentRow = {
+      provider_id: providerProfile.id,
+      document_type_id: documentTypeId,
+      file_url: fileUrl,
+      status: 'pending',
+    }
+
+    const selectColumns =
+      'id, provider_id, file_url, document_type_id, document_type, status, admin_note, reviewed_by, reviewed_at, created_at, updated_at'
+
+    const { data: existing, error: lookupError } = await serviceClient
+      .from('provider_documents')
+      .select('id')
+      .eq('provider_id', providerProfile.id)
+      .eq('document_type_id', documentTypeId)
+      .maybeSingle()
+
+    if (lookupError) {
+      return new Response(JSON.stringify({ error: 'Belge sorgulanirken hata olustu.' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    if (existing) {
+      const { data: updated, error: updateError } = await serviceClient
+        .from('provider_documents')
+        .update({ file_url: fileUrl, status: 'pending', updated_at: new Date().toISOString() })
+        .eq('id', existing.id)
+        .select(selectColumns)
+        .single()
+
+      if (updateError) {
+        return new Response(JSON.stringify({ error: 'Belge guncellenirken hata olustu.' }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      return new Response(JSON.stringify(updated), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     const { data: inserted, error: insertError } = await serviceClient
       .from('provider_documents')
-      .insert({
-        provider_id: providerProfile.id,
-        document_type_id: documentTypeId,
-        file_url: fileUrl,
-        status: 'pending',
-      })
-      .select('id, provider_id, file_url, document_type_id, document_type, status, admin_note, reviewed_by, reviewed_at, created_at, updated_at')
+      .insert(documentRow)
+      .select(selectColumns)
       .single()
 
     if (insertError) {
-      return new Response(JSON.stringify({ error: insertError.message }), {
+      return new Response(JSON.stringify({ error: 'Belge eklenirken hata olustu.' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })

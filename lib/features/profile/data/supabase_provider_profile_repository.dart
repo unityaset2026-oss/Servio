@@ -171,6 +171,14 @@ class SupabaseProviderProfileRepository {
       );
 
       final data = Map<String, dynamic>.from(response.data as Map);
+
+      if (response.status != 200) {
+        throw RepositoryException(
+          RepositoryFailureType.validation,
+          (data['error'] as String?) ?? 'Belge yükleme tamamlanamadı.',
+        );
+      }
+
       return ProviderDocument.fromJson(data);
     });
   }
