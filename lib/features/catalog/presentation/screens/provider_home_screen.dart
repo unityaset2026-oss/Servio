@@ -286,7 +286,7 @@ class _ActiveJobList extends StatelessWidget {
         padding: EdgeInsets.all(AppSpacing.lg),
         child: Center(child: CircularProgressIndicator()),
       ),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.activeJobs.isEmpty) {
           return const Padding(
@@ -312,7 +312,7 @@ class _AvailableJobList extends StatelessWidget {
   Widget build(BuildContext context) {
     return homeData.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.availableJobs.isEmpty) {
           return const Padding(
@@ -338,7 +338,7 @@ class _RecentOfferList extends StatelessWidget {
   Widget build(BuildContext context) {
     return homeData.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.recentOffers.isEmpty) {
           return const Padding(

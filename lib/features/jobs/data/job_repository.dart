@@ -55,6 +55,31 @@ class JobRepository {
     });
   }
 
+  Future<List<Job>> getProviderActiveJobs(
+    String providerId, {
+    PageRequest page = const PageRequest(pageSize: 5),
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'JobRepository.getProviderActiveJobs',
+      () async {
+        final response = await _supabase
+            .from('jobs')
+            .select('$_jobColumns, offers!inner(id, status, provider_id)')
+            .inFilter('status', ['accepted', 'in_progress'])
+            .eq('offers.provider_id', providerId)
+            .eq('offers.status', 'accepted')
+            .order('created_at', ascending: false)
+            .range(page.from, page.to);
+
+        return response.map((row) {
+          final normalized = Map<String, dynamic>.from(row);
+          normalized.remove('offers');
+          return Job.fromJson(normalized);
+        }).toList();
+      },
+    );
+  }
+
   Future<List<Job>> getAvailableJobs({
     required String categoryId,
     String? city,

@@ -7,7 +7,6 @@ import '../../../auth/domain/user_role.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
 import '../../data/profile_repository.dart';
-import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile_draft.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_setup_step.dart';
@@ -16,7 +15,7 @@ import '../../domain/provider_verification_status.dart';
 import '../../domain/provider_profile_draft.dart';
 import 'profile_providers.dart';
 
-enum AccountType { individual, corporate, provider }
+enum AccountType { individual, provider }
 
 class ProfileSetupState {
   const ProfileSetupState({
@@ -24,7 +23,6 @@ class ProfileSetupState {
     this.accountType = AccountType.individual,
     this.currentStep = ProfileSetupStep.personalInfo,
     this.customerDraft,
-    this.corporateDraft,
     this.providerDraft,
     this.providerProfileId,
     this.isSubmitting = false,
@@ -43,7 +41,6 @@ class ProfileSetupState {
   final AccountType accountType;
   final ProfileSetupStep currentStep;
   final ProfileDraft? customerDraft;
-  final CorporateProfileDraft? corporateDraft;
   final ProviderProfileDraft? providerDraft;
   final String? providerProfileId;
   final bool isSubmitting;
@@ -62,8 +59,6 @@ class ProfileSetupState {
     AccountType? accountType,
     ProfileSetupStep? currentStep,
     ProfileDraft? customerDraft,
-    CorporateProfileDraft? corporateDraft,
-    bool clearCorporateDraft = false,
     ProviderProfileDraft? providerDraft,
     String? providerProfileId,
     bool clearProviderProfileId = false,
@@ -86,9 +81,6 @@ class ProfileSetupState {
       accountType: accountType ?? this.accountType,
       currentStep: currentStep ?? this.currentStep,
       customerDraft: customerDraft ?? this.customerDraft,
-      corporateDraft: clearCorporateDraft
-          ? null
-          : corporateDraft ?? this.corporateDraft,
       providerDraft: providerDraft ?? this.providerDraft,
       providerProfileId: clearProviderProfileId
           ? null
@@ -142,10 +134,6 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
   void updateCustomerDraft(ProfileDraft draft) {
     state = state.copyWith(customerDraft: draft);
-  }
-
-  void updateCorporateDraft(CorporateProfileDraft draft) {
-    state = state.copyWith(corporateDraft: draft);
   }
 
   void updateProviderDraft(ProviderProfileDraft draft) {
@@ -443,51 +431,6 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
     );
   }
 
-  Future<bool> submitCorporateProfile() async {
-    final customerDraft = state.customerDraft;
-    final corporateDraft = state.corporateDraft;
-    if (customerDraft == null || corporateDraft == null) return false;
-
-    state = state.copyWith(isSubmitting: true, clearFailure: true);
-
-    final profileResult = await _repository.upsertProfile(
-      customerDraft.copyWith(customerType: 'corporate'),
-    );
-
-    return profileResult.when(
-      success: (_) async {
-        await _repository.saveLegalConsents(
-          userId: customerDraft.userId,
-          acceptedKvkk: state.acceptedKvkk,
-          acceptedAgreement: state.acceptedAgreement,
-          acceptedMarketing: false,
-        );
-        final corporateResult = await _repository.upsertCorporateProfile(
-          corporateDraft,
-        );
-        return corporateResult.when(
-          success: (_) {
-            state = state.copyWith(
-              isSubmitting: false,
-              isCompleted: true,
-              clearProviderVerificationStatus: true,
-              clearVerificationNote: true,
-            );
-            return true;
-          },
-          failure: (failure) {
-            state = state.copyWith(isSubmitting: false, failure: failure);
-            return false;
-          },
-        );
-      },
-      failure: (failure) {
-        state = state.copyWith(isSubmitting: false, failure: failure);
-        return false;
-      },
-    );
-  }
-
   Future<bool> submitProviderProfile() async {
     final draft = state.providerDraft;
     if (draft == null) return false;
@@ -520,7 +463,6 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
 AccountType _accountTypeForProfile(UserRole role, String? customerType) {
   if (role == UserRole.provider) return AccountType.provider;
-  if (customerType == 'corporate') return AccountType.corporate;
   return AccountType.individual;
 }
 

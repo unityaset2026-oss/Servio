@@ -111,6 +111,9 @@ class OfferRepository {
             .select(_offerColumns)
             .eq('job_id', jobId)
             .eq('provider_id', providerId)
+            .neq('status', 'cancelled')
+            .order('created_at', ascending: false)
+            .limit(1)
             .maybeSingle();
         return response != null ? Offer.fromJson(response) : null;
       },

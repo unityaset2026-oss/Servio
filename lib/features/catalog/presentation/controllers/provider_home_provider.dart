@@ -41,7 +41,12 @@ final providerHomeDataProvider =
   final jobRepo = ref.watch(jobRepositoryProvider);
   final offerRepo = ref.watch(offerRepositoryProvider);
 
-  final availableJobs = await jobRepo.getAvailableJobs(
+  final activeJobsFuture = jobRepo.getProviderActiveJobs(
+    providerProfile.id,
+    page: const PageRequest(pageSize: 3),
+  );
+
+  final availableJobsFuture = jobRepo.getAvailableJobs(
     categoryId: providerProfile.categoryId,
     city: profileView.profile?.city,
     districts: providerProfile.workingDistricts.isNotEmpty
@@ -50,19 +55,26 @@ final providerHomeDataProvider =
     page: const PageRequest(pageSize: 3),
   );
 
-  final recentOffers = await offerRepo.getProviderOffers(
+  final recentOffersFuture = offerRepo.getProviderOffers(
     providerProfile.id,
     page: const PageRequest(pageSize: 2),
   );
 
-  final activeJobCount = recentOffers
-      .where((o) => o.status.name == 'accepted')
-      .length;
+  final results = await Future.wait([
+    activeJobsFuture,
+    availableJobsFuture,
+    recentOffersFuture,
+  ]);
+
+  final activeJobs = results[0] as List<Job>;
+  final availableJobs = results[1] as List<Job>;
+  final recentOffers = results[2] as List<Offer>;
 
   return ProviderHomeData(
+    activeJobs: activeJobs,
     availableJobs: availableJobs,
     recentOffers: recentOffers,
-    activeJobCount: activeJobCount,
+    activeJobCount: activeJobs.length,
     availableJobCount: availableJobs.length,
     avgRating: providerProfile.avgRating,
     totalReviews: providerProfile.totalReviews,

@@ -74,8 +74,8 @@ void main() {
         expect(controller.state.accountType, AccountType.provider);
         expect(controller.state.selectedRole, UserRole.provider);
 
-        controller.selectAccountType(AccountType.corporate);
-        expect(controller.state.accountType, AccountType.corporate);
+        controller.selectAccountType(AccountType.individual);
+        expect(controller.state.accountType, AccountType.individual);
         expect(controller.state.selectedRole, UserRole.customer);
 
         controller.dispose();

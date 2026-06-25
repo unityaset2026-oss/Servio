@@ -32,10 +32,7 @@ import 'package:servio/features/profile/presentation/screens/customer_profile_se
 class MockMediaRepository extends Mock implements MediaRepository {}
 
 class _FakeProfileRepository implements ProfileRepository {
-  _FakeProfileRepository({this.upsertResult, this.corporateUpsertResult});
-
-  final ProfileResult<Profile>? upsertResult;
-  final ProfileResult<CorporateProfile>? corporateUpsertResult;
+  _FakeProfileRepository();
 
   @override
   Future<ProfileResult<Profile?>> getCurrentProfile(String userId) async =>
@@ -53,14 +50,12 @@ class _FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async =>
-      upsertResult ??
       const ProfileResult.failure(ProfileFailure.notConfigured());
 
   @override
   Future<ProfileResult<CorporateProfile>> upsertCorporateProfile(
     CorporateProfileDraft draft,
   ) async =>
-      corporateUpsertResult ??
       const ProfileResult.failure(ProfileFailure.notConfigured());
 
   @override
@@ -177,7 +172,6 @@ void main() {
   ProviderContainer createContainer({
     ProfileRepository? repository,
     AccountType? accountType,
-    CorporateProfileDraft? corporateDraft,
     ProfileDraft? customerDraft,
   }) {
     final container = ProviderContainer(
@@ -196,9 +190,6 @@ void main() {
           }
           if (customerDraft != null) {
             ctrl.updateCustomerDraft(customerDraft);
-          }
-          if (corporateDraft != null) {
-            ctrl.updateCorporateDraft(corporateDraft);
           }
           return ctrl;
         }),

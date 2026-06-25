@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/user_role.dart';
-import '../../domain/corporate_profile.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_result.dart';
@@ -15,7 +14,6 @@ class ProfileViewState {
   const ProfileViewState({
     this.profile,
     this.providerProfile,
-    this.corporateProfile,
     this.customerStats = const ProfileStats(),
     this.providerPaymentDetails,
     this.providerDocuments = const <ProviderDocument>[],
@@ -27,7 +25,6 @@ class ProfileViewState {
 
   final Profile? profile;
   final ProviderProfile? providerProfile;
-  final CorporateProfile? corporateProfile;
   final ProfileStats customerStats;
   final ProviderPaymentDetails? providerPaymentDetails;
   final List<ProviderDocument> providerDocuments;
@@ -61,28 +58,15 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
   }
 
   if (profile.role != UserRole.provider) {
-    final results = await Future.wait([
-      repository.getCustomerProfileStats(userId),
-      if (profile.customerType == 'corporate')
-        repository.getCorporateProfileByUserId(userId),
-    ]);
+    final statsResult = await repository.getCustomerProfileStats(userId);
 
-    final customerStats = (results[0] as ProfileResult<ProfileStats>).when(
+    final customerStats = statsResult.when(
       success: (data) => data,
       failure: (_) => const ProfileStats(),
     );
 
-    final corporateProfile =
-        results.length > 1 && profile.customerType == 'corporate'
-        ? (results[1] as ProfileResult<CorporateProfile?>).when(
-            success: (data) => data,
-            failure: (_) => null,
-          )
-        : null;
-
     return ProfileViewState(
       profile: profile,
-      corporateProfile: corporateProfile,
       customerStats: customerStats,
       isLoading: false,
     );
