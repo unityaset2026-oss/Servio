@@ -60,7 +60,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RoutePaths.providerSearch,
                 name: 'provider-search',
-                builder: (context, state) => const ProviderSearchScreen(),
+                builder: (context, state) => ProviderSearchScreen(
+                  initialCategoryId: state.uri.queryParameters['categoryId'],
+                ),
               ),
             ],
           ),

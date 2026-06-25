@@ -12,7 +12,9 @@ import '../widgets/provider_search_empty_state.dart';
 import '../widgets/provider_search_result_card.dart';
 
 class ProviderSearchScreen extends ConsumerStatefulWidget {
-  const ProviderSearchScreen({super.key});
+  const ProviderSearchScreen({super.key, this.initialCategoryId});
+
+  final String? initialCategoryId;
 
   @override
   ConsumerState<ProviderSearchScreen> createState() =>
@@ -20,19 +22,43 @@ class ProviderSearchScreen extends ConsumerStatefulWidget {
 }
 
 class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
+  String? _appliedInitialCategoryId;
+  bool _hasAppliedInitialSearch = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref
-          .read(providerSearchControllerProvider.notifier)
-          .search(const ProviderSearchFilters());
+      _applyInitialSearch();
     });
   }
 
+  @override
+  void didUpdateWidget(covariant ProviderSearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialCategoryId != widget.initialCategoryId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _applyInitialSearch();
+      });
+    }
+  }
+
+  void _applyInitialSearch() {
+    if (!mounted ||
+        (_hasAppliedInitialSearch &&
+            _appliedInitialCategoryId == widget.initialCategoryId)) {
+      return;
+    }
+
+    _appliedInitialCategoryId = widget.initialCategoryId;
+    _hasAppliedInitialSearch = true;
+    ref
+        .read(providerSearchControllerProvider.notifier)
+        .search(ProviderSearchFilters(categoryId: widget.initialCategoryId));
+  }
+
   void _openFilterSheet() {
-    final currentFilters =
-        ref.read(providerSearchControllerProvider).filters;
+    final currentFilters = ref.read(providerSearchControllerProvider).filters;
 
     showModalBottomSheet(
       context: context,
@@ -43,9 +69,7 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
       builder: (_) => ProviderFilterSheet(
         filters: currentFilters,
         onApply: (filters) {
-          ref
-              .read(providerSearchControllerProvider.notifier)
-              .search(filters);
+          ref.read(providerSearchControllerProvider.notifier).search(filters);
           context.pop();
         },
       ),
@@ -74,29 +98,25 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
           ),
           if (state.filters.hasActiveFilters)
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
                 children: [
-                  const Text(
-                    'Filtreler aktif',
-                    style: TextStyle(fontSize: 12),
-                  ),
+                  const Text('Filtreler aktif', style: TextStyle(fontSize: 12)),
                   TextButton(
                     onPressed: () {
                       ref
                           .read(providerSearchControllerProvider.notifier)
                           .search(const ProviderSearchFilters());
                     },
-                    child: const Text('Temizle', style: TextStyle(fontSize: 12)),
+                    child: const Text(
+                      'Temizle',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
                 ],
               ),
             ),
-          Expanded(
-            child: _buildBody(state),
-          ),
+          Expanded(child: _buildBody(state)),
         ],
       ),
     );
@@ -125,15 +145,9 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
         return ProviderSearchResultCard(
           result: result,
           onTap: () {
-            context.push(
-              RoutePaths.providerPublicProfile,
-              extra: result.id,
-            );
+            context.push(RoutePaths.providerPublicProfile, extra: result.id);
           },
-          favoriteIcon: FavoriteToggleButton(
-            providerId: result.id,
-            size: 20,
-          ),
+          favoriteIcon: FavoriteToggleButton(providerId: result.id, size: 20),
         );
       },
     );
