@@ -15,17 +15,17 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(PageRequest());
-    registerFallbackValue(ConversationSummary(
-      id: 'fake',
-      customerId: 'fake',
-      providerId: 'fake',
-      otherPartyName: 'fake',
-    ));
-    registerFallbackValue(Message(
-      id: 'fake',
-      conversationId: 'fake',
-      senderId: 'fake',
-    ));
+    registerFallbackValue(
+      ConversationSummary(
+        id: 'fake',
+        customerId: 'fake',
+        providerId: 'fake',
+        otherPartyName: 'fake',
+      ),
+    );
+    registerFallbackValue(
+      Message(id: 'fake', conversationId: 'fake', senderId: 'fake'),
+    );
   });
 
   final testMessage = Message(
@@ -51,10 +51,7 @@ void main() {
     test('loadMessages loads on success', () async {
       final messages = [testMessage];
       when(
-        () => mockRepository.getMessages(
-          any(),
-          page: any(named: 'page'),
-        ),
+        () => mockRepository.getMessages(any(), page: any(named: 'page')),
       ).thenAnswer((_) async => messages);
 
       await controller.loadMessages('conv-1');
@@ -90,8 +87,10 @@ void main() {
     });
 
     test('sendChatMessage sets error on failure', () async {
-      final exception =
-          RepositoryException(RepositoryFailureType.network, 'Net error');
+      final exception = RepositoryException(
+        RepositoryFailureType.network,
+        'Net error',
+      );
       when(
         () => mockRepository.sendChatMessage(
           conversationId: any(named: 'conversationId'),
@@ -111,18 +110,93 @@ void main() {
     });
 
     test('loadMessages sets error on failure', () async {
-      final exception =
-          RepositoryException(RepositoryFailureType.network, 'Net error');
+      final exception = RepositoryException(
+        RepositoryFailureType.network,
+        'Net error',
+      );
       when(
-        () => mockRepository.getMessages(
-          any(),
-          page: any(named: 'page'),
-        ),
+        () => mockRepository.getMessages(any(), page: any(named: 'page')),
       ).thenThrow(exception);
 
       await controller.loadMessages('conv-1');
 
       expect(controller.state.isLoading, isFalse);
+      expect(controller.state.error, isNotNull);
+    });
+
+    test('updateMessage replaces message in state', () async {
+      final updated = testMessage.copyWith(
+        text: 'Updated',
+        editedAt: DateTime.parse('2026-06-10T12:05:00Z'),
+      );
+      controller.state = controller.state.copyWith(messages: [testMessage]);
+
+      when(
+        () => mockRepository.updateMessage(
+          messageId: any(named: 'messageId'),
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async => updated);
+
+      await controller.updateMessage(messageId: 'msg-1', text: 'Updated');
+
+      verify(
+        () => mockRepository.updateMessage(messageId: 'msg-1', text: 'Updated'),
+      ).called(1);
+      expect(controller.state.error, isNull);
+      expect(controller.state.messages.single.text, 'Updated');
+      expect(controller.state.messages.single.editedAt, isNotNull);
+    });
+
+    test('updateMessage stores error on failure', () async {
+      final exception = RepositoryException(
+        RepositoryFailureType.permission,
+        'Denied',
+      );
+
+      when(
+        () => mockRepository.updateMessage(
+          messageId: any(named: 'messageId'),
+          text: any(named: 'text'),
+        ),
+      ).thenThrow(exception);
+
+      await controller.updateMessage(messageId: 'msg-1', text: 'Updated');
+
+      expect(controller.state.error, isNotNull);
+    });
+
+    test('deleteMessage replaces message with deleted state', () async {
+      final deleted = testMessage.copyWith(
+        deletedAt: DateTime.parse('2026-06-10T12:06:00Z'),
+        deletedBy: 'cust-1',
+      );
+      controller.state = controller.state.copyWith(messages: [testMessage]);
+
+      when(
+        () => mockRepository.deleteMessage(messageId: any(named: 'messageId')),
+      ).thenAnswer((_) async => deleted);
+
+      await controller.deleteMessage(messageId: 'msg-1');
+
+      verify(() => mockRepository.deleteMessage(messageId: 'msg-1')).called(1);
+      expect(controller.state.error, isNull);
+      expect(controller.state.messages.single.deletedAt, isNotNull);
+      expect(controller.state.messages.single.deletedBy, 'cust-1');
+    });
+
+    test('deleteMessage stores error on failure', () async {
+      final exception = RepositoryException(
+        RepositoryFailureType.permission,
+        'Denied',
+      );
+
+      when(
+        () => mockRepository.deleteMessage(messageId: any(named: 'messageId')),
+      ).thenThrow(exception);
+
+      await controller.deleteMessage(messageId: 'msg-1');
+
       expect(controller.state.error, isNotNull);
     });
   });
