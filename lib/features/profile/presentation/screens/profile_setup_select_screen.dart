@@ -133,16 +133,6 @@ class _ProfileSetupSelectScreenState
           ),
           const SizedBox(height: AppSpacing.sm + 4),
           ProfileSelectCard(
-            title: 'Kurumsal Kullanıcı',
-            description:
-                'Fabrika, işletme, endüstriyel bakım veya ticari servis '
-                'ihtiyaçlarım için teklif almak istiyorum.',
-            icon: Icons.business_rounded,
-            isSelected: _selectedType == AccountType.corporate,
-            onTap: () => setState(() => _selectedType = AccountType.corporate),
-          ),
-          const SizedBox(height: AppSpacing.sm + 4),
-          ProfileSelectCard(
             title: 'Hizmet Veren',
             description:
                 'Servio üzerinden talep almak, teklif vermek ve hizmet '

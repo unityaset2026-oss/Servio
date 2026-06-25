@@ -101,7 +101,6 @@ class _CustomerGreeting extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final uid = auth.session?.user.id;
 
-    String label = 'Bireysel';
     String name = '';
     String location = '';
 
@@ -109,7 +108,6 @@ class _CustomerGreeting extends ConsumerWidget {
       final view = ref.watch(profileViewProvider(uid)).valueOrNull;
       if (view?.profile != null) {
         final p = view!.profile!;
-        label = p.customerType == 'corporate' ? 'Kurumsal' : 'Bireysel';
         name = p.fullName;
         if (p.district != null && p.city != null) {
           location = '${p.district}, ${p.city}';
@@ -129,7 +127,7 @@ class _CustomerGreeting extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                HomeRolePill(label: label),
+                const HomeRolePill(label: 'Bireysel'),
                 IconButton(
                   tooltip: 'Bildirimler',
                   color: AppColors.surface,
