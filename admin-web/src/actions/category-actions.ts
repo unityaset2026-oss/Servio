@@ -6,6 +6,23 @@ import { verifyAdminAccess } from "@/lib/auth/admin-access";
 import type { ActionResult } from "@/types/admin";
 import type { Database } from "@/lib/supabase/database.types";
 
+function slugify(text: string): string {
+  const trMap: Record<string, string> = {
+    ç: "c", Ç: "c",
+    ğ: "g", Ğ: "g",
+    ı: "i", İ: "i",
+    ö: "o", Ö: "o",
+    ş: "s", Ş: "s",
+    ü: "u", Ü: "u",
+  };
+  return text
+    .replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => trMap[ch] || ch)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 type CategoryInsert = Database["public"]["Tables"]["categories"]["Insert"];
 type CategoryUpdate = Database["public"]["Tables"]["categories"]["Update"];
 
@@ -25,9 +42,11 @@ export async function createCategory(data: {
     return { success: false, error: "Veritabani baglantisi kurulamadi." };
   }
 
+  const finalSlug = data.slug?.trim() || slugify(data.name);
+
   const row: CategoryInsert = {
     name: data.name,
-    slug: data.slug,
+    slug: finalSlug,
     icon: data.icon || null,
     sort_order: data.sortOrder ?? 0,
   };

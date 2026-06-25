@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,6 +13,23 @@ import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { useToast } from "@/components/ui/toast";
 import { type CategoryItem } from "@/lib/data/categories";
 import { createCategory, updateCategory } from "@/actions/category-actions";
+
+function slugify(text: string): string {
+  const trMap: Record<string, string> = {
+    ç: "c", Ç: "c",
+    ğ: "g", Ğ: "g",
+    ı: "i", İ: "i",
+    ö: "o", Ö: "o",
+    ş: "s", Ş: "s",
+    ü: "u", Ü: "u",
+  };
+  return text
+    .replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => trMap[ch] || ch)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 const columns: Column<CategoryItem>[] = [
   { key: "name", header: "Kategori", render: (row) => <span className="font-medium">{row.name}</span> },
@@ -250,7 +267,7 @@ export function CategoryTable({ categories, total, page }: CategoryTableProps) {
           </div>
         }
       >
-        <CategoryForm form={form} setForm={setForm} error={actionError} />
+        <CategoryForm form={form} setForm={setForm} error={actionError} isEditing />
       </Modal>
     </div>
     </ErrorBoundary>
@@ -261,11 +278,28 @@ function CategoryForm({
   form,
   setForm,
   error,
+  isEditing = false,
 }: {
   form: CategoryFormData;
   setForm: (f: CategoryFormData) => void;
   error: string | null;
+  isEditing?: boolean;
 }) {
+  const manualSlug = useRef(false);
+
+  function handleNameChange(name: string) {
+    if (!manualSlug.current && !isEditing) {
+      setForm({ ...form, name, slug: slugify(name) });
+    } else {
+      setForm({ ...form, name });
+    }
+  }
+
+  function handleSlugChange(slug: string) {
+    manualSlug.current = true;
+    setForm({ ...form, slug });
+  }
+
   return (
     <div className="space-y-4">
       {error && (
@@ -278,7 +312,7 @@ function CategoryForm({
         <input
           type="text"
           value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          onChange={(e) => handleNameChange(e.target.value)}
           className="mt-1 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-3 py-2.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-copy)] focus:border-[var(--color-brand)] focus:outline-none"
           placeholder="Orn: Ev Temizligi"
         />
@@ -288,7 +322,7 @@ function CategoryForm({
         <input
           type="text"
           value={form.slug}
-          onChange={(e) => setForm({ ...form, slug: e.target.value })}
+          onChange={(e) => handleSlugChange(e.target.value)}
           className="mt-1 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-3 py-2.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-copy)] focus:border-[var(--color-brand)] focus:outline-none font-mono"
           placeholder="Orn: ev-temizligi"
         />
