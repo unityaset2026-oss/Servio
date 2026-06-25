@@ -130,4 +130,31 @@ class ChatRepository {
         .order('created_at', ascending: false)
         .map((rows) => rows.map(Message.fromJson).toList());
   }
+
+  Stream<void> watchConversations({
+    required String role,
+    required String profileId,
+  }) async* {
+    if (role == 'customer') {
+      yield* _supabase
+          .from('conversations')
+          .stream(primaryKey: ['id'])
+          .eq('customer_id', profileId)
+          .map((_) {});
+      return;
+    }
+
+    final providerRow = await _supabase
+        .from('provider_profiles')
+        .select('id')
+        .eq('profile_id', profileId)
+        .maybeSingle();
+    if (providerRow == null) return;
+
+    yield* _supabase
+        .from('conversations')
+        .stream(primaryKey: ['id'])
+        .eq('provider_id', providerRow['id'] as String)
+        .map((_) {});
+  }
 }

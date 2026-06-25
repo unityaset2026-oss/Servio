@@ -21,14 +21,31 @@ final chatControllerProvider =
       return ChatController(ref.watch(chatRepositoryProvider));
     });
 
-final conversationSummariesProvider =
-    FutureProvider.family<
+final conversationSummariesProvider = StreamProvider.autoDispose
+    .family<
       List<ConversationSummary>,
       ({String role, String profileId})
-    >((ref, params) async {
-      return ref
-          .watch(chatRepositoryProvider)
-          .getMyConversations(role: params.role, profileId: params.profileId);
+    >((ref, params) async* {
+      final repo = ref.watch(chatRepositoryProvider);
+
+      yield await repo.getMyConversations(
+        role: params.role,
+        profileId: params.profileId,
+      );
+
+      await for (final _ in repo.watchConversations(
+        role: params.role,
+        profileId: params.profileId,
+      )) {
+        try {
+          yield await repo.getMyConversations(
+            role: params.role,
+            profileId: params.profileId,
+          );
+        } catch (_) {
+          // Silently keep previous data on transient fetch errors
+        }
+      }
     });
 
 class ChatControllerState {

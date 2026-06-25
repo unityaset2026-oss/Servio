@@ -9,6 +9,7 @@ import '../../../../core/validators/validators.dart';
 import '../../domain/user_role.dart';
 import '../controllers/auth_providers.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/onboarding_controller.dart';
 import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
@@ -84,6 +85,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       );
       if (!mounted) return;
       if (!didRedirect) {
+        // Mark onboarding as seen so the router does not redirect from
+        // login back to onboarding (which ends at welcome).
+        ref.read(onboardingControllerProvider.notifier).complete();
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
