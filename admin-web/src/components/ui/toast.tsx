@@ -99,6 +99,12 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMounted(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const addToast = useCallback((message: string, type: ToastType = "info") => {
     const id = Math.random().toString(36).slice(2);
@@ -125,13 +131,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast: addToast }}>
       {children}
-      <div data-toast-container className="pointer-events-none fixed right-6 top-24 z-50 flex w-80 flex-col gap-2">
-        {toasts.map((item) => (
-          <div key={item.id} className="pointer-events-auto">
-            <ToastCard item={item} onDismiss={() => dismiss(item.id)} />
-          </div>
-        ))}
-      </div>
+      {mounted ? (
+        <div
+          data-toast-container
+          className="pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col gap-2"
+        >
+          {toasts.map((item) => (
+            <div key={item.id} className="pointer-events-auto">
+              <ToastCard item={item} onDismiss={() => dismiss(item.id)} />
+            </div>
+          ))}
+        </div>
+      ) : null}
     </ToastContext.Provider>
   );
 }
