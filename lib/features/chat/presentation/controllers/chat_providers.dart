@@ -126,4 +126,42 @@ class ChatController extends StateNotifier<ChatControllerState> {
       return null;
     }
   }
+
+  Future<void> updateMessage({
+    required String messageId,
+    required String text,
+  }) async {
+    state = state.copyWith(clearError: true);
+    try {
+      final updated = await _repository.updateMessage(
+        messageId: messageId,
+        text: text,
+      );
+      state = state.copyWith(
+        messages: state.messages
+            .map((m) => m.id == updated.id ? updated : m)
+            .toList(),
+      );
+    } catch (error) {
+      state = state.copyWith(error: repositoryExceptionFromObject(error));
+    }
+  }
+
+  Future<void> deleteMessage({
+    required String messageId,
+  }) async {
+    state = state.copyWith(clearError: true);
+    try {
+      final deleted = await _repository.deleteMessage(
+        messageId: messageId,
+      );
+      state = state.copyWith(
+        messages: state.messages
+            .map((m) => m.id == deleted.id ? deleted : m)
+            .toList(),
+      );
+    } catch (error) {
+      state = state.copyWith(error: repositoryExceptionFromObject(error));
+    }
+  }
 }

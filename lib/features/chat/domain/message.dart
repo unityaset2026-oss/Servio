@@ -14,6 +14,9 @@ class Message with _$Message {
     String? imageUrl,
     @Default(false) bool isRead,
     DateTime? createdAt,
+    DateTime? editedAt,
+    DateTime? deletedAt,
+    String? deletedBy,
   }) = _Message;
 
   factory Message.fromJson(Map<String, dynamic> json) =>

@@ -13,7 +13,8 @@ class ChatRepository {
       'id, job_id, customer_id, provider_id, last_message_text, '
       'last_message_at, created_at';
   static const _messageColumns =
-      'id, conversation_id, sender_id, text, image_url, is_read, created_at';
+      'id, conversation_id, sender_id, text, image_url, is_read, '
+      'created_at, edited_at, deleted_at, deleted_by';
 
   final SupabaseClient _supabase;
 
@@ -108,6 +109,40 @@ class ChatRepository {
           .range(page.from, page.to);
       return response.map(Message.fromJson).toList();
     });
+  }
+
+  Future<Message> updateMessage({
+    required String messageId,
+    required String text,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.updateMessage',
+      () async {
+        final response = await _supabase.rpc(
+          'update_chat_message',
+          params: {
+            'p_message_id': messageId,
+            'p_text': text,
+          },
+        );
+        return Message.fromJson(response as Map<String, dynamic>);
+      },
+    );
+  }
+
+  Future<Message> deleteMessage({
+    required String messageId,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.deleteMessage',
+      () async {
+        final response = await _supabase.rpc(
+          'delete_chat_message',
+          params: {'p_message_id': messageId},
+        );
+        return Message.fromJson(response as Map<String, dynamic>);
+      },
+    );
   }
 
   Future<void> markConversationRead(String conversationId) async {
