@@ -23,6 +23,15 @@ class OfferRepository {
       'is_profile_completed, created_at, updated_at'
       '))';
 
+  static const _offerWithProviderColumns =
+      'id, job_id, provider_id, price, description, estimated_duration, '
+      'status, created_at, updated_at, '
+      'provider_profiles!offers_provider_id_fkey('
+      'id, title, avg_rating, total_reviews, '
+      'profile:profiles!provider_profiles_profile_id_fkey('
+      'full_name, avatar_url, city, district'
+      '))';
+
   final SupabaseClient _supabase;
   final NotificationRepository _notificationRepo;
 
@@ -117,7 +126,7 @@ class OfferRepository {
       () async {
         final response = await _supabase
             .from('offers')
-            .select(_offerColumns)
+            .select(_offerWithProviderColumns)
             .eq('job_id', jobId)
             .order('created_at', ascending: false)
             .range(page.from, page.to);
@@ -261,6 +270,24 @@ class OfferRepository {
         normalized['customer_profile'] = customer;
       }
     }
+    final providerProfiles = normalized['provider_profiles'];
+    if (providerProfiles is Map<String, dynamic>) {
+      final pp = providerProfiles;
+      final profile = pp['profile'];
+      normalized['provider_info'] = {
+        'provider_id': normalized['provider_id'],
+        'provider_title': pp['title'],
+        'provider_avg_rating': pp['avg_rating'],
+        'provider_total_reviews': pp['total_reviews'],
+        if (profile is Map<String, dynamic>) ...{
+          'provider_full_name': profile['full_name'],
+          'provider_avatar_url': profile['avatar_url'],
+          'provider_city': profile['city'],
+          'provider_district': profile['district'],
+        },
+      };
+    }
+    normalized.remove('provider_profiles');
     return Offer.fromJson(normalized);
   }
 }

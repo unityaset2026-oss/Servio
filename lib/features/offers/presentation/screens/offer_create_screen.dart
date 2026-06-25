@@ -9,7 +9,10 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../jobs/domain/job_status.dart';
 import '../../../jobs/domain/job.dart';
 import '../controllers/offer_create_controller.dart';
+import '../controllers/offer_providers.dart';
 import '../widgets/offer_form.dart';
+import '../../domain/offer.dart';
+import '../../domain/offer_status.dart';
 import '../../../profile/domain/provider_verification_status.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
@@ -122,11 +125,20 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(offerCreateControllerProvider);
+    final existingOffer = ref.watch(
+      providerOfferForJobProvider(widget.job.id),
+    );
+    final hasBlockingOffer = existingOffer.valueOrNull != null &&
+        existingOffer.valueOrNull!.status != OfferStatus.cancelled;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Teklif Ver'),
+        title: Text(
+          existingOffer.valueOrNull?.status == OfferStatus.cancelled
+              ? 'Yeniden Teklif Ver'
+              : 'Teklif Ver',
+        ),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -139,48 +151,224 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
         elevation: 0,
         scrolledUnderElevation: 0.5,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.xxl + 88,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _JobSummaryCard(job: widget.job),
-            const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Teklif Bilgileri',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.text,
+      body: hasBlockingOffer
+          ? _ExistingOfferBlockedView(offer: existingOffer.valueOrNull!)
+          : SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.xxl + 88,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _JobSummaryCard(job: widget.job),
+                  if (existingOffer.valueOrNull?.status ==
+                      OfferStatus.cancelled) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    const _ReofferBanner(),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  const Text(
+                    'Teklif Bilgileri',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.text,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  const Text(
+                    'Müşterinin değerlendirebilmesi için net ve uygulanabilir bir teklif girin.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  OfferForm(
+                    formKey: _formKey,
+                    priceController: _priceCtrl,
+                    durationController: _durationCtrl,
+                    descriptionController: _descriptionCtrl,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Müşterinin değerlendirebilmesi için net ve uygulanabilir bir teklif girin.',
+      bottomNavigationBar: hasBlockingOffer
+          ? null
+          : _SubmitBar(
+              isSubmitting: state.isSubmitting,
+              onSubmit: _submit,
+            ),
+    );
+  }
+}
+
+class _ExistingOfferBlockedView extends StatelessWidget {
+  const _ExistingOfferBlockedView({required this.offer});
+
+  final Offer offer;
+
+  String get _statusLabel {
+    return switch (offer.status) {
+      OfferStatus.pending => 'Beklemede',
+      OfferStatus.accepted => 'Kabul Edildi',
+      OfferStatus.rejected => 'Reddedildi',
+      OfferStatus.cancelled => 'İptal Edildi',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final priceStr =
+        NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0)
+            .format(offer.price);
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: AppSpacing.xl),
+          Icon(
+            Icons.gpp_maybe_rounded,
+            size: 64,
+            color: AppColors.warning.withValues(alpha: 0.8),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Bu talebe zaten teklif verdiniz',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Teklif Tutarı',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      priceStr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Durum',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xxs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warning.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text(
+                        _statusLabel,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.warning,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Yeni bir teklif vermek için önce mevcut teklifinizi iptal etmelisiniz.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary.withValues(alpha: 0.8),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            height: 52,
+            child: OutlinedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                ),
+              ),
+              child: const Text('Geri Dön'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReofferBanner extends StatelessWidget {
+  const _ReofferBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.infoBg.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              'Önceki teklifiniz iptal edildi. Yeni teklif verebilirsiniz.',
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
-                height: 1.35,
+                height: 1.3,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            OfferForm(
-              formKey: _formKey,
-              priceController: _priceCtrl,
-              durationController: _durationCtrl,
-              descriptionController: _descriptionCtrl,
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: _SubmitBar(
-        isSubmitting: state.isSubmitting,
-        onSubmit: _submit,
+          ),
+        ],
       ),
     );
   }

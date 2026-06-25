@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/offer.dart';
+import '../../domain/offer_provider_info.dart';
 import '../../domain/offer_status.dart';
 import 'offer_status_chip.dart';
 
@@ -112,6 +113,10 @@ class OfferCard extends StatelessWidget {
                       OfferStatusChip(status: offer.status),
                     ],
                   ),
+                  if (offer.providerInfo != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _ProviderInfoRow(info: offer.providerInfo!),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -345,6 +350,87 @@ class _ButtonLoading extends StatelessWidget {
       width: 20,
       height: 20,
       child: CircularProgressIndicator(strokeWidth: 2, color: color),
+    );
+  }
+}
+
+class _ProviderInfoRow extends StatelessWidget {
+  const _ProviderInfoRow({required this.info});
+
+  final OfferProviderInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = info.fullName ?? info.title;
+    final location = [
+      if (info.district != null && info.district!.isNotEmpty) info.district!,
+      if (info.city != null && info.city!.isNotEmpty) info.city!,
+    ].join(', ');
+
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 18,
+          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+          backgroundImage: info.avatarUrl != null
+              ? NetworkImage(info.avatarUrl!)
+              : null,
+          child: info.avatarUrl == null
+              ? const Icon(
+                  Icons.person_rounded,
+                  size: 18,
+                  color: AppColors.primary,
+                )
+              : null,
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.text,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (location.isNotEmpty)
+                Text(
+                  location,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+        ),
+        if (info.avgRating != null && info.avgRating! > 0) ...[
+          const Icon(Icons.star_rounded, size: 16, color: AppColors.secondary),
+          const SizedBox(width: 2),
+          Text(
+            info.avgRating!.toStringAsFixed(1),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.text,
+            ),
+          ),
+          Text(
+            ' (${info.totalReviews ?? 0})',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

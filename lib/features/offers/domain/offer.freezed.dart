@@ -34,6 +34,8 @@ mixin _$Offer {
   Job? get job => throw _privateConstructorUsedError;
   @JsonKey(name: 'customer_profile', includeToJson: false)
   Profile? get customerProfile => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
+  OfferProviderInfo? get providerInfo => throw _privateConstructorUsedError;
 
   /// Serializes this Offer to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -62,6 +64,7 @@ abstract class $OfferCopyWith<$Res> {
     @JsonKey(includeToJson: false) Job? job,
     @JsonKey(name: 'customer_profile', includeToJson: false)
     Profile? customerProfile,
+    @JsonKey(includeToJson: false) OfferProviderInfo? providerInfo,
   });
 
   $JobCopyWith<$Res>? get job;
@@ -94,6 +97,7 @@ class _$OfferCopyWithImpl<$Res, $Val extends Offer>
     Object? updatedAt = freezed,
     Object? job = freezed,
     Object? customerProfile = freezed,
+    Object? providerInfo = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -141,6 +145,10 @@ class _$OfferCopyWithImpl<$Res, $Val extends Offer>
                 ? _value.customerProfile
                 : customerProfile // ignore: cast_nullable_to_non_nullable
                       as Profile?,
+            providerInfo: freezed == providerInfo
+                ? _value.providerInfo
+                : providerInfo // ignore: cast_nullable_to_non_nullable
+                      as OfferProviderInfo?,
           )
           as $Val,
     );
@@ -196,6 +204,7 @@ abstract class _$$OfferImplCopyWith<$Res> implements $OfferCopyWith<$Res> {
     @JsonKey(includeToJson: false) Job? job,
     @JsonKey(name: 'customer_profile', includeToJson: false)
     Profile? customerProfile,
+    @JsonKey(includeToJson: false) OfferProviderInfo? providerInfo,
   });
 
   @override
@@ -229,6 +238,7 @@ class __$$OfferImplCopyWithImpl<$Res>
     Object? updatedAt = freezed,
     Object? job = freezed,
     Object? customerProfile = freezed,
+    Object? providerInfo = freezed,
   }) {
     return _then(
       _$OfferImpl(
@@ -276,6 +286,10 @@ class __$$OfferImplCopyWithImpl<$Res>
             ? _value.customerProfile
             : customerProfile // ignore: cast_nullable_to_non_nullable
                   as Profile?,
+        providerInfo: freezed == providerInfo
+            ? _value.providerInfo
+            : providerInfo // ignore: cast_nullable_to_non_nullable
+                  as OfferProviderInfo?,
       ),
     );
   }
@@ -298,6 +312,7 @@ class _$OfferImpl implements _Offer {
     @JsonKey(includeToJson: false) this.job,
     @JsonKey(name: 'customer_profile', includeToJson: false)
     this.customerProfile,
+    @JsonKey(includeToJson: false) this.providerInfo,
   });
 
   factory _$OfferImpl.fromJson(Map<String, dynamic> json) =>
@@ -328,10 +343,13 @@ class _$OfferImpl implements _Offer {
   @override
   @JsonKey(name: 'customer_profile', includeToJson: false)
   final Profile? customerProfile;
+  @override
+  @JsonKey(includeToJson: false)
+  final OfferProviderInfo? providerInfo;
 
   @override
   String toString() {
-    return 'Offer(id: $id, jobId: $jobId, providerId: $providerId, price: $price, description: $description, estimatedDuration: $estimatedDuration, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, job: $job, customerProfile: $customerProfile)';
+    return 'Offer(id: $id, jobId: $jobId, providerId: $providerId, price: $price, description: $description, estimatedDuration: $estimatedDuration, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, job: $job, customerProfile: $customerProfile, providerInfo: $providerInfo)';
   }
 
   @override
@@ -355,7 +373,9 @@ class _$OfferImpl implements _Offer {
                 other.updatedAt == updatedAt) &&
             (identical(other.job, job) || other.job == job) &&
             (identical(other.customerProfile, customerProfile) ||
-                other.customerProfile == customerProfile));
+                other.customerProfile == customerProfile) &&
+            (identical(other.providerInfo, providerInfo) ||
+                other.providerInfo == providerInfo));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -373,6 +393,7 @@ class _$OfferImpl implements _Offer {
     updatedAt,
     job,
     customerProfile,
+    providerInfo,
   );
 
   /// Create a copy of Offer
@@ -403,6 +424,7 @@ abstract class _Offer implements Offer {
     @JsonKey(includeToJson: false) final Job? job,
     @JsonKey(name: 'customer_profile', includeToJson: false)
     final Profile? customerProfile,
+    @JsonKey(includeToJson: false) final OfferProviderInfo? providerInfo,
   }) = _$OfferImpl;
 
   factory _Offer.fromJson(Map<String, dynamic> json) = _$OfferImpl.fromJson;
@@ -431,6 +453,9 @@ abstract class _Offer implements Offer {
   @override
   @JsonKey(name: 'customer_profile', includeToJson: false)
   Profile? get customerProfile;
+  @override
+  @JsonKey(includeToJson: false)
+  OfferProviderInfo? get providerInfo;
 
   /// Create a copy of Offer
   /// with the given fields replaced by the non-null parameter values.

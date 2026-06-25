@@ -28,6 +28,11 @@ _$OfferImpl _$$OfferImplFromJson(Map<String, dynamic> json) => _$OfferImpl(
   customerProfile: json['customer_profile'] == null
       ? null
       : Profile.fromJson(json['customer_profile'] as Map<String, dynamic>),
+  providerInfo: json['provider_info'] == null
+      ? null
+      : OfferProviderInfo.fromJson(
+          json['provider_info'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$$OfferImplToJson(_$OfferImpl instance) =>
