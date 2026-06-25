@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -13,9 +15,9 @@ val googleMapsApiKey: String = run {
     if (project.hasProperty("dart-defines")) {
         project.property("dart-defines").toString()
             .split(",")
-            .mapNotNull { encoded ->
+            .mapNotNull { encoded: String ->
                 try {
-                    String(java.util.Base64.getDecoder().decode(encoded)).split("=", limit = 2)
+                    String(Base64.getDecoder().decode(encoded)).split("=", limit = 2)
                 } catch (_: Exception) { null }
             }
             .firstOrNull { it.size == 2 && it[0] == "GOOGLE_MAPS_API_KEY" }
@@ -31,6 +33,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -60,4 +63,8 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
