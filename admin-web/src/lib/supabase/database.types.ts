@@ -236,65 +236,6 @@ export type Database = {
           },
         ]
       }
-      corporate_profiles: {
-        Row: {
-          address: string | null
-          authorized_person_name: string | null
-          authorized_person_title: string | null
-          city: string | null
-          company_name: string
-          created_at: string | null
-          district: string | null
-          id: string
-          is_verified: boolean | null
-          profile_id: string
-          sector: string | null
-          tax_number: string | null
-          tax_office: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          address?: string | null
-          authorized_person_name?: string | null
-          authorized_person_title?: string | null
-          city?: string | null
-          company_name: string
-          created_at?: string | null
-          district?: string | null
-          id?: string
-          is_verified?: boolean | null
-          profile_id: string
-          sector?: string | null
-          tax_number?: string | null
-          tax_office?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          address?: string | null
-          authorized_person_name?: string | null
-          authorized_person_title?: string | null
-          city?: string | null
-          company_name?: string
-          created_at?: string | null
-          district?: string | null
-          id?: string
-          is_verified?: boolean | null
-          profile_id?: string
-          sector?: string | null
-          tax_number?: string | null
-          tax_office?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "corporate_profiles_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: true
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       districts: {
         Row: {
           city_id: string
