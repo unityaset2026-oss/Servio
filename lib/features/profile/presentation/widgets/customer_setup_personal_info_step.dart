@@ -7,7 +7,6 @@ import '../../../auth/presentation/widgets/phone_formatter.dart';
 import 'customer_setup_section_card.dart';
 
 class CustomerSetupPersonalInfoStep extends StatelessWidget {
-  final bool isCorporate;
   final TextEditingController nameCtrl;
   final TextEditingController phoneCtrl;
   final TextEditingController emailCtrl;
@@ -18,7 +17,6 @@ class CustomerSetupPersonalInfoStep extends StatelessWidget {
 
   const CustomerSetupPersonalInfoStep({
     super.key,
-    required this.isCorporate,
     required this.nameCtrl,
     required this.phoneCtrl,
     required this.emailCtrl,
@@ -39,7 +37,7 @@ class CustomerSetupPersonalInfoStep extends StatelessWidget {
           label: 'Ad Soyad',
           controller: nameCtrl,
           focusNode: nameFocus,
-          hintText: isCorporate ? 'Resmi Şirket Unvanı' : 'Adınız Soyadınız',
+          hintText: 'Adınız Soyadınız',
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           validator: Validators.compose([

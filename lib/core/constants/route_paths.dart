@@ -19,7 +19,6 @@ class RoutePaths {
   static const providerApplicationStatus = '/profile/setup/status';
   static const profile = '/profile';
   static const providerProfile = '/profile/provider';
-  static const corporateProfile = '/profile/corporate';
   static const profileEdit = '/profile/edit';
   static const portfolioEdit = '/profile/portfolio/edit';
   static const jobCreate = '/jobs/create';

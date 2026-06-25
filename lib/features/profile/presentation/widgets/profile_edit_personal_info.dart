@@ -12,7 +12,6 @@ class ProfileEditPersonalInfo extends StatelessWidget {
     required this.nameController,
     required this.phoneController,
     required this.emailController,
-    required this.isCorporate,
     this.avatarUrl,
     this.onAvatarChanged,
     this.isUploadingAvatar = false,
@@ -21,7 +20,6 @@ class ProfileEditPersonalInfo extends StatelessWidget {
   final TextEditingController nameController;
   final TextEditingController phoneController;
   final TextEditingController emailController;
-  final bool isCorporate;
   final String? avatarUrl;
   final VoidCallback? onAvatarChanged;
   final bool isUploadingAvatar;
@@ -88,7 +86,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AuthTextField(
-          label: isCorporate ? 'Resmi Şirket Unvanı' : 'Ad Soyad',
+          label: 'Ad Soyad',
           controller: nameController,
           textCapitalization: TextCapitalization.words,
         ),

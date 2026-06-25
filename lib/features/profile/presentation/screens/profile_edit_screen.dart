@@ -14,26 +14,21 @@ import '../../../../core/utils/phone_number.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
-import '../../domain/corporate_profile.dart';
-import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_draft.dart';
 import '../controllers/profile_providers.dart';
 import '../controllers/profile_view_providers.dart';
 import '../widgets/profile_edit_categories.dart';
-import '../widgets/profile_edit_corporate.dart';
 import '../widgets/profile_edit_location.dart';
 import '../widgets/profile_edit_personal_info.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({
     required this.profile,
-    this.corporateProfile,
     super.key,
   });
 
   final Profile profile;
-  final CorporateProfile? corporateProfile;
 
   @override
   ConsumerState<ProfileEditScreen> createState() => _ProfileEditScreenState();
@@ -55,13 +50,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   String? _avatarUrl;
   bool _isUploadingAvatar = false;
 
-  // Corporate controllers
-  final _companyNameCtrl = TextEditingController();
-  final _taxOfficeCtrl = TextEditingController();
-  final _taxNumberCtrl = TextEditingController();
-  final _sectorCtrl = TextEditingController();
-  final _authorizedPersonCtrl = TextEditingController();
-
   final _saving = ValueNotifier<bool>(false);
 
   @override
@@ -78,15 +66,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _longitude = p.longitude;
     _selectedCategories.addAll(p.preferredCategoryIds);
     _avatarUrl = p.avatarUrl;
-
-    final cp = widget.corporateProfile;
-    if (cp != null) {
-      _companyNameCtrl.text = cp.companyName;
-      _taxOfficeCtrl.text = cp.taxOffice ?? '';
-      _taxNumberCtrl.text = cp.taxNumber ?? '';
-      _sectorCtrl.text = cp.sector ?? '';
-      _authorizedPersonCtrl.text = cp.authorizedPersonName ?? '';
-    }
   }
 
   @override
@@ -97,16 +76,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _cityCtrl.dispose();
     _districtCtrl.dispose();
     _addressCtrl.dispose();
-    _companyNameCtrl.dispose();
-    _taxOfficeCtrl.dispose();
-    _taxNumberCtrl.dispose();
-    _sectorCtrl.dispose();
-    _authorizedPersonCtrl.dispose();
     _saving.dispose();
     super.dispose();
   }
-
-  bool get _isCorporate => widget.corporateProfile != null;
 
   Future<void> _onAvatarChanged() async {
     final picker = ImagePicker();
@@ -170,7 +142,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             : _addressCtrl.text.trim(),
         latitude: _latitude,
         longitude: _longitude,
-        customerType: profile.customerType ?? 'individual',
+        customerType: 'individual',
         role: profile.role,
         preferredCategories: _selectedCategories.toList(),
       );
@@ -196,54 +168,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       );
 
       if (!profileUpdated) return;
-
-      if (_isCorporate) {
-        final corporateDraft = CorporateProfileDraft(
-          userId: userId,
-          companyName: _companyNameCtrl.text.trim(),
-          taxOffice: _taxOfficeCtrl.text.trim().isEmpty
-              ? null
-              : _taxOfficeCtrl.text.trim(),
-          taxNumber: _taxNumberCtrl.text.trim().isEmpty
-              ? null
-              : _taxNumberCtrl.text.trim(),
-          sector: _sectorCtrl.text.trim().isEmpty
-              ? null
-              : _sectorCtrl.text.trim(),
-          authorizedPersonName: _authorizedPersonCtrl.text.trim().isEmpty
-              ? null
-              : _authorizedPersonCtrl.text.trim(),
-          address: _addressCtrl.text.trim().isEmpty
-              ? null
-              : _addressCtrl.text.trim(),
-          district: _districtCtrl.text.trim(),
-          city: _cityCtrl.text.trim(),
-        );
-
-        final corpResult = await repository.upsertCorporateProfile(
-          corporateDraft,
-        );
-
-        final corpUpdated = corpResult.when(
-          success: (_) => true,
-          failure: (failure) {
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(failure.message),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              );
-            }
-            return false;
-          },
-        );
-
-        if (!corpUpdated) return;
-      }
 
       ref.invalidate(profileViewProvider(userId));
 
@@ -283,22 +207,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 nameController: _nameCtrl,
                 phoneController: _phoneCtrl,
                 emailController: _emailCtrl,
-                isCorporate: _isCorporate,
                 avatarUrl: _avatarUrl,
                 onAvatarChanged: _onAvatarChanged,
                 isUploadingAvatar: _isUploadingAvatar,
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (_isCorporate) ...[
-                ProfileEditCorporate(
-                  companyNameController: _companyNameCtrl,
-                  taxOfficeController: _taxOfficeCtrl,
-                  taxNumberController: _taxNumberCtrl,
-                  sectorController: _sectorCtrl,
-                  authorizedPersonController: _authorizedPersonCtrl,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
               ProfileEditLocation(
                 cityController: _cityCtrl,
                 districtController: _districtCtrl,

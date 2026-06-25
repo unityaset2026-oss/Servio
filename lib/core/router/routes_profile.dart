@@ -1,29 +1,18 @@
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
-import '../../features/profile/domain/corporate_profile.dart';
 import '../../features/profile/domain/profile.dart';
-import '../../features/profile/presentation/screens/corporate_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_edit_screen.dart';
 import '../../features/provider_portfolio/presentation/screens/portfolio_edit_screen.dart';
 import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
 
 final List<GoRoute> profileRoutes = [
   GoRoute(
-    path: RoutePaths.corporateProfile,
-    name: 'corporate-profile',
-    builder: (context, state) => const CorporateProfileScreen(),
-  ),
-  GoRoute(
     path: RoutePaths.profileEdit,
     name: 'profile-edit',
     builder: (context, state) {
-      final (Profile profile, CorporateProfile? corporateProfile) =
-          state.extra as (Profile, CorporateProfile?);
-      return ProfileEditScreen(
-        profile: profile,
-        corporateProfile: corporateProfile,
-      );
+      final profile = state.extra as Profile;
+      return ProfileEditScreen(profile: profile);
     },
   ),
   GoRoute(

@@ -8,11 +8,9 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../domain/corporate_profile_draft.dart';
 import '../../domain/profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
 import '../widgets/customer_setup_category_chips.dart';
-import '../widgets/customer_setup_corporate_step.dart';
 import '../widgets/customer_setup_location_step.dart';
 import '../widgets/customer_setup_personal_info_step.dart';
 import '../widgets/customer_setup_section_card.dart';
@@ -47,19 +45,6 @@ class _CustomerProfileSetupScreenState
   double? _latitude;
   double? _longitude;
 
-  // --- corporate controllers ---
-  final _sectorCtrl = TextEditingController();
-  final _authorizedPersonCtrl = TextEditingController();
-  final _authorizedTitleCtrl = TextEditingController();
-  final _taxOfficeCtrl = TextEditingController();
-  final _taxNumberCtrl = TextEditingController();
-
-  final _sectorFocus = FocusNode();
-  final _authorizedPersonFocus = FocusNode();
-  final _authorizedTitleFocus = FocusNode();
-  final _taxOfficeFocus = FocusNode();
-  final _taxNumberFocus = FocusNode();
-
   @override
   void initState() {
     super.initState();
@@ -74,22 +59,12 @@ class _CustomerProfileSetupScreenState
     _cityFocus.dispose();
     _districtFocus.dispose();
     _addressFocus.dispose();
-    _sectorFocus.dispose();
-    _authorizedPersonFocus.dispose();
-    _authorizedTitleFocus.dispose();
-    _taxOfficeFocus.dispose();
-    _taxNumberFocus.dispose();
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
     _cityCtrl.dispose();
     _districtCtrl.dispose();
     _addressCtrl.dispose();
-    _sectorCtrl.dispose();
-    _authorizedPersonCtrl.dispose();
-    _authorizedTitleCtrl.dispose();
-    _taxOfficeCtrl.dispose();
-    _taxNumberCtrl.dispose();
     super.dispose();
   }
 
@@ -115,17 +90,6 @@ class _CustomerProfileSetupScreenState
         _phoneCtrl.text = user.phone ?? '';
         _emailCtrl.text = user.email ?? '';
       }
-    }
-
-    final corporateDraft = setupState.corporateDraft;
-    if (corporateDraft != null) {
-      _sectorCtrl.text = corporateDraft.sector ?? '';
-      _authorizedPersonCtrl.text =
-          corporateDraft.authorizedPersonName ?? '';
-      _authorizedTitleCtrl.text =
-          corporateDraft.authorizedPersonTitle ?? '';
-      _taxOfficeCtrl.text = corporateDraft.taxOffice ?? '';
-      _taxNumberCtrl.text = corporateDraft.taxNumber ?? '';
     }
   }
 
@@ -155,7 +119,6 @@ class _CustomerProfileSetupScreenState
     final userId = session.user.id;
 
     final setupState = ref.read(profileSetupControllerProvider);
-    final isCorporate = setupState.accountType == AccountType.corporate;
     final controller = ref.read(profileSetupControllerProvider.notifier);
 
     final draft = ProfileDraft(
@@ -170,44 +133,14 @@ class _CustomerProfileSetupScreenState
           : _addressCtrl.text.trim(),
       latitude: _latitude,
       longitude: _longitude,
-      customerType: isCorporate ? 'corporate' : 'individual',
+      customerType: 'individual',
       role: setupState.selectedRole,
       preferredCategories: _selectedCategories.toList(),
     );
 
     controller.updateCustomerDraft(draft);
 
-    if (isCorporate) {
-      final corporateDraft = CorporateProfileDraft(
-        userId: userId,
-        companyName: _nameCtrl.text.trim(),
-        sector: _sectorCtrl.text.trim().isEmpty
-            ? null
-            : _sectorCtrl.text.trim(),
-        authorizedPersonName: _authorizedPersonCtrl.text.trim().isEmpty
-            ? null
-            : _authorizedPersonCtrl.text.trim(),
-        authorizedPersonTitle: _authorizedTitleCtrl.text.trim().isEmpty
-            ? null
-            : _authorizedTitleCtrl.text.trim(),
-        taxOffice: _taxOfficeCtrl.text.trim().isEmpty
-            ? null
-            : _taxOfficeCtrl.text.trim(),
-        taxNumber: _taxNumberCtrl.text.trim().isEmpty
-            ? null
-            : _taxNumberCtrl.text.trim(),
-        address: _addressCtrl.text.trim().isEmpty
-            ? null
-            : _addressCtrl.text.trim(),
-        district: _districtCtrl.text.trim(),
-        city: _cityCtrl.text.trim(),
-      );
-      controller.updateCorporateDraft(corporateDraft);
-    }
-
-    final success = isCorporate
-        ? await controller.submitCorporateProfile()
-        : await controller.submitCustomerProfile();
+    final success = await controller.submitCustomerProfile();
 
     if (!mounted) return;
 
@@ -233,13 +166,9 @@ class _CustomerProfileSetupScreenState
   @override
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
-    final isCorporate = setupState.accountType == AccountType.corporate;
-    final title = isCorporate
-        ? 'Kurumsal Profilini Tamamla'
-        : 'Profilini Tamamla';
-    final subtitle = isCorporate
-        ? 'İşletmenizin bilgilerini tamamlayarak teklif almaya başlayın.'
-        : 'Size en uygun hizmetleri sunabilmemiz için\nbilgilerinizi tamamlayın.';
+    const title = 'Profilini Tamamla';
+    const subtitle =
+        'Size en uygun hizmetleri sunabilmemiz için\nbilgilerinizi tamamlayın.';
 
     return ProfileSetupShell(
       fallbackRoute: RoutePaths.profileSetup,
@@ -272,34 +201,16 @@ class _CustomerProfileSetupScreenState
             const SizedBox(height: AppSpacing.xl),
             
             CustomerSetupPersonalInfoStep(
-              isCorporate: isCorporate,
               nameCtrl: _nameCtrl,
               phoneCtrl: _phoneCtrl,
               emailCtrl: _emailCtrl,
               nameFocus: _nameFocus,
               phoneFocus: _phoneFocus,
               emailFocus: _emailFocus,
-              nextFocus: isCorporate ? _sectorFocus : _cityFocus,
+              nextFocus: _cityFocus,
             ),
             
             const SizedBox(height: AppSpacing.lg),
-            
-            if (isCorporate) ...[
-              CustomerSetupCorporateStep(
-                sectorCtrl: _sectorCtrl,
-                authorizedPersonCtrl: _authorizedPersonCtrl,
-                authorizedTitleCtrl: _authorizedTitleCtrl,
-                taxOfficeCtrl: _taxOfficeCtrl,
-                taxNumberCtrl: _taxNumberCtrl,
-                sectorFocus: _sectorFocus,
-                authorizedPersonFocus: _authorizedPersonFocus,
-                authorizedTitleFocus: _authorizedTitleFocus,
-                taxOfficeFocus: _taxOfficeFocus,
-                taxNumberFocus: _taxNumberFocus,
-                nextFocus: _cityFocus,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
             
             CustomerSetupLocationStep(
               cityCtrl: _cityCtrl,

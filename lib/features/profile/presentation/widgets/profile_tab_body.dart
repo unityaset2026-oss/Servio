@@ -7,14 +7,12 @@ import '../controllers/profile_view_providers.dart';
 
 
 import 'profile_tab_customer_body.dart';
-import 'profile_tab_corporate_body.dart';
 import 'profile_tab_provider_body.dart';
 import 'profile_tab_skeleton.dart';
 import 'profile_tab_helpers.dart';
 
 class CustomerProfileTab extends ConsumerWidget {
-  const CustomerProfileTab({super.key, this.isCorporate = false});
-  final bool isCorporate;
+  const CustomerProfileTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,20 +26,11 @@ class CustomerProfileTab extends ConsumerWidget {
       error: (_, _) => const ProfileError(),
       data: (s) {
         if (s.profile == null) return const ProfileError();
-        final showCorporate = isCorporate ||
-            s.profile!.customerType == 'corporate';
-        return showCorporate
-            ? CorporateBody(
-                profile: s.profile!,
-                corporateProfile: s.corporateProfile,
-                stats: s.customerStats,
-                onLogout: () => profileLogout(context, ref),
-              )
-            : CustomerBody(
-                profile: s.profile!,
-                stats: s.customerStats,
-                onLogout: () => profileLogout(context, ref),
-              );
+        return CustomerBody(
+          profile: s.profile!,
+          stats: s.customerStats,
+          onLogout: () => profileLogout(context, ref),
+        );
       },
     );
   }

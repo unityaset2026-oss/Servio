@@ -33,7 +33,6 @@ class RouteGuards {
     RoutePaths.providerHome,
     RoutePaths.profile,
     RoutePaths.providerProfile,
-    RoutePaths.corporateProfile,
     RoutePaths.profileEdit,
     RoutePaths.portfolioEdit,
     RoutePaths.jobCreate,
