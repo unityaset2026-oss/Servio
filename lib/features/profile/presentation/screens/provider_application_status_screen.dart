@@ -51,11 +51,25 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
               label: 'Hizmet Vermeye Başla',
               onPressed: () => context.go(RoutePaths.providerHome),
             )
-          else if (status == ProviderVerificationStatus.needsRevision ||
-              status == ProviderVerificationStatus.rejected)
+          else if (status == ProviderVerificationStatus.needsRevision)
             _PrimaryActionButton(
               label: 'Başvuruyu Güncelle',
               onPressed: () => context.go(RoutePaths.providerProfileSetup),
+            )
+          else if (status == ProviderVerificationStatus.rejected)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _PrimaryActionButton(
+                  label: 'Destekle İletişime Geç',
+                  onPressed: () => context.go(RoutePaths.home),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(
+                  onPressed: () => _refreshStatus(context, ref),
+                  child: const Text('Durumu Yenile'),
+                ),
+              ],
             )
           else
             Column(
@@ -184,16 +198,43 @@ class _StatusCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant.withValues(alpha: 0.7),
+                  color: viewData.color.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Text(
-                  verificationNote!.trim(),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
-                    height: 1.4,
+                  border: Border.all(
+                    color: viewData.color.withValues(alpha: 0.2),
                   ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 18,
+                          color: viewData.color,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          'Admin Notu',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: viewData.color,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      verificationNote!.trim(),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -331,7 +372,7 @@ class _StatusViewData {
       ProviderVerificationStatus.rejected => const _StatusViewData(
         title: 'Başvuru Reddedildi',
         description:
-            'Başvurunuz şu anda onaylanmadı. Gerekçe varsa aşağıdaki admin notunu inceleyebilir ve destek ekibiyle iletişime geçebilirsiniz.',
+            'Başvurunuz onaylanmadı. Yeniden başvuru şu anda mümkün değil.\nAşağıdaki admin notunu inceleyip destek ekibimizle iletişime geçin.',
         badge: 'Hizmet veren işlevleri kapalı',
         icon: Icons.close_rounded,
         cardIcon: Icons.report_gmailerrorred_rounded,
