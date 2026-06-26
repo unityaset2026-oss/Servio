@@ -1,0 +1,657 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../domain/campaign.dart';
+import '../../domain/campaign_status.dart';
+import '../controllers/srv_providers.dart';
+
+class ProviderCampaignsScreen extends ConsumerStatefulWidget {
+  const ProviderCampaignsScreen({super.key});
+
+  @override
+  ConsumerState<ProviderCampaignsScreen> createState() =>
+      _ProviderCampaignsScreenState();
+}
+
+class _ProviderCampaignsScreenState
+    extends ConsumerState<ProviderCampaignsScreen> {
+  void _refresh() {
+    ref.invalidate(providerCampaignsProvider);
+  }
+
+  Future<void> _pauseCampaign(Campaign campaign) async {
+    try {
+      final repo = ref.read(campaignRepositoryProvider);
+      await repo.pauseCampaign(campaign.id);
+      ref.invalidate(providerCampaignsProvider);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kampanya duraklatıldı.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Duraklatılamadı: $e'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _showBoostSheet(Campaign campaign) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _CampaignBoostActionSheet(
+        campaignTitle: campaign.title,
+        pointsPerDay: 15,
+        onBoost: (days) => _boostCampaign(campaign.id, days),
+      ),
+    );
+  }
+
+  Future<void> _boostCampaign(String campaignId, int days) async {
+    try {
+      final repo = ref.read(campaignRepositoryProvider);
+      await repo.boostCampaign(campaignId: campaignId, days: days);
+      ref.invalidate(providerCampaignsProvider);
+      ref.invalidate(providerWalletProvider);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kampanya öne çıkarıldı.'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Öne çıkarılamadı: $e'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final campaignsAsync = ref.watch(providerCampaignsProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Kampanyalarım'),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.text,
+        titleTextStyle: const TextStyle(
+          color: AppColors.text,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0.5,
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          context.push(RoutePaths.providerCampaignCreate);
+        },
+        backgroundColor: AppColors.secondary,
+        foregroundColor: AppColors.surface,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: const Icon(Icons.add_rounded),
+      ),
+      body: SafeArea(
+        child: campaignsAsync.when(
+          data: (campaigns) {
+            if (campaigns.isEmpty) return _buildEmpty();
+            return RefreshIndicator(
+              onRefresh: () async => _refresh(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xxl + 72,
+                ),
+                itemCount: campaigns.length,
+                itemBuilder: (context, index) {
+                  final campaign = campaigns[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _CampaignListItem(
+                      campaign: campaign,
+                      onPause: () => _pauseCampaign(campaign),
+                      onBoost: () => _showBoostSheet(campaign),
+                      onEdit: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Yakında'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline_rounded,
+                      size: 48, color: AppColors.error),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(err.toString(),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.error)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmpty() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.secondary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.campaign_outlined,
+                  size: 40,
+                  color: AppColors.secondary.withValues(alpha: 0.6)),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            const Text(
+              'Henüz kampanyanız yok',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              'SRV puanlarınızla kampanya oluşturun, müşteri çekin.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () {
+                  context.push(RoutePaths.providerCampaignCreate);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.secondary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                ),
+                child: const Text(
+                  'Kampanya Oluştur',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CampaignListItem extends StatelessWidget {
+  const _CampaignListItem({
+    required this.campaign,
+    required this.onPause,
+    required this.onBoost,
+    required this.onEdit,
+  });
+
+  final Campaign campaign;
+  final VoidCallback onPause;
+  final VoidCallback onBoost;
+  final VoidCallback onEdit;
+
+  Color get _statusColor {
+    return switch (campaign.status) {
+      CampaignStatus.active => AppColors.success,
+      CampaignStatus.draft => AppColors.textMuted,
+      CampaignStatus.pendingReview => AppColors.warning,
+      CampaignStatus.paused => AppColors.textMuted,
+      CampaignStatus.rejected => AppColors.error,
+      CampaignStatus.expired => AppColors.textMuted,
+      CampaignStatus.removed => AppColors.error,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  campaign.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
+                ),
+              ),
+              if (campaign.isBoosted) ...[
+                const SizedBox(width: AppSpacing.xxs),
+                const Icon(Icons.auto_awesome_rounded,
+                    size: 14, color: AppColors.secondary),
+              ],
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xxs,
+                ),
+                decoration: BoxDecoration(
+                  color: _statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  campaign.status.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _statusColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xxs),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  '%${campaign.discountRate.toStringAsFixed(0)} İndirim',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.success,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(Icons.calendar_today_outlined,
+                  size: 12, color: AppColors.textMuted),
+              const SizedBox(width: AppSpacing.xxs),
+              Text(
+                DateFormat('d MMM', 'tr')
+                    .format(campaign.startDate),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              const Text(
+                ' - ',
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              ),
+              Text(
+                DateFormat('d MMM yyyy', 'tr')
+                    .format(campaign.endDate),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              _ActionChip(
+                icon: Icons.edit_outlined,
+                label: 'Düzenle',
+                onTap: onEdit,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              if (campaign.status == CampaignStatus.active)
+                _ActionChip(
+                  icon: Icons.pause_circle_outline,
+                  label: 'Duraklat',
+                  onTap: onPause,
+                ),
+              const SizedBox(width: AppSpacing.xs),
+              if (!campaign.isBoosted &&
+                  campaign.status == CampaignStatus.active)
+                _ActionChip(
+                  icon: Icons.auto_awesome_outlined,
+                  label: 'Öne Çıkar',
+                  onTap: onBoost,
+                  color: AppColors.secondary,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionChip extends StatelessWidget {
+  const _ActionChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveColor = color ?? AppColors.textSecondary;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceVariant,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: effectiveColor),
+            const SizedBox(width: AppSpacing.xxs),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: effectiveColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CampaignBoostActionSheet extends StatefulWidget {
+  const _CampaignBoostActionSheet({
+    required this.campaignTitle,
+    required this.pointsPerDay,
+    required this.onBoost,
+  });
+
+  final String campaignTitle;
+  final int pointsPerDay;
+  final ValueChanged<int> onBoost;
+
+  @override
+  State<_CampaignBoostActionSheet> createState() =>
+      _CampaignBoostActionSheetState();
+}
+
+class _CampaignBoostActionSheetState
+    extends State<_CampaignBoostActionSheet> {
+  int _selectedDays = 1;
+  bool _isLoading = false;
+
+  static const _options = [1, 3, 7];
+
+  Future<void> _confirm() async {
+    setState(() => _isLoading = true);
+    widget.onBoost(_selectedDays);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                const Icon(Icons.auto_awesome_rounded,
+                    color: AppColors.secondary, size: 24),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    widget.campaignTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const Text(
+              'Kaç gün öne çıkarmak istersiniz?',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: _options.map((days) {
+                final selected = _selectedDays == days;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: days != _options.last ? AppSpacing.xs : 0,
+                    ),
+                    child: GestureDetector(
+                      onTap: () =>
+                          setState(() => _selectedDays = days),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AppColors.secondary
+                                  .withValues(alpha: 0.1)
+                              : AppColors.surfaceVariant,
+                          borderRadius:
+                              BorderRadius.circular(AppRadius.lg),
+                          border: Border.all(
+                            color: selected
+                                ? AppColors.secondary
+                                : Colors.transparent,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '$days',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: selected
+                                    ? AppColors.secondary
+                                    : AppColors.text,
+                              ),
+                            ),
+                            const Text(
+                              'gün',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.warning.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.monetization_on_outlined,
+                      size: 18, color: AppColors.warning),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    '${_selectedDays * widget.pointsPerDay} SRV',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.warning,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _isLoading ? null : _confirm,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.secondary,
+                  foregroundColor: AppColors.surface,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                ),
+                child: const Text(
+                  'Öne Çıkar',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

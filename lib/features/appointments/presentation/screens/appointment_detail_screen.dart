@@ -357,42 +357,120 @@ class _AppointmentDetailScreenState
 
     return Column(
       children: [
-        if (alreadyReviewed) ...[
-          const Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
-          const SizedBox(height: AppSpacing.md),
-          const Text(
-            'Bu iş için değerlendirmenizi zaten yaptınız.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-          ),
-        ] else ...[
-          const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
-          const SizedBox(height: AppSpacing.md),
-          const Text(
-            'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: AppColors.text),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _buildActionButton(
-            label: 'Değerlendir',
-            onPressed: () {
-              if (!canReview) return;
-              context.push(
-                RoutePaths.reviewCreate,
-                extra: (
-                  _current.jobId,
-                  _current.customerId,
-                  _current.providerId,
-                  providerName,
+        if (alreadyReviewed)
+          _buildAlreadyReviewed()
+        else
+          _buildReviewPrompt(canReview, canReviewAsync.isLoading, providerName),
+        const SizedBox(height: AppSpacing.xl),
+        _buildSrvConfirmCta(),
+      ],
+    );
+  }
+
+  Widget _buildAlreadyReviewed() {
+    return const Column(
+      children: [
+        Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
+        SizedBox(height: AppSpacing.md),
+        Text(
+          'Bu iş için değerlendirmenizi zaten yaptınız.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReviewPrompt(bool canReview, bool isLoading, String providerName) {
+    return Column(
+      children: [
+        const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
+        const SizedBox(height: AppSpacing.md),
+        const Text(
+          'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: AppColors.text),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _buildActionButton(
+          label: 'Değerlendir',
+          onPressed: () {
+            if (!canReview) return;
+            context.push(
+              RoutePaths.reviewCreate,
+              extra: (
+                _current.jobId,
+                _current.customerId,
+                _current.providerId,
+                providerName,
+              ),
+            );
+          },
+          isPrimary: true,
+          isLoading: isLoading,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSrvConfirmCta() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        children: [
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.stars_rounded, size: 20, color: AppColors.primary),
+              SizedBox(width: AppSpacing.xs),
+              Text(
+                'SRV Puan Kazan',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: AppColors.primary,
                 ),
-              );
-            },
-            isPrimary: true,
-            isLoading: canReviewAsync.isLoading,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const Text(
+            'Hizmeti doğrulayarak 10 SRV Puan kazanın.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton.icon(
+              onPressed: () => context.push(
+                '/jobs/${_current.jobId}/confirm-completion',
+                extra: _current.id,
+              ),
+              icon: const Icon(Icons.verified_rounded, size: 18),
+              label: const Text(
+                'Hizmeti Doğrula',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+            ),
           ),
         ],
-      ],
+      ),
     );
   }
 

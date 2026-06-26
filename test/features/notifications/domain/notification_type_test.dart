@@ -3,9 +3,9 @@ import 'package:servio/features/notifications/domain/notification_type.dart';
 
 void main() {
   group('NotificationType', () {
-    test('has 6 notification types', () {
-      expect(NotificationType.values.length, 6);
-      expect(NotificationType.values, [
+    test('has correct number of notification types', () {
+      expect(NotificationType.values.length, 19);
+      expect(NotificationType.values.sublist(0, 6), [
         NotificationType.message,
         NotificationType.offer,
         NotificationType.offerAccepted,

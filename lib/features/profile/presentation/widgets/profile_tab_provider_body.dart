@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../features/srv_points/presentation/controllers/srv_providers.dart';
 import '../../domain/profile.dart';
 import '../../domain/provider_document.dart';
 import '../../domain/provider_payment_details.dart';
 import '../../domain/provider_profile.dart';
 import '../../domain/provider_verification_status.dart';
-
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_availability_card.dart';
@@ -111,6 +112,8 @@ class ProviderBodyState extends State<ProviderBody> {
               ? null
               : (value) => _setAvailability(value),
         ),
+        const SizedBox(height: AppSpacing.lg),
+        const _ProviderSrvSection(),
         const SizedBox(height: AppSpacing.lg),
         EditButton(
           onPressed: () => context.push(
@@ -292,9 +295,138 @@ class ProviderBodyState extends State<ProviderBody> {
             const SizedBox(height: AppSpacing.sm),
           ],
         ),
+        const SizedBox(height: AppSpacing.md),
+        ProfileSection(
+          icon: Icons.stars_rounded,
+          title: 'SRV & Görünürlük',
+          children: [
+            MenuRow(
+              title: 'SRV Cüzdanım',
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+              onTap: () => context.push(RoutePaths.srvWallet),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Profilimi Öne Çıkar',
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+              onTap: () =>
+                  context.push(RoutePaths.providerPromotionNew),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Kampanyalarım',
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+              onTap: () =>
+                  context.push(RoutePaths.providerCampaigns),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.xl),
         LogoutButton(onTap: widget.onLogout),
       ],
+    );
+  }
+}
+
+// ─── SRV WALLET CARD ──────────────────────────────────────
+
+class _ProviderSrvSection extends ConsumerWidget {
+  const _ProviderSrvSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final walletAsync = ref.watch(providerWalletProvider);
+
+    return walletAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (wallet) {
+        if (wallet == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: GestureDetector(
+            onTap: () => context.push(RoutePaths.srvWallet),
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.secondary, AppColors.primary],
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: const Icon(
+                      Icons.stars_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'SRV Cüzdanım',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${wallet.availablePoints} SRV',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Colors.white54,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
