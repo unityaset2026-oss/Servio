@@ -266,7 +266,7 @@ void main() {
   });
 
   group('getProviderOfferForJob', () {
-    test('filters out cancelled offers using neq and limit', () async {
+    test('returns the latest offer for the job-provider pair', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tOfferMap], state);
       when(
@@ -283,7 +283,6 @@ void main() {
 
       expect(state.eqFilters['job_id'], 'job-1');
       expect(state.eqFilters['provider_id'], 'prov-1');
-      expect(state.neqFilters['status'], 'cancelled');
       expect(state.orderBy, 'created_at');
       expect(state.orderAscending, isFalse);
       expect(state.limitCount, 1);

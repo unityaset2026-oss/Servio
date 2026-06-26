@@ -35,41 +35,6 @@ class OfferRepository {
   final SupabaseClient _supabase;
   final NotificationRepository _notificationRepo;
 
-  Future<Offer> createOffer(Offer offer) async {
-    final created = await SupabaseErrorMapper.guard(
-      'OfferRepository.createOffer',
-      () async {
-        final response = await _supabase
-            .from('offers')
-            .insert(offer.toJson())
-            .select(_offerColumns)
-            .single();
-        return Offer.fromJson(response);
-      },
-    );
-
-    _dispatchOfferCreatedIfNeeded(
-      created,
-      offer.providerId,
-    );
-
-    return created;
-  }
-
-  Future<Offer> createOfferFromMap(Map<String, dynamic> data) async {
-    return SupabaseErrorMapper.guard(
-      'OfferRepository.createOfferFromMap',
-      () async {
-        final response = await _supabase
-            .from('offers')
-            .insert(data)
-            .select(_offerColumns)
-            .single();
-        return Offer.fromJson(response);
-      },
-    );
-  }
-
   Future<Offer> createOfferForJob({
     required String jobId,
     required String providerId,
@@ -111,7 +76,6 @@ class OfferRepository {
             .select(_offerColumns)
             .eq('job_id', jobId)
             .eq('provider_id', providerId)
-            .neq('status', 'cancelled')
             .order('created_at', ascending: false)
             .limit(1)
             .maybeSingle();
