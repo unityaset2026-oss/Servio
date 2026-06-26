@@ -62,48 +62,6 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     }
   }
 
-  Future<void> _editMessage(String messageId, String currentText) async {
-    final controller = TextEditingController(text: currentText);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Mesajı Düzenle'),
-        content: TextField(
-          controller: controller,
-          maxLines: 3,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Mesajınızı düzenleyin...',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Vazgeç'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Kaydet'),
-          ),
-        ],
-      ),
-    );
-
-    if (result != null && result.isNotEmpty) {
-      ref.read(chatControllerProvider.notifier).updateMessage(
-            messageId: messageId,
-            text: result,
-          );
-    }
-  }
-
-  Future<void> _deleteMessage(String messageId) async {
-    ref.read(chatControllerProvider.notifier).deleteMessage(
-          messageId: messageId,
-        );
-  }
-
   Future<void> _pickAndUploadImage() async {
     final picker = ImagePicker();
     final xFile = await picker.pickImage(
@@ -226,19 +184,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                           itemBuilder: (context, index) {
                             final message = orderedMessages[index];
                             final isMe = message.senderId == currentUserId;
-                            return MessageBubble(
-                              message: message,
-                              isMe: isMe,
-                              onEdit: isMe && message.deletedAt == null
-                                  ? () => _editMessage(
-                                        message.id,
-                                        message.text ?? '',
-                                      )
-                                  : null,
-                              onDelete: isMe && message.deletedAt == null
-                                  ? () => _deleteMessage(message.id)
-                                  : null,
-                            );
+                            return MessageBubble(message: message, isMe: isMe);
                           },
                         ),
                       ),

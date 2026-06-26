@@ -223,6 +223,23 @@ void main() {
     });
   });
 
+  group('deleteConversationForMe', () {
+    test('calls delete_conversation_for_me RPC with correct params', () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(null));
+
+      await repository.deleteConversationForMe(conversationId: 'conv-1');
+
+      verify(
+        () => mockSupabase.rpc(
+          'delete_conversation_for_me',
+          params: {'p_conversation_id': 'conv-1'},
+        ),
+      ).called(1);
+    });
+  });
+
   group('getMyConversations', () {
     final tSummaryMap = {
       'id': 'conv-1',

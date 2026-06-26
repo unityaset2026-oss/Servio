@@ -16,6 +16,49 @@ import '../controllers/chat_providers.dart';
 class ConversationsScreen extends ConsumerWidget {
   const ConversationsScreen({super.key});
 
+  Future<void> _deleteConversation(
+    BuildContext context,
+    WidgetRef ref,
+    ConversationSummary summary,
+    ({String role, String profileId}) params,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sohbeti Sil'),
+        content: const Text('Bu sohbet mesajlar listenizden kaldırılacak.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await ref
+          .read(chatRepositoryProvider)
+          .deleteConversationForMe(conversationId: summary.id);
+      ref.invalidate(conversationSummariesProvider(params));
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Sohbet silinemedi: $error'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileSetupControllerProvider);
@@ -55,6 +98,8 @@ class ConversationsScreen extends ConsumerWidget {
                 child: _ConversationTile(
                   summary: summary,
                   isProvider: isProvider,
+                  onDelete: () =>
+                      _deleteConversation(context, ref, summary, params),
                 ),
               );
             },
@@ -232,120 +277,153 @@ class _ConversationErrorState extends StatelessWidget {
 }
 
 class _ConversationTile extends StatelessWidget {
-  const _ConversationTile({required this.summary, required this.isProvider});
+  const _ConversationTile({
+    required this.summary,
+    required this.isProvider,
+    required this.onDelete,
+  });
 
   final ConversationSummary summary;
   final bool isProvider;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final hasUnread = summary.unreadCount > 0;
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      elevation: 0,
-      child: InkWell(
-        onTap: () => context.push(RoutePaths.chatDetail, extra: summary),
+    return Dismissible(
+      key: ValueKey(summary.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) async {
+        onDelete();
+        return false;
+      },
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.error,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+      ),
+      child: Material(
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(
-              color: hasUnread
-                  ? AppColors.primary.withValues(alpha: 0.18)
-                  : AppColors.border.withValues(alpha: 0.45),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.28),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
+        elevation: 0,
+        child: InkWell(
+          onTap: () => context.push(RoutePaths.chatDetail, extra: summary),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: hasUnread
+                    ? AppColors.primary.withValues(alpha: 0.18)
+                    : AppColors.border.withValues(alpha: 0.45),
               ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ConversationAvatar(summary: summary),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            summary.otherPartyName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.text,
-                              fontSize: 14.5,
-                              fontWeight: hasUnread
-                                  ? FontWeight.w800
-                                  : FontWeight.w700,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.shadow.withValues(alpha: 0.28),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ConversationAvatar(summary: summary),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              summary.otherPartyName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.text,
+                                fontSize: 14.5,
+                                fontWeight: hasUnread
+                                    ? FontWeight.w800
+                                    : FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                        if (summary.lastMessageAt != null) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                _formatConversationTime(summary.lastMessageAt!),
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  color: hasUnread
-                                      ? AppColors.primary
-                                      : AppColors.textSecondary,
-                                  fontWeight: hasUnread
-                                      ? FontWeight.w800
-                                      : FontWeight.w700,
+                          if (summary.lastMessageAt != null) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  _formatConversationTime(
+                                    summary.lastMessageAt!,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: hasUnread
+                                        ? AppColors.primary
+                                        : AppColors.textSecondary,
+                                    fontWeight: hasUnread
+                                        ? FontWeight.w800
+                                        : FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              if (hasUnread) ...[
-                                const SizedBox(height: AppSpacing.xs),
-                                _UnreadBadge(count: summary.unreadCount),
+                                if (hasUnread) ...[
+                                  const SizedBox(height: AppSpacing.xs),
+                                  _UnreadBadge(count: summary.unreadCount),
+                                ],
                               ],
-                            ],
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              summary.lastMessageText ?? 'Henüz mesaj yok',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: hasUnread
+                                    ? AppColors.textSecondary
+                                    : AppColors.textMuted,
+                                fontSize: 12,
+                                height: 1.3,
+                                fontWeight: hasUnread
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                            ),
                           ),
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            summary.lastMessageText ?? 'Henüz mesaj yok',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: hasUnread
-                                  ? AppColors.textSecondary
-                                  : AppColors.textMuted,
-                              fontSize: 12,
-                              height: 1.3,
-                              fontWeight: hasUnread
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    _JobChip(isProvider: isProvider),
-                  ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      _JobChip(isProvider: isProvider),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                IconButton(
+                  tooltip: 'Sohbeti sil',
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.textMuted,
+                    size: 20,
+                  ),
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
           ),
         ),
       ),

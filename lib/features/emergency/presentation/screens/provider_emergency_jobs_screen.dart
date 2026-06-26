@@ -48,7 +48,6 @@ final _emergencyJobsProvider =
           district: job.district ?? '',
           city: job.city ?? '',
           distanceKm: distance,
-          emergencyRadiusKm: job.emergencyRadiusKm,
           createdAt: job.createdAt ?? DateTime.now(),
           providerProfileId: providerProfile.id,
         );
@@ -64,7 +63,6 @@ class _EmergencyJobViewModel {
     required this.district,
     required this.city,
     this.distanceKm,
-    required this.emergencyRadiusKm,
     required this.createdAt,
     required this.providerProfileId,
   });
@@ -76,7 +74,6 @@ class _EmergencyJobViewModel {
   final String district;
   final String city;
   final double? distanceKm;
-  final double emergencyRadiusKm;
   final DateTime createdAt;
   final String providerProfileId;
 }
@@ -299,7 +296,7 @@ class _EmergencyJobCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: 2),
                   Text(
-                    '${job.distanceKm!.toStringAsFixed(1)} km',
+                    _formatDistance(job.distanceKm!),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: AppColors.textMuted,
                     ),
@@ -317,13 +314,6 @@ class _EmergencyJobCard extends ConsumerWidget {
                       : job.city,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: AppColors.textMuted,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${job.emergencyRadiusKm.toStringAsFixed(0)} km yarıçap',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.secondary,
                   ),
                 ),
               ],
@@ -344,5 +334,13 @@ class _EmergencyJobCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _formatDistance(double distanceKm) {
+    if (distanceKm < 1) {
+      final meters = (distanceKm * 1000).round();
+      return '${meters < 1 ? 1 : meters} m';
+    }
+    return '${distanceKm.toStringAsFixed(1)} km';
   }
 }
