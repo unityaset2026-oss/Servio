@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../emergency/presentation/controllers/emergency_providers.dart';
 import '../../../jobs/domain/job.dart';
 import '../../../jobs/domain/job_status.dart';
 import '../../../offers/domain/offer.dart';
@@ -33,8 +34,10 @@ class ProviderHomeScreen extends ConsumerWidget {
     final homeData = ref.watch(providerHomeDataProvider);
 
     return RefreshIndicator(
-      onRefresh: () async =>
-          ref.invalidate(providerHomeDataProvider),
+      onRefresh: () async {
+        ref.invalidate(providerHomeDataProvider);
+        ref.invalidate(emergencyJobCountProvider);
+      },
       child: CustomScrollView(
         slivers: [
           const _ProviderSliverHeader(),
@@ -44,35 +47,25 @@ class ProviderHomeScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: _ProviderReviewBanner()),
             SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           ],
-          SliverToBoxAdapter(
-            child: _StatsRow(homeData: homeData),
-          ),
+          SliverToBoxAdapter(child: _StatsRow(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(
             child: HomeSectionHeader(title: 'Aktif İşler'),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          SliverToBoxAdapter(
-            child: _ActiveJobList(homeData: homeData),
-          ),
+          SliverToBoxAdapter(child: _ActiveJobList(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(child: _EmergencyJobsBanner()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-          const SliverToBoxAdapter(
-            child: _NearbyRequestsHeader(),
-          ),
+          const SliverToBoxAdapter(child: _NearbyRequestsHeader()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          SliverToBoxAdapter(
-            child: _AvailableJobList(homeData: homeData),
-          ),
+          SliverToBoxAdapter(child: _AvailableJobList(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(
             child: HomeSectionHeader(title: 'Son Teklifler'),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          SliverToBoxAdapter(
-            child: _RecentOfferList(homeData: homeData),
-          ),
+          SliverToBoxAdapter(child: _RecentOfferList(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         ],
       ),
@@ -88,8 +81,7 @@ class _NearbyRequestsHeader extends StatelessWidget {
     return HomeSectionHeader(
       title: 'Yakındaki Talepler',
       actionLabel: 'Tümünü Gör',
-      onActionTap: () =>
-          NavigationShellProvider.of(context)?.goToTab(1),
+      onActionTap: () => NavigationShellProvider.of(context)?.goToTab(1),
     );
   }
 }
@@ -407,8 +399,7 @@ class _OfferList extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Column(
         children: offers.map((offer) {
-          final priceStr =
-              '₺${offer.price.toStringAsFixed(0)}';
+          final priceStr = '₺${offer.price.toStringAsFixed(0)}';
           String statusLabel;
           switch (offer.status) {
             case OfferStatus.pending:
@@ -427,8 +418,7 @@ class _OfferList extends StatelessWidget {
                   if (offer.job!.district != null &&
                       offer.job!.district!.isNotEmpty)
                     offer.job!.district!,
-                  if (offer.job!.city != null &&
-                      offer.job!.city!.isNotEmpty)
+                  if (offer.job!.city != null && offer.job!.city!.isNotEmpty)
                     offer.job!.city!,
                 ].join(', ')
               : '';
@@ -473,6 +463,13 @@ class _EmergencyJobsBanner extends ConsumerWidget {
 
     if (isUnderReview) return const SizedBox.shrink();
 
+    final countAsync = ref.watch(emergencyJobCountProvider);
+    final count = countAsync.valueOrNull ?? 0;
+
+    final subtitle = count > 0
+        ? '$count acil çağrı mevcut'
+        : 'Yakındaki acil talepleri gör';
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Material(
@@ -501,7 +498,7 @@ class _EmergencyJobsBanner extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Yakındaki acil talepleri gör',
+                        subtitle,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.surface.withValues(alpha: 0.9),
                         ),
@@ -509,8 +506,29 @@ class _EmergencyJobsBanner extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded,
-                    color: AppColors.surface),
+                if (count > 0)
+                  Container(
+                    margin: const EdgeInsets.only(right: AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppColors.surface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.surface,
+                ),
               ],
             ),
           ),
@@ -519,4 +537,3 @@ class _EmergencyJobsBanner extends ConsumerWidget {
     );
   }
 }
-

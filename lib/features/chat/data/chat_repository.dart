@@ -115,32 +115,33 @@ class ChatRepository {
     required String messageId,
     required String text,
   }) async {
-    return SupabaseErrorMapper.guard(
-      'ChatRepository.updateMessage',
-      () async {
-        final response = await _supabase.rpc(
-          'update_chat_message',
-          params: {
-            'p_message_id': messageId,
-            'p_text': text,
-          },
-        );
-        return Message.fromJson(response as Map<String, dynamic>);
-      },
-    );
+    return SupabaseErrorMapper.guard('ChatRepository.updateMessage', () async {
+      final response = await _supabase.rpc(
+        'update_chat_message',
+        params: {'p_message_id': messageId, 'p_text': text},
+      );
+      return Message.fromJson(response as Map<String, dynamic>);
+    });
   }
 
-  Future<Message> deleteMessage({
-    required String messageId,
-  }) async {
+  Future<Message> deleteMessage({required String messageId}) async {
+    return SupabaseErrorMapper.guard('ChatRepository.deleteMessage', () async {
+      final response = await _supabase.rpc(
+        'delete_chat_message',
+        params: {'p_message_id': messageId},
+      );
+      return Message.fromJson(response as Map<String, dynamic>);
+    });
+  }
+
+  Future<void> deleteConversationForMe({required String conversationId}) async {
     return SupabaseErrorMapper.guard(
-      'ChatRepository.deleteMessage',
+      'ChatRepository.deleteConversationForMe',
       () async {
-        final response = await _supabase.rpc(
-          'delete_chat_message',
-          params: {'p_message_id': messageId},
+        await _supabase.rpc(
+          'delete_conversation_for_me',
+          params: {'p_conversation_id': conversationId},
         );
-        return Message.fromJson(response as Map<String, dynamic>);
       },
     );
   }

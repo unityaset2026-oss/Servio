@@ -48,6 +48,7 @@ export async function createCategory(data: {
     name: data.name,
     slug: finalSlug,
     icon: data.icon || null,
+    description: data.description || null,
     sort_order: data.sortOrder ?? 0,
   };
 
@@ -56,6 +57,16 @@ export async function createCategory(data: {
     .insert(row);
 
   if (error) {
+    if (error.code === "23505") {
+      const detail = error.message?.toLowerCase?.() ?? "";
+      const field = detail.includes("slug")
+        ? "bu isim (slug)"
+        : "bu isim";
+      return {
+        success: false,
+        error: `${field} zaten kullaniliyor. Lutfen farkli bir deger girin.`,
+      };
+    }
     return { success: false, error: error.message };
   }
 
@@ -87,6 +98,7 @@ export async function updateCategory(
   if (data.name !== undefined) row.name = data.name;
   if (data.slug !== undefined) row.slug = data.slug;
   if (data.icon !== undefined) row.icon = data.icon || null;
+  if (data.description !== undefined) row.description = data.description || null;
   if (data.sortOrder !== undefined) row.sort_order = data.sortOrder;
   if (data.isActive !== undefined) row.is_active = data.isActive;
 
@@ -96,6 +108,16 @@ export async function updateCategory(
     .eq("id", id);
 
   if (error) {
+    if (error.code === "23505") {
+      const detail = error.message?.toLowerCase?.() ?? "";
+      const field = detail.includes("slug")
+        ? "bu isim (slug)"
+        : "bu isim";
+      return {
+        success: false,
+        error: `${field} zaten kullaniliyor. Lutfen farkli bir deger girin.`,
+      };
+    }
     return { success: false, error: error.message };
   }
 

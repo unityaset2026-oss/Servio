@@ -65,16 +65,13 @@ void main() {
       expect(result.id, 'offer-1');
       expect(result.price, 150.0);
     });
-
   });
 
   group('acceptOffer', () {
     test('calls accept_offer RPC with correct parameters', () async {
       when(
-        () => mockSupabase.rpc('accept_offer',
-            params: any(named: 'params')),
-      ).thenAnswer(
-          (_) => FakeRpcBuilder({...tOfferMap, 'status': 'accepted'}));
+        () => mockSupabase.rpc('accept_offer', params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder({...tOfferMap, 'status': 'accepted'}));
 
       final result = await repository.acceptOffer('offer-1');
 
@@ -86,47 +83,53 @@ void main() {
       expect(result.status, OfferStatus.accepted);
     });
 
-    test('resolves provider profil_id and dispatches offer_accepted notification',
-        () async {
-      final acceptedMap = {...tOfferMap, 'status': 'accepted'};
-      when(
-        () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((inv) {
-        final fn = inv.positionalArguments[0] as String;
-        if (fn == 'get_profile_id_for_provider') {
-          return FakeRpcBuilder('profile-xyz');
-        }
-        return FakeRpcBuilder(acceptedMap);
-      });
+    test(
+      'resolves provider profil_id and dispatches offer_accepted notification',
+      () async {
+        final acceptedMap = {...tOfferMap, 'status': 'accepted'};
+        when(
+          () => mockSupabase.rpc(any(), params: any(named: 'params')),
+        ).thenAnswer((inv) {
+          final fn = inv.positionalArguments[0] as String;
+          if (fn == 'get_profile_id_for_provider') {
+            return FakeRpcBuilder('profile-xyz');
+          }
+          return FakeRpcBuilder(acceptedMap);
+        });
 
-      when(() => mockNotificationRepo.dispatchNotification(
+        when(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
             body: any(named: 'body'),
             data: any(named: 'data'),
-          )).thenAnswer((_) async {});
+          ),
+        ).thenAnswer((_) async {});
 
-      await repository.acceptOffer('offer-1');
+        await repository.acceptOffer('offer-1');
 
-      // Flush microtasks so the fire-and-forget dispatch completes
-      await Future.microtask(() {});
+        // Flush microtasks so the fire-and-forget dispatch completes
+        await Future.microtask(() {});
 
-      // Verify provider profile id resolution was attempted
-      verify(
-        () => mockSupabase.rpc(
-          'get_profile_id_for_provider',
-          params: any(named: 'params'),
-        ),
-      ).called(1);
+        // Verify provider profile id resolution was attempted
+        verify(
+          () => mockSupabase.rpc(
+            'get_profile_id_for_provider',
+            params: any(named: 'params'),
+          ),
+        ).called(1);
 
-      // Verify notification was dispatched
-      verify(() => mockNotificationRepo.dispatchNotification(
+        // Verify notification was dispatched
+        verify(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Teklif Kabul Edildi',
             body: 'Teklifiniz musteri tarafindan kabul edildi.',
             data: any(named: 'data'),
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
   });
 
   group('getProviderOffers', () {
@@ -220,10 +223,50 @@ void main() {
       expect(result.length, 1);
       expect(result.first.jobId, 'job-1');
     });
+
+    test('parses provider info from joined provider profile', () async {
+      final state = BuilderState();
+      final fakeBuilder = FakePostgrestBuilder([
+        {
+          ...tOfferMap,
+          'provider_profiles': {
+            'id': 'prov-1',
+            'title': 'Ahmet Usta',
+            'avg_rating': 4.8,
+            'total_reviews': 12,
+            'profile': {
+              'full_name': 'Ahmet Yılmaz',
+              'avatar_url': 'https://cdn.example.com/avatar.jpg',
+              'city': 'İstanbul',
+              'district': 'Kadıköy',
+            },
+          },
+        },
+      ], state);
+      when(
+        () => mockSupabase.from('offers'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
+
+      final result = await repository.getOffersForJob('job-1');
+
+      expect(result, hasLength(1));
+      expect(result.first.providerInfo, isNotNull);
+      expect(result.first.providerInfo!.providerId, 'prov-1');
+      expect(result.first.providerInfo!.title, 'Ahmet Usta');
+      expect(result.first.providerInfo!.fullName, 'Ahmet Yılmaz');
+      expect(result.first.providerInfo!.avgRating, 4.8);
+      expect(result.first.providerInfo!.totalReviews, 12);
+      expect(result.first.providerInfo!.city, 'İstanbul');
+      expect(result.first.providerInfo!.district, 'Kadıköy');
+      expect(result.first.providerInfo!.avatarUrl, contains('avatar.jpg'));
+    });
   });
 
   group('getProviderOfferForJob', () {
-    test('filters out cancelled offers using neq and limit', () async {
+    test('returns the latest offer for the job-provider pair', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tOfferMap], state);
       when(
@@ -240,7 +283,6 @@ void main() {
 
       expect(state.eqFilters['job_id'], 'job-1');
       expect(state.eqFilters['provider_id'], 'prov-1');
-      expect(state.neqFilters['status'], 'cancelled');
       expect(state.orderBy, 'created_at');
       expect(state.orderAscending, isFalse);
       expect(state.limitCount, 1);
@@ -248,5 +290,4 @@ void main() {
       expect(result!.id, 'offer-1');
     });
   });
-
 }

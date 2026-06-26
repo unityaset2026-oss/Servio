@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/router/app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
+import '../../../../features/srv_points/presentation/controllers/srv_providers.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_stats.dart';
-
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_stats.dart';
@@ -61,6 +63,8 @@ class CustomerBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
+        const _SrvWalletSection(),
+        const SizedBox(height: AppSpacing.lg),
         EditButton(
           onPressed: () => context.push(
             RoutePaths.profileEdit,
@@ -89,6 +93,16 @@ class CustomerBody extends StatelessWidget {
             MenuRow(
               title: 'Favorilerim',
               onTap: () => openPlaceholder(context, 'Favorilerim'),
+            ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'SRV Cüzdanım',
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+              onTap: () => context.push(RoutePaths.srvWallet),
             ),
           ],
         ),
@@ -319,6 +333,97 @@ class CustomerHero extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ─── SRV WALLET CARD ──────────────────────────────────────
+
+class _SrvWalletSection extends ConsumerWidget {
+  const _SrvWalletSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final walletAsync = ref.watch(customerWalletProvider);
+
+    return walletAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (wallet) {
+        if (wallet == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: GestureDetector(
+            onTap: () => context.push(RoutePaths.srvWallet),
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.secondary, AppColors.primary],
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: const Icon(
+                      Icons.stars_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'SRV Cüzdanım',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${wallet.availablePoints} SRV',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Colors.white54,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

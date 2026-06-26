@@ -168,6 +168,78 @@ void main() {
     });
   });
 
+  group('updateMessage', () {
+    test('calls update_chat_message RPC with correct params', () async {
+      final updatedMessageMap = {
+        ...tMessageMap,
+        'text': 'Updated',
+        'edited_at': '2026-06-10T12:05:00Z',
+      };
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(updatedMessageMap));
+
+      final result = await repository.updateMessage(
+        messageId: 'msg-1',
+        text: 'Updated',
+      );
+
+      verify(
+        () => mockSupabase.rpc(
+          'update_chat_message',
+          params: {'p_message_id': 'msg-1', 'p_text': 'Updated'},
+        ),
+      ).called(1);
+      expect(result.id, 'msg-1');
+      expect(result.text, 'Updated');
+      expect(result.editedAt, isNotNull);
+    });
+  });
+
+  group('deleteMessage', () {
+    test('calls delete_chat_message RPC with correct params', () async {
+      final deletedMessageMap = {
+        ...tMessageMap,
+        'deleted_at': '2026-06-10T12:06:00Z',
+        'deleted_by': 'cust-1',
+      };
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(deletedMessageMap));
+
+      final result = await repository.deleteMessage(messageId: 'msg-1');
+
+      verify(
+        () => mockSupabase.rpc(
+          'delete_chat_message',
+          params: {'p_message_id': 'msg-1'},
+        ),
+      ).called(1);
+      expect(result.id, 'msg-1');
+      expect(result.deletedAt, isNotNull);
+      expect(result.deletedBy, 'cust-1');
+    });
+  });
+
+  group('deleteConversationForMe', () {
+    test('calls delete_conversation_for_me RPC with correct params', () async {
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(null));
+
+      await repository.deleteConversationForMe(conversationId: 'conv-1');
+
+      verify(
+        () => mockSupabase.rpc(
+          'delete_conversation_for_me',
+          params: {'p_conversation_id': 'conv-1'},
+        ),
+      ).called(1);
+    });
+  });
+
   group('getMyConversations', () {
     final tSummaryMap = {
       'id': 'conv-1',

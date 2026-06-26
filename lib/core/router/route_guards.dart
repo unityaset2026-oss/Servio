@@ -59,28 +59,84 @@ class RouteGuards {
     RoutePaths.locationView,
     RoutePaths.providerAppointments,
     RoutePaths.providerChat,
+    RoutePaths.srvWallet,
+    RoutePaths.srvTransactions,
+    RoutePaths.srvLoyalty,
+    RoutePaths.serviceCompletionConfirm,
+    RoutePaths.srvDiscount,
+    RoutePaths.srvLoyaltyDetail,
+    RoutePaths.providerPromotionNew,
+    RoutePaths.providerPromotions,
+    RoutePaths.campaigns,
+    RoutePaths.campaignDetail,
+    RoutePaths.providerCampaignCreate,
+    RoutePaths.providerCampaigns,
     ..._profileSetupRoutes,
   };
 
   static RouteAccess accessFor(String location) {
     if (location == RoutePaths.admin) return RouteAccess.admin;
-    if (_authenticatedRoutes.contains(location)) {
+    final normalized = _normalizeDynamicPath(location);
+    if (_normalizedAuthenticatedRoutes.contains(normalized)) {
       return RouteAccess.authenticated;
     }
     return RouteAccess.public;
   }
 
   static bool isGuestOnly(String location) {
-    return _authRoutes.contains(location);
+    return _normalizedAuthRoutes.contains(_normalizeDynamicPath(location));
   }
 
   static bool isProfileSetupRoute(String location) {
-    return _profileSetupRoutes.contains(location);
+    return _normalizedProfileSetupRoutes
+        .contains(_normalizeDynamicPath(location));
   }
 
   static bool isAllowedWhenProviderPending(String location) {
-    return _providerPendingAllowedRoutes.contains(location);
+    return _normalizedProviderPendingRoutes
+        .contains(_normalizeDynamicPath(location));
   }
+
+  /// Normalizes both template params (:jobId, :offerId ...) and runtime values
+  /// (UUIDs, integers) to `:param` so dynamic paths match their templates.
+  static String _normalizeDynamicPath(String location) {
+    final segments = location.split('/');
+    return segments.map((seg) {
+      if (_isUuid(seg) || _isInt(seg) || _isTemplateParam(seg)) {
+        return ':param';
+      }
+      return seg;
+    }).join('/');
+  }
+
+  static bool _isTemplateParam(String segment) =>
+      segment.startsWith(':');
+
+  static final _uuidRegex = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  );
+
+  static bool _isUuid(String segment) => _uuidRegex.hasMatch(segment);
+
+  static final _intRegex = RegExp(r'^\d+$');
+
+  static bool _isInt(String segment) => _intRegex.hasMatch(segment);
+
+  // Pre-normalized sets: all :param placeholders reduced for comparison
+  static final _normalizedAuthenticatedRoutes = _authenticatedRoutes
+      .map(_normalizeDynamicPath)
+      .toSet();
+
+  static final _normalizedAuthRoutes = _authRoutes
+      .map(_normalizeDynamicPath)
+      .toSet();
+
+  static final _normalizedProfileSetupRoutes = _profileSetupRoutes
+      .map(_normalizeDynamicPath)
+      .toSet();
+
+  static final _normalizedProviderPendingRoutes =
+      _providerPendingAllowedRoutes.map(_normalizeDynamicPath).toSet();
 
   static const customerShellPaths = {
     RoutePaths.home,

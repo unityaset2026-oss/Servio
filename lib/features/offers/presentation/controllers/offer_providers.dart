@@ -60,10 +60,6 @@ class OfferController extends StateNotifier<AsyncControllerState<List<Offer>>> {
     return _load(() => _repository.getProviderOffers(providerId, page: page));
   }
 
-  Future<Offer?> createOffer(Offer offer) {
-    return _mutate(() => _repository.createOffer(offer), append: true);
-  }
-
   Future<Offer?> updateOfferStatus(String offerId, OfferStatus status) {
     return _mutate(() => _repository.updateOfferStatus(offerId, status));
   }

@@ -46,4 +46,17 @@ class RoutePaths {
   static const locationView = '/location/view';
   static const providerAppointments = '/provider/appointments';
   static const providerChat = '/provider/chat';
+  // SRV Points
+  static const srvWallet = '/srv/wallet';
+  static const srvTransactions = '/srv/transactions';
+  static const srvLoyalty = '/srv/loyalty';
+  static const serviceCompletionConfirm = '/jobs/:jobId/confirm-completion';
+  static const srvDiscount = '/offers/:offerId/srv-discount';
+  static const srvLoyaltyDetail = '/providers/:providerId/srv-loyalty';
+  static const providerPromotionNew = '/provider/promotions/new';
+  static const providerPromotions = '/provider/promotions';
+  static const campaigns = '/campaigns';
+  static const campaignDetail = '/campaigns/:campaignId';
+  static const providerCampaignCreate = '/provider/campaigns/new';
+  static const providerCampaigns = '/provider/campaigns';
 }

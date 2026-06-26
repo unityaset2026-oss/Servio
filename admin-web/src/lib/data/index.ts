@@ -7,3 +7,11 @@ export { getCategories } from "./categories";
 export { getOffers } from "./offers";
 export { getAppointments } from "./appointments";
 export { getDashboardStats, getDashboardProviders } from "./dashboard";
+export {
+  getSrvTransactions,
+  getSrvWallets,
+  getSrvCampaigns,
+  getSrvPromotions,
+  getSuspiciousTransactions,
+  getSrvStats,
+} from "./srv";

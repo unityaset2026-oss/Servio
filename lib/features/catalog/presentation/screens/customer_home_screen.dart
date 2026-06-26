@@ -23,44 +23,27 @@ class CustomerHomeScreen extends ConsumerWidget {
     final homeData = ref.watch(customerHomeDataProvider);
 
     return RefreshIndicator(
-      onRefresh: () async =>
-          ref.invalidate(customerHomeDataProvider),
+      onRefresh: () async => ref.invalidate(customerHomeDataProvider),
       child: CustomScrollView(
         slivers: [
           const _CustomerSliverHeader(),
           const _CustomerGreeting(),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.md),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
           const SliverToBoxAdapter(child: _SearchEntry()),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.xl),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(child: _EmergencyBanner()),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.xl),
-          ),
-          SliverToBoxAdapter(
-            child: _CategorySection(homeData: homeData),
-          ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.xl),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          SliverToBoxAdapter(child: _CategorySection(homeData: homeData)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           const SliverToBoxAdapter(
             child: HomeSectionHeader(
               title: 'Yakınındakiler',
               actionLabel: 'Tümünü Gör',
             ),
           ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.md),
-          ),
-          SliverToBoxAdapter(
-            child: _NearbyProviders(homeData: homeData),
-          ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.lg),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+          SliverToBoxAdapter(child: _NearbyProviders(homeData: homeData)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         ],
       ),
     );
@@ -175,8 +158,7 @@ class _SearchEntry extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () =>
-              NavigationShellProvider.of(context)?.goToTab(1),
+          onTap: () => NavigationShellProvider.of(context)?.goToTab(1),
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             child: Row(
@@ -262,17 +244,17 @@ class _CategorySection extends ConsumerWidget {
       data: (data) {
         if (data.categories.isEmpty) return const SizedBox.shrink();
         final chips = data.categories
-            .take(6)
-            .map((c) => HomeCategoryChip(label: c.name, icon: Icons.category_rounded))
+            .map(
+              (c) => HomeCategoryChip(
+                label: c.name,
+                icon: Icons.category_rounded,
+                onTap: () => context.go(
+                  '${RoutePaths.providerSearch}?categoryId=${Uri.encodeComponent(c.id)}',
+                ),
+              ),
+            )
             .toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const HomeSectionHeader(title: 'Kategoriler'),
-            const SizedBox(height: AppSpacing.md),
-            HomeCategoryChips(categories: chips),
-          ],
-        );
+        return HomeCategoryChips(categories: chips);
       },
     );
   }
@@ -322,4 +304,3 @@ class _NearbyProviders extends ConsumerWidget {
     );
   }
 }
-

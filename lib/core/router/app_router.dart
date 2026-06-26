@@ -32,6 +32,7 @@ import 'routes_offers.dart';
 import 'routes_appointments.dart';
 import 'routes_emergency.dart';
 import 'routes_misc.dart';
+import 'routes_srv_points.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -60,7 +61,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RoutePaths.providerSearch,
                 name: 'provider-search',
-                builder: (context, state) => const ProviderSearchScreen(),
+                builder: (context, state) => ProviderSearchScreen(
+                  initialCategoryId: state.uri.queryParameters['categoryId'],
+                ),
               ),
             ],
           ),
@@ -172,6 +175,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ...offerRoutes,
       ...appointmentRoutes,
       ...emergencyRoutes,
+      ...srvPointsRoutes,
     ],
     errorBuilder: (context, state) {
       debugPrint('Router error at ${state.uri}: ${state.error}');

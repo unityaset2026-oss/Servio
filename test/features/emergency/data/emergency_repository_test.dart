@@ -38,24 +38,20 @@ void main() {
 
   group('EmergencyRepository', () {
     test('getNearbyEmergencyJobs calls RPC with correct params', () async {
-      when(() => mockSupabase.rpc(
-            'get_nearby_emergency_jobs',
-            params: <String, dynamic>{
-              'p_category_id': 'cat-1',
-              'p_latitude': 41.0,
-              'p_longitude': 29.0,
-              'p_max_radius_km': 10.0,
-              'p_city': 'Istanbul',
-              'p_limit': 20,
-            },
-          )).thenAnswer((_) => FakeRpcBuilder([tJobMap]));
+      when(
+        () => mockSupabase.rpc(
+          'get_nearby_emergency_jobs',
+          params: <String, dynamic>{
+            'p_provider_id': 'prov-1',
+            'p_category_id': 'cat-1',
+            'p_limit': 20,
+          },
+        ),
+      ).thenAnswer((_) => FakeRpcBuilder([tJobMap]));
 
       final jobs = await repository.getNearbyEmergencyJobs(
+        providerId: 'prov-1',
         categoryId: 'cat-1',
-        latitude: 41.0,
-        longitude: 29.0,
-        maxRadiusKm: 10.0,
-        city: 'Istanbul',
       );
 
       expect(jobs.length, 1);
@@ -64,37 +60,43 @@ void main() {
       expect(jobs.first.isUrgent, isTrue);
     });
 
-    test('getNearbyEmergencyJobs returns empty list on null response',
-        () async {
-      when(() => mockSupabase.rpc(
+    test(
+      'getNearbyEmergencyJobs returns empty list on null response',
+      () async {
+        when(
+          () => mockSupabase.rpc(
             'get_nearby_emergency_jobs',
             params: any(named: 'params'),
-          )).thenAnswer((_) => FakeRpcBuilder(null));
+          ),
+        ).thenAnswer((_) => FakeRpcBuilder(null));
 
-      final jobs = await repository.getNearbyEmergencyJobs(
-        categoryId: 'cat-1',
-        latitude: 41.0,
-        longitude: 29.0,
-        maxRadiusKm: 10.0,
-      );
+        final jobs = await repository.getNearbyEmergencyJobs(
+          providerId: 'prov-1',
+          categoryId: 'cat-1',
+        );
 
-      expect(jobs, isEmpty);
-    });
+        expect(jobs, isEmpty);
+      },
+    );
 
     test('acceptEmergencyCall calls dedicated RPC', () async {
-      when(() => mockSupabase.rpc(
-            'accept_emergency_call',
-            params: <String, dynamic>{
-              'p_job_id': 'job-1',
-              'p_provider_id': 'prov-1',
-              'p_price': 500.0,
-              'p_description': 'Acil kabul',
-            },
-          )).thenAnswer((_) => FakeRpcBuilder({
-            'offer': {'id': 'offer-1', 'status': 'accepted'},
-            'job_id': 'job-1',
-            'accepted': true,
-          }));
+      when(
+        () => mockSupabase.rpc(
+          'accept_emergency_call',
+          params: <String, dynamic>{
+            'p_job_id': 'job-1',
+            'p_provider_id': 'prov-1',
+            'p_price': 500.0,
+            'p_description': 'Acil kabul',
+          },
+        ),
+      ).thenAnswer(
+        (_) => FakeRpcBuilder({
+          'offer': {'id': 'offer-1', 'status': 'accepted'},
+          'job_id': 'job-1',
+          'accepted': true,
+        }),
+      );
 
       final result = await repository.acceptEmergencyCall(
         jobId: 'job-1',

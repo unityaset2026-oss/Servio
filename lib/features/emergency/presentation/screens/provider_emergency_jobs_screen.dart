@@ -10,53 +10,49 @@ import '../../../profile/domain/provider_verification_status.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../controllers/emergency_providers.dart';
 
-final _emergencyJobsProvider = FutureProvider.autoDispose<List<_EmergencyJobViewModel>>(
-  (ref) async {
-    final uid = ref.read(authControllerProvider).session?.user.id;
-    if (uid == null) return [];
+final _emergencyJobsProvider =
+    FutureProvider.autoDispose<List<_EmergencyJobViewModel>>((ref) async {
+      final uid = ref.read(authControllerProvider).session?.user.id;
+      if (uid == null) return [];
 
-    final profileView = await ref.read(profileViewProvider(uid).future);
-    final providerProfile = profileView.providerProfile;
-    if (providerProfile == null) return [];
-    // Only approved providers can see emergency jobs.
-    if (!providerProfile.verificationStatus.isApproved) return [];
+      final profileView = await ref.read(profileViewProvider(uid).future);
+      final providerProfile = profileView.providerProfile;
+      if (providerProfile == null) return [];
+      // Only approved providers with emergency service enabled can see emergency jobs.
+      if (!providerProfile.verificationStatus.isApproved) return [];
+      if (!providerProfile.emergencyService) return [];
 
-    final repository = ref.read(emergencyRepositoryProvider);
-    final profile = profileView.profile;
+      final repository = ref.read(emergencyRepositoryProvider);
+      final profile = profileView.profile;
 
-    final jobs = await repository.getNearbyEmergencyJobs(
-      categoryId: providerProfile.categoryId,
-      latitude: profile?.latitude ?? 0,
-      longitude: profile?.longitude ?? 0,
-      maxRadiusKm: providerProfile.emergencyRadiusKm,
-      city: profile?.city,
-    );
-
-    return jobs.map((job) {
-      final distance = (job.latitude != null && job.longitude != null)
-          ? haversineKm(
-              lat1: profile?.latitude ?? 0,
-              lon1: profile?.longitude ?? 0,
-              lat2: job.latitude!,
-              lon2: job.longitude!,
-            )
-          : null;
-
-      return _EmergencyJobViewModel(
-        jobId: job.id,
-        title: job.title,
-        description: job.description ?? '',
-        categoryId: job.categoryId,
-        district: job.district ?? '',
-        city: job.city ?? '',
-        distanceKm: distance,
-        emergencyRadiusKm: job.emergencyRadiusKm,
-        createdAt: job.createdAt ?? DateTime.now(),
-        providerProfileId: providerProfile.id,
+      final jobs = await repository.getNearbyEmergencyJobs(
+        providerId: providerProfile.id,
+        categoryId: providerProfile.categoryId,
       );
-    }).toList();
-  },
-);
+
+      return jobs.map((job) {
+        final distance = (job.latitude != null && job.longitude != null)
+            ? haversineKm(
+                lat1: profile?.latitude ?? 0,
+                lon1: profile?.longitude ?? 0,
+                lat2: job.latitude!,
+                lon2: job.longitude!,
+              )
+            : null;
+
+        return _EmergencyJobViewModel(
+          jobId: job.id,
+          title: job.title,
+          description: job.description ?? '',
+          categoryId: job.categoryId,
+          district: job.district ?? '',
+          city: job.city ?? '',
+          distanceKm: distance,
+          createdAt: job.createdAt ?? DateTime.now(),
+          providerProfileId: providerProfile.id,
+        );
+      }).toList();
+    });
 
 class _EmergencyJobViewModel {
   const _EmergencyJobViewModel({
@@ -67,7 +63,6 @@ class _EmergencyJobViewModel {
     required this.district,
     required this.city,
     this.distanceKm,
-    required this.emergencyRadiusKm,
     required this.createdAt,
     required this.providerProfileId,
   });
@@ -79,7 +74,6 @@ class _EmergencyJobViewModel {
   final String district;
   final String city;
   final double? distanceKm;
-  final double emergencyRadiusKm;
   final DateTime createdAt;
   final String providerProfileId;
 }
@@ -104,8 +98,11 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.bolt_rounded,
-                      size: 64, color: AppColors.textMuted),
+                  Icon(
+                    Icons.bolt_rounded,
+                    size: 64,
+                    color: AppColors.textMuted,
+                  ),
                   SizedBox(height: AppSpacing.md),
                   Text(
                     'Yakınlarda acil çağrı yok',
@@ -141,8 +138,11 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded,
-                  size: 48, color: AppColors.error),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: AppColors.error,
+              ),
               const SizedBox(height: AppSpacing.md),
               Text('Yüklenemedi: $error'),
               const SizedBox(height: AppSpacing.md),
@@ -174,8 +174,10 @@ class _EmergencyJobCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(job.title,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              job.title,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: AppSpacing.sm),
             TextFormField(
               controller: priceController,
@@ -231,10 +233,7 @@ class _EmergencyJobCard extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Hata: $e'),
-            backgroundColor: AppColors.error,
-          ),
+          SnackBar(content: Text('Hata: $e'), backgroundColor: AppColors.error),
         );
       }
     }
@@ -257,8 +256,11 @@ class _EmergencyJobCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.bolt_rounded,
-                    color: AppColors.secondary, size: 20),
+                const Icon(
+                  Icons.bolt_rounded,
+                  color: AppColors.secondary,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
@@ -276,8 +278,9 @@ class _EmergencyJobCard extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 job.description,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: AppColors.textMuted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textMuted,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -286,32 +289,31 @@ class _EmergencyJobCard extends ConsumerWidget {
             Row(
               children: [
                 if (job.distanceKm != null) ...[
-                  const Icon(Icons.near_me_rounded,
-                      size: 16, color: AppColors.textMuted),
+                  const Icon(
+                    Icons.near_me_rounded,
+                    size: 16,
+                    color: AppColors.textMuted,
+                  ),
                   const SizedBox(width: 2),
                   Text(
-                    '${job.distanceKm!.toStringAsFixed(1)} km',
+                    _formatDistance(job.distanceKm!),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: AppColors.textMuted,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                 ],
-                const Icon(Icons.location_on_rounded,
-                    size: 14, color: AppColors.textMuted),
+                const Icon(
+                  Icons.location_on_rounded,
+                  size: 14,
+                  color: AppColors.textMuted,
+                ),
                 Text(
                   job.district.isNotEmpty
                       ? '${job.district}, ${job.city}'
                       : job.city,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: AppColors.textMuted,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${job.emergencyRadiusKm.toStringAsFixed(0)} km yarıçap',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppColors.secondary,
                   ),
                 ),
               ],
@@ -332,5 +334,13 @@ class _EmergencyJobCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _formatDistance(double distanceKm) {
+    if (distanceKm < 1) {
+      final meters = (distanceKm * 1000).round();
+      return '${meters < 1 ? 1 : meters} m';
+    }
+    return '${distanceKm.toStringAsFixed(1)} km';
   }
 }
