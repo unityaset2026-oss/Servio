@@ -57,6 +57,16 @@ export async function createCategory(data: {
     .insert(row);
 
   if (error) {
+    if (error.code === "23505") {
+      const detail = error.message?.toLowerCase?.() ?? "";
+      const field = detail.includes("slug")
+        ? "bu isim (slug)"
+        : "bu isim";
+      return {
+        success: false,
+        error: `${field} zaten kullaniliyor. Lutfen farkli bir deger girin.`,
+      };
+    }
     return { success: false, error: error.message };
   }
 
@@ -98,6 +108,16 @@ export async function updateCategory(
     .eq("id", id);
 
   if (error) {
+    if (error.code === "23505") {
+      const detail = error.message?.toLowerCase?.() ?? "";
+      const field = detail.includes("slug")
+        ? "bu isim (slug)"
+        : "bu isim";
+      return {
+        success: false,
+        error: `${field} zaten kullaniliyor. Lutfen farkli bir deger girin.`,
+      };
+    }
     return { success: false, error: error.message };
   }
 
