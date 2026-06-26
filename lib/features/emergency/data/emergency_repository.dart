@@ -1,7 +1,15 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:mime/mime.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/app_config.dart';
+import '../../../core/errors/repository_exception.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
 import '../../jobs/domain/job.dart';
+import '../domain/emergency_voice_analysis.dart';
 import '../domain/live_location.dart';
 
 class EmergencyRepository {
@@ -87,6 +95,95 @@ class EmergencyRepository {
         return response as Map<String, dynamic>;
       },
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Voice Analysis
+  // ---------------------------------------------------------------------------
+
+  Future<EmergencyVoiceAnalysis> analyzeVoiceRequest({
+    required File audioFile,
+    String locale = 'tr-TR',
+    String? city,
+    String? district,
+  }) async {
+    final session = _supabase.auth.currentSession;
+    if (session == null) {
+      throw const RepositoryException(
+        RepositoryFailureType.permission,
+        'Oturum bulunamadı.',
+      );
+    }
+
+    final token = session.accessToken;
+    final functionUrl =
+        '${AppConfig.supabaseUrl}/functions/v1/analyze-emergency-voice';
+
+    final contentType = lookupMimeType(audioFile.path) ?? 'audio/m4a';
+    final request = http.MultipartRequest('POST', Uri.parse(functionUrl))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(await http.MultipartFile.fromPath(
+        'audio',
+        audioFile.path,
+        contentType: http.MediaType.parse(contentType),
+      ))
+      ..fields['locale'] = locale;
+
+    if (city != null) {
+      request.fields['city'] = city;
+    }
+    if (district != null) {
+      request.fields['district'] = district;
+    }
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode == 401) {
+      throw const RepositoryException(
+        RepositoryFailureType.permission,
+        'Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.',
+      );
+    }
+    if (response.statusCode == 413) {
+      throw const RepositoryException(
+        RepositoryFailureType.validation,
+        'Ses kaydı çok uzun. Lütfen daha kısa anlatın.',
+      );
+    }
+    if (response.statusCode == 429) {
+      throw const RepositoryException(
+        RepositoryFailureType.permission,
+        'Çok fazla deneme yaptınız. Lütfen biraz bekleyin.',
+      );
+    }
+    if (response.statusCode != 200) {
+      throw RepositoryException(
+        RepositoryFailureType.unknown,
+        _extractErrorMessage(
+          response.body,
+          fallback: 'Talep analiz edilemedi. Lütfen manuel doldurun.',
+        ),
+      );
+    }
+
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    return EmergencyVoiceAnalysis.fromJson(json);
+  }
+
+  String _extractErrorMessage(String body, {required String fallback}) {
+    try {
+      final json = jsonDecode(body);
+      if (json is Map<String, dynamic>) {
+        final error = json['error'];
+        if (error is String && error.trim().isNotEmpty) {
+          return error.trim();
+        }
+      }
+    } catch (_) {
+      // Keep the UI message stable when the function returns a non-JSON error.
+    }
+    return fallback;
   }
 
   // ---------------------------------------------------------------------------

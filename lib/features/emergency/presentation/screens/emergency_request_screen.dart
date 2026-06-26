@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,12 +27,14 @@ class _EmergencyRequestScreenState
     extends ConsumerState<EmergencyRequestScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
+  final _budgetController = TextEditingController();
   double _radiusKm = 5.0;
 
   @override
   void dispose() {
     _titleController.dispose();
     _descController.dispose();
+    _budgetController.dispose();
     super.dispose();
   }
 
@@ -57,6 +61,33 @@ class _EmergencyRequestScreenState
       },
     );
 
+    // Populate text controllers when voice analysis fills form.
+    ref.listen<EmergencyRequestState>(
+      emergencyRequestControllerProvider,
+      (previous, next) {
+        if (next.voiceTranscript != null &&
+            previous?.voiceTranscript != next.voiceTranscript) {
+          if (_titleController.text != next.title) {
+            _titleController.text = next.title;
+          }
+          if (_descController.text != next.description) {
+            _descController.text = next.description;
+          }
+          if (next.budgetMax != null) {
+            final budgetText = next.budgetMax!.truncateToDouble() ==
+                    next.budgetMax
+                ? next.budgetMax!.toInt().toString()
+                : next.budgetMax.toString();
+            if (_budgetController.text != budgetText) {
+              _budgetController.text = budgetText;
+            }
+          } else if (previous?.budgetMax != null && next.budgetMax == null) {
+            _budgetController.clear();
+          }
+        }
+      },
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Acil Servis Çağrısı'),
@@ -72,10 +103,15 @@ class _EmergencyRequestScreenState
             _EmergencyHeader(theme: theme),
             const SizedBox(height: AppSpacing.lg),
 
+            // ---- Voice Recorder ----
+            const _VoiceRecorder(),
+            const SizedBox(height: AppSpacing.md),
+
             // ---- Category ----
             _CategoryPicker(
               selectedId: state.selectedCategoryId,
               selectedName: state.selectedCategoryName,
+              needsConfirmation: state.categoryNeedsConfirmation,
               onSelected: (id, name) {
                 ref
                     .read(emergencyRequestControllerProvider.notifier)
@@ -119,6 +155,25 @@ class _EmergencyRequestScreenState
             ),
             const SizedBox(height: AppSpacing.md),
 
+            // ---- Budget ----
+            TextFormField(
+              controller: _budgetController,
+              decoration: const InputDecoration(
+                labelText: 'Bütçe (TL)',
+                hintText: 'örn: 2500',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.monetization_on_outlined),
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (v) {
+                final amount = double.tryParse(v);
+                ref
+                    .read(emergencyRequestControllerProvider.notifier)
+                    .setBudget(max: amount);
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+
             // ---- Location ----
             const _EmergencyLocationPicker(),
             const SizedBox(height: AppSpacing.md),
@@ -134,6 +189,25 @@ class _EmergencyRequestScreenState
               },
             ),
             const SizedBox(height: AppSpacing.xl),
+
+            // ---- Transcript ----
+            if (state.voiceTranscript != null &&
+                state.voiceTranscript!.isNotEmpty) ...[
+              _TranscriptBox(transcript: state.voiceTranscript!),
+              const SizedBox(height: AppSpacing.md),
+            ],
+
+            // ---- Warnings ----
+            if (state.voiceWarnings.isNotEmpty) ...[
+              _WarningList(warnings: state.voiceWarnings),
+              const SizedBox(height: AppSpacing.md),
+            ],
+
+            // ---- Voice Error ----
+            if (state.voiceErrorMessage != null) ...[
+              _ErrorBanner(message: state.voiceErrorMessage!),
+              const SizedBox(height: AppSpacing.md),
+            ],
 
             // ---- Error ----
             if (state.errorMessage != null) ...[
@@ -215,11 +289,13 @@ class _CategoryPicker extends ConsumerWidget {
     required this.selectedId,
     required this.selectedName,
     required this.onSelected,
+    this.needsConfirmation = false,
   });
 
   final String? selectedId;
   final String? selectedName;
   final void Function(String id, String name) onSelected;
+  final bool needsConfirmation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -236,11 +312,20 @@ class _CategoryPicker extends ConsumerWidget {
               selectedName != null ? AppColors.text : AppColors.textMuted,
         ),
       ),
-      subtitle: const Text('Hangi alanda acil yardıma ihtiyacınız var?'),
+      subtitle: Text(
+        needsConfirmation
+            ? 'Kategori net algılanamadı, lütfen kontrol edin.'
+            : 'Hangi alanda acil yardıma ihtiyacınız var?',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: needsConfirmation ? AppColors.warning : AppColors.textMuted,
+        ),
+      ),
       trailing: const Icon(Icons.chevron_right_rounded),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(color: AppColors.border),
+        side: BorderSide(
+          color: needsConfirmation ? AppColors.warning : AppColors.border,
+        ),
       ),
       onTap: () async {
         final categories = categoriesAsync.valueOrNull;
@@ -433,6 +518,250 @@ class _ErrorBanner extends StatelessWidget {
                   ?.copyWith(color: AppColors.error),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VoiceRecorder extends ConsumerStatefulWidget {
+  const _VoiceRecorder();
+
+  @override
+  ConsumerState<_VoiceRecorder> createState() => _VoiceRecorderState();
+}
+
+class _VoiceRecorderState extends ConsumerState<_VoiceRecorder> {
+  Timer? _timer;
+  int _elapsedSeconds = 0;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _elapsedSeconds = 0;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => _elapsedSeconds++);
+    });
+  }
+
+  void _stopTimer() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  String _formatDuration(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(emergencyRequestControllerProvider);
+    final controller = ref.read(emergencyRequestControllerProvider.notifier);
+
+    if (state.recording && _timer == null) {
+      _startTimer();
+    } else if (!state.recording && _timer != null) {
+      _stopTimer();
+    }
+
+    if (state.analyzingVoice) {
+      return Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.infoBg,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.infoBorder),
+        ),
+        child: const Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                'Talep analiz ediliyor...',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (state.recording) {
+      return Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.error.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: const BoxDecoration(
+                    color: AppColors.error,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  _formatDuration(_elapsedSeconds),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const Spacer(),
+                Text(
+                  'Kayıt yapılıyor...',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => controller.cancelVoiceRecording(),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    label: const Text('İptal'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => controller.stopAndAnalyzeVoice(),
+                    icon: const Icon(Icons.stop_rounded, size: 18),
+                    label: const Text('Durdur'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return OutlinedButton.icon(
+      onPressed: state.submitting
+          ? null
+          : () => controller.beginRecording(),
+      icon: const Icon(Icons.mic_rounded),
+      label: const Text('Sesli Talep Oluştur'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.secondary,
+        side: const BorderSide(color: AppColors.secondary),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+      ),
+    );
+  }
+}
+
+class _TranscriptBox extends StatelessWidget {
+  const _TranscriptBox({required this.transcript});
+
+  final String transcript;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.infoBg,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.infoBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.translate_rounded,
+                  size: 16, color: AppColors.textSecondary),
+              SizedBox(width: AppSpacing.xxs),
+              Text(
+                'Sesli ifade:',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            transcript,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WarningList extends StatelessWidget {
+  const _WarningList({required this.warnings});
+
+  final List<String> warnings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final warning in warnings)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline_rounded,
+                      size: 16, color: AppColors.warning),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      warning,
+                      style:
+                          Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: AppColors.warning,
+                              ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
