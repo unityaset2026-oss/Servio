@@ -86,6 +86,16 @@ function FinansIcon() {
   );
 }
 
+function SrvIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <circle cx="9" cy="9" r="7" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M9 5v4l3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 type AdminShellProps = {
   children: React.ReactNode;
   profile: AdminProfile | null;
@@ -115,6 +125,7 @@ export function AdminShell({
       { href: "/admin/offers", label: "Teklifler", icon: <OffersIcon /> },
       { href: "/admin/appointments", label: "Randevular", icon: <AppointmentsIcon /> },
       { href: "/admin/transactions", label: "Finans", icon: <FinansIcon /> },
+      { href: "/admin/srv", label: "SRV", icon: <SrvIcon /> },
     ],
     [],
   );
