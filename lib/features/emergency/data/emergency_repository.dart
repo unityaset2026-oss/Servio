@@ -24,15 +24,13 @@ class EmergencyRepository {
 
   /// Get nearby emergency jobs for a provider.
   ///
-  /// Calls the server-enforced [get_nearby_emergency_jobs] RPC which performs
-  /// Haversine distance filtering inside PostgreSQL. Clients cannot bypass the
-  /// radius limit because the filter is SECURITY DEFINER.
+  /// Calls the server-enforced [get_nearby_emergency_jobs] RPC which sources
+  /// location, radius, and city from the database (profiles + provider_profiles).
+  /// Clients cannot control filtering — the RPC enforces authorisation and uses
+  /// only database-stored coordinates.
   Future<List<Job>> getNearbyEmergencyJobs({
+    required String providerId,
     required String categoryId,
-    required double latitude,
-    required double longitude,
-    required double maxRadiusKm,
-    String? city,
     int limit = 20,
   }) async {
     return SupabaseErrorMapper.guard(
@@ -41,11 +39,8 @@ class EmergencyRepository {
         final response = await _supabase.rpc(
           'get_nearby_emergency_jobs',
           params: <String, dynamic>{
+            'p_provider_id': providerId,
             'p_category_id': categoryId,
-            'p_latitude': latitude,
-            'p_longitude': longitude,
-            'p_max_radius_km': maxRadiusKm,
-            'p_city': city,
             'p_limit': limit,
           },
         );
@@ -62,10 +57,7 @@ class EmergencyRepository {
 
   /// Stream a job's real-time changes (status, etc.).
   SupabaseStreamBuilder streamEmergencyJob(String jobId) {
-    return _supabase
-        .from('jobs')
-        .stream(primaryKey: ['id'])
-        .eq('id', jobId);
+    return _supabase.from('jobs').stream(primaryKey: ['id']).eq('id', jobId);
   }
 
   /// Atomically accept an emergency call.
@@ -102,9 +94,7 @@ class EmergencyRepository {
   // ---------------------------------------------------------------------------
 
   /// Update the user's live location for a job.
-  Future<LiveLocation> updateLiveLocation(
-    LiveLocation location,
-  ) async {
+  Future<LiveLocation> updateLiveLocation(LiveLocation location) async {
     return SupabaseErrorMapper.guard(
       'EmergencyRepository.updateLiveLocation',
       () async {
@@ -157,16 +147,16 @@ class EmergencyRepository {
   }
 
   /// Mark provider as en route for an appointment.
-  Future<void> markProviderEnRoute(String appointmentId, String statusValue) async {
+  Future<void> markProviderEnRoute(
+    String appointmentId,
+    String statusValue,
+  ) async {
     return SupabaseErrorMapper.guard(
       'EmergencyRepository.markProviderEnRoute',
       () async {
         await _supabase.rpc(
           'update_appointment_status',
-          params: {
-            'p_appointment_id': appointmentId,
-            'p_status': statusValue,
-          },
+          params: {'p_appointment_id': appointmentId, 'p_status': statusValue},
         );
       },
     );
