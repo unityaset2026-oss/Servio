@@ -216,6 +216,26 @@ serve(async (req: Request) => {
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
+
+        const { data: senderProfile } = await userSupabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', callerId)
+          .single();
+        const senderName = senderProfile?.full_name?.trim() || 'Bir kullanıcı';
+
+        const notificationBody = msg.sender_id === callerId
+          ? (payload.body?.trim()
+            ? `${senderName}: ${payload.body.trim()}`
+            : `${senderName} size bir görsel gönderdi`)
+          : payload.body;
+
+        payload.title = 'Yeni Mesaj';
+        payload.body = notificationBody;
+        payload.data = {
+          ...payload.data,
+          sender_name: senderName,
+        };
         break;
       }
       case 'offer_created': {

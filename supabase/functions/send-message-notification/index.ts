@@ -175,6 +175,14 @@ serve(async (req: Request) => {
     let recipientProfileId: string | null = null;
     const notificationTitle = 'Yeni Mesaj';
     let notificationBody = messageText || 'Görsel gönderildi';
+    let senderName = 'Bir kullanıcı';
+
+    const { data: senderProfile } = await serviceClient
+      .from('profiles')
+      .select('full_name')
+      .eq('id', senderId)
+      .single();
+    senderName = senderProfile?.full_name?.trim() || senderName;
 
     if (senderId === conversationCustomerId) {
       // Customer sent → notify provider
@@ -205,6 +213,10 @@ serve(async (req: Request) => {
         { headers: { 'Content-Type': 'application/json' } },
       );
     }
+
+    notificationBody = messageText?.trim()
+      ? `${senderName}: ${messageText.trim()}`
+      : `${senderName} size bir görsel gönderdi`;
 
     // ---- 1. Insert in-app notification record ----
     const { error: insertError } = await serviceClient
