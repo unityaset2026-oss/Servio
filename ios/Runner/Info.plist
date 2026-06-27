@@ -43,6 +43,8 @@
 	<string>Servio, konumunuzu harita ve hizmet eşleştirme özellikleri için kullanır.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Servio, konumunuzu haritada servis alanlarını göstermek için kullanır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Acil talebinizi sesli olarak oluşturmak için mikrofon erişimi gerekir.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Servio, seçtiğiniz fotoğrafları kaydetmek için fotoğraf arşivinize erişebilir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

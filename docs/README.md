@@ -57,6 +57,7 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [08-api-specifications.md](./08-api-specifications.md) | Servis katmanı API spesifikasyonları |
 | [09-iyzico-payment.md](./09-iyzico-payment.md) | İyzico pazaryeri ödeme entegrasyonu |
 | [14-chat-e2e-integration-plan.md](./14-chat-e2e-integration-plan.md) | Chat uçtan uca entegrasyon planı |
+| [20-ai-voice-emergency-request-plan.md](./20-ai-voice-emergency-request-plan.md) | AI ile sesli acil talep oluşturma planı |
 | [manual-test-mvp.md](./manual-test-mvp.md) | MVP manuel uçtan uca test planı |
 | [manual-test-maps.md](./manual-test-maps.md) | Harita ve canlı konum manuel testleri |
 | [prd.pdf](./prd.pdf) | Müşteri tarafından gönderilen teknik ve fonksiyonel şartname |
