@@ -12,14 +12,17 @@ import '../../../profile/presentation/controllers/profile_setup_controller.dart'
 import '../../domain/job.dart';
 import '../../domain/job_status.dart';
 import '../controllers/job_detail_controller.dart';
+import '../controllers/job_providers.dart';
 import '../widgets/job_delete_button.dart';
 import '../widgets/job_detail_body.dart';
 import '../widgets/job_detail_provider_bar.dart';
 
 class JobDetailScreen extends ConsumerStatefulWidget {
-  const JobDetailScreen({super.key, required this.job});
+  const JobDetailScreen({super.key, this.job, this.jobId})
+    : assert(job != null || jobId != null);
 
-  final Job job;
+  final Job? job;
+  final String? jobId;
 
   @override
   ConsumerState<JobDetailScreen> createState() => _JobDetailScreenState();
@@ -28,18 +31,27 @@ class JobDetailScreen extends ConsumerStatefulWidget {
 class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   final _titleCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
+  Job? _resolvedJob;
+  bool _controllersInitialized = false;
 
   @override
   void initState() {
     super.initState();
-    _titleCtrl.text = widget.job.title;
-    _descriptionCtrl.text = widget.job.description ?? '';
-    Future.microtask(() {
-      final controller =
-          ref.read(jobDetailControllerProvider(widget.job).notifier);
-      controller.loadJob();
-      controller.loadOffers();
-    });
+    _resolvedJob = widget.job;
+    if (_resolvedJob != null) {
+      _titleCtrl.text = _resolvedJob!.title;
+      _descriptionCtrl.text = _resolvedJob!.description ?? '';
+      _controllersInitialized = true;
+      Future.microtask(() => _initControllers());
+    }
+  }
+
+  void _initControllers() {
+    if (_resolvedJob == null) return;
+    final controller =
+        ref.read(jobDetailControllerProvider(_resolvedJob!).notifier);
+    controller.loadJob();
+    controller.loadOffers();
   }
 
   @override
@@ -50,25 +62,88 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Future<void> _refresh() async {
+    if (_resolvedJob == null) return;
     final controller =
-        ref.read(jobDetailControllerProvider(widget.job).notifier);
+        ref.read(jobDetailControllerProvider(_resolvedJob!).notifier);
     await Future.wait([controller.loadJob(), controller.loadOffers()]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(jobDetailControllerProvider(widget.job));
+    if (_resolvedJob == null && widget.jobId != null) {
+      final jobAsync = ref.watch(jobByIdProvider(widget.jobId!));
+      return jobAsync.when(
+        data: (job) {
+          if (job == null) {
+            return Scaffold(
+              backgroundColor: AppColors.background,
+              appBar: AppBar(
+                title: const Text('Talep Detayı'),
+                backgroundColor: AppColors.background,
+                foregroundColor: AppColors.text,
+              ),
+              body: const Center(child: Text('Talep bulunamadı.')),
+            );
+          }
+          _resolvedJob = job;
+          if (!_controllersInitialized) {
+            _controllersInitialized = true;
+            if (_titleCtrl.text.isEmpty) {
+              _titleCtrl.text = job.title;
+              _descriptionCtrl.text = job.description ?? '';
+            }
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _initControllers();
+            });
+          }
+          return _buildContent(context, job);
+        },
+        loading: () => Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: const Text('Talep Detayı'),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.text,
+          ),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (e, _) => Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: const Text('Talep Detayı'),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.text,
+          ),
+          body: Center(child: Text('Hata: $e')),
+        ),
+      );
+    }
+
+    if (_resolvedJob == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Talep Detayı'),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.text,
+        ),
+        body: const Center(child: Text('Talep bulunamadı.')),
+      );
+    }
+
+    return _buildContent(context, _resolvedJob!);
+  }
+
+  Widget _buildContent(BuildContext context, Job job) {
+    final state = ref.watch(jobDetailControllerProvider(job));
     final actionState = ref.watch(offerActionControllerProvider);
-    final notifier =
-        ref.read(jobDetailControllerProvider(widget.job).notifier);
+    final notifier = ref.read(jobDetailControllerProvider(job).notifier);
     final profileState = ref.watch(profileSetupControllerProvider);
     final authState = ref.watch(authControllerProvider);
     final categoriesAsync = ref.watch(activeCategoriesProvider);
 
-    final job = state.job;
     final categoryName = categoriesAsync.maybeWhen(
-      data: (categories) =>
-          categoryNameFromId(categories, job.categoryId),
+      data: (categories) => categoryNameFromId(categories, job.categoryId),
       loading: () => 'Yükleniyor...',
       orElse: () => 'Kategori yüklenemedi',
     );
@@ -170,6 +245,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Future<void> _saveChanges(JobDetailController notifier) async {
+    if (_resolvedJob == null) return;
     final success = await notifier.saveChanges(
       title: _titleCtrl.text,
       description: _descriptionCtrl.text,
@@ -180,7 +256,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         SnackBar(
           content: Text(
             ref
-                    .read(jobDetailControllerProvider(widget.job))
+                    .read(jobDetailControllerProvider(_resolvedJob!))
                     .failure
                     ?.message ??
                 'Değişiklikler kaydedilemedi.',
@@ -206,7 +282,9 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         SnackBar(
           content: Text(
             ref
-                    .read(jobDetailControllerProvider(widget.job))
+                    .read(
+                      jobDetailControllerProvider(_resolvedJob!),
+                    )
                     .failure
                     ?.message ??
                 'Silme işlemi başarısız oldu.',

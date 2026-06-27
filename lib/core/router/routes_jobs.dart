@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
@@ -16,8 +17,16 @@ final List<GoRoute> jobRoutes = [
     path: RoutePaths.jobDetail,
     name: 'job-detail',
     builder: (context, state) {
-      final job = state.extra as Job;
-      return JobDetailScreen(job: job);
+      final extra = state.extra;
+      if (extra is Job) {
+        return JobDetailScreen(job: extra);
+      }
+      if (extra is String) {
+        return JobDetailScreen(jobId: extra);
+      }
+      return const Scaffold(
+        body: Center(child: Text('Talep bulunamadı.')),
+      );
     },
   ),
   GoRoute(

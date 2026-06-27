@@ -2,17 +2,27 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/domain/location_result.dart';
+import '../../../../shared/domain/location_view_extra.dart';
+import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../jobs/presentation/controllers/job_providers.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../domain/conversation_summary.dart';
+import '../../domain/message.dart';
+import '../controllers/chat_action_controller.dart';
 import '../controllers/chat_providers.dart';
 import '../widgets/message_bubble.dart';
 
@@ -34,14 +44,19 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   final _messageCtrl = TextEditingController();
   final _scrollController = ScrollController();
   bool _isUploading = false;
+  bool _isSending = false;
+  ConversationSummary? _summary;
+  bool _didInitialScroll = false;
 
   @override
   void initState() {
     super.initState();
+    _summary = widget.summary;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(chatRepositoryProvider)
           .markConversationRead(widget.conversationId);
+      _tryLoadSummaryIfMissing();
     });
   }
 
@@ -52,14 +67,40 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     super.dispose();
   }
 
+  void _tryLoadSummaryIfMissing() {
+    if (_summary != null) return;
+    final profileState = ref.read(profileSetupControllerProvider);
+    final currentUserId = ref.read(authControllerProvider).session?.user.id;
+    final isProvider = profileState.selectedRole == UserRole.provider;
+    if (currentUserId == null) return;
+
+    ref
+        .read(chatActionControllerProvider.notifier)
+        .fetchConversationSummary(
+          conversationId: widget.conversationId,
+          role: isProvider ? 'provider' : 'customer',
+          profileId: currentUserId,
+        )
+        .then((summary) {
+          if (summary != null && mounted) {
+            setState(() => _summary = summary);
+          }
+        });
+  }
+
   void _sendMessage() {
     final text = _messageCtrl.text.trim();
-    if (text.isNotEmpty) {
-      ref
-          .read(chatControllerProvider.notifier)
-          .sendChatMessage(conversationId: widget.conversationId, text: text);
-      _messageCtrl.clear();
-    }
+    if (text.isEmpty) return;
+    setState(() => _isSending = true);
+    ref
+        .read(chatControllerProvider.notifier)
+        .sendChatMessage(conversationId: widget.conversationId, text: text)
+        .then((_) {
+          if (mounted) {
+            setState(() => _isSending = false);
+          }
+        });
+    _messageCtrl.clear();
   }
 
   Future<void> _pickAndUploadImage() async {
@@ -69,7 +110,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       maxWidth: 1920,
       maxHeight: 1920,
     );
-    if (xFile == null) return; // User cancelled
+    if (xFile == null) return;
 
     setState(() => _isUploading = true);
 
@@ -97,21 +138,179 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Görsel gönderilemedi.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Görsel gönderilemedi: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
   }
 
-  void _scrollToBottom() {
+  void _scrollToBottomIfNearBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
-      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      final max = _scrollController.position.maxScrollExtent;
+      final current = _scrollController.position.pixels;
+      // Only scroll if user is near bottom (within 200px)
+      if (max - current < 200 || !_didInitialScroll) {
+        _scrollController.animateTo(
+          max,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+        _didInitialScroll = true;
+      }
     });
   }
+
+  // ── Actions ──────────────────────────────────────────────────────────────
+
+  void _openJobDetail() {
+    final effective = _summary;
+    if (effective?.jobId != null) {
+      context.push(RoutePaths.jobDetail, extra: effective!.jobId!);
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('İş bilgisi bulunamadı.')));
+    }
+  }
+
+  Future<void> _openOffersView() async {
+    final effective = _summary;
+    final jobId = effective?.jobId;
+    if (jobId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Teklif bilgisi bulunamadı.')),
+        );
+      }
+      return;
+    }
+
+    final jobAsync = ref.read(jobByIdProvider(jobId));
+    final job = jobAsync.valueOrNull;
+    if (job != null && mounted) {
+      context.push(RoutePaths.jobDetail, extra: job);
+    } else if (mounted) {
+      context.push(RoutePaths.jobDetail, extra: jobId);
+    }
+  }
+
+  Future<void> _openOfferDetail() async {
+    final effective = _summary;
+    if (effective == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Teklif bilgisi bulunamadı.')),
+        );
+      }
+      return;
+    }
+
+    final profileState = ref.read(profileSetupControllerProvider);
+    final currentUserId = ref.read(authControllerProvider).session?.user.id;
+    final isProvider = profileState.selectedRole == UserRole.provider;
+
+    if (!isProvider) return;
+
+    final offer = await ref
+        .read(chatActionControllerProvider.notifier)
+        .fetchOfferForDetail(
+          summary: effective,
+          providerId: currentUserId ?? '',
+        );
+
+    if (offer != null && mounted) {
+      context.push(RoutePaths.offerDetail, extra: offer);
+    } else if (mounted) {
+      final error = ref.read(chatActionControllerProvider).error;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error ?? 'Teklif bilgisi bulunamadı.')),
+      );
+    }
+  }
+
+  Future<void> _shareLocation() async {
+    final result = await context.push<LocationResult>(
+      RoutePaths.locationPicker,
+      extra:
+          _summary != null &&
+              _summary!.jobLatitude != null &&
+              _summary!.jobLongitude != null
+          ? (_summary!.jobLatitude!, _summary!.jobLongitude!)
+          : null,
+    );
+
+    if (result == null || !mounted) return;
+
+    final text = ref
+        .read(chatActionControllerProvider.notifier)
+        .buildLocationShareMessage(result);
+
+    ref
+        .read(chatControllerProvider.notifier)
+        .sendChatMessage(conversationId: widget.conversationId, text: text);
+  }
+
+  void _viewLocation() {
+    final effective = _summary;
+    if (effective?.jobLatitude != null && effective?.jobLongitude != null) {
+      context.push(
+        RoutePaths.locationView,
+        extra: LocationViewExtra(
+          latitude: effective!.jobLatitude!,
+          longitude: effective.jobLongitude!,
+          city: effective.jobCity,
+          district: effective.jobDistrict,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Konum bilgisi bulunamadı.')),
+      );
+    }
+  }
+
+  Future<void> _openAppointmentStatus() async {
+    final effective = _summary;
+    final jobId = effective?.jobId;
+    if (jobId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Henüz randevu oluşturulmadı.')),
+        );
+      }
+      return;
+    }
+
+    final appointment = await ref
+        .read(chatActionControllerProvider.notifier)
+        .fetchAppointmentForJob(jobId);
+
+    if (appointment != null && mounted) {
+      context.push(RoutePaths.appointmentDetail, extra: appointment);
+    } else if (mounted) {
+      final isProvider =
+          ref.read(profileSetupControllerProvider).selectedRole ==
+          UserRole.provider;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isProvider
+                ? 'Randevu müşteri onayı sonrası görünür.'
+                : 'Henüz randevu oluşturulmadı.',
+          ),
+        ),
+      );
+    }
+  }
+
+  // ── Build ────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -133,20 +332,21 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     );
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
     final isProvider =
-        ref.watch(authControllerProvider).session?.user.role.name == 'provider';
+        ref.watch(profileSetupControllerProvider).selectedRole ==
+        UserRole.provider;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         titleSpacing: 0,
-        title: _ChatHeader(summary: widget.summary),
+        title: _ChatHeader(summary: _summary),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         actions: [
           IconButton(
             tooltip: 'İş detayı',
             icon: const Icon(Icons.assignment_outlined),
-            onPressed: () {},
+            onPressed: _openJobDetail,
           ),
         ],
         surfaceTintColor: Colors.transparent,
@@ -163,47 +363,87 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                 }
                 final orderedMessages = [...messages]
                   ..sort((a, b) => a.createdAt!.compareTo(b.createdAt!));
-                _scrollToBottom();
-                return DecoratedBox(
-                  decoration: const BoxDecoration(color: AppColors.background),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: AppSpacing.xs),
-                      const _DayDivider(),
-                      Expanded(
-                        child: ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.md,
-                            AppSpacing.sm,
-                            AppSpacing.md,
-                            AppSpacing.md,
-                          ),
-                          reverse: false,
-                          itemCount: orderedMessages.length,
-                          itemBuilder: (context, index) {
-                            final message = orderedMessages[index];
-                            final isMe = message.senderId == currentUserId;
-                            return MessageBubble(message: message, isMe: isMe);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                );
+                return _buildMessageList(orderedMessages, currentUserId);
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => _ChatErrorState(message: '$e'),
+              error: (e, _) => _ChatErrorState(
+                message: '$e',
+                onRetry: () {
+                  ref.invalidate(
+                    chatMessagesStreamProvider(widget.conversationId),
+                  );
+                },
+              ),
             ),
           ),
-          _QuickActionsBar(isProvider: isProvider),
+          _QuickActionsBar(
+            isProvider: isProvider,
+            summary: _summary,
+            onJobDetail: _openJobDetail,
+            onOffersView: _openOffersView,
+            onOfferDetail: _openOfferDetail,
+            onShareLocation: _shareLocation,
+            onViewLocation: _viewLocation,
+            onAppointmentStatus: _openAppointmentStatus,
+          ),
           _buildInput(),
         ],
       ),
     );
   }
 
+  Widget _buildMessageList(List<Message> messages, String? currentUserId) {
+    _scrollToBottomIfNearBottom();
+
+    // Group messages by day
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: AppColors.background),
+      child: ListView.builder(
+        controller: _scrollController,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        reverse: false,
+        itemCount: messages.length,
+        itemBuilder: (context, index) {
+          final message = messages[index];
+          final isMe = message.senderId == currentUserId;
+
+          final showDayDivider =
+              index == 0 ||
+              !_isSameDay(messages[index - 1].createdAt!, message.createdAt!);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showDayDivider)
+                _DayDivider(
+                  date: message.createdAt!,
+                  today: today,
+                  yesterday: yesterday,
+                ),
+              MessageBubble(message: message, isMe: isMe),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
   Widget _buildInput() {
+    final canSend = _messageCtrl.text.trim().isNotEmpty && !_isSending;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -232,7 +472,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                     )
                   : const Icon(Icons.add_rounded, size: 24),
               color: AppColors.primary,
-              onPressed: _isUploading ? null : _pickAndUploadImage,
+              onPressed: _isUploading || _isSending
+                  ? null
+                  : _pickAndUploadImage,
             ),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
@@ -250,6 +492,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   controller: _messageCtrl,
                   minLines: 1,
                   maxLines: 5,
+                  enabled: !_isSending && !_isUploading,
                   decoration: const InputDecoration(
                     hintText: 'Mesaj yazın...',
                     hintStyle: TextStyle(color: AppColors.textMuted),
@@ -266,6 +509,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                     height: 1.25,
                   ),
                   textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _sendMessage(),
                 ),
               ),
@@ -273,15 +517,67 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             const SizedBox(width: AppSpacing.sm),
             IconButton.filled(
               tooltip: 'Gönder',
-              icon: const Icon(Icons.send_rounded, size: 21),
+              icon: _isSending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.send_rounded, size: 21),
               style: IconButton.styleFrom(
-                backgroundColor: AppColors.secondary,
+                backgroundColor: canSend
+                    ? AppColors.secondary
+                    : AppColors.textMuted.withValues(alpha: 0.3),
                 foregroundColor: Colors.white,
                 minimumSize: const Size(44, 44),
               ),
-              onPressed: _sendMessage,
+              onPressed: canSend ? _sendMessage : null,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayDivider extends StatelessWidget {
+  const _DayDivider({
+    required this.date,
+    required this.today,
+    required this.yesterday,
+  });
+
+  final DateTime date;
+  final DateTime today;
+  final DateTime yesterday;
+
+  @override
+  Widget build(BuildContext context) {
+    final dateDay = DateTime(date.year, date.month, date.day);
+    final label = dateDay == today
+        ? 'Bugün'
+        : dateDay == yesterday
+        ? 'Dün'
+        : DateFormat('d MMMM yyyy', 'tr').format(date);
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceVariant,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
     );
@@ -296,6 +592,8 @@ class _ChatHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = summary?.otherPartyName ?? 'Servio Sohbeti';
+    final subTitle = 'Sohbet';
+    final jobTitle = summary?.jobTitle;
 
     return Row(
       children: [
@@ -322,35 +620,23 @@ class _ChatHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.text,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(
-                    Icons.verified_rounded,
-                    color: AppColors.tertiary,
-                    size: 14,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 1),
-              const Text(
-                'Çevrimiçi',
+              Text(
+                name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                jobTitle ?? subTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -373,43 +659,29 @@ class _ChatHeader extends StatelessWidget {
   }
 }
 
-class _DayDivider extends StatelessWidget {
-  const _DayDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        child: const Text(
-          'Bugün',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _QuickActionsBar extends StatelessWidget {
-  const _QuickActionsBar({required this.isProvider});
+  const _QuickActionsBar({
+    required this.isProvider,
+    required this.summary,
+    required this.onJobDetail,
+    required this.onOffersView,
+    required this.onOfferDetail,
+    required this.onShareLocation,
+    required this.onViewLocation,
+    required this.onAppointmentStatus,
+  });
 
   final bool isProvider;
+  final ConversationSummary? summary;
+  final VoidCallback onJobDetail;
+  final VoidCallback onOffersView;
+  final VoidCallback onOfferDetail;
+  final VoidCallback onShareLocation;
+  final VoidCallback onViewLocation;
+  final VoidCallback onAppointmentStatus;
 
   @override
   Widget build(BuildContext context) {
-    final primaryAction = isProvider ? 'Teklif Detayı' : 'Teklifleri Gör';
-    final secondaryAction = isProvider ? 'Konumu Paylaş' : 'Konum Paylaş';
-    final tertiaryAction = isProvider ? 'Ödeme Durumu' : 'Randevu Durumu';
-
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(
@@ -422,11 +694,39 @@ class _QuickActionsBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _QuickActionChip(label: primaryAction),
+            if (isProvider)
+              _QuickActionChip(
+                label: 'Teklif Detayı',
+                icon: Icons.receipt_long_rounded,
+                onPressed: onOfferDetail,
+              )
+            else
+              _QuickActionChip(
+                label: 'Teklifleri Gör',
+                icon: Icons.receipt_long_rounded,
+                onPressed: onOffersView,
+              ),
             const SizedBox(width: AppSpacing.xs),
-            _QuickActionChip(label: secondaryAction, icon: Icons.location_on),
+            _QuickActionChip(
+              label: 'Konum Paylaş',
+              icon: Icons.location_on_rounded,
+              onPressed: onShareLocation,
+            ),
+            if (summary?.jobLatitude != null &&
+                summary?.jobLongitude != null) ...[
+              const SizedBox(width: AppSpacing.xs),
+              _QuickActionChip(
+                label: 'Konumu Gör',
+                icon: Icons.map_rounded,
+                onPressed: onViewLocation,
+              ),
+            ],
             const SizedBox(width: AppSpacing.xs),
-            _QuickActionChip(label: tertiaryAction),
+            _QuickActionChip(
+              label: 'Randevu Durumu',
+              icon: Icons.calendar_today_rounded,
+              onPressed: onAppointmentStatus,
+            ),
           ],
         ),
       ),
@@ -435,16 +735,23 @@ class _QuickActionsBar extends StatelessWidget {
 }
 
 class _QuickActionChip extends StatelessWidget {
-  const _QuickActionChip({required this.label, this.icon});
+  const _QuickActionChip({
+    required this.label,
+    this.icon,
+    required this.onPressed,
+  });
 
   final String label;
   final IconData? icon;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return ActionChip(
       visualDensity: VisualDensity.compact,
-      avatar: icon != null ? Icon(icon, size: 14) : null,
+      avatar: icon != null
+          ? Icon(icon, size: 14, color: AppColors.primary)
+          : null,
       label: Text(label),
       labelStyle: const TextStyle(
         color: AppColors.text,
@@ -456,7 +763,7 @@ class _QuickActionChip extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      onPressed: () {},
+      onPressed: onPressed,
     );
   }
 }
@@ -513,32 +820,46 @@ class _EmptyChatState extends StatelessWidget {
 }
 
 class _ChatErrorState extends StatelessWidget {
-  const _ChatErrorState({required this.message});
+  const _ChatErrorState({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.error.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.error.withValues(alpha: 0.18)),
-          ),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.error,
-              fontSize: 14,
-              height: 1.35,
-              fontWeight: FontWeight.w600,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.error.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.18),
+                ),
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 14,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.tonalIcon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Tekrar Dene'),
+            ),
+          ],
         ),
       ),
     );

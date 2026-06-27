@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
@@ -19,8 +20,16 @@ final List<GoRoute> offerRoutes = [
     path: RoutePaths.offerDetail,
     name: 'offer-detail',
     builder: (context, state) {
-      final offer = state.extra as Offer;
-      return OfferDetailScreen(offer: offer);
+      final extra = state.extra;
+      if (extra is Offer) {
+        return OfferDetailScreen(offer: extra);
+      }
+      if (extra is String) {
+        return OfferDetailScreen(offerId: extra);
+      }
+      return const Scaffold(
+        body: Center(child: Text('Teklif bulunamadı.')),
+      );
     },
   ),
 ];

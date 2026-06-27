@@ -15,6 +15,7 @@ import '../../../profile/presentation/controllers/profile_setup_controller.dart'
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
+import '../controllers/offer_providers.dart';
 import '../widgets/offer_detail_actions_section.dart';
 import '../widgets/offer_detail_appointment_section.dart';
 import '../widgets/offer_detail_payment_section.dart';
@@ -24,12 +25,68 @@ import '../widgets/offer_detail_stat.dart';
 import '../widgets/offer_status_chip.dart';
 
 class OfferDetailScreen extends ConsumerWidget {
-  const OfferDetailScreen({super.key, required this.offer});
+  const OfferDetailScreen({super.key, this.offer, this.offerId})
+    : assert(offer != null || offerId != null);
 
-  final Offer offer;
+  final Offer? offer;
+  final String? offerId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (offer == null && offerId != null) {
+      final offerAsync = ref.watch(offerByIdProvider(offerId!));
+      return offerAsync.when(
+        data: (resolved) {
+          if (resolved == null) {
+            return Scaffold(
+              backgroundColor: AppColors.background,
+              appBar: AppBar(
+                title: const Text('Teklif Detayı'),
+                backgroundColor: AppColors.background,
+                foregroundColor: AppColors.text,
+              ),
+              body: const Center(child: Text('Teklif bulunamadı.')),
+            );
+          }
+          return _buildContent(context, ref, resolved);
+        },
+        loading: () => Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: const Text('Teklif Detayı'),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.text,
+          ),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (e, _) => Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: const Text('Teklif Detayı'),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.text,
+          ),
+          body: Center(child: Text('Hata: $e')),
+        ),
+      );
+    }
+
+    if (offer == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Teklif Detayı'),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.text,
+        ),
+        body: const Center(child: Text('Teklif bulunamadı.')),
+      );
+    }
+
+    return _buildContent(context, ref, offer!);
+  }
+
+  Widget _buildContent(BuildContext context, WidgetRef ref, Offer offer) {
     final currencyFormat = NumberFormat.currency(locale: 'tr_TR', symbol: '\u20BA');
     final dateFormat = DateFormat('d MMMM yyyy, HH:mm', 'tr');
 

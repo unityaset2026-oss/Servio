@@ -13,12 +13,37 @@ import '../../../profile/presentation/controllers/profile_setup_controller.dart'
 import '../../domain/conversation_summary.dart';
 import '../controllers/chat_providers.dart';
 
-class ConversationsScreen extends ConsumerWidget {
+class ConversationsScreen extends ConsumerStatefulWidget {
   const ConversationsScreen({super.key});
 
+  @override
+  ConsumerState<ConversationsScreen> createState() =>
+      _ConversationsScreenState();
+}
+
+class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
+  final _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  bool _matchesSearch(ConversationSummary summary) {
+    if (_searchQuery.isEmpty) return true;
+    final q = _searchQuery.toLowerCase();
+    return [
+      summary.otherPartyName,
+      summary.lastMessageText,
+      summary.jobTitle,
+      summary.jobCity,
+      summary.jobDistrict,
+    ].any((v) => v?.toLowerCase().contains(q) ?? false);
+  }
+
   Future<void> _deleteConversation(
-    BuildContext context,
-    WidgetRef ref,
     ConversationSummary summary,
     ({String role, String profileId}) params,
   ) async {
@@ -49,7 +74,7 @@ class ConversationsScreen extends ConsumerWidget {
           .deleteConversationForMe(conversationId: summary.id);
       ref.invalidate(conversationSummariesProvider(params));
     } catch (error) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Sohbet silinemedi: $error'),
@@ -60,14 +85,16 @@ class ConversationsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final profileState = ref.watch(profileSetupControllerProvider);
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
     final isProvider = profileState.selectedRole == UserRole.provider;
 
     if (currentUserId == null) {
-      return const _ConversationsScaffold(
-        child: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: _buildAppBar(),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -77,87 +104,79 @@ class ConversationsScreen extends ConsumerWidget {
     );
     final summariesAsync = ref.watch(conversationSummariesProvider(params));
 
-    return _ConversationsScaffold(
-      child: summariesAsync.when(
-        data: (summaries) {
-          if (summaries.isEmpty) {
-            return const _ConversationEmptyState();
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.xs,
-              AppSpacing.md,
-              AppSpacing.lg,
-            ),
-            itemCount: summaries.length,
-            itemBuilder: (context, index) {
-              final summary = summaries[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: _ConversationTile(
-                  summary: summary,
-                  isProvider: isProvider,
-                  onDelete: () =>
-                      _deleteConversation(context, ref, summary, params),
-                ),
-              );
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _ConversationErrorState(message: '$e'),
-      ),
-    );
-  }
-}
-
-class _ConversationsScaffold extends StatelessWidget {
-  const _ConversationsScaffold({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Mesajlar'),
-        centerTitle: true,
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.text,
-        titleTextStyle: const TextStyle(
-          color: AppColors.text,
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-          height: 1.2,
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Ara',
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () {},
-          ),
-        ],
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: _buildAppBar(),
       body: Column(
         children: [
-          const _ConversationSearchField(),
-          Expanded(child: child),
+          _buildSearchField(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(conversationSummariesProvider(params));
+              },
+              child: summariesAsync.when(
+                data: (summaries) {
+                  final filtered = summaries.where(_matchesSearch).toList();
+                  if (filtered.isEmpty) {
+                    return summaries.isEmpty
+                        ? _ConversationEmptyState(isProvider: isProvider)
+                        : const _NoSearchResults();
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      AppSpacing.lg,
+                    ),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final summary = filtered[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: _ConversationTile(
+                          summary: summary,
+                          isProvider: isProvider,
+                          onDelete: () => _deleteConversation(summary, params),
+                        ),
+                      );
+                    },
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => _ConversationErrorState(
+                  message: '$e',
+                  onRetry: () =>
+                      ref.invalidate(conversationSummariesProvider(params)),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
-}
 
-class _ConversationSearchField extends StatelessWidget {
-  const _ConversationSearchField();
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      title: const Text('Mesajlar'),
+      centerTitle: true,
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.text,
+      titleTextStyle: const TextStyle(
+        color: AppColors.text,
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+        height: 1.2,
+      ),
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildSearchField() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -166,7 +185,8 @@ class _ConversationSearchField extends StatelessWidget {
         AppSpacing.sm,
       ),
       child: TextField(
-        enabled: false,
+        controller: _searchCtrl,
+        onChanged: (v) => setState(() => _searchQuery = v),
         decoration: InputDecoration(
           hintText: 'Mesaj veya kişi ara...',
           hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
@@ -175,6 +195,15 @@ class _ConversationSearchField extends StatelessWidget {
             color: AppColors.textMuted,
             size: 20,
           ),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  onPressed: () {
+                    _searchCtrl.clear();
+                    setState(() => _searchQuery = '');
+                  },
+                )
+              : null,
           filled: true,
           fillColor: AppColors.surface,
           isDense: true,
@@ -182,9 +211,13 @@ class _ConversationSearchField extends StatelessWidget {
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
-          disabledBorder: OutlineInputBorder(
+          enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             borderSide: const BorderSide(color: AppColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderSide: const BorderSide(color: AppColors.primary),
           ),
         ),
       ),
@@ -192,11 +225,49 @@ class _ConversationSearchField extends StatelessWidget {
   }
 }
 
-class _ConversationEmptyState extends StatelessWidget {
-  const _ConversationEmptyState();
+class _NoSearchResults extends StatelessWidget {
+  const _NoSearchResults();
 
   @override
   Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.search_off_rounded,
+              size: 48,
+              color: AppColors.textMuted,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const Text(
+              'Sonuç bulunamadı.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConversationEmptyState extends StatelessWidget {
+  const _ConversationEmptyState({required this.isProvider});
+
+  final bool isProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = isProvider
+        ? 'Kabul edilen işlerinizde müşterilerle buradan yazışabilirsiniz.'
+        : 'Teklif kabul edildiğinde sohbetler burada görünür.';
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -227,10 +298,10 @@ class _ConversationEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Kabul edilen teklifler sonrası sohbetleriniz burada görünür.',
+            Text(
+              subtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 13,
                 height: 1.35,
@@ -244,32 +315,46 @@ class _ConversationEmptyState extends StatelessWidget {
 }
 
 class _ConversationErrorState extends StatelessWidget {
-  const _ConversationErrorState({required this.message});
+  const _ConversationErrorState({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.error.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.error.withValues(alpha: 0.18)),
-          ),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.error,
-              fontSize: 14,
-              height: 1.35,
-              fontWeight: FontWeight.w600,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.error.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.18),
+                ),
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 14,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.tonalIcon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Tekrar Dene'),
+            ),
+          ],
         ),
       ),
     );
@@ -317,12 +402,14 @@ class _ConversationTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: hasUnread
+                  ? AppColors.primary.withValues(alpha: 0.03)
+                  : AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: hasUnread
-                    ? AppColors.primary.withValues(alpha: 0.18)
-                    : AppColors.border.withValues(alpha: 0.45),
+              border: Border(
+                left: hasUnread
+                    ? const BorderSide(color: AppColors.secondary, width: 3)
+                    : BorderSide.none,
               ),
               boxShadow: [
                 BoxShadow(
@@ -386,6 +473,15 @@ class _ConversationTile extends StatelessWidget {
                           ],
                         ],
                       ),
+                      if (summary.jobTitle != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        _JobChip(
+                          jobTitle: summary.jobTitle!,
+                          jobStatus: summary.jobStatus,
+                          jobCity: summary.jobCity,
+                          jobDistrict: summary.jobDistrict,
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.xxs),
                       Row(
                         children: [
@@ -408,8 +504,10 @@ class _ConversationTile extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      _JobChip(isProvider: isProvider),
+                      if (summary.latestOfferStatus != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        _MiniStatusRow(summary: summary),
+                      ],
                     ],
                   ),
                 ),
@@ -454,27 +552,22 @@ class _ConversationAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundImage: summary.otherPartyAvatarUrl != null
-              ? NetworkImage(summary.otherPartyAvatarUrl!)
-              : null,
-          backgroundColor: AppColors.primary.withValues(alpha: 0.07),
-          child: summary.otherPartyAvatarUrl == null
-              ? Text(
-                  _initials(summary.otherPartyName),
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                  ),
-                )
-              : null,
-        ),
-      ],
+    return CircleAvatar(
+      radius: 22,
+      backgroundImage: summary.otherPartyAvatarUrl != null
+          ? NetworkImage(summary.otherPartyAvatarUrl!)
+          : null,
+      backgroundColor: AppColors.primary.withValues(alpha: 0.07),
+      child: summary.otherPartyAvatarUrl == null
+          ? Text(
+              _initials(summary.otherPartyName),
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            )
+          : null,
     );
   }
 
@@ -488,38 +581,146 @@ class _ConversationAvatar extends StatelessWidget {
 }
 
 class _JobChip extends StatelessWidget {
-  const _JobChip({required this.isProvider});
+  const _JobChip({
+    required this.jobTitle,
+    this.jobStatus,
+    this.jobCity,
+    this.jobDistrict,
+  });
 
-  final bool isProvider;
+  final String jobTitle;
+  final String? jobStatus;
+  final String? jobCity;
+  final String? jobDistrict;
 
   @override
   Widget build(BuildContext context) {
-    final label = isProvider ? 'İş: Servio Talebi' : 'İş: Hizmet Talebi';
+    final locationParts = [jobCity, jobDistrict].whereType<String>();
+    final locationText = locationParts.isNotEmpty
+        ? locationParts.join(', ')
+        : null;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.build_rounded,
-            size: 11,
-            color: AppColors.textSecondary,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceVariant.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.build_rounded,
+                size: 11,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(
+                  jobTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (locationText != null) ...[
+          const SizedBox(width: AppSpacing.xxs),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on_rounded,
+                  size: 10,
+                  color: AppColors.textMuted,
+                ),
+                const SizedBox(width: 2),
+                Text(
+                  locationText,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _MiniStatusRow extends StatelessWidget {
+  const _MiniStatusRow({required this.summary});
+
+  final ConversationSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (summary.latestOfferStatus != null) ...[
+          _MiniStatusChip(label: _offerStatusLabel(summary.latestOfferStatus!)),
+          const SizedBox(width: AppSpacing.xxs),
+        ],
+      ],
+    );
+  }
+
+  String _offerStatusLabel(String status) {
+    switch (status) {
+      case 'pending':
+        return 'Teklif Bekliyor';
+      case 'accepted':
+        return 'Teklif Kabul';
+      case 'rejected':
+        return 'Teklif Red';
+      case 'cancelled':
+        return 'İptal';
+      default:
+        return status;
+    }
+  }
+}
+
+class _MiniStatusChip extends StatelessWidget {
+  const _MiniStatusChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.tertiary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.tertiary,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          height: 1.2,
+        ),
       ),
     );
   }
