@@ -10,6 +10,7 @@ class PortfolioItem with _$PortfolioItem {
     required String id,
     required String providerId,
     required String imageUrl,
+    String? collectionId,
     String? title,
     String? description,
     @Default(0) int sortOrder,

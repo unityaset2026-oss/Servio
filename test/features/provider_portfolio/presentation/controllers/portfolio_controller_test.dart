@@ -5,6 +5,7 @@ import 'package:servio/features/media/data/media_repository.dart';
 import 'package:servio/features/media/domain/media_entity_type.dart';
 import 'package:servio/features/media/domain/media_file.dart';
 import 'package:servio/features/provider_portfolio/data/portfolio_repository.dart';
+import 'package:servio/features/provider_portfolio/domain/portfolio_collection.dart';
 import 'package:servio/features/provider_portfolio/domain/portfolio_item.dart';
 import 'package:servio/features/provider_portfolio/presentation/controllers/portfolio_controller.dart';
 
@@ -19,7 +20,17 @@ void main() {
   setUpAll(() {
     registerFallbackValue(MediaEntityType.portfolio);
     registerFallbackValue(File(''));
-    registerFallbackValue(const PortfolioItem(id: '', providerId: '', imageUrl: '', sortOrder: 0));
+    registerFallbackValue(
+      const PortfolioCollection(id: '', providerId: '', title: ''),
+    );
+    registerFallbackValue(
+      const PortfolioItem(
+        id: '',
+        providerId: '',
+        imageUrl: '',
+        sortOrder: 0,
+      ),
+    );
   });
 
   setUp(() {
@@ -31,68 +42,202 @@ void main() {
     );
   });
 
-  group('PortfolioController', () {
+  group('loadPortfolio', () {
     const providerId = 'p1';
 
-    test('uploadPortfolioImage performs rollback on repository failure', () async {
+    test('loads collections and items', () async {
+      final collections = [
+        const PortfolioCollection(id: 'c1', providerId: providerId, title: 'Test'),
+      ];
+      final items = [
+        const PortfolioItem(id: 'i1', providerId: providerId, imageUrl: 'u1', collectionId: 'c1'),
+      ];
+
+      when(() => mockPortfolioRepo.getCollections(providerId))
+          .thenAnswer((_) async => collections);
+      when(() => mockPortfolioRepo.getAllItems(providerId))
+          .thenAnswer((_) async => items);
+
+      await controller.loadPortfolio(providerId);
+
+      expect(controller.state.collections.length, 1);
+      expect(controller.state.itemsByCollection['c1']?.length, 1);
+      expect(controller.state.isLoading, false);
+    });
+
+    test('sets failure on error', () async {
+      when(() => mockPortfolioRepo.getCollections(any()))
+          .thenThrow(Exception('DB error'));
+
+      await controller.loadPortfolio(providerId);
+
+      expect(controller.state.failure, isNotNull);
+    });
+  });
+
+  group('createCollection', () {
+    test('creates and adds to state', () async {
+      final collection = const PortfolioCollection(
+        id: 'c1',
+        providerId: 'p1',
+        title: 'New',
+      );
+      when(
+        () => mockPortfolioRepo.createCollection(any()),
+      ).thenAnswer((_) async => collection);
+
+      await controller.createCollection(providerId: 'p1', title: 'New');
+
+      expect(controller.state.collections.length, 1);
+      expect(controller.state.collections.first.title, 'New');
+    });
+  });
+
+  group('addImageToCollection', () {
+    test('uploads media and adds item to collection', () async {
+      const providerId = 'p1';
+      const collectionId = 'c1';
       final mockFile = File('image.jpg');
       final mediaFile = MediaFile(
-        id: 'm1', ownerId: 'u1', entityType: MediaEntityType.portfolio,
-        entityId: providerId, objectKey: 'key1', url: 'url1', mimeType: 'image/jpeg', sizeBytes: 100,
-      );
-
-      when(() => mockMediaRepo.uploadMedia(
+        id: 'm1',
+        ownerId: 'u1',
         entityType: MediaEntityType.portfolio,
         entityId: providerId,
-        file: any(named: 'file'),
-        fileName: any(named: 'fileName'),
-        contentType: any(named: 'contentType'),
-      )).thenAnswer((_) async => mediaFile);
+        objectKey: 'key1',
+        url: 'url1',
+        mimeType: 'image/jpeg',
+        sizeBytes: 100,
+      );
+      final item = const PortfolioItem(
+        id: 'i1',
+        providerId: providerId,
+        imageUrl: 'url1',
+        collectionId: collectionId,
+      );
 
-      when(() => mockPortfolioRepo.createPortfolioItem(any())).thenThrow(Exception('DB error'));
-      when(() => mockMediaRepo.deleteMedia(any())).thenAnswer((_) async => {});
-      when(() => mockMediaRepo.deleteMediaFileRecord(any())).thenAnswer((_) async => {});
+      when(
+        () => mockMediaRepo.uploadMedia(
+          entityType: MediaEntityType.portfolio,
+          entityId: providerId,
+          file: any(named: 'file'),
+          fileName: any(named: 'fileName'),
+          contentType: any(named: 'contentType'),
+        ),
+      ).thenAnswer((_) async => mediaFile);
 
-      await controller.uploadPortfolioImage(providerId: providerId, file: mockFile);
+      when(
+        () => mockPortfolioRepo.addItemToCollection(
+          providerId: providerId,
+          collectionId: collectionId,
+          imageUrl: 'url1',
+          sortOrder: any(named: 'sortOrder'),
+        ),
+      ).thenAnswer((_) async => item);
+
+      await controller.addImageToCollection(
+        providerId: providerId,
+        collectionId: collectionId,
+        file: mockFile,
+      );
+
+      expect(
+        controller.state.itemsByCollection[collectionId]?.length,
+        1,
+      );
+      expect(controller.state.isUploading, false);
+    });
+
+    test('rolls back R2 upload on DB failure', () async {
+      const providerId = 'p1';
+      const collectionId = 'c1';
+      final mockFile = File('image.jpg');
+      final mediaFile = MediaFile(
+        id: 'm1',
+        ownerId: 'u1',
+        entityType: MediaEntityType.portfolio,
+        entityId: providerId,
+        objectKey: 'key1',
+        url: 'url1',
+        mimeType: 'image/jpeg',
+        sizeBytes: 100,
+      );
+
+      when(
+        () => mockMediaRepo.uploadMedia(
+          entityType: any(named: 'entityType'),
+          entityId: any(named: 'entityId'),
+          file: any(named: 'file'),
+          fileName: any(named: 'fileName'),
+          contentType: any(named: 'contentType'),
+        ),
+      ).thenAnswer((_) async => mediaFile);
+
+      when(
+        () => mockPortfolioRepo.addItemToCollection(
+          providerId: any(named: 'providerId'),
+          collectionId: any(named: 'collectionId'),
+          imageUrl: any(named: 'imageUrl'),
+          sortOrder: any(named: 'sortOrder'),
+        ),
+      ).thenThrow(Exception('DB error'));
+
+      when(() => mockMediaRepo.deleteMedia(any()))
+          .thenAnswer((_) async => {});
+      when(() => mockMediaRepo.deleteMediaFileRecord(any()))
+          .thenAnswer((_) async => {});
+
+      await controller.addImageToCollection(
+        providerId: providerId,
+        collectionId: collectionId,
+        file: mockFile,
+      );
 
       verify(() => mockMediaRepo.deleteMedia('key1')).called(1);
       verify(() => mockMediaRepo.deleteMediaFileRecord('key1')).called(1);
       expect(controller.state.failure, isNotNull);
     });
+  });
 
-    test('deleteItem cleans up R2 storage', () async {
-      final item = PortfolioItem(id: 'i1', providerId: providerId, imageUrl: 'url1', sortOrder: 0);
-      final mediaFile = MediaFile(
-        id: 'm1', ownerId: 'u1', entityType: MediaEntityType.portfolio,
-        entityId: providerId, objectKey: 'key1', url: 'url1', mimeType: 'image/jpeg', sizeBytes: 100,
-      );
+  group('deleteCollection', () {
+    test('removes collection and its items from state', () async {
+      const providerId = 'p1';
+      const collectionId = 'c1';
 
-      // Pre-populate state
-      controller = PortfolioController(
-        portfolioRepository: mockPortfolioRepo,
-        mediaRepository: mockMediaRepo,
-      );
-      // Hack to inject state without complex mocking of load
-      // Or just use the controller and add it via a successful upload first?
-      // Better to mock the state or the deletion flow.
+      final collections = [
+        const PortfolioCollection(
+          id: collectionId,
+          providerId: providerId,
+          title: 'Test',
+        ),
+      ];
+      final items = [
+        const PortfolioItem(
+          id: 'i1',
+          providerId: providerId,
+          imageUrl: 'u1',
+          collectionId: collectionId,
+        ),
+      ];
 
-      // Actually, my deleteItem implementation first gets the item from state.items
-      // So I need to make sure state has items.
-      when(() => mockPortfolioRepo.getProviderPortfolio(providerId)).thenAnswer((_) async => [item]);
+      when(() => mockPortfolioRepo.getCollections(providerId))
+          .thenAnswer((_) async => collections);
+      when(() => mockPortfolioRepo.getAllItems(providerId))
+          .thenAnswer((_) async => items);
       await controller.loadPortfolio(providerId);
 
-      when(() => mockPortfolioRepo.deletePortfolioItem('i1')).thenAnswer((_) async => {});
-      when(() => mockMediaRepo.getMediaForEntity(MediaEntityType.portfolio, providerId))
-          .thenAnswer((_) async => [mediaFile]);
-      when(() => mockMediaRepo.deleteMedia('key1')).thenAnswer((_) async => {});
-      when(() => mockMediaRepo.deleteMediaFileRecord('key1')).thenAnswer((_) async => {});
+      when(() => mockPortfolioRepo.deleteCollection(collectionId))
+          .thenAnswer((_) async => {});
+      when(
+        () => mockMediaRepo.getMediaForEntity(
+          MediaEntityType.portfolio,
+          providerId,
+        ),
+      ).thenAnswer((_) async => []);
 
-      await controller.deleteItem('i1');
+      await controller.deleteCollection(collectionId);
 
-      verify(() => mockPortfolioRepo.deletePortfolioItem('i1')).called(1);
-      verify(() => mockMediaRepo.deleteMedia('key1')).called(1);
-      verify(() => mockMediaRepo.deleteMediaFileRecord('key1')).called(1);
-      expect(controller.state.items, isEmpty);
+      expect(controller.state.collections, isEmpty);
+      expect(controller.state.itemsByCollection.containsKey(collectionId), false);
     });
   });
 }
