@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
@@ -90,11 +92,17 @@ class OfferDetailProfileSection extends ConsumerWidget {
                 profileViewProvider(providerProfile.profileId),
               );
               return profileView.when(
-                data: (view) => _buildProfileSection(
-                  title: 'Hizmet Veren',
-                  icon: Icons.person_outline_rounded,
-                  profile: view.profile,
-                  providerProfile: view.providerProfile,
+                data: (view) => GestureDetector(
+                  onTap: () => context.push(
+                    RoutePaths.providerPublicProfile,
+                    extra: providerProfile.id,
+                  ),
+                  child: _buildProfileSection(
+                    title: 'Hizmet Veren',
+                    icon: Icons.person_outline_rounded,
+                    profile: view.profile,
+                    providerProfile: view.providerProfile,
+                  ),
                 ),
                 loading: () => const OfferDetailSectionLoading(),
                 error: (_, _) => const SizedBox.shrink(),

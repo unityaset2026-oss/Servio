@@ -295,6 +295,11 @@ class _NearbyProviders extends ConsumerWidget {
                   price: '',
                   rating: p.avgRating ?? 0,
                   reviewCount: p.totalReviews ?? 0,
+                  imageUrl: p.avatarUrl,
+                  onTap: () => context.push(
+                    RoutePaths.providerPublicProfile,
+                    extra: p.id,
+                  ),
                 ),
               );
             }).toList(),

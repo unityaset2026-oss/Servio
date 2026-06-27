@@ -9,6 +9,7 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -339,7 +340,28 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         titleSpacing: 0,
-        title: _ChatHeader(summary: _summary),
+        title: _ChatHeader(
+          summary: _summary,
+          onTap: isProvider
+              ? null
+              : () async {
+                  if (_summary == null) return;
+                  try {
+                    final result = await ref
+                        .read(supabaseClientProvider)
+                        .from('provider_profiles')
+                        .select('id')
+                        .eq('profile_id', _summary!.providerId)
+                        .maybeSingle();
+                    if (result != null && context.mounted) {
+                      context.push(
+                        RoutePaths.providerPublicProfile,
+                        extra: result['id'] as String,
+                      );
+                    }
+                  } catch (_) {}
+                },
+        ),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         surfaceTintColor: Colors.transparent,
@@ -606,9 +628,10 @@ class _DayDivider extends StatelessWidget {
 }
 
 class _ChatHeader extends StatelessWidget {
-  const _ChatHeader({required this.summary});
+  const _ChatHeader({required this.summary, this.onTap});
 
   final ConversationSummary? summary;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -616,7 +639,7 @@ class _ChatHeader extends StatelessWidget {
     final subTitle = 'Sohbet';
     final jobTitle = summary?.jobTitle;
 
-    return Row(
+    final row = Row(
       children: [
         CircleAvatar(
           radius: 20,
@@ -669,6 +692,15 @@ class _ChatHeader extends StatelessWidget {
         ),
       ],
     );
+
+    if (onTap != null) {
+      return GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: row,
+      );
+    }
+    return row;
   }
 
   String _initials(String name) {
