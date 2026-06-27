@@ -187,17 +187,18 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
       child: TextField(
         controller: _searchCtrl,
         onChanged: (v) => setState(() => _searchQuery = v),
+        style: const TextStyle(fontSize: 14, color: AppColors.text),
         decoration: InputDecoration(
           hintText: 'Mesaj veya kişi ara...',
-          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
           prefixIcon: const Icon(
             Icons.search_rounded,
             color: AppColors.textMuted,
-            size: 20,
+            size: 18,
           ),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  icon: const Icon(Icons.clear_rounded, size: 16),
                   onPressed: () {
                     _searchCtrl.clear();
                     setState(() => _searchQuery = '');
@@ -208,16 +209,16 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
           fillColor: AppColors.surface,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: 12,
+            vertical: 10,
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            borderSide: const BorderSide(color: AppColors.border),
+            borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            borderSide: const BorderSide(color: AppColors.primary),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
           ),
         ),
       ),
@@ -270,21 +271,26 @@ class _ConversationEmptyState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.md,
+          AppSpacing.xl,
+          AppSpacing.xl,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: AppColors.primary.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.chat_bubble_outline_rounded,
                 color: AppColors.primary,
-                size: 32,
+                size: 28,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -293,7 +299,7 @@ class _ConversationEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.text,
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -393,18 +399,19 @@ class _ConversationTile extends StatelessWidget {
         child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
       ),
       child: Material(
-        color: AppColors.surface,
+        color: hasUnread
+            ? AppColors.primary.withValues(alpha: 0.02)
+            : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        elevation: 0,
         child: InkWell(
           onTap: () => context.push(RoutePaths.chatDetail, extra: summary),
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: AppSpacing.sm,
+            ),
             decoration: BoxDecoration(
-              color: hasUnread
-                  ? AppColors.primary.withValues(alpha: 0.03)
-                  : AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border(
                 left: hasUnread
@@ -413,9 +420,9 @@ class _ConversationTile extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.shadow.withValues(alpha: 0.28),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
+                  color: AppColors.shadow.withValues(alpha: 0.06),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
@@ -438,37 +445,28 @@ class _ConversationTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: AppColors.text,
-                                fontSize: 14.5,
+                                fontSize: 14,
                                 fontWeight: hasUnread
                                     ? FontWeight.w800
-                                    : FontWeight.w700,
+                                    : FontWeight.w600,
                               ),
                             ),
                           ),
                           if (summary.lastMessageAt != null) ...[
-                            const SizedBox(width: AppSpacing.sm),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  _formatConversationTime(
-                                    summary.lastMessageAt!,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    color: hasUnread
-                                        ? AppColors.primary
-                                        : AppColors.textSecondary,
-                                    fontWeight: hasUnread
-                                        ? FontWeight.w800
-                                        : FontWeight.w700,
-                                  ),
-                                ),
-                                if (hasUnread) ...[
-                                  const SizedBox(height: AppSpacing.xs),
-                                  _UnreadBadge(count: summary.unreadCount),
-                                ],
-                              ],
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              _formatConversationTime(
+                                summary.lastMessageAt!,
+                              ),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: hasUnread
+                                    ? AppColors.secondary
+                                    : AppColors.textMuted,
+                                fontWeight: hasUnread
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
                             ),
                           ],
                         ],
@@ -497,11 +495,15 @@ class _ConversationTile extends StatelessWidget {
                                 fontSize: 12,
                                 height: 1.3,
                                 fontWeight: hasUnread
-                                    ? FontWeight.w600
+                                    ? FontWeight.w500
                                     : FontWeight.w400,
                               ),
                             ),
                           ),
+                          if (hasUnread) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            _UnreadBadge(count: summary.unreadCount),
+                          ],
                         ],
                       ),
                       if (summary.latestOfferStatus != null) ...[
@@ -510,15 +512,6 @@ class _ConversationTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Sohbeti sil',
-                  icon: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: AppColors.textMuted,
-                    size: 20,
-                  ),
-                  onPressed: onDelete,
                 ),
               ],
             ),

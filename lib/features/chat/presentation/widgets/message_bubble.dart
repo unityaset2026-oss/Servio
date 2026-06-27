@@ -164,44 +164,60 @@ class MessageBubble extends StatelessWidget {
     final hasActions = isMe && (onEdit != null || onDelete != null);
     final sharedLocation = _sharedLocation;
 
+    final isShortMessage =
+        hasText && !hasImage && message.text!.length < 20;
+
     return GestureDetector(
       onLongPress: hasActions ? () => _showContextMenu(context) : null,
       child: Align(
         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
           margin: EdgeInsets.only(
-            left: isMe ? 72 : 0,
+            left: isMe ? 64 : 0,
             right: isMe ? 0 : AppSpacing.xxl,
-            bottom: AppSpacing.xs,
+            bottom: AppSpacing.xxs,
           ),
           padding: EdgeInsets.symmetric(
             horizontal: hasImage ? AppSpacing.xs : AppSpacing.sm,
-            vertical: hasImage ? AppSpacing.xs : AppSpacing.xs,
+            vertical: hasImage
+                ? AppSpacing.xs
+                : isShortMessage
+                    ? AppSpacing.xxs
+                    : AppSpacing.xs,
           ),
           decoration: BoxDecoration(
             color: isMe ? AppColors.primary : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md).copyWith(
-              bottomRight: isMe ? const Radius.circular(AppRadius.xs) : null,
-              bottomLeft: isMe ? null : const Radius.circular(AppRadius.xs),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(AppRadius.md),
+              topRight: const Radius.circular(AppRadius.md),
+              bottomLeft: Radius.circular(
+                isMe ? AppRadius.md : AppRadius.xs,
+              ),
+              bottomRight: Radius.circular(
+                isMe ? AppRadius.xs : AppRadius.md,
+              ),
             ),
             border: isMe
                 ? null
-                : Border.all(color: AppColors.border.withValues(alpha: 0.9)),
+                : Border.all(color: AppColors.border.withValues(alpha: 0.7)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadow.withValues(alpha: isMe ? 0.08 : 0.16),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
+                color: AppColors.shadow.withValues(
+                  alpha: isMe ? 0.04 : 0.06,
+                ),
+                blurRadius: 3,
+                offset: const Offset(0, 1),
               ),
             ],
           ),
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.75,
+            maxWidth: MediaQuery.of(context).size.width * 0.78,
           ),
           child: Column(
             crossAxisAlignment: isMe
                 ? CrossAxisAlignment.end
                 : CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               if (hasImage)
                 GestureDetector(
@@ -235,7 +251,7 @@ class MessageBubble extends StatelessWidget {
                 if (hasImage) const SizedBox(height: AppSpacing.xxs),
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: hasImage ? AppSpacing.xs : AppSpacing.xs,
+                    horizontal: hasImage ? AppSpacing.xs : 0,
                     vertical: hasImage ? AppSpacing.xxs : 0,
                   ),
                   child: sharedLocation != null
@@ -254,45 +270,40 @@ class MessageBubble extends StatelessWidget {
                         ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.xxs),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: hasImage ? AppSpacing.xs : 0,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (message.editedAt != null)
-                      Text(
-                        'düzenlendi ',
-                        style: TextStyle(
-                          color: (isMe ? Colors.white70 : AppColors.textMuted)
-                              .withValues(alpha: 0.58),
-                          fontSize: 10,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (message.editedAt != null)
                     Text(
-                      DateFormat('HH:mm').format(message.createdAt!),
+                      'düzenlendi ',
                       style: TextStyle(
-                        color: (isMe ? Colors.white : AppColors.textMuted)
-                            .withValues(alpha: 0.68),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
+                        color: (isMe ? Colors.white70 : AppColors.textMuted)
+                            .withValues(alpha: 0.5),
+                        fontSize: 9,
+                        fontStyle: FontStyle.italic,
                       ),
                     ),
-                    if (isMe) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        message.isRead
-                            ? Icons.done_all_rounded
-                            : Icons.done_rounded,
-                        color: Colors.white.withValues(alpha: 0.68),
-                        size: 13,
-                      ),
-                    ],
+                  Text(
+                    DateFormat('HH:mm').format(message.createdAt!),
+                    style: TextStyle(
+                      color: (isMe ? Colors.white : AppColors.textMuted)
+                          .withValues(alpha: 0.58),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (isMe) ...[
+                    const SizedBox(width: 2),
+                    Icon(
+                      message.isRead
+                          ? Icons.done_all_rounded
+                          : Icons.done_rounded,
+                      color: Colors.white.withValues(alpha: 0.55),
+                      size: 12,
+                    ),
                   ],
-                ),
+                ],
               ),
             ],
           ),
@@ -306,16 +317,16 @@ class MessageBubble extends StatelessWidget {
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: EdgeInsets.only(
-          left: isMe ? 72 : 0,
+          left: isMe ? 64 : 0,
           right: isMe ? 0 : AppSpacing.xxl,
-          bottom: AppSpacing.xs,
+          bottom: AppSpacing.xxs,
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+          color: AppColors.surfaceVariant.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
         ),
@@ -324,15 +335,15 @@ class MessageBubble extends StatelessWidget {
           children: [
             Icon(
               Icons.block_rounded,
-              size: 14,
-              color: AppColors.textMuted.withValues(alpha: 0.7),
+              size: 13,
+              color: AppColors.textMuted.withValues(alpha: 0.5),
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
               'Bu mesaj silindi.',
               style: TextStyle(
-                color: AppColors.textMuted.withValues(alpha: 0.7),
-                fontSize: 13,
+                color: AppColors.textMuted.withValues(alpha: 0.5),
+                fontSize: 12,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -365,14 +376,14 @@ class _LocationMessageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = isMe ? Colors.white : AppColors.text;
     final secondary = isMe
-        ? Colors.white.withValues(alpha: 0.72)
+        ? Colors.white.withValues(alpha: 0.7)
         : AppColors.textSecondary;
     final fill = isMe
-        ? Colors.white.withValues(alpha: 0.10)
-        : AppColors.surfaceVariant.withValues(alpha: 0.8);
-    final border = isMe
-        ? Colors.white.withValues(alpha: 0.18)
-        : AppColors.border.withValues(alpha: 0.8);
+        ? Colors.white.withValues(alpha: 0.08)
+        : AppColors.primary.withValues(alpha: 0.04);
+    final borderColor = isMe
+        ? Colors.white.withValues(alpha: 0.1)
+        : AppColors.border.withValues(alpha: 0.5);
 
     return InkWell(
       onTap: () => _open(context),
@@ -383,30 +394,31 @@ class _LocationMessageCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: border),
+          border: Border.all(color: borderColor),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
                 color: isMe
-                    ? Colors.white.withValues(alpha: 0.14)
-                    : AppColors.primary.withValues(alpha: 0.08),
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : AppColors.primary.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.location_on_rounded,
                 color: isMe ? Colors.white : AppColors.primary,
-                size: 20,
+                size: 18,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Konum paylaşıldı',
@@ -414,30 +426,30 @@ class _LocationMessageCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: foreground,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                       height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     location.address,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: secondary,
-                      fontSize: 12,
+                      fontSize: 11.5,
                       height: 1.25,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     'Haritada aç',
                     style: TextStyle(
-                      color: foreground,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      color: foreground.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -472,8 +484,12 @@ class _SharedLocation {
         .replaceAll(uriMatch.group(0)!, '')
         .trim();
 
+    final coordText = address.isEmpty
+        ? '${double.parse(lat).toStringAsFixed(6)}, ${double.parse(lng).toStringAsFixed(6)}'
+        : address;
+
     return _SharedLocation(
-      address: address.isEmpty ? '$lat, $lng' : address,
+      address: coordText,
       uri: Uri.parse(
         'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
       ),

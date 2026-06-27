@@ -447,15 +447,12 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.md,
         AppSpacing.md,
       ),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.surface,
-        border: Border(
-          top: BorderSide(color: AppColors.border.withValues(alpha: 0.5)),
-        ),
       ),
       child: SafeArea(
         top: false,
@@ -470,7 +467,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.add_rounded, size: 24),
+                  : const Icon(Icons.add_rounded, size: 22),
               color: AppColors.primary,
               onPressed: _isUploading || _isSending
                   ? null
@@ -479,13 +476,13 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                constraints: const BoxConstraints(minHeight: 42),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   border: Border.all(
-                    color: AppColors.border.withValues(alpha: 0.9),
+                    color: AppColors.border.withValues(alpha: 0.8),
                   ),
                 ),
                 child: TextField(
@@ -497,10 +494,12 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                     hintText: 'Mesaj yazın...',
                     hintStyle: TextStyle(color: AppColors.textMuted),
                     border: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    enabledBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 0,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                   ),
                   style: const TextStyle(
@@ -515,24 +514,24 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            IconButton.filled(
+            IconButton(
               tooltip: 'Gönder',
               icon: _isSending
                   ? const SizedBox(
-                      width: 18,
-                      height: 18,
+                      width: 16,
+                      height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.secondary,
                       ),
                     )
-                  : const Icon(Icons.send_rounded, size: 21),
+                  : Icon(
+                      Icons.send_rounded,
+                      size: 20,
+                      color: canSend ? AppColors.secondary : AppColors.border,
+                    ),
               style: IconButton.styleFrom(
-                backgroundColor: canSend
-                    ? AppColors.secondary
-                    : AppColors.textMuted.withValues(alpha: 0.3),
-                foregroundColor: Colors.white,
-                minimumSize: const Size(44, 44),
+                minimumSize: const Size(40, 40),
               ),
               onPressed: canSend ? _sendMessage : null,
             ),
@@ -565,18 +564,18 @@ class _DayDivider extends StatelessWidget {
 
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
+          color: AppColors.surfaceVariant.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
         child: Text(
           label,
           style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
+            color: AppColors.textMuted,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -683,12 +682,17 @@ class _QuickActionsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.md,
-        0,
+        AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.5)),
+        ),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -696,34 +700,34 @@ class _QuickActionsBar extends StatelessWidget {
           children: [
             if (isProvider)
               _QuickActionChip(
-                label: 'Teklif Detayı',
+                label: 'Teklifim',
                 icon: Icons.receipt_long_rounded,
                 onPressed: onOfferDetail,
               )
             else
               _QuickActionChip(
-                label: 'Teklifleri Gör',
+                label: 'Teklifler',
                 icon: Icons.receipt_long_rounded,
                 onPressed: onOffersView,
               ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: AppSpacing.xxs),
             _QuickActionChip(
-              label: 'Konum Paylaş',
+              label: 'Konum',
               icon: Icons.location_on_rounded,
               onPressed: onShareLocation,
             ),
             if (summary?.jobLatitude != null &&
                 summary?.jobLongitude != null) ...[
-              const SizedBox(width: AppSpacing.xs),
+              const SizedBox(width: AppSpacing.xxs),
               _QuickActionChip(
-                label: 'Konumu Gör',
+                label: 'Harita',
                 icon: Icons.map_rounded,
                 onPressed: onViewLocation,
               ),
             ],
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: AppSpacing.xxs),
             _QuickActionChip(
-              label: 'Randevu Durumu',
+              label: 'Randevu',
               icon: Icons.calendar_today_rounded,
               onPressed: onAppointmentStatus,
             ),
@@ -747,23 +751,40 @@ class _QuickActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ActionChip(
-      visualDensity: VisualDensity.compact,
-      avatar: icon != null
-          ? Icon(icon, size: 14, color: AppColors.primary)
-          : null,
-      label: Text(label),
-      labelStyle: const TextStyle(
-        color: AppColors.text,
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-      ),
-      backgroundColor: AppColors.surfaceVariant.withValues(alpha: 0.7),
-      side: const BorderSide(color: AppColors.border),
-      shape: RoundedRectangleBorder(
+    return Material(
+      color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: InkWell(
+        onTap: onPressed,
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: AppColors.border.withValues(alpha: 0.65),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 15, color: AppColors.primary),
+                const SizedBox(width: 5),
+              ],
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      onPressed: onPressed,
     );
   }
 }
