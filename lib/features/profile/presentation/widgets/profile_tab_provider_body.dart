@@ -21,7 +21,6 @@ import 'profile_tab_availability_card.dart';
 import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
-import 'profile_tab_portfolio.dart';
 import 'profile_tab_helpers.dart';
 
 class ProviderBody extends StatefulWidget {
@@ -222,176 +221,40 @@ class ProviderBodyState extends State<ProviderBody> {
         ),
         const SizedBox(height: AppSpacing.md),
         ProfileSection(
-          icon: Icons.folder_rounded,
-          title: 'Belgeler & Portfolyo',
+          icon: Icons.photo_library_rounded,
+          title: 'Portfolyo',
           children: [
-            InfoRow(
-              label: 'Belge Durumu',
-              trailing: documentsBadge(widget.documents),
-            ),
-            const ProfileDivider(),
-            if (widget.documents.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                child: Text(
-                  'Henüz belge yüklenmemiş.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              )
-            else
-              ...widget.documents.take(3).expand((document) sync* {
-                yield DocRow(
-                  icon: Icons.article_rounded,
-                  title: document.title ?? document.documentType ?? 'Belge',
-                  subtitle: document.status.label,
-                );
-                yield const ProfileDivider();
-              }),
-            const InfoRow(label: 'Çalışma Galerisi'),
-            const SizedBox(height: AppSpacing.sm),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: widget.portfolioCollections.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.photo_library_outlined,
-                            size: 18,
-                            color: AppColors.textMuted.withValues(alpha: 0.6),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          const Text(
-                            'Henüz portfolyo eklenmemiş',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () => context.push(
-                              RoutePaths.portfolioEdit,
-                              extra: widget.pp?.id,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.xxs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.pill,
-                                ),
-                              ),
-                              child: const Text(
-                                'Ekle',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                  ? _PortfolioEmptyPlaceholder(
+                      onTap: () => context.push(
+                        RoutePaths.portfolioEdit,
+                        extra: widget.pp?.id,
                       ),
                     )
-                  : SizedBox(
-                      height: 140,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: widget.portfolioCollections.length + 1,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(width: AppSpacing.xs),
-                        itemBuilder: (context, index) {
-                          if (index < widget.portfolioCollections.length) {
-                            final collection =
-                                widget.portfolioCollections[index];
-                            final images = widget.portfolioItems
-                                .where(
-                                    (i) => i.collectionId == collection.id)
-                                .toList();
-                            return _PortfolioCollectionThumb(
-                              collection: collection,
-                              images: images,
-                              onTap: () {
-                                if (images.isNotEmpty) {
-                                  _openPortfolioViewer(
-                                    context,
-                                    images,
-                                    0,
-                                  );
-                                }
-                              },
-                            );
+                  : _PortfolioGallery(
+                      collections: widget.portfolioCollections,
+                      itemsByCollection: () {
+                        final map = <String, List<PortfolioItem>>{};
+                        for (final item in widget.portfolioItems) {
+                          if (item.collectionId != null) {
+                            map.putIfAbsent(item.collectionId!, () => []).add(item);
                           }
-                          return GestureDetector(
-                            onTap: () => context.push(
-                              RoutePaths.portfolioEdit,
-                              extra: widget.pp?.id,
-                            ),
-                            child: Container(
-                              width: 120,
-                              height: 140,
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceVariant,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.md),
-                                border: Border.all(
-                                  color: AppColors.border
-                                      .withValues(alpha: 0.5),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.06),
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.sm,
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.add_rounded,
-                                      size: 20,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xxs),
-                                  const Text(
-                                    'Yönet',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
+                        }
+                        return map;
+                      }(),
+                      onTapCollection: (collection, images) {
+                        if (images.isNotEmpty) {
+                          _openPortfolioViewer(context, images, 0);
+                        }
+                      },
+                      onManage: () => context.push(
+                        RoutePaths.portfolioEdit,
+                        extra: widget.pp?.id,
                       ),
                     ),
             ),
-            const SizedBox(height: AppSpacing.sm),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -604,8 +467,63 @@ class DocRow extends StatelessWidget {
 }
 
 
-class _PortfolioCollectionThumb extends StatelessWidget {
-  const _PortfolioCollectionThumb({
+class _PortfolioGallery extends StatelessWidget {
+  const _PortfolioGallery({
+    required this.collections,
+    required this.itemsByCollection,
+    required this.onTapCollection,
+    required this.onManage,
+  });
+
+  final List<PortfolioCollection> collections;
+  final Map<String, List<PortfolioItem>> itemsByCollection;
+  final void Function(PortfolioCollection, List<PortfolioItem>) onTapCollection;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: collections.map((collection) {
+            final images = itemsByCollection[collection.id] ?? [];
+            return _PortfolioGridCard(
+              collection: collection,
+              images: images,
+              onTap: () => onTapCollection(collection, images),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SizedBox(
+          width: double.infinity,
+          height: 42,
+          child: OutlinedButton.icon(
+            onPressed: onManage,
+            icon: const Icon(Icons.edit_rounded, size: 16),
+            label: const Text('Portfolyoyu Yönet'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: BorderSide(
+                color: AppColors.primary.withValues(alpha: 0.2),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+class _PortfolioGridCard extends StatelessWidget {
+  const _PortfolioGridCard({
     required this.collection,
     required this.images,
     required this.onTap,
@@ -617,85 +535,210 @@ class _PortfolioCollectionThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final firstImage = images.isNotEmpty ? images.first : null;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final cardWidth = (screenWidth - AppSpacing.lg * 2 - AppSpacing.md * 2 - AppSpacing.sm) / 2;
+
     return GestureDetector(
       onTap: onTap,
-      child: SizedBox(
-        width: 120,
-        height: 140,
+      child: Container(
+        width: cardWidth,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color: AppColors.border.withValues(alpha: 0.35),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Stack(
               children: [
-                Container(
-                  width: 120,
-                  height: 88,
-                  decoration: BoxDecoration(
+                AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: Container(
                     color: AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    child: images.isNotEmpty
+                        ? AppCachedImage(
+                            imageUrl: images.first.imageUrl,
+                            fit: BoxFit.cover,
+                          )
+                        : Center(
+                            child: Icon(
+                              Icons.image_outlined,
+                              size: 28,
+                              color: AppColors.textMuted.withValues(alpha: 0.4),
+                            ),
+                          ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: firstImage != null
-                      ? AppCachedImage(
-                          imageUrl: firstImage.imageUrl,
-                          fit: BoxFit.cover,
-                        )
-                      : const Icon(
-                          Icons.image_outlined,
-                          color: AppColors.textMuted,
-                          size: 32,
-                        ),
                 ),
                 if (images.length > 1)
                   Positioned(
-                    right: 4,
-                    top: 4,
+                    right: 6,
+                    top: 6,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                        horizontal: 7,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
+                        color: Colors.black.withValues(alpha: 0.65),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
-                      child: Text(
-                        '+${images.length - 1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.photo_library_rounded,
+                            color: Colors.white,
+                            size: 10,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${images.length}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.xl,
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.7),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                    child: Text(
+                      collection.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              collection.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.text,
-                height: 1.2,
-              ),
-            ),
-            if (images.isEmpty)
-              Text(
-                'Görsel yok',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: AppColors.textMuted.withValues(alpha: 0.7),
-                  height: 1.2,
+            if (collection.description != null &&
+                collection.description!.trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.sm,
+                  AppSpacing.xs,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
                 ),
-              ),
+                child: Text(
+                  collection.description!.trim(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    height: 1.3,
+                  ),
+                ),
+              )
+            else
+              const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),
+    );
+  }
+}
+
+
+class _PortfolioEmptyPlaceholder extends StatelessWidget {
+  const _PortfolioEmptyPlaceholder({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          child: Icon(
+            Icons.photo_camera_outlined,
+            size: 24,
+            color: AppColors.primary.withValues(alpha: 0.5),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const Text(
+          'Henüz portfolyo eklenmemiş',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.text,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(
+          'Yaptığınız işleri görsellerle sergileyerek\nmüşterilerinize güven verin.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary.withValues(alpha: 0.8),
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        SizedBox(
+          width: double.infinity,
+          height: 42,
+          child: FilledButton.icon(
+            onPressed: onTap,
+            icon: const Icon(Icons.add_photo_alternate_rounded, size: 18),
+            label: const Text('Portfolyo Oluştur'),
+            style: FilledButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

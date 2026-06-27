@@ -39,6 +39,7 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
     final result = await _showCollectionDialog();
     if (result == null || !mounted) return;
 
+    if (!mounted) return;
     await ref.read(portfolioControllerProvider.notifier).createCollection(
           providerId: widget.providerId,
           title: result.title,
@@ -53,6 +54,7 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
     );
     if (result == null || !mounted) return;
 
+    if (!mounted) return;
     await ref.read(portfolioControllerProvider.notifier).updateCollection(
           collectionId: collection.id,
           title: result.title,
@@ -64,6 +66,9 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         title: const Text('Koleksiyonu Sil'),
         content: Text(
           '"${collection.title}" koleksiyonu ve içindeki tüm görseller '
@@ -74,9 +79,11 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Vazgeç'),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+            ),
             child: const Text('Sil'),
           ),
         ],
@@ -109,6 +116,9 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         title: const Text('Görseli Sil'),
         content: const Text('Bu görsel kalıcı olarak silinecek.'),
         actions: [
@@ -116,9 +126,11 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Vazgeç'),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+            ),
             child: const Text('Sil'),
           ),
         ],
@@ -158,46 +170,79 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
     });
 
     final hasContent = state.collections.isNotEmpty;
+    final totalImages = state.itemsByCollection.values
+        .fold<int>(0, (sum, items) => sum + items.length);
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
-        title: const Text('Portfolyo Yönetimi'),
-        actions: [
-          TextButton.icon(
-            onPressed: _createCollection,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Ekle'),
-          ),
-        ],
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Portfolyo'),
+            if (hasContent)
+              Text(
+                '${state.collections.length} koleksiyon · $totalImages görsel',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textMuted.withValues(alpha: 0.8),
+                ),
+              ),
+          ],
+        ),
+        scrolledUnderElevation: 0,
       ),
+      floatingActionButton: hasContent
+          ? FloatingActionButton.extended(
+              onPressed: _createCollection,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 2,
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Yeni Koleksiyon'),
+            )
+          : null,
       body: state.isLoading && !hasContent
           ? const Center(child: CircularProgressIndicator())
           : !hasContent
               ? _CollectionEmptyState(onAdd: _createCollection)
               : Column(
                   children: [
-                    if (state.isUploading) const LinearProgressIndicator(),
+                    if (state.isUploading)
+                      const LinearProgressIndicator(
+                        minHeight: 2,
+                        backgroundColor: Colors.transparent,
+                      ),
                     Expanded(
                       child: ReorderableListView.builder(
-                        padding: const EdgeInsets.all(AppSpacing.md),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                          AppSpacing.md,
+                          100,
+                        ),
                         itemCount: state.collections.length,
                         onReorder: (oldIndex, newIndex) {
                           notifier.reorderCollections(oldIndex, newIndex);
                         },
+                        buildDefaultDragHandles: false,
                         proxyDecorator: (child, index, animation) {
                           return AnimatedBuilder(
                             animation: animation,
                             builder: (context, child) {
                               final scale =
-                                  1.0 + (animation.value * 0.03);
+                                  1.0 + (animation.value * 0.025);
+                              final elevation =
+                                  (animation.value * 8);
                               return Transform.scale(
                                 scale: scale,
                                 child: Material(
-                                  elevation: 4,
+                                  elevation: elevation,
                                   shadowColor: AppColors.primary
-                                      .withValues(alpha: 0.2),
+                                      .withValues(alpha: 0.15),
                                   borderRadius:
-                                      BorderRadius.circular(AppRadius.lg),
+                                      BorderRadius.circular(AppRadius.xl),
                                   child: child,
                                 ),
                               );
@@ -218,6 +263,7 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
                             child: _CollectionCard(
                               collection: collection,
                               items: items,
+                              index: index,
                               isExpanded: isExpanded,
                               isUploading: state.isUploading,
                               onTap: () {
@@ -282,58 +328,150 @@ class _CollectionDialogState extends State<_CollectionDialog> {
   Widget build(BuildContext context) {
     final isEditing = widget.initialTitle != null;
     return AlertDialog(
-      title: Text(isEditing ? 'Koleksiyonu Düzenle' : 'Yeni Koleksiyon'),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      titlePadding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        0,
+      ),
+      title: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.primary.withValues(alpha: 0.1),
+                  AppColors.primary.withValues(alpha: 0.06),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(
+              isEditing ? Icons.edit_rounded : Icons.create_new_folder_rounded,
+              size: 20,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm + 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  isEditing ? 'Koleksiyonu Düzenle' : 'Yeni Koleksiyon',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isEditing
+                      ? 'Başlık ve açıklamayı güncelleyin'
+                      : 'Çalışmanıza bir başlık verin',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        0,
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _titleController,
-            decoration: const InputDecoration(
-              labelText: 'Başlık *',
+            decoration: InputDecoration(
+              labelText: 'Başlık',
               hintText: 'örn. Salon tadilatı',
+              filled: true,
+              fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm + 2,
+              ),
             ),
-            maxLength: 100,
             textCapitalization: TextCapitalization.sentences,
             autofocus: !isEditing,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _descriptionController,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Açıklama',
-              hintText: 'Kısa bir açıklama ekleyin',
+              hintText: 'İsteğe bağlı kısa açıklama',
+              filled: true,
+              fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm + 2,
+              ),
             ),
-            maxLength: 300,
-            maxLines: 2,
+            maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
           ),
         ],
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('İptal'),
-        ),
-        FilledButton(
-          onPressed: () {
-            final title = _titleController.text.trim();
-            if (title.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Başlık zorunludur'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-              return;
-            }
-            Navigator.of(context).pop((
-              title: title,
-              description: _descriptionController.text.trim().isEmpty
-                  ? null
-                  : _descriptionController.text.trim(),
-            ));
-          },
-          child: const Text('Kaydet'),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: () {
+              final title = _titleController.text.trim();
+              if (title.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Başlık zorunludur'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+                return;
+              }
+              Navigator.of(context).pop((
+                title: title,
+                description: _descriptionController.text.trim().isEmpty
+                    ? null
+                    : _descriptionController.text.trim(),
+              ));
+            },
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+            child: Text(isEditing ? 'Güncelle' : 'Koleksiyon Oluştur'),
+          ),
         ),
       ],
     );
@@ -345,6 +483,7 @@ class _CollectionCard extends StatelessWidget {
   const _CollectionCard({
     required this.collection,
     required this.items,
+    required this.index,
     required this.isExpanded,
     required this.isUploading,
     required this.onTap,
@@ -357,6 +496,7 @@ class _CollectionCard extends StatelessWidget {
 
   final PortfolioCollection collection;
   final List<PortfolioItem> items;
+  final int index;
   final bool isExpanded;
   final bool isUploading;
   final VoidCallback onTap;
@@ -366,48 +506,92 @@ class _CollectionCard extends StatelessWidget {
   final void Function(String itemId) onDeleteImage;
   final void Function(int oldIndex, int newIndex) onReorderImages;
 
+  static const _accentColors = [
+    Color(0xFF3B82F6),
+    Color(0xFF8B5CF6),
+    Color(0xFF06B6D4),
+    Color(0xFF10B981),
+    Color(0xFFF59E0B),
+    Color(0xFFEF4444),
+    Color(0xFFEC4899),
+    Color(0xFF6366F1),
+  ];
+
+  Color get _accent => _accentColors[index % _accentColors.length];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(
+          color: isExpanded
+              ? _accent.withValues(alpha: 0.2)
+              : AppColors.border.withValues(alpha: 0.3),
+          width: isExpanded ? 1.5 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isExpanded
+                ? _accent.withValues(alpha: 0.06)
+                : Colors.black.withValues(alpha: 0.03),
+            blurRadius: isExpanded ? 16 : 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Material(
             color: Colors.transparent,
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.vertical(
-                top: const Radius.circular(AppRadius.lg),
-                bottom: Radius.circular(isExpanded ? 0 : AppRadius.lg),
-              ),
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                ),
                 child: Row(
                   children: [
                     Container(
-                      width: 36,
-                      height: 36,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        color: _accent.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: Center(
-                        child: Text(
-                          '${items.length}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '${items.length}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: _accent,
+                              height: 1,
+                            ),
                           ),
-                        ),
+                          Text(
+                            'görsel',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w600,
+                              color: _accent.withValues(alpha: 0.7),
+                              height: 1,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.sm + 2),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,174 +602,245 @@ class _CollectionCard extends StatelessWidget {
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: AppColors.text,
+                              height: 1.25,
+                              letterSpacing: -0.1,
                             ),
                           ),
                           if (collection.description != null &&
                               collection.description!.trim().isNotEmpty)
-                            Text(
-                              collection.description!.trim(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                collection.description!.trim(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ),
                         ],
                       ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _IconButton(
-                          icon: Icons.edit_rounded,
-                          onTap: onEdit,
+                    ReorderableDragStartListener(
+                      index: index,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
-                        const SizedBox(width: AppSpacing.xxs),
-                        _IconButton(
-                          icon: Icons.delete_outline_rounded,
-                          color: AppColors.error,
-                          onTap: onDelete,
+                        child: Icon(
+                          Icons.drag_handle_rounded,
+                          color: AppColors.textMuted.withValues(alpha: 0.5),
+                          size: 18,
                         ),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Icon(
-                          isExpanded
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    AnimatedRotation(
+                      duration: const Duration(milliseconds: 250),
+                      turns: isExpanded ? 0.5 : 0,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
                           color: AppColors.textMuted,
-                          size: 22,
+                          size: 20,
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          if (isExpanded) ...[
-            Container(
-              height: 1,
-              color: AppColors.divider.withValues(alpha: 0.3),
-            ),
-            if (items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: Center(
-                  child: Text(
-                    'Henüz görsel eklenmemiş',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 250),
+            crossFadeState: isExpanded
+                ? CrossFadeState.showFirst
+                : CrossFadeState.showSecond,
+            firstChild: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Divider(
+                  height: 1,
+                  indent: AppSpacing.md,
+                  endIndent: AppSpacing.md,
                 ),
-              )
-            else
-              ReorderableListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                itemCount: items.length,
-                onReorder: onReorderImages,
-                proxyDecorator: (child, index, animation) {
-                  return AnimatedBuilder(
-                    animation: animation,
-                    builder: (context, child) {
-                      final scale = 1.0 + (animation.value * 0.04);
-                      return Transform.scale(
-                        scale: scale,
-                        child: Material(
-                          elevation: 4,
-                          shadowColor:
-                              AppColors.primary.withValues(alpha: 0.2),
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.md),
+                if (items.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: ReorderableListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: items.length,
+                      onReorder: onReorderImages,
+                      buildDefaultDragHandles: false,
+                      proxyDecorator: (child, index, animation) {
+                        return AnimatedBuilder(
+                          animation: animation,
+                          builder: (context, child) {
+                            final scale = 1.0 + (animation.value * 0.03);
+                            return Transform.scale(
+                              scale: scale,
+                              child: Material(
+                                elevation: 4,
+                                shadowColor: AppColors.primary
+                                    .withValues(alpha: 0.16),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.md),
+                                child: child,
+                              ),
+                            );
+                          },
                           child: child,
-                        ),
-                      );
-                    },
-                    child: child,
-                  );
-                },
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  return Padding(
-                    key: ValueKey(item.id),
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                      ),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            child: SizedBox(
-                              width: 64,
-                              height: 64,
-                              child: AppCachedImage(
-                                imageUrl: item.imageUrl,
-                                fit: BoxFit.cover,
-                              ),
+                        );
+                      },
+                      itemBuilder: (context, idx) {
+                        final item = items[idx];
+                        return Padding(
+                          key: ValueKey(item.id),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                          child: Container(
+                            height: 72,
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.surfaceVariant.withValues(alpha: 0.4),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.md),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: const BorderRadius.horizontal(
+                                    left: Radius.circular(AppRadius.md),
+                                  ),
+                                  child: SizedBox(
+                                    width: 80,
+                                    height: 72,
+                                    child: AppCachedImage(
+                                      imageUrl: item.imageUrl,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Görsel ${idx + 1}',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Sıra: ${idx + 1}/${items.length}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.textMuted
+                                              .withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                _IconButton(
+                                  icon: Icons.close_rounded,
+                                  color: AppColors.error,
+                                  size: 16,
+                                  onTap: () => onDeleteImage(item.id),
+                                ),
+                                const SizedBox(width: AppSpacing.xxs),
+                                ReorderableDragStartListener(
+                                  index: idx,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(
+                                      AppSpacing.sm,
+                                    ),
+                                    child: Icon(
+                                      Icons.drag_handle_rounded,
+                                      color: AppColors.textMuted
+                                          .withValues(alpha: 0.4),
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              'Görsel ${index + 1}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ),
-                          _IconButton(
-                            icon: Icons.close_rounded,
-                            color: AppColors.error,
-                            size: 16,
-                            onTap: () => onDeleteImage(item.id),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          const Icon(
-                            Icons.drag_handle_rounded,
-                            color: AppColors.textMuted,
-                            size: 20,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.xs,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 40,
-                child: OutlinedButton.icon(
-                  onPressed: isUploading ? null : onAddImage,
-                  icon: Icon(
-                    isUploading ? Icons.hourglass_empty_rounded : Icons.add_photo_alternate_rounded,
-                    size: 18,
                   ),
-                  label: Text(isUploading ? 'Yükleniyor...' : 'Görsel Ekle'),
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: items.isEmpty ? AppSpacing.md : AppSpacing.xs,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 40,
+                          child: OutlinedButton.icon(
+                            onPressed: isUploading ? null : onAddImage,
+                            icon: Icon(
+                              isUploading
+                                  ? Icons.hourglass_empty_rounded
+                                  : Icons.add_photo_alternate_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              isUploading ? 'Yükleniyor...' : 'Görsel Ekle',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _accent,
+                              side: BorderSide(
+                                color: _accent.withValues(alpha: 0.25),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      _IconButton(
+                        icon: Icons.edit_rounded,
+                        onTap: onEdit,
+                      ),
+                      const SizedBox(width: AppSpacing.xxs),
+                      _IconButton(
+                        icon: Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                        onTap: onDelete,
+                      ),
+                    ],
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+            secondChild: const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -615,10 +870,10 @@ class _IconButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Container(
-          width: 32,
-          height: 32,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
+            color: color.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Icon(icon, color: color, size: size),
@@ -643,35 +898,43 @@ class _CollectionEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.06),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.05),
+                    AppColors.primary.withValues(alpha: 0.12),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
-              child: const Icon(
-                Icons.collections_bookmark_rounded,
-                size: 36,
-                color: AppColors.primary,
+              child: Icon(
+                Icons.auto_awesome_mosaic_rounded,
+                size: 38,
+                color: AppColors.primary.withValues(alpha: 0.45),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.xl),
             const Text(
-              'Henüz portfolyo eklenmemiş',
+              'Portfolyonuzu oluşturun',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
+                letterSpacing: -0.3,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Çalışmalarınızı koleksiyonlar halinde düzenleyin.\nHer koleksiyona birden fazla görsel ekleyebilirsiniz.',
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Çalışmalarınızı koleksiyonlar halinde düzenleyin.\nHer koleksiyona birden fazla görsel ekleyebilir,\nsürükleyerek sıralayabilirsiniz.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.4,
+                fontSize: 14,
+                color: AppColors.textSecondary.withValues(alpha: 0.85),
+                height: 1.5,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -681,9 +944,10 @@ class _CollectionEmptyState extends StatelessWidget {
               label: const Text('İlk Koleksiyonu Oluştur'),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.md,
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.md + 4,
                 ),
+                minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
