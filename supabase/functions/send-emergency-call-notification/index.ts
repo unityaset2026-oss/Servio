@@ -164,6 +164,11 @@ serve(async (req: Request) => {
     }
 
     let notifiedCount = 0;
+    let skippedCategory = 0;
+    let skippedCity = 0;
+    let skippedNoCoords = 0;
+    let skippedRadius = 0;
+    let skippedNoToken = 0;
 
     // 3. For each provider, apply tiered filtering:
     //    - Tier 1: city match (fast pre-filter)
@@ -176,32 +181,61 @@ serve(async (req: Request) => {
         .eq('id', provider.profile_id)
         .single();
 
-      if (!profile) continue;
-
-      // Tier 1: City pre-filter.
-      if (
-        job.city &&
-        profile.city &&
-        job.city.toLowerCase() !== profile.city.toLowerCase()
-      ) {
+      if (!profile) {
+        console.log(
+          `[emergency] provider=${provider.id} skipped: profile not found`,
+        );
         continue;
       }
 
+      // Tier 1: City soft pre-filter — log difference but defer to coords.
+      const cityMatch = !job.city || !profile.city ||
+        job.city.toLowerCase() === profile.city.toLowerCase();
+
+      if (!cityMatch) {
+        console.log(
+          `[emergency] provider=${provider.id} city differs ` +
+          `(job=${job.city}, provider=${profile.city}) — deferring to coords`,
+        );
+        skippedCity++;
+      }
+
       // Tier 2: Precise Haversine distance check.
-      if (job.latitude != null && job.longitude != null &&
-          profile.latitude != null && profile.longitude != null) {
+      const hasCoords = job.latitude != null && job.longitude != null &&
+        profile.latitude != null && profile.longitude != null;
+
+      if (hasCoords) {
         const distance = haversineKm(
           job.latitude, job.longitude,
           profile.latitude, profile.longitude,
         );
-        const maxRadius = provider.emergency_radius_km ?? 10;
+        const maxRadius = provider.emergency_radius_km ?? 5;
         if (distance > maxRadius) {
-          // Provider is outside the acceptable radius — skip.
+          console.log(
+            `[emergency] provider=${provider.id} skipped: outside radius ` +
+            `(${distance.toFixed(2)} km > ${maxRadius} km)`,
+          );
+          skippedRadius++;
           continue;
         }
-      } else if (!profile.city) {
-        // No coordinate data and no city match — cannot verify proximity.
-        continue;
+      } else {
+        // No coordinates — city match is the only proximity check.
+        if (!cityMatch) {
+          console.log(
+            `[emergency] provider=${provider.id} skipped: no coordinates ` +
+            `and city mismatch`,
+          );
+          skippedNoCoords++;
+          continue;
+        }
+        if (!profile.city) {
+          console.log(
+            `[emergency] provider=${provider.id} skipped: no coordinates ` +
+            `and no city — cannot verify proximity`,
+          );
+          skippedNoCoords++;
+          continue;
+        }
       }
 
       // Get FCM tokens for the provider.
@@ -210,7 +244,13 @@ serve(async (req: Request) => {
         .select('fcm_token, platform')
         .eq('profile_id', provider.profile_id);
 
-      if (!tokens || tokens.length === 0) continue;
+      if (!tokens || tokens.length === 0) {
+        console.log(
+          `[emergency] provider=${provider.id} skipped: no FCM token`,
+        );
+        skippedNoToken++;
+        continue;
+      }
 
       // Insert a notification record.
       await supabase.from('notifications').insert({
@@ -260,6 +300,13 @@ serve(async (req: Request) => {
 
       notifiedCount++;
     }
+
+    console.log(
+      `[emergency] job=${job.id} summary: total_providers=${providers.length}, ` +
+      `notified=${notifiedCount}, ` +
+      `skipped_city_diff=${skippedCity}, skipped_radius=${skippedRadius}, ` +
+      `skipped_no_coords=${skippedNoCoords}, skipped_no_token=${skippedNoToken}`,
+    );
 
     return new Response(
       JSON.stringify({ success: true, providers_notified: notifiedCount }),
