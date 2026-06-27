@@ -55,7 +55,7 @@ class CustomerNavigationShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isProfileTab = navigationShell.currentIndex == 5;
+    final isHomeTab = navigationShell.currentIndex == 0;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -63,13 +63,13 @@ class CustomerNavigationShell extends StatelessWidget {
         navigationShell: navigationShell,
         child: navigationShell,
       ),
-      floatingActionButton: isProfileTab
-          ? null
-          : FloatingActionButton(
+      floatingActionButton: isHomeTab
+          ? FloatingActionButton(
               onPressed: () => context.go(RoutePaths.jobCreate),
               backgroundColor: AppColors.secondary,
               child: const Icon(Icons.add_rounded, color: Colors.white),
-            ),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => _onTabSelected(index),
