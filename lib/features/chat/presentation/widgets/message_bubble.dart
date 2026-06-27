@@ -164,8 +164,7 @@ class MessageBubble extends StatelessWidget {
     final hasActions = isMe && (onEdit != null || onDelete != null);
     final sharedLocation = _sharedLocation;
 
-    final isShortMessage =
-        hasText && !hasImage && message.text!.length < 20;
+    final isShortMessage = hasText && !hasImage && message.text!.length < 20;
 
     return GestureDetector(
       onLongPress: hasActions ? () => _showContextMenu(context) : null,
@@ -173,45 +172,39 @@ class MessageBubble extends StatelessWidget {
         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
           margin: EdgeInsets.only(
-            left: isMe ? 64 : 0,
-            right: isMe ? 0 : AppSpacing.xxl,
-            bottom: AppSpacing.xxs,
+            left: isMe ? 56 : 0,
+            right: isMe ? 0 : 56,
+            bottom: AppSpacing.xs,
           ),
           padding: EdgeInsets.symmetric(
-            horizontal: hasImage ? AppSpacing.xs : AppSpacing.sm,
+            horizontal: hasImage ? AppSpacing.xs : AppSpacing.md,
             vertical: hasImage
                 ? AppSpacing.xs
                 : isShortMessage
-                    ? AppSpacing.xxs
-                    : AppSpacing.xs,
+                ? AppSpacing.xs
+                : AppSpacing.sm,
           ),
           decoration: BoxDecoration(
             color: isMe ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(AppRadius.md),
-              topRight: const Radius.circular(AppRadius.md),
-              bottomLeft: Radius.circular(
-                isMe ? AppRadius.md : AppRadius.xs,
-              ),
-              bottomRight: Radius.circular(
-                isMe ? AppRadius.xs : AppRadius.md,
-              ),
+              topLeft: const Radius.circular(AppRadius.lg),
+              topRight: const Radius.circular(AppRadius.lg),
+              bottomLeft: Radius.circular(isMe ? AppRadius.lg : AppRadius.xs),
+              bottomRight: Radius.circular(isMe ? AppRadius.xs : AppRadius.lg),
             ),
             border: isMe
                 ? null
-                : Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+                : Border.all(color: AppColors.border.withValues(alpha: 0.65)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadow.withValues(
-                  alpha: isMe ? 0.04 : 0.06,
-                ),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
+                color: AppColors.shadow.withValues(alpha: isMe ? 0.08 : 0.10),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.78,
+            maxWidth: MediaQuery.of(context).size.width * 0.76,
           ),
           child: Column(
             crossAxisAlignment: isMe
@@ -263,14 +256,14 @@ class MessageBubble extends StatelessWidget {
                           message.text!,
                           style: TextStyle(
                             color: isMe ? Colors.white : AppColors.text,
-                            fontSize: 14,
+                            fontSize: 15,
                             height: 1.35,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                 ),
               ],
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -280,7 +273,7 @@ class MessageBubble extends StatelessWidget {
                       style: TextStyle(
                         color: (isMe ? Colors.white70 : AppColors.textMuted)
                             .withValues(alpha: 0.5),
-                        fontSize: 9,
+                        fontSize: 10,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -288,19 +281,19 @@ class MessageBubble extends StatelessWidget {
                     DateFormat('HH:mm').format(message.createdAt!),
                     style: TextStyle(
                       color: (isMe ? Colors.white : AppColors.textMuted)
-                          .withValues(alpha: 0.58),
-                      fontSize: 10,
+                          .withValues(alpha: 0.62),
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (isMe) ...[
-                    const SizedBox(width: 2),
+                    const SizedBox(width: AppSpacing.xxs),
                     Icon(
                       message.isRead
                           ? Icons.done_all_rounded
                           : Icons.done_rounded,
-                      color: Colors.white.withValues(alpha: 0.55),
-                      size: 12,
+                      color: Colors.white.withValues(alpha: 0.62),
+                      size: 13,
                     ),
                   ],
                 ],
@@ -318,15 +311,15 @@ class MessageBubble extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.only(
           left: isMe ? 64 : 0,
-          right: isMe ? 0 : AppSpacing.xxl,
-          bottom: AppSpacing.xxs,
+          right: isMe ? 0 : 56,
+          bottom: AppSpacing.xs,
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.4),
+          color: AppColors.surfaceVariant.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
         ),
@@ -389,19 +382,19 @@ class _LocationMessageCard extends StatelessWidget {
       onTap: () => _open(context),
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
-        width: 230,
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        width: 250,
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: borderColor),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: isMe
                     ? Colors.white.withValues(alpha: 0.1)
@@ -411,10 +404,10 @@ class _LocationMessageCard extends StatelessWidget {
               child: Icon(
                 Icons.location_on_rounded,
                 color: isMe ? Colors.white : AppColors.primary,
-                size: 18,
+                size: 22,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,31 +419,44 @@ class _LocationMessageCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: foreground,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
                       height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     location.address,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: secondary,
-                      fontSize: 11.5,
-                      height: 1.25,
+                      fontSize: 13,
+                      height: 1.3,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Haritada aç',
-                    style: TextStyle(
-                      color: foreground.withValues(alpha: 0.8),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Haritada aç',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: foreground,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Icon(
+                        Icons.open_in_new_rounded,
+                        color: foreground.withValues(alpha: 0.85),
+                        size: 14,
+                      ),
+                    ],
                   ),
                 ],
               ),

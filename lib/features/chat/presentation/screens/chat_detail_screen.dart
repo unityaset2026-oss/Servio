@@ -342,16 +342,16 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         title: _ChatHeader(summary: _summary),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
-        actions: [
-          IconButton(
-            tooltip: 'İş detayı',
-            icon: const Icon(Icons.assignment_outlined),
-            onPressed: _openJobDetail,
-          ),
-        ],
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: AppColors.border.withValues(alpha: 0.45),
+          ),
+        ),
       ),
       body: Column(
         children: [
@@ -406,9 +406,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         controller: _scrollController,
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
           AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.md,
         ),
         reverse: false,
         itemCount: messages.length,
@@ -447,12 +447,15 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.xs,
+        AppSpacing.sm,
         AppSpacing.md,
-        AppSpacing.md,
+        AppSpacing.sm,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
+        border: Border(
+          top: BorderSide(color: AppColors.border.withValues(alpha: 0.55)),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -469,6 +472,12 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                     )
                   : const Icon(Icons.add_rounded, size: 22),
               color: AppColors.primary,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.surfaceVariant.withValues(
+                  alpha: 0.55,
+                ),
+                minimumSize: const Size(40, 40),
+              ),
               onPressed: _isUploading || _isSending
                   ? null
                   : _pickAndUploadImage,
@@ -476,14 +485,19 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Container(
-                constraints: const BoxConstraints(minHeight: 42),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(
-                    color: AppColors.border.withValues(alpha: 0.8),
-                  ),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.shadow.withValues(alpha: 0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: TextField(
                   controller: _messageCtrl,
@@ -492,19 +506,22 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   enabled: !_isSending && !_isUploading,
                   decoration: const InputDecoration(
                     hintText: 'Mesaj yazın...',
-                    hintStyle: TextStyle(color: AppColors.textMuted),
+                    hintStyle: TextStyle(
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
                     border: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 0,
-                      vertical: 10,
+                      vertical: 11,
                     ),
                   ),
                   style: const TextStyle(
                     color: AppColors.text,
-                    fontSize: 14.5,
+                    fontSize: 15,
                     height: 1.25,
                   ),
                   textCapitalization: TextCapitalization.sentences,
@@ -528,10 +545,14 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   : Icon(
                       Icons.send_rounded,
                       size: 20,
-                      color: canSend ? AppColors.secondary : AppColors.border,
+                      color: canSend ? Colors.white : AppColors.textMuted,
                     ),
               style: IconButton.styleFrom(
-                minimumSize: const Size(40, 40),
+                backgroundColor: canSend
+                    ? AppColors.secondary
+                    : AppColors.surfaceVariant,
+                disabledBackgroundColor: AppColors.surfaceVariant,
+                minimumSize: const Size(42, 42),
               ),
               onPressed: canSend ? _sendMessage : null,
             ),
@@ -564,18 +585,19 @@ class _DayDivider extends StatelessWidget {
 
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
         ),
         child: Text(
           label,
           style: const TextStyle(
             color: AppColors.textMuted,
-            fontSize: 9.5,
-            fontWeight: FontWeight.w600,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -597,7 +619,7 @@ class _ChatHeader extends StatelessWidget {
     return Row(
       children: [
         CircleAvatar(
-          radius: 18,
+          radius: 20,
           backgroundImage: summary?.otherPartyAvatarUrl != null
               ? NetworkImage(summary!.otherPartyAvatarUrl!)
               : null,
@@ -607,13 +629,13 @@ class _ChatHeader extends StatelessWidget {
                   _initials(name),
                   style: const TextStyle(
                     color: AppColors.primary,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
                 )
               : null,
         ),
-        const SizedBox(width: AppSpacing.xs),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -625,7 +647,7 @@ class _ChatHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.text,
-                  fontSize: 14.5,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                   height: 1.15,
                 ),
@@ -637,7 +659,7 @@ class _ChatHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textMuted,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   height: 1.15,
                 ),
@@ -684,14 +706,13 @@ class _QuickActionsBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.xs,
+        AppSpacing.sm,
         AppSpacing.md,
         AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
         border: Border(
-          bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.5)),
+          top: BorderSide(color: AppColors.border.withValues(alpha: 0.35)),
         ),
       ),
       child: SingleChildScrollView(
@@ -710,7 +731,7 @@ class _QuickActionsBar extends StatelessWidget {
                 icon: Icons.receipt_long_rounded,
                 onPressed: onOffersView,
               ),
-            const SizedBox(width: AppSpacing.xxs),
+            const SizedBox(width: AppSpacing.xs),
             _QuickActionChip(
               label: 'Konum',
               icon: Icons.location_on_rounded,
@@ -718,14 +739,14 @@ class _QuickActionsBar extends StatelessWidget {
             ),
             if (summary?.jobLatitude != null &&
                 summary?.jobLongitude != null) ...[
-              const SizedBox(width: AppSpacing.xxs),
+              const SizedBox(width: AppSpacing.xs),
               _QuickActionChip(
                 label: 'Harita',
                 icon: Icons.map_rounded,
                 onPressed: onViewLocation,
               ),
             ],
-            const SizedBox(width: AppSpacing.xxs),
+            const SizedBox(width: AppSpacing.xs),
             _QuickActionChip(
               label: 'Randevu',
               icon: Icons.calendar_today_rounded,
@@ -752,32 +773,30 @@ class _QuickActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+      color: AppColors.background,
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+          padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(
-              color: AppColors.border.withValues(alpha: 0.65),
-            ),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.9)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 15, color: AppColors.primary),
-                const SizedBox(width: 5),
+                Icon(icon, size: 16, color: AppColors.primary),
+                const SizedBox(width: 6),
               ],
               Text(
                 label,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                   height: 1.2,
                 ),
               ),
