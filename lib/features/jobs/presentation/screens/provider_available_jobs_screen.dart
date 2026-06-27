@@ -27,10 +27,13 @@ class _ProviderAvailableJobsScreenState
     final categoryId = providerProfile?.categoryId;
     if (providerProfile == null || categoryId == null) return;
 
+    final profile = profileView.profile;
     final loadKey = [
+      providerProfile.id,
       categoryId,
-      profileView.profile?.city ?? '',
-      ...providerProfile.workingDistricts,
+      profile?.city ?? '',
+      profile?.latitude?.toStringAsFixed(4) ?? '',
+      profile?.longitude?.toStringAsFixed(4) ?? '',
     ].join('|');
 
     if (!force && _lastLoadKey == loadKey) return;
@@ -38,10 +41,9 @@ class _ProviderAvailableJobsScreenState
 
     ref
         .read(providerAvailableJobsControllerProvider.notifier)
-        .loadAvailableJobs(
+        .loadNearbyAvailableJobs(
+          providerId: providerProfile.id,
           categoryId: categoryId,
-          city: profileView.profile?.city,
-          districts: providerProfile.workingDistricts,
         );
   }
 

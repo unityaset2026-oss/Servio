@@ -46,13 +46,10 @@ final providerHomeDataProvider =
     page: const PageRequest(pageSize: 3),
   );
 
-  final availableJobsFuture = jobRepo.getAvailableJobs(
+  final availableJobsFuture = jobRepo.getNearbyAvailableJobs(
+    providerId: providerProfile.id,
     categoryId: providerProfile.categoryId,
-    city: profileView.profile?.city,
-    districts: providerProfile.workingDistricts.isNotEmpty
-        ? providerProfile.workingDistricts
-        : null,
-    page: const PageRequest(pageSize: 3),
+    limit: 3,
   );
 
   final recentOffersFuture = offerRepo.getProviderOffers(

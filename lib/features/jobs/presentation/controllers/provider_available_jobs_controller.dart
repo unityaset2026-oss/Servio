@@ -52,6 +52,26 @@ class ProviderAvailableJobsController
       urgentOnly: urgentOnly,
     );
   }
+
+  Future<void> loadNearbyAvailableJobs({
+    required String providerId,
+    required String categoryId,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final jobs = await _jobRepository.getNearbyAvailableJobs(
+        providerId: providerId,
+        categoryId: categoryId,
+        limit: 50,
+      );
+      state = state.copyWith(isLoading: false, data: jobs);
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: repositoryExceptionFromObject(e),
+      );
+    }
+  }
 }
 
 final providerAvailableJobsControllerProvider =

@@ -125,6 +125,33 @@ class JobRepository {
     );
   }
 
+  Future<List<Job>> getNearbyAvailableJobs({
+    required String providerId,
+    required String categoryId,
+    int limit = 20,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'JobRepository.getNearbyAvailableJobs',
+      () async {
+        final response = await _supabase.rpc(
+          'get_nearby_available_jobs',
+          params: <String, dynamic>{
+            'p_provider_id': providerId,
+            'p_category_id': categoryId,
+            'p_limit': limit,
+          },
+        );
+
+        if (response == null) return <Job>[];
+
+        final list = (response as List<dynamic>)
+            .map((e) => Job.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+        return list;
+      },
+    );
+  }
+
   Future<Job> updateJob(String jobId, Map<String, dynamic> updates) async {
     return SupabaseErrorMapper.guard('JobRepository.updateJob', () async {
       final response = await _supabase
