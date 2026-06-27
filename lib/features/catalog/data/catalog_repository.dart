@@ -60,19 +60,16 @@ class CatalogRepository {
         const selectClause =
             'id, profile_id, title, description, avg_rating, total_reviews, '
             'total_jobs, is_available, '
-            'profiles!inner(full_name, avatar_url, city, district), '
+            'profile:profiles!provider_profiles_profile_id_fkey!inner('
+            'full_name, avatar_url, city, district), '
             'categories!inner(name)';
 
         // Build filter chain (stays as PostgrestFilterBuilder)
-        var filtered = _supabase
-            .from('provider_profiles')
-            .select(selectClause);
+        var filtered = _supabase.from('provider_profiles').select(selectClause);
 
         if (query != null && query.trim().isNotEmpty) {
           final q = query.trim();
-          filtered = filtered.or(
-            'title.ilike.%$q%,description.ilike.%$q%',
-          );
+          filtered = filtered.or('title.ilike.%$q%,description.ilike.%$q%');
         }
 
         if (categoryId != null) {
@@ -80,11 +77,11 @@ class CatalogRepository {
         }
 
         if (city != null && city.trim().isNotEmpty) {
-          filtered = filtered.eq('profiles.city', city.trim());
+          filtered = filtered.eq('profile.city', city.trim());
         }
 
         if (district != null && district.trim().isNotEmpty) {
-          filtered = filtered.eq('profiles.district', district.trim());
+          filtered = filtered.eq('profile.district', district.trim());
         }
 
         if (minRating != null) {
@@ -93,7 +90,8 @@ class CatalogRepository {
 
         // Apply ordering and pagination
         final sortColumn = _sortColumn(sortBy);
-        final ascending = sortBy == 'rating' || sortBy == 'reviews' || sortBy == 'jobs';
+        final ascending =
+            sortBy == 'rating' || sortBy == 'reviews' || sortBy == 'jobs';
         final data = await filtered
             .order(sortColumn, ascending: !ascending)
             .range(page.from, page.to);
@@ -115,7 +113,7 @@ class CatalogRepository {
   }
 
   ProviderSearchResult _mapSearchResult(Map<String, dynamic> row) {
-    final profiles = row['profiles'] as Map<String, dynamic>?;
+    final profiles = row['profile'] as Map<String, dynamic>?;
     final categories = row['categories'] as Map<String, dynamic>?;
     return ProviderSearchResult(
       id: row['id'] as String,
