@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -22,6 +23,12 @@ class MessageBubble extends StatelessWidget {
 
   bool get _isDeleted => message.deletedAt != null;
 
+  _SharedLocation? get _sharedLocation {
+    final text = message.text;
+    if (text == null || text.isEmpty) return null;
+    return _SharedLocation.tryParse(text);
+  }
+
   void _showFullscreen(BuildContext context, String imageUrl) {
     showDialog(
       context: context,
@@ -42,7 +49,7 @@ class MessageBubble extends StatelessWidget {
                     child: CircularProgressIndicator(
                       value: loadingProgress.expectedTotalBytes != null
                           ? loadingProgress.cumulativeBytesLoaded /
-                              loadingProgress.expectedTotalBytes!
+                                loadingProgress.expectedTotalBytes!
                           : null,
                       color: Colors.white,
                     ),
@@ -82,7 +89,10 @@ class MessageBubble extends StatelessWidget {
             Container(
               width: 36,
               height: 4,
-              margin: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
+              margin: const EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: AppSpacing.md,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.border,
                 borderRadius: BorderRadius.circular(2),
@@ -99,8 +109,14 @@ class MessageBubble extends StatelessWidget {
               ),
             if (onDelete != null)
               ListTile(
-                leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-                title: const Text('Sil', style: TextStyle(color: AppColors.error)),
+                leading: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                ),
+                title: const Text(
+                  'Sil',
+                  style: TextStyle(color: AppColors.error),
+                ),
                 onTap: () {
                   Navigator.of(context).pop();
                   _showDeleteConfirm(context);
@@ -146,6 +162,7 @@ class MessageBubble extends StatelessWidget {
     final hasText = message.text != null && message.text!.isNotEmpty;
     final hasImage = message.imageUrl != null;
     final hasActions = isMe && (onEdit != null || onDelete != null);
+    final sharedLocation = _sharedLocation;
 
     return GestureDetector(
       onLongPress: hasActions ? () => _showContextMenu(context) : null,
@@ -221,15 +238,20 @@ class MessageBubble extends StatelessWidget {
                     horizontal: hasImage ? AppSpacing.xs : AppSpacing.xs,
                     vertical: hasImage ? AppSpacing.xxs : 0,
                   ),
-                  child: Text(
-                    message.text!,
-                    style: TextStyle(
-                      color: isMe ? Colors.white : AppColors.text,
-                      fontSize: 14,
-                      height: 1.35,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
+                  child: sharedLocation != null
+                      ? _LocationMessageCard(
+                          location: sharedLocation,
+                          isMe: isMe,
+                        )
+                      : Text(
+                          message.text!,
+                          style: TextStyle(
+                            color: isMe ? Colors.white : AppColors.text,
+                            fontSize: 14,
+                            height: 1.35,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
                 ),
               ],
               const SizedBox(height: AppSpacing.xxs),
@@ -295,9 +317,7 @@ class MessageBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceVariant.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -318,6 +338,144 @@ class MessageBubble extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LocationMessageCard extends StatelessWidget {
+  const _LocationMessageCard({required this.location, required this.isMe});
+
+  final _SharedLocation location;
+  final bool isMe;
+
+  Future<void> _open(BuildContext context) async {
+    final opened = await launchUrl(
+      location.uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Konum açılamadı.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = isMe ? Colors.white : AppColors.text;
+    final secondary = isMe
+        ? Colors.white.withValues(alpha: 0.72)
+        : AppColors.textSecondary;
+    final fill = isMe
+        ? Colors.white.withValues(alpha: 0.10)
+        : AppColors.surfaceVariant.withValues(alpha: 0.8);
+    final border = isMe
+        ? Colors.white.withValues(alpha: 0.18)
+        : AppColors.border.withValues(alpha: 0.8);
+
+    return InkWell(
+      onTap: () => _open(context),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Container(
+        width: 230,
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: border),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: isMe
+                    ? Colors.white.withValues(alpha: 0.14)
+                    : AppColors.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.location_on_rounded,
+                color: isMe ? Colors.white : AppColors.primary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Konum paylaşıldı',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    location.address,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: secondary,
+                      fontSize: 12,
+                      height: 1.25,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Haritada aç',
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SharedLocation {
+  const _SharedLocation({required this.address, required this.uri});
+
+  final String address;
+  final Uri uri;
+
+  static _SharedLocation? tryParse(String text) {
+    if (!text.startsWith('Konum paylaşıldı')) return null;
+
+    final uriMatch = RegExp(
+      r'https://www\.google\.com/maps/search/\?api=1&query=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)',
+    ).firstMatch(text);
+    if (uriMatch == null) return null;
+
+    final lat = uriMatch.group(1)!;
+    final lng = uriMatch.group(2)!;
+    final address = text
+        .replaceFirst('Konum paylaşıldı:', '')
+        .replaceFirst('Konum paylaşıldı', '')
+        .replaceAll(uriMatch.group(0)!, '')
+        .trim();
+
+    return _SharedLocation(
+      address: address.isEmpty ? '$lat, $lng' : address,
+      uri: Uri.parse(
+        'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
       ),
     );
   }
