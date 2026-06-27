@@ -21,6 +21,8 @@ import 'package:servio/features/profile/domain/provider_payment_details.dart';
 import 'package:servio/features/profile/domain/provider_profile.dart';
 import 'package:servio/features/profile/domain/provider_profile_draft.dart';
 import 'package:servio/features/profile/data/profile_repository.dart';
+import 'package:servio/features/provider_portfolio/domain/portfolio_collection.dart';
+import 'package:servio/features/provider_portfolio/domain/portfolio_item.dart';
 import 'package:servio/features/profile/domain/profile_draft.dart';
 import 'package:servio/features/profile/presentation/controllers/profile_setup_controller.dart';
 import 'package:servio/features/profile/presentation/controllers/profile_providers.dart';
@@ -66,9 +68,14 @@ class _FakeProfileRepository implements ProfileRepository {
   ) async => const ProfileResult.success(<ProviderDocument>[]);
 
   @override
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
-  ) async => const ProfileResult.success(<String>[]);
+  ) async => const ProfileResult.success(<PortfolioItem>[]);
+
+  @override
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId) async =>
+      const ProfileResult.success(<PortfolioCollection>[]);
 
   @override
   Future<ProfileResult<String?>> getCategoryName(String categoryId) async =>

@@ -6,6 +6,8 @@ import '../domain/provider_document.dart';
 import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
+import '../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../provider_portfolio/domain/portfolio_item.dart';
 
 abstract class ProfileRepository {
   Future<ProfileResult<Profile?>> getCurrentProfile(String userId);
@@ -22,7 +24,10 @@ abstract class ProfileRepository {
   Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
     String providerId,
   );
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
+    String providerId,
+  );
+  Future<ProfileResult<List<PortfolioCollection>>> getProviderPortfolioCollections(
     String providerId,
   );
   Future<ProfileResult<String?>> getCategoryName(String categoryId);

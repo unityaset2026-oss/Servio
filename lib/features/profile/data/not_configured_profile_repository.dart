@@ -7,6 +7,8 @@ import '../domain/provider_document.dart';
 import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
+import '../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../provider_portfolio/domain/portfolio_item.dart';
 import 'profile_repository.dart';
 
 class NotConfiguredProfileRepository implements ProfileRepository {
@@ -57,9 +59,15 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
   ) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
 

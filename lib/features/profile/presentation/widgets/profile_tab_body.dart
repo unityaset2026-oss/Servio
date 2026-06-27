@@ -57,7 +57,8 @@ class ProviderProfileTab extends ConsumerWidget {
               categoryName: s.categoryName,
               paymentDetails: s.providerPaymentDetails,
               documents: s.providerDocuments,
-              portfolioImageUrls: s.providerPortfolioImageUrls,
+              portfolioCollections: s.providerPortfolioCollections,
+              portfolioItems: s.providerPortfolioItems,
               onAvailabilityChanged: s.providerProfile == null
                   ? null
                   : (value) async {

@@ -12,6 +12,8 @@ import '../domain/provider_document.dart';
 import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
+import '../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../provider_portfolio/domain/portfolio_item.dart';
 import 'profile_repository.dart';
 import 'supabase_provider_profile_repository.dart';
 
@@ -156,10 +158,16 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
   ) {
-    return _provider.getPortfolioImageUrls(providerId);
+    return _provider.getPortfolioItems(providerId);
+  }
+
+  @override
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId) {
+    return _provider.getCollections(providerId);
   }
 
   @override

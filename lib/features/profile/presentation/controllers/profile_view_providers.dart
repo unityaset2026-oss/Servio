@@ -8,6 +8,8 @@ import '../../domain/profile_stats.dart';
 import '../../domain/provider_document.dart';
 import '../../domain/provider_payment_details.dart';
 import '../../domain/provider_profile.dart';
+import '../../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../../provider_portfolio/domain/portfolio_item.dart';
 import 'profile_providers.dart';
 
 class ProfileViewState {
@@ -17,7 +19,8 @@ class ProfileViewState {
     this.customerStats = const ProfileStats(),
     this.providerPaymentDetails,
     this.providerDocuments = const <ProviderDocument>[],
-    this.providerPortfolioImageUrls = const <String>[],
+    this.providerPortfolioCollections = const <PortfolioCollection>[],
+    this.providerPortfolioItems = const <PortfolioItem>[],
     this.categoryName,
     this.isLoading = false,
     this.failure,
@@ -28,7 +31,8 @@ class ProfileViewState {
   final ProfileStats customerStats;
   final ProviderPaymentDetails? providerPaymentDetails;
   final List<ProviderDocument> providerDocuments;
-  final List<String> providerPortfolioImageUrls;
+  final List<PortfolioCollection> providerPortfolioCollections;
+  final List<PortfolioItem> providerPortfolioItems;
   final String? categoryName;
   final bool isLoading;
   final ProfileFailure? failure;
@@ -102,7 +106,8 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
 
   final detailResults = await Future.wait([
     repository.getProviderDocuments(providerProfile.id),
-    repository.getProviderPortfolioImageUrls(providerProfile.id),
+    repository.getProviderPortfolioItems(providerProfile.id),
+    repository.getProviderPortfolioCollections(providerProfile.id),
     repository.getCategoryName(providerProfile.categoryId),
   ]);
 
@@ -112,10 +117,16 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
         failure: (_) => const <ProviderDocument>[],
       );
 
-  final portfolioImageUrls = (detailResults[1] as ProfileResult<List<String>>)
-      .when(success: (data) => data, failure: (_) => const <String>[]);
+  final portfolioItems = (detailResults[1] as ProfileResult<List<PortfolioItem>>)
+      .when(success: (data) => data, failure: (_) => const <PortfolioItem>[]);
 
-  final categoryName = (detailResults[2] as ProfileResult<String?>).when(
+  final portfolioCollections =
+      (detailResults[2] as ProfileResult<List<PortfolioCollection>>).when(
+        success: (data) => data,
+        failure: (_) => const <PortfolioCollection>[],
+      );
+
+  final categoryName = (detailResults[3] as ProfileResult<String?>).when(
     success: (data) => data,
     failure: (_) => null,
   );
@@ -126,7 +137,8 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     customerStats: customerStats,
     providerPaymentDetails: paymentDetails,
     providerDocuments: providerDocuments,
-    providerPortfolioImageUrls: portfolioImageUrls,
+    providerPortfolioCollections: portfolioCollections,
+    providerPortfolioItems: portfolioItems,
     categoryName: categoryName,
     isLoading: false,
   );

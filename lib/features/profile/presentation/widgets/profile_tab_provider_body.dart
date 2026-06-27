@@ -6,12 +6,15 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../../features/srv_points/presentation/controllers/srv_providers.dart';
 import '../../domain/profile.dart';
 import '../../domain/provider_document.dart';
 import '../../domain/provider_payment_details.dart';
 import '../../domain/provider_profile.dart';
 import '../../domain/provider_verification_status.dart';
+import '../../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../../provider_portfolio/domain/portfolio_item.dart';
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_availability_card.dart';
@@ -30,7 +33,8 @@ class ProviderBody extends StatefulWidget {
     this.categoryName,
     this.paymentDetails,
     this.documents = const <ProviderDocument>[],
-    this.portfolioImageUrls = const <String>[],
+    this.portfolioCollections = const <PortfolioCollection>[],
+    this.portfolioItems = const <PortfolioItem>[],
     this.onAvailabilityChanged,
   });
   final Profile profile;
@@ -38,7 +42,8 @@ class ProviderBody extends StatefulWidget {
   final String? categoryName;
   final ProviderPaymentDetails? paymentDetails;
   final List<ProviderDocument> documents;
-  final List<String> portfolioImageUrls;
+  final List<PortfolioCollection> portfolioCollections;
+  final List<PortfolioItem> portfolioItems;
   final Future<bool> Function(bool value)? onAvailabilityChanged;
   final VoidCallback onLogout;
 
@@ -253,45 +258,138 @@ class ProviderBodyState extends State<ProviderBody> {
             const SizedBox(height: AppSpacing.sm),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Row(
-                children: [
-                  ...List.generate(
-                    3,
-                    (i) => Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.xs),
-                        child: PortfolioThumb(
-                          imageUrl: i < widget.portfolioImageUrls.length
-                              ? widget.portfolioImageUrls[i]
-                              : null,
-                        ),
+              child: widget.portfolioCollections.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.photo_library_outlined,
+                            size: 18,
+                            color: AppColors.textMuted.withValues(alpha: 0.6),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          const Text(
+                            'Henüz portfolyo eklenmemiş',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: () => context.push(
+                              RoutePaths.portfolioEdit,
+                              extra: widget.pp?.id,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xxs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
+                              ),
+                              child: const Text(
+                                'Ekle',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : SizedBox(
+                      height: 140,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: widget.portfolioCollections.length + 1,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpacing.xs),
+                        itemBuilder: (context, index) {
+                          if (index < widget.portfolioCollections.length) {
+                            final collection =
+                                widget.portfolioCollections[index];
+                            final images = widget.portfolioItems
+                                .where(
+                                    (i) => i.collectionId == collection.id)
+                                .toList();
+                            return _PortfolioCollectionThumb(
+                              collection: collection,
+                              images: images,
+                              onTap: () {
+                                if (images.isNotEmpty) {
+                                  _openPortfolioViewer(
+                                    context,
+                                    images,
+                                    0,
+                                  );
+                                }
+                              },
+                            );
+                          }
+                          return GestureDetector(
+                            onTap: () => context.push(
+                              RoutePaths.portfolioEdit,
+                              extra: widget.pp?.id,
+                            ),
+                            child: Container(
+                              width: 120,
+                              height: 140,
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceVariant,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.md),
+                                border: Border.all(
+                                  color: AppColors.border
+                                      .withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.06),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.add_rounded,
+                                      size: 20,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xxs),
+                                  const Text(
+                                    'Yönet',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () => context.push(
-                      RoutePaths.portfolioEdit,
-                      extra: widget.pp?.id,
-                    ),
-                    child: Container(
-                      width: 44,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        border: Border.all(
-                          color: AppColors.border.withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.edit_rounded,
-                        size: 20,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -504,3 +602,241 @@ class DocRow extends StatelessWidget {
     );
   }
 }
+
+
+class _PortfolioCollectionThumb extends StatelessWidget {
+  const _PortfolioCollectionThumb({
+    required this.collection,
+    required this.images,
+    required this.onTap,
+  });
+
+  final PortfolioCollection collection;
+  final List<PortfolioItem> images;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final firstImage = images.isNotEmpty ? images.first : null;
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 120,
+        height: 140,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                Container(
+                  width: 120,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceVariant,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: firstImage != null
+                      ? AppCachedImage(
+                          imageUrl: firstImage.imageUrl,
+                          fit: BoxFit.cover,
+                        )
+                      : const Icon(
+                          Icons.image_outlined,
+                          color: AppColors.textMuted,
+                          size: 32,
+                        ),
+                ),
+                if (images.length > 1)
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text(
+                        '+${images.length - 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              collection.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.text,
+                height: 1.2,
+              ),
+            ),
+            if (images.isEmpty)
+              Text(
+                'Görsel yok',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textMuted.withValues(alpha: 0.7),
+                  height: 1.2,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+void _openPortfolioViewer(
+  BuildContext context,
+  List<PortfolioItem> items,
+  int initialIndex,
+) {
+  Navigator.of(context).push(
+    PageRouteBuilder(
+      opaque: false,
+      barrierColor: Colors.black87,
+      pageBuilder: (context, _, _) => _PortfolioViewer(
+        items: items,
+        initialIndex: initialIndex,
+      ),
+    ),
+  );
+}
+
+
+class _PortfolioViewer extends StatefulWidget {
+  const _PortfolioViewer({required this.items, required this.initialIndex});
+
+  final List<PortfolioItem> items;
+  final int initialIndex;
+
+  @override
+  State<_PortfolioViewer> createState() => _PortfolioViewerState();
+}
+
+class _PortfolioViewerState extends State<_PortfolioViewer> {
+  late PageController _pageController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: _currentIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.items[_currentIndex];
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          '${_currentIndex + 1} / ${widget.items.length}',
+          style: const TextStyle(color: Colors.white, fontSize: 14),
+        ),
+        centerTitle: true,
+      ),
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: widget.items.length,
+        onPageChanged: (index) => setState(() => _currentIndex = index),
+        itemBuilder: (context, index) {
+          final current = widget.items[index];
+          return InteractiveViewer(
+            maxScale: 4,
+            child: Center(
+              child: AppCachedImage(
+                imageUrl: current.imageUrl,
+                fit: BoxFit.contain,
+              ),
+            ),
+          );
+        },
+      ),
+      bottomSheet: (item.title != null || item.description != null)
+          ? Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.85),
+                  ],
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (item.title != null && item.title!.trim().isNotEmpty)
+                      Text(
+                        item.title!.trim(),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    if (item.description != null &&
+                        item.description!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        item.description!.trim(),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.white.withValues(alpha: 0.75),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+

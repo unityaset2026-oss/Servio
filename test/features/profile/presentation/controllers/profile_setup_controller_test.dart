@@ -16,6 +16,8 @@ import 'package:servio/features/profile/domain/profile_setup_step.dart';
 import 'package:servio/features/profile/domain/profile_stats.dart';
 import 'package:servio/features/profile/domain/provider_document.dart';
 import 'package:servio/features/profile/domain/provider_payment_details.dart';
+import 'package:servio/features/provider_portfolio/domain/portfolio_collection.dart';
+import 'package:servio/features/provider_portfolio/domain/portfolio_item.dart';
 import 'package:servio/features/profile/domain/provider_verification_status.dart';
 import 'package:servio/features/profile/domain/provider_profile.dart';
 import 'package:servio/features/profile/domain/provider_profile_draft.dart';
@@ -901,10 +903,16 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
   ) async {
-    return const ProfileResult.success(<String>[]);
+    return const ProfileResult.success(<PortfolioItem>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId) async {
+    return const ProfileResult.success(<PortfolioCollection>[]);
   }
 
   @override
@@ -1034,10 +1042,16 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
   ) async {
-    return const ProfileResult.success(<String>[]);
+    return const ProfileResult.success(<PortfolioItem>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId) async {
+    return const ProfileResult.success(<PortfolioCollection>[]);
   }
 
   @override
@@ -1158,10 +1172,16 @@ class _CountingPendingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<ProfileResult<List<String>>> getProviderPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
   ) async {
-    return const ProfileResult.success(<String>[]);
+    return const ProfileResult.success(<PortfolioItem>[]);
+  }
+
+  @override
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId) async {
+    return const ProfileResult.success(<PortfolioCollection>[]);
   }
 
   @override

@@ -7,6 +7,8 @@ import '../domain/profile_failure.dart';
 import '../domain/profile_result.dart';
 import '../domain/provider_document.dart';
 import '../domain/provider_payment_details.dart';
+import '../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../provider_portfolio/domain/portfolio_item.dart';
 import '../domain/provider_profile.dart';
 import '../domain/provider_profile_draft.dart';
 
@@ -87,21 +89,33 @@ class SupabaseProviderProfileRepository {
     });
   }
 
-  Future<ProfileResult<List<String>>> getPortfolioImageUrls(
+  Future<ProfileResult<List<PortfolioCollection>>> getCollections(
     String providerId,
   ) async {
-    return _guard('getProviderPortfolioImageUrls', () async {
+    return _guard('getProviderPortfolioCollections', () async {
+      final response = await _supabase
+          .from('portfolio_collections')
+          .select('id, provider_id, title, description, sort_order, created_at')
+          .eq('provider_id', providerId)
+          .order('sort_order', ascending: true);
+
+      return response.map(PortfolioCollection.fromJson).toList();
+    });
+  }
+
+  Future<ProfileResult<List<PortfolioItem>>> getPortfolioItems(
+    String providerId,
+  ) async {
+    return _guard('getProviderPortfolioItems', () async {
       final response = await _supabase
           .from('portfolio_items')
-          .select('image_url')
+          .select(
+            'id, provider_id, image_url, title, description, sort_order, created_at',
+          )
           .eq('provider_id', providerId)
-          .order('sort_order', ascending: true)
-          .limit(3);
+          .order('sort_order', ascending: true);
 
-      return response
-          .map((item) => item['image_url'])
-          .whereType<String>()
-          .toList();
+      return response.map(PortfolioItem.fromJson).toList();
     });
   }
 
