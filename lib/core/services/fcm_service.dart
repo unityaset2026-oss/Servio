@@ -29,24 +29,16 @@ class FcmService {
     _onForegroundMessage = onForegroundMessage;
     try {
       final messaging = FirebaseMessaging.instance;
-
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      if (settings.authorizationStatus != AuthorizationStatus.authorized &&
-          settings.authorizationStatus != AuthorizationStatus.provisional) {
-        debugPrint('FCM: Permission denied');
-        return;
-      }
-
-      final token = await _getTokenWithRetry(messaging);
-      if (token != null) {
-        await onToken(token);
+      final settings = await messaging.getNotificationSettings();
+      if (_isPushAllowed(settings.authorizationStatus)) {
+        final token = await _getTokenWithRetry(messaging);
+        if (token != null) {
+          await onToken(token);
+        } else {
+          debugPrint('FCM: Token unavailable after retries');
+        }
       } else {
-        debugPrint('FCM: Token unavailable after retries');
+        debugPrint('FCM: Permission not granted, token registration deferred');
       }
 
       _tokenSubscription = messaging.onTokenRefresh.listen((newToken) {
@@ -63,6 +55,31 @@ class FcmService {
       }
     } catch (e) {
       debugPrint('FCM: Initialization error -- $e');
+    }
+  }
+
+  Future<NotificationSettings> getNotificationSettings() {
+    return FirebaseMessaging.instance.getNotificationSettings();
+  }
+
+  Future<String?> requestPermissionAndGetToken() async {
+    try {
+      final messaging = FirebaseMessaging.instance;
+      final settings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      if (!_isPushAllowed(settings.authorizationStatus)) {
+        debugPrint('FCM: Permission denied');
+        return null;
+      }
+
+      return _getTokenWithRetry(messaging);
+    } catch (e) {
+      debugPrint('FCM: Permission/token request failed -- $e');
+      return null;
     }
   }
 
@@ -93,6 +110,11 @@ class FcmService {
     }
 
     return null;
+  }
+
+  bool _isPushAllowed(AuthorizationStatus status) {
+    return status == AuthorizationStatus.authorized ||
+        status == AuthorizationStatus.provisional;
   }
 
   @pragma('vm:entry-point')

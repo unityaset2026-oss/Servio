@@ -128,7 +128,7 @@ class PortfolioRepository {
               'provider_id': providerId,
               'collection_id': collectionId,
               'image_url': imageUrl,
-              if (sortOrder != null) 'sort_order': sortOrder,
+              ...?(sortOrder == null ? null : {'sort_order': sortOrder}),
             })
             .select(_itemColumns)
             .single();
@@ -137,9 +137,7 @@ class PortfolioRepository {
     );
   }
 
-  Future<List<PortfolioItem>> getCollectionItems(
-    String collectionId,
-  ) async {
+  Future<List<PortfolioItem>> getCollectionItems(String collectionId) async {
     return SupabaseErrorMapper.guard(
       'PortfolioRepository.getCollectionItems',
       () async {

@@ -22,6 +22,39 @@ final fcmServiceProvider = Provider<FcmService>((ref) => FcmService());
 final _foregroundNotificationPlugin = FlutterLocalNotificationsPlugin();
 bool _foregroundPluginInitialized = false;
 
+Future<void> registerCurrentUserFcmToken({
+  required NotificationRepository repo,
+  required String token,
+  required String? Function() currentUserId,
+}) async {
+  final userId = currentUserId();
+  if (userId == null) {
+    debugPrint('FCM: Token pending until auth session is ready');
+    return;
+  }
+
+  final platform = Platform.isAndroid
+      ? NotificationPlatform.android
+      : NotificationPlatform.ios;
+  final tokenModel = NotificationToken(
+    id: '',
+    profileId: userId,
+    fcmToken: token,
+    platform: platform,
+  );
+
+  for (var attempt = 1; attempt <= 5; attempt++) {
+    try {
+      await repo.registerToken(tokenModel);
+      debugPrint('FCM: Token registered for user $userId');
+      return;
+    } catch (e) {
+      debugPrint('FCM token registration attempt $attempt failed: $e');
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+  }
+}
+
 class FcmInitializer extends ConsumerStatefulWidget {
   const FcmInitializer({super.key, required this.child});
 
@@ -117,34 +150,13 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
       debugPrint('FCM: Token pending until auth session is ready');
       return;
     }
-    await _doRegister(token, userId, repo);
-  }
-
-  Future<void> _doRegister(
-    String token,
-    String userId,
-    NotificationRepository repo,
-  ) async {
-    final platform = Platform.isAndroid
-        ? NotificationPlatform.android
-        : NotificationPlatform.ios;
-    final tokenModel = NotificationToken(
-      id: '',
-      profileId: userId,
-      fcmToken: token,
-      platform: platform,
+    await registerCurrentUserFcmToken(
+      repo: repo,
+      token: token,
+      currentUserId: () =>
+          ref.read(authControllerProvider).session?.user.id ??
+          ref.read(supabaseClientProvider).auth.currentUser?.id,
     );
-
-    for (var attempt = 1; attempt <= 5; attempt++) {
-      try {
-        await repo.registerToken(tokenModel);
-        debugPrint('FCM: Token registered for user $userId');
-        return;
-      } catch (e) {
-        debugPrint('FCM token registration attempt $attempt failed: $e');
-        await Future<void>.delayed(const Duration(seconds: 2));
-      }
-    }
   }
 
   void _handleNavigation(Map<String, dynamic> data, GoRouter router) {
@@ -163,7 +175,15 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
       if (userId != null && pending != null) {
         _pendingToken = null;
         final repo = ref.read(notificationRepositoryProvider);
-        unawaited(_doRegister(pending, userId, repo));
+        unawaited(
+          registerCurrentUserFcmToken(
+            repo: repo,
+            token: pending,
+            currentUserId: () =>
+                ref.read(authControllerProvider).session?.user.id ??
+                ref.read(supabaseClientProvider).auth.currentUser?.id,
+          ),
+        );
       }
     });
     return widget.child;
