@@ -19,7 +19,8 @@ import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
 
 class CustomerBody extends StatelessWidget {
-  const CustomerBody({super.key, 
+  const CustomerBody({
+    super.key,
     required this.profile,
     required this.stats,
     required this.onLogout,
@@ -41,25 +42,30 @@ class CustomerBody extends StatelessWidget {
       ),
       children: [
         StatsRow(
-          items: [
+          items: const [
             (
               Icons.receipt_long_rounded,
-              '${stats.totalJobs}',
+              '0',
               'Talepler',
               AppColors.primary,
             ),
             (
               Icons.check_circle_rounded,
-              '${stats.completedJobs}',
+              '0',
               'Tamamlanan',
               AppColors.tertiary,
             ),
             (
               Icons.pending_actions_rounded,
-              '${stats.activeJobs}',
+              '0',
               'Aktif',
               AppColors.warning,
             ),
+          ],
+          values: [
+            '${stats.totalJobs}',
+            '${stats.completedJobs}',
+            '${stats.activeJobs}',
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -138,7 +144,8 @@ class CustomerBody extends StatelessWidget {
 
 
 class CustomerHero extends StatelessWidget {
-  const CustomerHero({super.key, 
+  const CustomerHero({
+    super.key,
     required this.initials,
     required this.name,
     required this.phone,
@@ -154,130 +161,158 @@ class CustomerHero extends StatelessWidget {
     final top = MediaQuery.of(context).padding.top;
     final screenW = MediaQuery.of(context).size.width;
     final compact = screenW < 360;
-    final avatarSize = compact ? 72.0 : 88.0;
-    final nameSize = compact ? 20.0 : 22.0;
-    final initSize = compact ? 24.0 : 30.0;
+    final avatarSize = compact ? 80.0 : 96.0;
+    final nameSize = compact ? 20.0 : 24.0;
+    final initSize = compact ? 26.0 : 32.0;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primary, Color(0xFF162942), Color(0xFF0F1F38)],
-        ),
-      ),
-      child: Stack(
-        children: [
-          // Decorative shapes
-          Positioned(
-            top: -60,
-            right: -80,
-            child: Container(
-              width: 240,
-              height: 240,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.04),
-                  width: 40,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 20,
-            right: 40,
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 220,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: [
-                    AppColors.secondary.withValues(alpha: 0.15),
-                    Colors.transparent,
+                    AppColors.primary,
+                    Color(0xFF1A2E50),
+                    Color(0xFF152640),
                   ],
                 ),
               ),
             ),
-          ),
-          // Content
-          Padding(
-            padding: EdgeInsets.only(
-              top: top + AppSpacing.lg + 8,
-              bottom: AppSpacing.xl,
+            Container(
+              height: 48,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF152640),
+                    AppColors.surface,
+                  ],
+                ),
+              ),
             ),
+          ],
+        ),
+        Positioned.fill(
+          top: top,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Avatar
                 Container(
-                  width: avatarSize,
-                  height: avatarSize,
+                  width: avatarSize + 6,
+                  height: avatarSize + 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      width: 3,
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.3),
+                        Colors.white.withValues(alpha: 0.05),
+                      ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: avatarUrl != null
-                      ? AppCachedImage(
-                          imageUrl: avatarUrl,
-                          fit: BoxFit.cover,
-                          usePlaceholder: true,
-                          placeholder: (context, _) => Container(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            child: Center(
-                              child: Text(
-                                initials,
-                                style: TextStyle(
-                                  fontSize: initSize,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                          errorWidget: (context, _, _) => Container(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            child: Center(
-                              child: Text(
-                                initials,
-                                style: TextStyle(
-                                  fontSize: initSize,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          child: Center(
-                            child: Text(
-                              initials,
-                              style: TextStyle(
-                                fontSize: initSize,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
+                  padding: const EdgeInsets.all(3),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        width: 3,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                          blurRadius: 32,
+                          offset: const Offset(0, 14),
                         ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: avatarUrl != null
+                        ? AppCachedImage(
+                            imageUrl: avatarUrl,
+                            fit: BoxFit.cover,
+                            usePlaceholder: true,
+                            placeholder: (context, _) => Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.primary,
+                                    Color(0xFF234567),
+                                  ],
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  initials,
+                                  style: TextStyle(
+                                    fontSize: initSize,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            errorWidget: (context, _, _) => Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.primary,
+                                    Color(0xFF234567),
+                                  ],
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  initials,
+                                  style: TextStyle(
+                                    fontSize: initSize,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColors.primary,
+                                  Color(0xFF234567),
+                                ],
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                initials,
+                                style: TextStyle(
+                                  fontSize: initSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                // Name
+                const SizedBox(height: AppSpacing.sm + 4),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
@@ -291,20 +326,19 @@ class CustomerHero extends StatelessWidget {
                       fontSize: nameSize,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
-                      letterSpacing: -0.3,
-                      height: 1.2,
+                      letterSpacing: -0.4,
+                      height: 1.15,
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                // Phone
+                const SizedBox(height: AppSpacing.xs + 2),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.phone_rounded,
-                      size: 14,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      size: 13,
+                      color: Colors.white.withValues(alpha: 0.55),
                     ),
                     const SizedBox(width: AppSpacing.xxs),
                     Text(
@@ -312,13 +346,12 @@ class CustomerHero extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white.withValues(alpha: 0.65),
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm + 2),
-                // Pills
+                const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   alignment: WrapAlignment.center,
                   spacing: AppSpacing.xs,
@@ -331,8 +364,8 @@ class CustomerHero extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -358,33 +391,36 @@ class _SrvWalletSection extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.secondary, AppColors.primary],
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFFFB366),
+                          AppColors.secondary,
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: const Icon(
                       Icons.stars_rounded,
                       color: Colors.white,
-                      size: 24,
+                      size: 26,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -392,20 +428,21 @@ class _SrvWalletSection extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'SRV Cüzdanım',
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
+                            letterSpacing: 0.2,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           '${wallet.availablePoints} SRV',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 22,
+                            fontSize: 24,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                           ),
@@ -413,10 +450,18 @@ class _SrvWalletSection extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Colors.white54,
-                    size: 16,
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Colors.white70,
+                      size: 14,
+                    ),
                   ),
                 ],
               ),
@@ -427,8 +472,3 @@ class _SrvWalletSection extends ConsumerWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════
-// CORPORATE BODY
-// ═══════════════════════════════════════════════════════
-

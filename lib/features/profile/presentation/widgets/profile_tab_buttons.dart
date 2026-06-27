@@ -22,15 +22,19 @@ class EditButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: hPad),
           child: SizedBox(
             width: double.infinity,
-            height: 46,
-            child: FilledButton.tonalIcon(
+            height: 48,
+            child: FilledButton.icon(
               onPressed: onPressed,
               icon: const Icon(Icons.edit_rounded, size: 18),
-              label: const Text('Profili Düzenle'),
+              label: const Text(
+                'Profili Düzenle',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary.withValues(alpha: 0.08),
-                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
                 elevation: 0,
+                shadowColor: AppColors.primary.withValues(alpha: 0.35),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
@@ -60,12 +64,12 @@ class LogoutButton extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: hPad),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         child: Material(
           color: AppColors.error.withValues(alpha: 0.03),
           child: InkWell(
             onTap: isLoading ? null : onTap,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -74,7 +78,7 @@ class LogoutButton extends ConsumerWidget {
                 border: Border.all(
                   color: AppColors.error.withValues(alpha: 0.12),
                 ),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -90,8 +94,8 @@ class LogoutButton extends ConsumerWidget {
                     )
                   else ...[
                     Container(
-                      width: 30,
-                      height: 30,
+                      width: 32,
+                      height: 32,
                       decoration: BoxDecoration(
                         color: AppColors.error.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -107,7 +111,7 @@ class LogoutButton extends ConsumerWidget {
                       'Çıkış Yap',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: AppColors.error,
-                        height: 1.2,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -120,9 +124,3 @@ class LogoutButton extends ConsumerWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════
-// SKELETON & ERROR
-// ═══════════════════════════════════════════════════════
-
-

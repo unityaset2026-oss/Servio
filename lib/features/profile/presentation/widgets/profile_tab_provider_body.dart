@@ -22,7 +22,8 @@ import 'profile_tab_portfolio.dart';
 import 'profile_tab_helpers.dart';
 
 class ProviderBody extends StatefulWidget {
-  const ProviderBody({super.key, 
+  const ProviderBody({
+    super.key,
     required this.profile,
     required this.pp,
     required this.onLogout,
@@ -361,33 +362,36 @@ class _ProviderSrvSection extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.secondary, AppColors.primary],
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFFFB366),
+                          AppColors.secondary,
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: const Icon(
                       Icons.stars_rounded,
                       color: Colors.white,
-                      size: 24,
+                      size: 26,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -395,20 +399,21 @@ class _ProviderSrvSection extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'SRV Cüzdanım',
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
+                            letterSpacing: 0.2,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           '${wallet.availablePoints} SRV',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 22,
+                            fontSize: 24,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                           ),
@@ -416,10 +421,18 @@ class _ProviderSrvSection extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Colors.white54,
-                    size: 16,
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Colors.white70,
+                      size: 14,
+                    ),
                   ),
                 ],
               ),
@@ -431,13 +444,10 @@ class _ProviderSrvSection extends ConsumerWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// PROFILE SHELL (scroll + bottom padding for nav)
-// ═══════════════════════════════════════════════════════
-
 
 class DocRow extends StatelessWidget {
-  const DocRow({super.key, 
+  const DocRow({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -494,8 +504,3 @@ class DocRow extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════
-// PROVIDER BODY
-// ═══════════════════════════════════════════════════════
-

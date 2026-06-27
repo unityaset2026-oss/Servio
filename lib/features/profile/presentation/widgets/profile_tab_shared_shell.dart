@@ -15,14 +15,12 @@ class ProfileShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // On tablets, center content with max width
         final isTablet = constraints.maxWidth > 480;
         final content = Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             hero,
-            const SizedBox(height: AppSpacing.lg),
             ...children,
             const SizedBox(height: 100),
           ],
@@ -52,7 +50,8 @@ class ProfileShell extends StatelessWidget {
 
 
 class HeroBase extends StatelessWidget {
-  const HeroBase({super.key, 
+  const HeroBase({
+    super.key,
     required this.initials,
     required this.name,
     required this.pills,
@@ -69,81 +68,77 @@ class HeroBase extends StatelessWidget {
     final top = MediaQuery.of(context).padding.top;
     final screenW = MediaQuery.of(context).size.width;
     final isCompact = screenW < 360;
-    final avatarSize = isCompact ? 72.0 : 88.0;
-    final nameSize = isCompact ? 20.0 : 22.0;
-    final initSize = isCompact ? 24.0 : 30.0;
+    final avatarSize = isCompact ? 80.0 : 96.0;
+    final nameSize = isCompact ? 20.0 : 24.0;
+    final initSize = isCompact ? 26.0 : 32.0;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Background
-        Container(
-          height: 250,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.primary, Color(0xFF162942), Color(0xFF0F1F38)],
-            ),
-          ),
-        ),
-        // Decorative elements
-        Positioned(
-          top: -60,
-          right: -80,
-          child: Container(
-            width: 240,
-            height: 240,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.04),
-                width: 40,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 200,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.primary,
+                    Color(0xFF1A2E50),
+                    Color(0xFF152640),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
-        Positioned(
-          top: 20,
-          right: 40,
-          child: Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  AppColors.secondary.withValues(alpha: 0.15),
-                  Colors.transparent,
-                ],
+            Container(
+              height: 48,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF152640),
+                    AppColors.surface,
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
-        // Content
         Positioned.fill(
           top: top,
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Avatar
-                Container(
-                  width: avatarSize,
-                  height: avatarSize,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: avatarSize + 6,
+                height: avatarSize + 6,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0.3),
+                      Colors.white.withValues(alpha: 0.05),
+                    ],
+                  ),
+                ),
+                padding: const EdgeInsets.all(3),
+                child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: Colors.white.withValues(alpha: 0.9),
                       width: 3,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        blurRadius: 30,
-                        offset: const Offset(0, 12),
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                        blurRadius: 32,
+                        offset: const Offset(0, 14),
                       ),
                     ],
                   ),
@@ -153,70 +148,41 @@ class HeroBase extends StatelessWidget {
                           imageUrl: avatarUrl,
                           fit: BoxFit.cover,
                           usePlaceholder: true,
-                          placeholder: (context, _) => Container(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            child: Center(
-                              child: Text(
-                                initials,
-                                style: TextStyle(
-                                  fontSize: initSize,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                          placeholder: (context, _) => _AvatarFallback(
+                            initials: initials,
+                            initSize: initSize,
                           ),
-                          errorWidget: (context, _, _) => Container(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            child: Center(
-                              child: Text(
-                                initials,
-                                style: TextStyle(
-                                  fontSize: initSize,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                          errorWidget: (context, _, _) => _AvatarFallback(
+                            initials: initials,
+                            initSize: initSize,
                           ),
                         )
-                      : Container(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          child: Center(
-                            child: Text(
-                              initials,
-                              style: TextStyle(
-                                fontSize: initSize,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
+                      : _AvatarFallback(
+                          initials: initials,
+                          initSize: initSize,
                         ),
                 ),
-                const SizedBox(height: AppSpacing.sm + 4),
-                // Name
-                Text(
-                  name,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: nameSize,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: -0.3,
-                    height: 1.2,
-                  ),
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: nameSize,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.4,
+                  height: 1.15,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                // Pills
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: pills,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: AppSpacing.xs + 2),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: pills,
+              ),
+            ],
           ),
         ),
       ],
@@ -224,6 +190,35 @@ class HeroBase extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// AVAILABILITY CARD
-// ═══════════════════════════════════════════════════════
+
+class _AvatarFallback extends StatelessWidget {
+  const _AvatarFallback({required this.initials, required this.initSize});
+  final String initials;
+  final double initSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            const Color(0xFF234567),
+          ],
+        ),
+      ),
+      child: Center(
+        child: Text(
+          initials,
+          style: TextStyle(
+            fontSize: initSize,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -25,19 +25,35 @@ class ProfileSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 2, bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.xxs,
+                  bottom: AppSpacing.sm,
+                ),
                 child: Row(
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 15, color: AppColors.textSecondary),
-                      const SizedBox(width: AppSpacing.xs),
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Icon(
+                          icon,
+                          size: 15,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
                     ],
                     Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontSize: 14,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.text,
-                        letterSpacing: 0.3,
+                        letterSpacing: 0.1,
                         height: 1.2,
                       ),
                     ),
@@ -48,12 +64,15 @@ class ProfileSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  border: Border.all(
+                    color: AppColors.border.withValues(alpha: 0.45),
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
@@ -174,6 +193,9 @@ class ProfileChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.1),
+        ),
       ),
       child: Text(
         label,
@@ -238,7 +260,7 @@ class ProfilePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm + 2,
-        vertical: AppSpacing.xxs + 2,
+        vertical: AppSpacing.xxs + 3,
       ),
       decoration: BoxDecoration(
         color: bgColor,
@@ -291,7 +313,3 @@ class ProfileSub extends StatelessWidget {
     );
   }
 }
-
-// ─── HELPERS ──────────────────────────────────────────
-
-

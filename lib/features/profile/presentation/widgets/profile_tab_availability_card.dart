@@ -15,36 +15,45 @@ class AvailabilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = available ? AppColors.tertiary : AppColors.textMuted;
+    final bgColor = available ? AppColors.tertiary.withValues(alpha: 0.04) : AppColors.border.withValues(alpha: 0.2);
     final hPad = padCardHorizontal(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: hPad),
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: hPad,
+          horizontal: AppSpacing.md + 2,
           vertical: AppSpacing.md + 2,
         ),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
             color: available
-                ? AppColors.tertiary.withValues(alpha: 0.2)
+                ? AppColors.tertiary.withValues(alpha: 0.15)
                 : AppColors.border.withValues(alpha: 0.4),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Row(
           children: [
-            Icon(
-              available ? Icons.toggle_on_rounded : Icons.toggle_off_rounded,
-              color: color,
-              size: 22,
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(
+                available ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                color: color,
+                size: 22,
+              ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -82,9 +91,3 @@ class AvailabilityCard extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════
-// STATS
-// ═══════════════════════════════════════════════════════
-
-
