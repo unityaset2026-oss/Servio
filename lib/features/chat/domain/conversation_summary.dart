@@ -17,6 +17,19 @@ class ConversationSummary with _$ConversationSummary {
     DateTime? lastMessageAt,
     @Default(0) int unreadCount,
     DateTime? createdAt,
+    String? jobTitle,
+    String? jobStatus,
+    String? jobCity,
+    String? jobDistrict,
+    double? jobLatitude,
+    double? jobLongitude,
+    String? acceptedOfferId,
+    String? latestOfferId,
+    String? latestOfferStatus,
+    double? latestOfferPrice,
+    DateTime? appointmentStartAt,
+    String? appointmentStatus,
+    String? paymentStatus,
   }) = _ConversationSummary;
 
   factory ConversationSummary.fromJson(Map<String, dynamic> json) =>

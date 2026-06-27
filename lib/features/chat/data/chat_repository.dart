@@ -167,6 +167,32 @@ class ChatRepository {
         .map((rows) => rows.map(Message.fromJson).toList());
   }
 
+  Future<ConversationSummary> getConversationSummary(
+    String conversationId,
+    {required String role, required String profileId,}
+  ) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.getConversationSummary',
+      () async {
+        final results = await _supabase.rpc(
+          'get_my_conversations',
+          params: {
+            'p_role': role,
+            'p_profile_id': profileId,
+            'p_from': 0,
+            'p_to': 99,
+          },
+        );
+        final list = (results as List)
+            .map((j) => ConversationSummary.fromJson(j as Map<String, dynamic>))
+            .toList();
+        final match = list.where((s) => s.id == conversationId).firstOrNull;
+        if (match != null) return match;
+        throw Exception('Conversation not found');
+      },
+    );
+  }
+
   Stream<void> watchConversations({
     required String role,
     required String profileId,

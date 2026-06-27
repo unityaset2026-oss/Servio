@@ -17,6 +17,12 @@ final offerRepositoryProvider = Provider<OfferRepository>((ref) {
   );
 });
 
+final offerByIdProvider = FutureProvider.autoDispose.family<Offer?, String>(
+  (ref, offerId) async {
+    return ref.watch(offerRepositoryProvider).getOfferById(offerId);
+  },
+);
+
 final providerOfferForJobProvider = FutureProvider.autoDispose
     .family<Offer?, String>((ref, jobId) {
       final currentUserId = ref.watch(authControllerProvider).session?.user.id;

@@ -32,6 +32,19 @@ mixin _$ConversationSummary {
   DateTime? get lastMessageAt => throw _privateConstructorUsedError;
   int get unreadCount => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
+  String? get jobTitle => throw _privateConstructorUsedError;
+  String? get jobStatus => throw _privateConstructorUsedError;
+  String? get jobCity => throw _privateConstructorUsedError;
+  String? get jobDistrict => throw _privateConstructorUsedError;
+  double? get jobLatitude => throw _privateConstructorUsedError;
+  double? get jobLongitude => throw _privateConstructorUsedError;
+  String? get acceptedOfferId => throw _privateConstructorUsedError;
+  String? get latestOfferId => throw _privateConstructorUsedError;
+  String? get latestOfferStatus => throw _privateConstructorUsedError;
+  double? get latestOfferPrice => throw _privateConstructorUsedError;
+  DateTime? get appointmentStartAt => throw _privateConstructorUsedError;
+  String? get appointmentStatus => throw _privateConstructorUsedError;
+  String? get paymentStatus => throw _privateConstructorUsedError;
 
   /// Serializes this ConversationSummary to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -61,6 +74,19 @@ abstract class $ConversationSummaryCopyWith<$Res> {
     DateTime? lastMessageAt,
     int unreadCount,
     DateTime? createdAt,
+    String? jobTitle,
+    String? jobStatus,
+    String? jobCity,
+    String? jobDistrict,
+    double? jobLatitude,
+    double? jobLongitude,
+    String? acceptedOfferId,
+    String? latestOfferId,
+    String? latestOfferStatus,
+    double? latestOfferPrice,
+    DateTime? appointmentStartAt,
+    String? appointmentStatus,
+    String? paymentStatus,
   });
 }
 
@@ -89,6 +115,19 @@ class _$ConversationSummaryCopyWithImpl<$Res, $Val extends ConversationSummary>
     Object? lastMessageAt = freezed,
     Object? unreadCount = null,
     Object? createdAt = freezed,
+    Object? jobTitle = freezed,
+    Object? jobStatus = freezed,
+    Object? jobCity = freezed,
+    Object? jobDistrict = freezed,
+    Object? jobLatitude = freezed,
+    Object? jobLongitude = freezed,
+    Object? acceptedOfferId = freezed,
+    Object? latestOfferId = freezed,
+    Object? latestOfferStatus = freezed,
+    Object? latestOfferPrice = freezed,
+    Object? appointmentStartAt = freezed,
+    Object? appointmentStatus = freezed,
+    Object? paymentStatus = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -132,6 +171,58 @@ class _$ConversationSummaryCopyWithImpl<$Res, $Val extends ConversationSummary>
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
+            jobTitle: freezed == jobTitle
+                ? _value.jobTitle
+                : jobTitle // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            jobStatus: freezed == jobStatus
+                ? _value.jobStatus
+                : jobStatus // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            jobCity: freezed == jobCity
+                ? _value.jobCity
+                : jobCity // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            jobDistrict: freezed == jobDistrict
+                ? _value.jobDistrict
+                : jobDistrict // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            jobLatitude: freezed == jobLatitude
+                ? _value.jobLatitude
+                : jobLatitude // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            jobLongitude: freezed == jobLongitude
+                ? _value.jobLongitude
+                : jobLongitude // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            acceptedOfferId: freezed == acceptedOfferId
+                ? _value.acceptedOfferId
+                : acceptedOfferId // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            latestOfferId: freezed == latestOfferId
+                ? _value.latestOfferId
+                : latestOfferId // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            latestOfferStatus: freezed == latestOfferStatus
+                ? _value.latestOfferStatus
+                : latestOfferStatus // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            latestOfferPrice: freezed == latestOfferPrice
+                ? _value.latestOfferPrice
+                : latestOfferPrice // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            appointmentStartAt: freezed == appointmentStartAt
+                ? _value.appointmentStartAt
+                : appointmentStartAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            appointmentStatus: freezed == appointmentStatus
+                ? _value.appointmentStatus
+                : appointmentStatus // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            paymentStatus: freezed == paymentStatus
+                ? _value.paymentStatus
+                : paymentStatus // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -158,6 +249,19 @@ abstract class _$$ConversationSummaryImplCopyWith<$Res>
     DateTime? lastMessageAt,
     int unreadCount,
     DateTime? createdAt,
+    String? jobTitle,
+    String? jobStatus,
+    String? jobCity,
+    String? jobDistrict,
+    double? jobLatitude,
+    double? jobLongitude,
+    String? acceptedOfferId,
+    String? latestOfferId,
+    String? latestOfferStatus,
+    double? latestOfferPrice,
+    DateTime? appointmentStartAt,
+    String? appointmentStatus,
+    String? paymentStatus,
   });
 }
 
@@ -185,6 +289,19 @@ class __$$ConversationSummaryImplCopyWithImpl<$Res>
     Object? lastMessageAt = freezed,
     Object? unreadCount = null,
     Object? createdAt = freezed,
+    Object? jobTitle = freezed,
+    Object? jobStatus = freezed,
+    Object? jobCity = freezed,
+    Object? jobDistrict = freezed,
+    Object? jobLatitude = freezed,
+    Object? jobLongitude = freezed,
+    Object? acceptedOfferId = freezed,
+    Object? latestOfferId = freezed,
+    Object? latestOfferStatus = freezed,
+    Object? latestOfferPrice = freezed,
+    Object? appointmentStartAt = freezed,
+    Object? appointmentStatus = freezed,
+    Object? paymentStatus = freezed,
   }) {
     return _then(
       _$ConversationSummaryImpl(
@@ -228,6 +345,58 @@ class __$$ConversationSummaryImplCopyWithImpl<$Res>
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        jobTitle: freezed == jobTitle
+            ? _value.jobTitle
+            : jobTitle // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        jobStatus: freezed == jobStatus
+            ? _value.jobStatus
+            : jobStatus // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        jobCity: freezed == jobCity
+            ? _value.jobCity
+            : jobCity // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        jobDistrict: freezed == jobDistrict
+            ? _value.jobDistrict
+            : jobDistrict // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        jobLatitude: freezed == jobLatitude
+            ? _value.jobLatitude
+            : jobLatitude // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        jobLongitude: freezed == jobLongitude
+            ? _value.jobLongitude
+            : jobLongitude // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        acceptedOfferId: freezed == acceptedOfferId
+            ? _value.acceptedOfferId
+            : acceptedOfferId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        latestOfferId: freezed == latestOfferId
+            ? _value.latestOfferId
+            : latestOfferId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        latestOfferStatus: freezed == latestOfferStatus
+            ? _value.latestOfferStatus
+            : latestOfferStatus // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        latestOfferPrice: freezed == latestOfferPrice
+            ? _value.latestOfferPrice
+            : latestOfferPrice // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        appointmentStartAt: freezed == appointmentStartAt
+            ? _value.appointmentStartAt
+            : appointmentStartAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        appointmentStatus: freezed == appointmentStatus
+            ? _value.appointmentStatus
+            : appointmentStatus // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        paymentStatus: freezed == paymentStatus
+            ? _value.paymentStatus
+            : paymentStatus // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -249,6 +418,19 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
     this.lastMessageAt,
     this.unreadCount = 0,
     this.createdAt,
+    this.jobTitle,
+    this.jobStatus,
+    this.jobCity,
+    this.jobDistrict,
+    this.jobLatitude,
+    this.jobLongitude,
+    this.acceptedOfferId,
+    this.latestOfferId,
+    this.latestOfferStatus,
+    this.latestOfferPrice,
+    this.appointmentStartAt,
+    this.appointmentStatus,
+    this.paymentStatus,
   });
 
   factory _$ConversationSummaryImpl.fromJson(Map<String, dynamic> json) =>
@@ -276,10 +458,36 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
   final int unreadCount;
   @override
   final DateTime? createdAt;
+  @override
+  final String? jobTitle;
+  @override
+  final String? jobStatus;
+  @override
+  final String? jobCity;
+  @override
+  final String? jobDistrict;
+  @override
+  final double? jobLatitude;
+  @override
+  final double? jobLongitude;
+  @override
+  final String? acceptedOfferId;
+  @override
+  final String? latestOfferId;
+  @override
+  final String? latestOfferStatus;
+  @override
+  final double? latestOfferPrice;
+  @override
+  final DateTime? appointmentStartAt;
+  @override
+  final String? appointmentStatus;
+  @override
+  final String? paymentStatus;
 
   @override
   String toString() {
-    return 'ConversationSummary(id: $id, jobId: $jobId, customerId: $customerId, providerId: $providerId, otherPartyName: $otherPartyName, otherPartyAvatarUrl: $otherPartyAvatarUrl, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, unreadCount: $unreadCount, createdAt: $createdAt)';
+    return 'ConversationSummary(id: $id, jobId: $jobId, customerId: $customerId, providerId: $providerId, otherPartyName: $otherPartyName, otherPartyAvatarUrl: $otherPartyAvatarUrl, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, unreadCount: $unreadCount, createdAt: $createdAt, jobTitle: $jobTitle, jobStatus: $jobStatus, jobCity: $jobCity, jobDistrict: $jobDistrict, jobLatitude: $jobLatitude, jobLongitude: $jobLongitude, acceptedOfferId: $acceptedOfferId, latestOfferId: $latestOfferId, latestOfferStatus: $latestOfferStatus, latestOfferPrice: $latestOfferPrice, appointmentStartAt: $appointmentStartAt, appointmentStatus: $appointmentStatus, paymentStatus: $paymentStatus)';
   }
 
   @override
@@ -304,12 +512,37 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
             (identical(other.unreadCount, unreadCount) ||
                 other.unreadCount == unreadCount) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            (identical(other.jobTitle, jobTitle) ||
+                other.jobTitle == jobTitle) &&
+            (identical(other.jobStatus, jobStatus) ||
+                other.jobStatus == jobStatus) &&
+            (identical(other.jobCity, jobCity) || other.jobCity == jobCity) &&
+            (identical(other.jobDistrict, jobDistrict) ||
+                other.jobDistrict == jobDistrict) &&
+            (identical(other.jobLatitude, jobLatitude) ||
+                other.jobLatitude == jobLatitude) &&
+            (identical(other.jobLongitude, jobLongitude) ||
+                other.jobLongitude == jobLongitude) &&
+            (identical(other.acceptedOfferId, acceptedOfferId) ||
+                other.acceptedOfferId == acceptedOfferId) &&
+            (identical(other.latestOfferId, latestOfferId) ||
+                other.latestOfferId == latestOfferId) &&
+            (identical(other.latestOfferStatus, latestOfferStatus) ||
+                other.latestOfferStatus == latestOfferStatus) &&
+            (identical(other.latestOfferPrice, latestOfferPrice) ||
+                other.latestOfferPrice == latestOfferPrice) &&
+            (identical(other.appointmentStartAt, appointmentStartAt) ||
+                other.appointmentStartAt == appointmentStartAt) &&
+            (identical(other.appointmentStatus, appointmentStatus) ||
+                other.appointmentStatus == appointmentStatus) &&
+            (identical(other.paymentStatus, paymentStatus) ||
+                other.paymentStatus == paymentStatus));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     jobId,
@@ -321,7 +554,20 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
     lastMessageAt,
     unreadCount,
     createdAt,
-  );
+    jobTitle,
+    jobStatus,
+    jobCity,
+    jobDistrict,
+    jobLatitude,
+    jobLongitude,
+    acceptedOfferId,
+    latestOfferId,
+    latestOfferStatus,
+    latestOfferPrice,
+    appointmentStartAt,
+    appointmentStatus,
+    paymentStatus,
+  ]);
 
   /// Create a copy of ConversationSummary
   /// with the given fields replaced by the non-null parameter values.
@@ -352,6 +598,19 @@ abstract class _ConversationSummary implements ConversationSummary {
     final DateTime? lastMessageAt,
     final int unreadCount,
     final DateTime? createdAt,
+    final String? jobTitle,
+    final String? jobStatus,
+    final String? jobCity,
+    final String? jobDistrict,
+    final double? jobLatitude,
+    final double? jobLongitude,
+    final String? acceptedOfferId,
+    final String? latestOfferId,
+    final String? latestOfferStatus,
+    final double? latestOfferPrice,
+    final DateTime? appointmentStartAt,
+    final String? appointmentStatus,
+    final String? paymentStatus,
   }) = _$ConversationSummaryImpl;
 
   factory _ConversationSummary.fromJson(Map<String, dynamic> json) =
@@ -378,6 +637,32 @@ abstract class _ConversationSummary implements ConversationSummary {
   int get unreadCount;
   @override
   DateTime? get createdAt;
+  @override
+  String? get jobTitle;
+  @override
+  String? get jobStatus;
+  @override
+  String? get jobCity;
+  @override
+  String? get jobDistrict;
+  @override
+  double? get jobLatitude;
+  @override
+  double? get jobLongitude;
+  @override
+  String? get acceptedOfferId;
+  @override
+  String? get latestOfferId;
+  @override
+  String? get latestOfferStatus;
+  @override
+  double? get latestOfferPrice;
+  @override
+  DateTime? get appointmentStartAt;
+  @override
+  String? get appointmentStatus;
+  @override
+  String? get paymentStatus;
 
   /// Create a copy of ConversationSummary
   /// with the given fields replaced by the non-null parameter values.

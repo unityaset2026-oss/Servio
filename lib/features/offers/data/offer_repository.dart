@@ -152,6 +152,37 @@ class OfferRepository {
     return accepted;
   }
 
+  Future<Offer?> getOfferById(String offerId) async {
+    return SupabaseErrorMapper.guard(
+      'OfferRepository.getOfferById',
+      () async {
+        final response = await _supabase
+            .from('offers')
+            .select(_offerColumns)
+            .eq('id', offerId)
+            .maybeSingle();
+        return response != null ? Offer.fromJson(response) : null;
+      },
+    );
+  }
+
+  Future<Offer?> getAcceptedOfferForJob(String jobId) async {
+    return SupabaseErrorMapper.guard(
+      'OfferRepository.getAcceptedOfferForJob',
+      () async {
+        final response = await _supabase
+            .from('offers')
+            .select(_offerColumns)
+            .eq('job_id', jobId)
+            .eq('status', 'accepted')
+            .order('created_at', ascending: false)
+            .limit(1)
+            .maybeSingle();
+        return response != null ? Offer.fromJson(response) : null;
+      },
+    );
+  }
+
   // ── Notification dispatch helpers ────────────────────────────────────────
 
   /// Fetches the job to find its customer, then dispatches an `offer_created`

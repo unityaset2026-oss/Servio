@@ -48,6 +48,19 @@ final conversationSummariesProvider = StreamProvider.autoDispose
       }
     });
 
+final conversationSummaryProvider = FutureProvider.autoDispose
+    .family<
+      ConversationSummary?,
+      ({String conversationId, String role, String profileId})
+    >((ref, params) async {
+      final repo = ref.watch(chatRepositoryProvider);
+      return repo.getConversationSummary(
+        params.conversationId,
+        role: params.role,
+        profileId: params.profileId,
+      );
+    });
+
 class ChatControllerState {
   const ChatControllerState({
     this.isLoading = false,
