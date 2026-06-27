@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/domain/location_result.dart';
+import '../../../../shared/services/current_location_service.dart';
 import '../../../../shared/widgets/location_picker_tile.dart';
 import '../../../../shared/widgets/static_map_preview.dart';
 import '../../../catalog/domain/category.dart';
@@ -29,6 +30,7 @@ class _EmergencyRequestScreenState
   final _descController = TextEditingController();
   final _budgetController = TextEditingController();
   double _radiusKm = 5.0;
+  String? _autoLocationTranscript;
 
   @override
   void dispose() {
@@ -44,49 +46,58 @@ class _EmergencyRequestScreenState
     final state = ref.watch(emergencyRequestControllerProvider);
 
     // On success, navigate to success screen then back to home.
-    ref.listen<EmergencyRequestState>(
-      emergencyRequestControllerProvider,
-      (previous, next) {
-        if (next.createdJob != null && previous?.createdJob == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Acil çağrın oluşturuldu, en yakın ustalar '
-                  'bilgilendiriliyor.'),
-              backgroundColor: AppColors.tertiary,
+    ref.listen<EmergencyRequestState>(emergencyRequestControllerProvider, (
+      previous,
+      next,
+    ) {
+      if (next.createdJob != null && previous?.createdJob == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Acil çağrın oluşturuldu, en yakın ustalar '
+              'bilgilendiriliyor.',
             ),
-          );
-          ref.read(emergencyRequestControllerProvider.notifier).reset();
-          if (mounted) context.go(RoutePaths.home);
-        }
-      },
-    );
+            backgroundColor: AppColors.tertiary,
+          ),
+        );
+        ref.read(emergencyRequestControllerProvider.notifier).reset();
+        if (mounted) context.go(RoutePaths.home);
+      }
+    });
 
     // Populate text controllers when voice analysis fills form.
-    ref.listen<EmergencyRequestState>(
-      emergencyRequestControllerProvider,
-      (previous, next) {
-        if (next.voiceTranscript != null &&
-            previous?.voiceTranscript != next.voiceTranscript) {
-          if (_titleController.text != next.title) {
-            _titleController.text = next.title;
-          }
-          if (_descController.text != next.description) {
-            _descController.text = next.description;
-          }
-          if (next.budgetMax != null) {
-            final budgetText = next.budgetMax!.truncateToDouble() ==
-                    next.budgetMax
-                ? next.budgetMax!.toInt().toString()
-                : next.budgetMax.toString();
-            if (_budgetController.text != budgetText) {
-              _budgetController.text = budgetText;
-            }
-          } else if (previous?.budgetMax != null && next.budgetMax == null) {
-            _budgetController.clear();
-          }
+    ref.listen<EmergencyRequestState>(emergencyRequestControllerProvider, (
+      previous,
+      next,
+    ) {
+      if (next.voiceTranscript != null &&
+          previous?.voiceTranscript != next.voiceTranscript) {
+        if (_titleController.text != next.title) {
+          _titleController.text = next.title;
         }
-      },
-    );
+        if (_descController.text != next.description) {
+          _descController.text = next.description;
+        }
+        if (next.budgetMax != null) {
+          final budgetText =
+              next.budgetMax!.truncateToDouble() == next.budgetMax
+              ? next.budgetMax!.toInt().toString()
+              : next.budgetMax.toString();
+          if (_budgetController.text != budgetText) {
+            _budgetController.text = budgetText;
+          }
+        } else if (previous?.budgetMax != null && next.budgetMax == null) {
+          _budgetController.clear();
+        }
+
+        if (next.latitude == null &&
+            next.longitude == null &&
+            _autoLocationTranscript != next.voiceTranscript) {
+          _autoLocationTranscript = next.voiceTranscript;
+          unawaited(_fillCurrentLocationFromGps(next.voiceTranscript!));
+        }
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -219,8 +230,8 @@ class _EmergencyRequestScreenState
             FilledButton.icon(
               onPressed: state.canSubmit
                   ? () => ref
-                      .read(emergencyRequestControllerProvider.notifier)
-                      .submit()
+                        .read(emergencyRequestControllerProvider.notifier)
+                        .submit()
                   : null,
               icon: state.submitting
                   ? const SizedBox(
@@ -232,9 +243,9 @@ class _EmergencyRequestScreenState
                       ),
                     )
                   : const Icon(Icons.bolt_rounded),
-              label: Text(state.submitting
-                  ? 'Gönderiliyor...'
-                  : 'Acil Çağrıyı Başlat'),
+              label: Text(
+                state.submitting ? 'Gönderiliyor...' : 'Acil Çağrıyı Başlat',
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.secondary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -245,6 +256,44 @@ class _EmergencyRequestScreenState
         ),
       ),
     );
+  }
+
+  Future<void> _fillCurrentLocationFromGps(String transcript) async {
+    final notifier = ref.read(emergencyRequestControllerProvider.notifier);
+    final current = ref.read(emergencyRequestControllerProvider);
+    if (current.latitude != null || current.longitude != null) return;
+
+    notifier.setCurrentLocationLookupInProgress();
+
+    try {
+      final location = await ref
+          .read(currentLocationServiceProvider)
+          .getCurrentLocation();
+      if (!mounted) return;
+
+      final latest = ref.read(emergencyRequestControllerProvider);
+      if (latest.voiceTranscript != transcript ||
+          latest.latitude != null ||
+          latest.longitude != null) {
+        return;
+      }
+
+      notifier.setLocation(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        city: location.city,
+        district: location.district,
+        address: location.address,
+      );
+    } on CurrentLocationException catch (e) {
+      if (!mounted) return;
+      notifier.setCurrentLocationError(e.message);
+    } catch (_) {
+      if (!mounted) return;
+      notifier.setCurrentLocationError(
+        'Konum alınamadı. Haritadan manuel seçim yapabilirsiniz.',
+      );
+    }
   }
 }
 
@@ -260,14 +309,11 @@ class _EmergencyHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.secondary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.secondary.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.bolt_rounded,
-              color: AppColors.secondary, size: 32),
+          const Icon(Icons.bolt_rounded, color: AppColors.secondary, size: 32),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
@@ -308,8 +354,7 @@ class _CategoryPicker extends ConsumerWidget {
       title: Text(
         selectedName ?? 'Kategori Seçin',
         style: theme.textTheme.bodyLarge?.copyWith(
-          color:
-              selectedName != null ? AppColors.text : AppColors.textMuted,
+          color: selectedName != null ? AppColors.text : AppColors.textMuted,
         ),
       ),
       subtitle: Text(
@@ -334,9 +379,7 @@ class _CategoryPicker extends ConsumerWidget {
         }
         final result = await showDialog<({String id, String name})>(
           context: context,
-          builder: (_) => _CategoryDialog(
-            categories: categories,
-          ),
+          builder: (_) => _CategoryDialog(categories: categories),
         );
         if (result != null) {
           onSelected(result.id, result.name);
@@ -368,7 +411,9 @@ class _CategoryDialog extends StatelessWidget {
     if (lower.contains('mobilya') || lower.contains('furniture')) {
       return Icons.chair_rounded;
     }
-    if (lower.contains('kilit') || lower.contains('çilingir') || lower.contains('locksmith')) {
+    if (lower.contains('kilit') ||
+        lower.contains('çilingir') ||
+        lower.contains('locksmith')) {
       return Icons.vpn_key_rounded;
     }
     return Icons.handyman_rounded;
@@ -392,9 +437,7 @@ class _CategoryDialog extends StatelessWidget {
               ),
               title: Text(cat.name),
               onTap: () {
-                Navigator.of(context).pop(
-                  (id: cat.id, name: cat.name),
-                );
+                Navigator.of(context).pop((id: cat.id, name: cat.name));
               },
             );
           },
@@ -440,6 +483,34 @@ class _EmergencyLocationPicker extends ConsumerWidget {
                 );
           },
         ),
+        if (state.locatingCurrentLocation) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'GPS konumu alınıyor...',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ],
+        if (state.locationErrorMessage != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            state.locationErrorMessage!,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+          ),
+        ],
         if (selected != null) ...[
           const SizedBox(height: AppSpacing.sm),
           ClipRRect(
@@ -506,16 +577,18 @@ class _ErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded,
-              color: AppColors.error, size: 20),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: AppColors.error,
+            size: 20,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: AppColors.error),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
             ),
           ),
         ],
@@ -622,16 +695,16 @@ class _VoiceRecorderState extends ConsumerState<_VoiceRecorder> {
                 Text(
                   _formatDuration(_elapsedSeconds),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.error,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: AppColors.error,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const Spacer(),
                 Text(
                   'Kayıt yapılıyor...',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -664,9 +737,7 @@ class _VoiceRecorderState extends ConsumerState<_VoiceRecorder> {
     }
 
     return OutlinedButton.icon(
-      onPressed: state.submitting
-          ? null
-          : () => controller.beginRecording(),
+      onPressed: state.submitting ? null : () => controller.beginRecording(),
       icon: const Icon(Icons.mic_rounded),
       label: const Text('Sesli Talep Oluştur'),
       style: OutlinedButton.styleFrom(
@@ -697,8 +768,11 @@ class _TranscriptBox extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.translate_rounded,
-                  size: 16, color: AppColors.textSecondary),
+              Icon(
+                Icons.translate_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
               SizedBox(width: AppSpacing.xxs),
               Text(
                 'Sesli ifade:',
@@ -713,10 +787,9 @@ class _TranscriptBox extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           Text(
             transcript,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -747,16 +820,18 @@ class _WarningList extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 16, color: AppColors.warning),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: AppColors.warning,
+                  ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       warning,
-                      style:
-                          Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.warning,
-                              ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: AppColors.warning),
                     ),
                   ),
                 ],

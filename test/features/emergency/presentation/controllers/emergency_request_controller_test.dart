@@ -25,6 +25,8 @@ void main() {
       expect(controller.state.latitude, isNull);
       expect(controller.state.longitude, isNull);
       expect(controller.state.emergencyRadiusKm, 5.0);
+      expect(controller.state.locatingCurrentLocation, isFalse);
+      expect(controller.state.locationErrorMessage, isNull);
       expect(controller.state.canSubmit, isFalse);
       expect(controller.state.submitting, isFalse);
     });
@@ -123,6 +125,36 @@ void main() {
       expect(controller.state.canSubmit, isFalse);
     });
 
+    test('canSubmit is false while locating current location', () {
+      controller.setCategory('cat-1', 'Test');
+      controller.setTitle('Su borusu patladi');
+      controller.setLocation(latitude: 41.0082, longitude: 28.9784);
+      controller.setBudget(max: 2500);
+
+      controller.setCurrentLocationLookupInProgress();
+
+      expect(controller.state.locatingCurrentLocation, isTrue);
+      expect(controller.state.canSubmit, isFalse);
+    });
+
+    test('setCurrentLocationError stores message and stops loading', () {
+      controller.setCurrentLocationLookupInProgress();
+
+      controller.setCurrentLocationError('Konum alınamadı');
+
+      expect(controller.state.locatingCurrentLocation, isFalse);
+      expect(controller.state.locationErrorMessage, 'Konum alınamadı');
+    });
+
+    test('setLocation clears current location error', () {
+      controller.setCurrentLocationError('Konum alınamadı');
+
+      controller.setLocation(latitude: 41.0082, longitude: 28.9784);
+
+      expect(controller.state.locationErrorMessage, isNull);
+      expect(controller.state.locatingCurrentLocation, isFalse);
+    });
+
     test('setBudget updates budget', () {
       controller.setBudget(max: 2500);
       expect(controller.state.budgetMax, 2500);
@@ -161,9 +193,9 @@ void main() {
         isUrgent: true,
       );
 
-      when(() => mockRepository.createEmergencyJob(any())).thenAnswer(
-        (_) async => job,
-      );
+      when(
+        () => mockRepository.createEmergencyJob(any()),
+      ).thenAnswer((_) async => job);
 
       controller.setCategory('cat-1', 'Tesisat');
       controller.setTitle('Su borusu patladi');
@@ -178,8 +210,9 @@ void main() {
     });
 
     test('submit sets error on failure', () async {
-      when(() => mockRepository.createEmergencyJob(any()))
-          .thenThrow(Exception('Server error'));
+      when(
+        () => mockRepository.createEmergencyJob(any()),
+      ).thenThrow(Exception('Server error'));
 
       controller.setCategory('cat-1', 'Tesisat');
       controller.setTitle('Su borusu patladi');
@@ -199,8 +232,9 @@ void main() {
     });
 
     test('setCategory clears error after failure', () async {
-      when(() => mockRepository.createEmergencyJob(any()))
-          .thenThrow(Exception('fail'));
+      when(
+        () => mockRepository.createEmergencyJob(any()),
+      ).thenThrow(Exception('fail'));
 
       controller.setCategory('cat-1', 'Tesisat');
       controller.setTitle('Test baslik');
@@ -245,7 +279,10 @@ void main() {
         budgetMax: 2500,
       );
 
-      expect(controller.state.voiceTranscript, 'Mutfakta su borusu patladi, 2500 lira');
+      expect(
+        controller.state.voiceTranscript,
+        'Mutfakta su borusu patladi, 2500 lira',
+      );
       expect(controller.state.title, 'Mutfakta su borusu patladi');
       expect(controller.state.description, 'Mutfakta su baskini');
       expect(controller.state.selectedCategoryId, 'cat-1');
@@ -254,19 +291,44 @@ void main() {
       expect(controller.state.analyzingVoice, isFalse);
     });
 
-    test('applyVoiceAnalysis sets categoryNeedsConfirmation when low confidence', () {
+    test('applyVoiceAnalysis removes reporter language from description', () {
       controller.applyVoiceAnalysis(
-        transcript: 'Araba yolda kaldi',
-        title: 'Arac yolda kaldi',
-        description: 'Acil yardim',
-        needsCategoryConfirmation: true,
-        warnings: ['Kategori net algılanamadı.'],
+        transcript: 'Aracım yolda kaldı, acil yardım istiyorum.',
+        title: 'Yolda kalan araç için acil yardım talebi',
+        description:
+            'Kullanıcı, aracının yolda kaldığını ve acil yardım istediğini belirtiyor.',
+        categoryId: 'cat-1',
+        categoryName: 'Araç Yardım',
+        budgetMax: 1500,
       );
 
-      expect(controller.state.categoryNeedsConfirmation, isTrue);
-      expect(controller.state.voiceWarnings, contains('Kategori net algılanamadı.'));
-      expect(controller.state.canSubmit, isFalse);
+      expect(
+        controller.state.description,
+        'Araç yolda kaldı, acil yardım gerekiyor.',
+      );
+      expect(controller.state.description, isNot(contains('Kullanıcı')));
+      expect(controller.state.description, isNot(contains('belirtiyor')));
     });
+
+    test(
+      'applyVoiceAnalysis sets categoryNeedsConfirmation when low confidence',
+      () {
+        controller.applyVoiceAnalysis(
+          transcript: 'Araba yolda kaldi',
+          title: 'Arac yolda kaldi',
+          description: 'Acil yardim',
+          needsCategoryConfirmation: true,
+          warnings: ['Kategori net algılanamadı.'],
+        );
+
+        expect(controller.state.categoryNeedsConfirmation, isTrue);
+        expect(
+          controller.state.voiceWarnings,
+          contains('Kategori net algılanamadı.'),
+        );
+        expect(controller.state.canSubmit, isFalse);
+      },
+    );
 
     test('canSubmit is false when categoryNeedsConfirmation is true', () {
       controller.setCategory('cat-1', 'Tesisat');
@@ -279,29 +341,32 @@ void main() {
       expect(controller.state.canSubmit, isFalse);
     });
 
-    test('applyVoiceAnalysis clears stale category when needsCategoryConfirmation', () {
-      controller.setCategory('cat-old', 'Eski Kategori');
-      controller.setBudget(max: 3000);
+    test(
+      'applyVoiceAnalysis clears stale category when needsCategoryConfirmation',
+      () {
+        controller.setCategory('cat-old', 'Eski Kategori');
+        controller.setBudget(max: 3000);
 
-      controller.applyVoiceAnalysis(
-        transcript: 'Yeni talep',
-        title: 'Yeni baslik',
-        description: 'Yeni aciklama',
-        categoryId: null,
-        categoryName: null,
-        needsCategoryConfirmation: true,
-        budgetMin: null,
-        budgetMax: null,
-        needsBudget: true,
-      );
+        controller.applyVoiceAnalysis(
+          transcript: 'Yeni talep',
+          title: 'Yeni baslik',
+          description: 'Yeni aciklama',
+          categoryId: null,
+          categoryName: null,
+          needsCategoryConfirmation: true,
+          budgetMin: null,
+          budgetMax: null,
+          needsBudget: true,
+        );
 
-      expect(controller.state.selectedCategoryId, isNull);
-      expect(controller.state.selectedCategoryName, isNull);
-      expect(controller.state.budgetMax, isNull);
-      expect(controller.state.budgetMin, isNull);
-      expect(controller.state.categoryNeedsConfirmation, isTrue);
-      expect(controller.state.canSubmit, isFalse);
-    });
+        expect(controller.state.selectedCategoryId, isNull);
+        expect(controller.state.selectedCategoryName, isNull);
+        expect(controller.state.budgetMax, isNull);
+        expect(controller.state.budgetMin, isNull);
+        expect(controller.state.categoryNeedsConfirmation, isTrue);
+        expect(controller.state.canSubmit, isFalse);
+      },
+    );
 
     test('applyVoiceAnalysis preserves valid AI results', () {
       controller.applyVoiceAnalysis(
@@ -335,9 +400,9 @@ void main() {
           isUrgent: true,
         );
 
-        when(() => mockRepository.createEmergencyJob(any())).thenAnswer(
-          (_) async => job,
-        );
+        when(
+          () => mockRepository.createEmergencyJob(any()),
+        ).thenAnswer((_) async => job);
 
         controller.setCategory('cat-1', 'Tesisat');
         controller.setTitle('Test');
@@ -346,9 +411,11 @@ void main() {
 
         await controller.submit();
 
-        final captured = verify(
-          () => mockRepository.createEmergencyJob(captureAny()),
-        ).captured.single as Map<String, dynamic>;
+        final captured =
+            verify(
+                  () => mockRepository.createEmergencyJob(captureAny()),
+                ).captured.single
+                as Map<String, dynamic>;
         expect(captured['budget_max'], 3000);
         expect(captured['budget_min'], isNull);
       });

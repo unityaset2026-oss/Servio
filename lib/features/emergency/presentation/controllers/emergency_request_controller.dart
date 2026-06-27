@@ -21,6 +21,8 @@ class EmergencyRequestState {
     this.city,
     this.district,
     this.address,
+    this.locatingCurrentLocation = false,
+    this.locationErrorMessage,
     this.submitting = false,
     this.errorMessage,
     this.createdJob,
@@ -45,6 +47,8 @@ class EmergencyRequestState {
   final String? city;
   final String? district;
   final String? address;
+  final bool locatingCurrentLocation;
+  final String? locationErrorMessage;
   final bool submitting;
   final String? errorMessage;
   final Job? createdJob;
@@ -66,6 +70,7 @@ class EmergencyRequestState {
       _budgetValid &&
       !categoryNeedsConfirmation &&
       !submitting &&
+      !locatingCurrentLocation &&
       !recording &&
       !analyzingVoice;
 
@@ -86,6 +91,8 @@ class EmergencyRequestState {
     String? city,
     String? district,
     String? address,
+    bool? locatingCurrentLocation,
+    String? locationErrorMessage,
     bool? submitting,
     String? errorMessage,
     Job? createdJob,
@@ -99,6 +106,7 @@ class EmergencyRequestState {
     String? voiceErrorMessage,
     bool? categoryNeedsConfirmation,
     bool clearError = false,
+    bool clearLocationError = false,
     bool clearBudget = false,
     bool clearCategory = false,
     bool clearVoiceData = false,
@@ -118,6 +126,11 @@ class EmergencyRequestState {
       city: city ?? this.city,
       district: district ?? this.district,
       address: address ?? this.address,
+      locatingCurrentLocation:
+          locatingCurrentLocation ?? this.locatingCurrentLocation,
+      locationErrorMessage: clearLocationError
+          ? null
+          : (locationErrorMessage ?? this.locationErrorMessage),
       submitting: submitting ?? this.submitting,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       createdJob: createdJob ?? this.createdJob,
@@ -126,13 +139,15 @@ class EmergencyRequestState {
       recording: recording ?? this.recording,
       recordingStartTime: recordingStartTime ?? this.recordingStartTime,
       analyzingVoice: analyzingVoice ?? this.analyzingVoice,
-      voiceTranscript:
-          clearVoiceData ? null : (voiceTranscript ?? this.voiceTranscript),
+      voiceTranscript: clearVoiceData
+          ? null
+          : (voiceTranscript ?? this.voiceTranscript),
       voiceWarnings: clearVoiceData
           ? const <String>[]
           : (voiceWarnings ?? this.voiceWarnings),
-      voiceErrorMessage:
-          clearVoiceData ? null : (voiceErrorMessage ?? this.voiceErrorMessage),
+      voiceErrorMessage: clearVoiceData
+          ? null
+          : (voiceErrorMessage ?? this.voiceErrorMessage),
       categoryNeedsConfirmation: clearVoiceData
           ? false
           : (categoryNeedsConfirmation ?? this.categoryNeedsConfirmation),
@@ -140,10 +155,9 @@ class EmergencyRequestState {
   }
 }
 
-class EmergencyRequestController
-    extends StateNotifier<EmergencyRequestState> {
+class EmergencyRequestController extends StateNotifier<EmergencyRequestState> {
   EmergencyRequestController(this._repository)
-      : super(const EmergencyRequestState());
+    : super(const EmergencyRequestState());
 
   static const _maxRecordingSeconds = 30;
 
@@ -183,7 +197,23 @@ class EmergencyRequestController
       city: city,
       district: district,
       address: address,
+      locatingCurrentLocation: false,
+      clearLocationError: true,
       clearError: true,
+    );
+  }
+
+  void setCurrentLocationLookupInProgress() {
+    state = state.copyWith(
+      locatingCurrentLocation: true,
+      clearLocationError: true,
+    );
+  }
+
+  void setCurrentLocationError(String message) {
+    state = state.copyWith(
+      locatingCurrentLocation: false,
+      locationErrorMessage: message,
     );
   }
 
@@ -273,9 +303,7 @@ class EmergencyRequestController
   Future<void> beginRecording() async {
     final hasPermission = await requestMicrophonePermission();
     if (!hasPermission) {
-      setVoiceError(
-        'Mikrofon izni olmadan sesli talep oluşturulamaz.',
-      );
+      setVoiceError('Mikrofon izni olmadan sesli talep oluşturulamaz.');
       return;
     }
 
@@ -286,7 +314,8 @@ class EmergencyRequestController
           sampleRate: 22050,
           bitRate: 32000,
         ),
-        path: '${Directory.systemTemp.path}/emergency_voice_${DateTime.now().millisecondsSinceEpoch}.m4a',
+        path:
+            '${Directory.systemTemp.path}/emergency_voice_${DateTime.now().millisecondsSinceEpoch}.m4a',
       );
       startVoiceRecording();
       _recordingTimer?.cancel();
@@ -333,12 +362,57 @@ class EmergencyRequestController
       selectedCategoryId: categoryId,
       selectedCategoryName: categoryName,
       title: title,
-      description: description,
+      description: _cleanVoiceDescription(description, transcript),
       budgetMin: budgetMin,
       budgetMax: budgetMax,
       clearCategory: clearCat,
       clearBudget: clearBud,
     );
+  }
+
+  String _cleanVoiceDescription(String description, String transcript) {
+    final hasReporterLanguage = _hasReporterLanguage(description);
+    final cleaned = description
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceFirst(
+          RegExp(r'^(kullanıcı|müşteri|kişi)\s*,?\s+', caseSensitive: false),
+          '',
+        )
+        .replaceFirst(
+          RegExp(
+            r'\s+(belirtiyor|ifade ediyor|söylüyor|aktarıyor)\.?$',
+            caseSensitive: false,
+          ),
+          '.',
+        )
+        .trim();
+
+    if (!hasReporterLanguage && !_hasReporterLanguage(cleaned)) {
+      return cleaned;
+    }
+
+    return _cleanTranscriptFallback(transcript);
+  }
+
+  bool _hasReporterLanguage(String value) {
+    return RegExp(
+      r'\b(kullanıcı|müşteri|kişi|belirtiyor|ifade ediyor|söylüyor|aktarıyor)\b',
+      caseSensitive: false,
+    ).hasMatch(value);
+  }
+
+  String _cleanTranscriptFallback(String transcript) {
+    return transcript
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAllMapped(
+          RegExp(r'\b(aracım|arabam)\b', caseSensitive: false),
+          (_) => 'Araç',
+        )
+        .replaceAllMapped(
+          RegExp(r'\bistiyorum\b', caseSensitive: false),
+          (_) => 'gerekiyor',
+        )
+        .trim();
   }
 
   void setVoiceError(String message) {
@@ -403,9 +477,9 @@ class EmergencyRequestController
 }
 
 final emergencyRequestControllerProvider =
-    StateNotifierProvider<EmergencyRequestController, EmergencyRequestState>(
-  (ref) {
-    final repository = ref.watch(emergencyRepositoryProvider);
-    return EmergencyRequestController(repository);
-  },
-);
+    StateNotifierProvider<EmergencyRequestController, EmergencyRequestState>((
+      ref,
+    ) {
+      final repository = ref.watch(emergencyRepositoryProvider);
+      return EmergencyRequestController(repository);
+    });

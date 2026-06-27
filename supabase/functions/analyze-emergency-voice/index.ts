@@ -32,6 +32,36 @@ interface Category {
   slug: string;
 }
 
+function normalizeText(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function hasReporterLanguage(value: string): boolean {
+  return /\b(kullanıcı|müşteri|kişi|belirtiyor|ifade ediyor|söylüyor|aktarıyor)\b/i
+    .test(value);
+}
+
+function cleanDescription(description: string, transcript: string): string {
+  const includesReporterLanguage = hasReporterLanguage(description);
+  const cleaned = normalizeText(description)
+    .replace(/^(kullanıcı|müşteri|kişi)\s*,?\s+/i, '')
+    .replace(/\s+(belirtiyor|ifade ediyor|söylüyor|aktarıyor)\.?$/i, '.')
+    .trim();
+
+  if (!includesReporterLanguage && !hasReporterLanguage(cleaned)) {
+    return cleaned;
+  }
+
+  return cleanTranscriptFallback(transcript);
+}
+
+function cleanTranscriptFallback(transcript: string): string {
+  return normalizeText(transcript)
+    .replace(/\b(aracım|arabam)\b/gi, 'Araç')
+    .replace(/\bistiyorum\b/gi, 'gerekiyor')
+    .trim();
+}
+
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -180,6 +210,8 @@ serve(async (req: Request) => {
 Kurallar:
 - Başlık en fazla 80 karakter.
 - Açıklama en fazla 280 karakter, kullanıcının sorununu net ve kısa özetle.
+- Açıklama doğrudan talep metni gibi yazılır; "Kullanıcı...", "müşteri...", "belirtiyor", "ifade ediyor" gibi rapor dili kullanılmaz.
+- Açıklama bir servis sağlayıcının göreceği kısa iş özeti olmalı: sorun + ihtiyaç. Birinci şahıs veya rapor anlatımı kullanma.
 - Kategori sadece verilen listeden seçilir. Listedeki slug'lardan birini tam olarak kullan.
 - Bütçe varsa sayı olarak çıkar. Yoksa null bırak, tahmin üretme.
 - "maksimum X", "en fazla X", "X lira", "bütçem X" → budget_max = X
@@ -339,7 +371,10 @@ Yukarıdaki transkripti analiz et ve JSON çıktısını üret.`;
 
     // 10. Sanitize and build response
     const rawTitle = (parsed.title as string) || transcript.substring(0, 80);
-    const rawDescription = (parsed.description as string) || transcript.substring(0, 280);
+    const rawDescription = cleanDescription(
+      (parsed.description as string) || transcript.substring(0, 280),
+      transcript,
+    );
     const budgetConfidence = Math.max(0, Math.min(1, (parsed.budget_confidence as number) || 0));
 
     let budgetMin: number | null = null;
