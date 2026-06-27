@@ -18,6 +18,7 @@ import '../../../provider_portfolio/domain/portfolio_item.dart';
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_availability_card.dart';
+import 'profile_tab_notification_permission_section.dart';
 import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
@@ -49,7 +50,6 @@ class ProviderBody extends StatefulWidget {
   @override
   State<ProviderBody> createState() => ProviderBodyState();
 }
-
 
 class ProviderBodyState extends State<ProviderBody> {
   late bool _available;
@@ -121,11 +121,11 @@ class ProviderBodyState extends State<ProviderBody> {
         const _ProviderSrvSection(),
         const SizedBox(height: AppSpacing.lg),
         EditButton(
-          onPressed: () => context.push(
-            RoutePaths.profileEdit,
-            extra: widget.profile,
-          ),
+          onPressed: () =>
+              context.push(RoutePaths.profileEdit, extra: widget.profile),
         ),
+        const SizedBox(height: AppSpacing.lg),
+        const ProfileNotificationPermissionSection(),
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.business_rounded,
@@ -239,7 +239,9 @@ class ProviderBodyState extends State<ProviderBody> {
                         final map = <String, List<PortfolioItem>>{};
                         for (final item in widget.portfolioItems) {
                           if (item.collectionId != null) {
-                            map.putIfAbsent(item.collectionId!, () => []).add(item);
+                            map
+                                .putIfAbsent(item.collectionId!, () => [])
+                                .add(item);
                           }
                         }
                         return map;
@@ -279,8 +281,7 @@ class ProviderBodyState extends State<ProviderBody> {
                 size: 20,
                 color: AppColors.textMuted,
               ),
-              onTap: () =>
-                  context.push(RoutePaths.providerPromotionNew),
+              onTap: () => context.push(RoutePaths.providerPromotionNew),
             ),
             const ProfileDivider(),
             MenuRow(
@@ -290,8 +291,7 @@ class ProviderBodyState extends State<ProviderBody> {
                 size: 20,
                 color: AppColors.textMuted,
               ),
-              onTap: () =>
-                  context.push(RoutePaths.providerCampaigns),
+              onTap: () => context.push(RoutePaths.providerCampaigns),
             ),
           ],
         ),
@@ -342,10 +342,7 @@ class _ProviderSrvSection extends ConsumerWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFFFFB366),
-                          AppColors.secondary,
-                        ],
+                        colors: [Color(0xFFFFB366), AppColors.secondary],
                       ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
@@ -404,7 +401,6 @@ class _ProviderSrvSection extends ConsumerWidget {
     );
   }
 }
-
 
 class DocRow extends StatelessWidget {
   const DocRow({
@@ -466,7 +462,6 @@ class DocRow extends StatelessWidget {
   }
 }
 
-
 class _PortfolioGallery extends StatelessWidget {
   const _PortfolioGallery({
     required this.collections,
@@ -507,9 +502,7 @@ class _PortfolioGallery extends StatelessWidget {
             label: const Text('Portfolyoyu Yönet'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
-              side: BorderSide(
-                color: AppColors.primary.withValues(alpha: 0.2),
-              ),
+              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.2)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
@@ -520,7 +513,6 @@ class _PortfolioGallery extends StatelessWidget {
     );
   }
 }
-
 
 class _PortfolioGridCard extends StatelessWidget {
   const _PortfolioGridCard({
@@ -536,7 +528,9 @@ class _PortfolioGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = (screenWidth - AppSpacing.lg * 2 - AppSpacing.md * 2 - AppSpacing.sm) / 2;
+    final cardWidth =
+        (screenWidth - AppSpacing.lg * 2 - AppSpacing.md * 2 - AppSpacing.sm) /
+        2;
 
     return GestureDetector(
       onTap: onTap,
@@ -545,9 +539,7 @@ class _PortfolioGridCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.35),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.35)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -680,7 +672,6 @@ class _PortfolioGridCard extends StatelessWidget {
   }
 }
 
-
 class _PortfolioEmptyPlaceholder extends StatelessWidget {
   const _PortfolioEmptyPlaceholder({required this.onTap});
 
@@ -743,7 +734,6 @@ class _PortfolioEmptyPlaceholder extends StatelessWidget {
   }
 }
 
-
 void _openPortfolioViewer(
   BuildContext context,
   List<PortfolioItem> items,
@@ -753,14 +743,11 @@ void _openPortfolioViewer(
     PageRouteBuilder(
       opaque: false,
       barrierColor: Colors.black87,
-      pageBuilder: (context, _, _) => _PortfolioViewer(
-        items: items,
-        initialIndex: initialIndex,
-      ),
+      pageBuilder: (context, _, _) =>
+          _PortfolioViewer(items: items, initialIndex: initialIndex),
     ),
   );
 }
-
 
 class _PortfolioViewer extends StatefulWidget {
   const _PortfolioViewer({required this.items, required this.initialIndex});
@@ -806,7 +793,11 @@ class _PortfolioViewerState extends State<_PortfolioViewer> {
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+            child: const Icon(
+              Icons.close_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -882,4 +873,3 @@ class _PortfolioViewerState extends State<_PortfolioViewer> {
     );
   }
 }
-

@@ -17,6 +17,7 @@ import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
+import 'profile_tab_notification_permission_section.dart';
 
 class CustomerBody extends StatelessWidget {
   const CustomerBody({
@@ -43,24 +44,9 @@ class CustomerBody extends StatelessWidget {
       children: [
         StatsRow(
           items: const [
-            (
-              Icons.receipt_long_rounded,
-              '0',
-              'Talepler',
-              AppColors.primary,
-            ),
-            (
-              Icons.check_circle_rounded,
-              '0',
-              'Tamamlanan',
-              AppColors.tertiary,
-            ),
-            (
-              Icons.pending_actions_rounded,
-              '0',
-              'Aktif',
-              AppColors.warning,
-            ),
+            (Icons.receipt_long_rounded, '0', 'Talepler', AppColors.primary),
+            (Icons.check_circle_rounded, '0', 'Tamamlanan', AppColors.tertiary),
+            (Icons.pending_actions_rounded, '0', 'Aktif', AppColors.warning),
           ],
           values: [
             '${stats.totalJobs}',
@@ -72,11 +58,10 @@ class CustomerBody extends StatelessWidget {
         const _SrvWalletSection(),
         const SizedBox(height: AppSpacing.lg),
         EditButton(
-          onPressed: () => context.push(
-            RoutePaths.profileEdit,
-            extra: profile,
-          ),
+          onPressed: () => context.push(RoutePaths.profileEdit, extra: profile),
         ),
+        const SizedBox(height: AppSpacing.lg),
+        const ProfileNotificationPermissionSection(),
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.person_rounded,
@@ -87,8 +72,7 @@ class CustomerBody extends StatelessWidget {
               trailing: stats.activeJobs > 0
                   ? ProfileBadge.orange('${stats.activeJobs} Aktif')
                   : null,
-              onTap: () =>
-                  NavigationShellProvider.of(context)?.goToTab(2),
+              onTap: () => NavigationShellProvider.of(context)?.goToTab(2),
             ),
             const ProfileDivider(),
             MenuRow(
@@ -142,7 +126,6 @@ class CustomerBody extends StatelessWidget {
 
 // ─── CUSTOMER HERO ────────────────────────────────────
 
-
 class CustomerHero extends StatelessWidget {
   const CustomerHero({
     super.key,
@@ -191,10 +174,7 @@ class CustomerHero extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF152640),
-                    AppColors.surface,
-                  ],
+                  colors: [Color(0xFF152640), AppColors.surface],
                 ),
               ),
             ),
@@ -293,10 +273,7 @@ class CustomerHero extends StatelessWidget {
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [
-                                  AppColors.primary,
-                                  Color(0xFF234567),
-                                ],
+                                colors: [AppColors.primary, Color(0xFF234567)],
                               ),
                             ),
                             child: Center(
@@ -410,10 +387,7 @@ class _SrvWalletSection extends ConsumerWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFFFFB366),
-                          AppColors.secondary,
-                        ],
+                        colors: [Color(0xFFFFB366), AppColors.secondary],
                       ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),

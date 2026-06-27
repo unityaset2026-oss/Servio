@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/notification_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/services/fcm_initializer.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../domain/notification_item.dart';
 import '../controllers/notification_providers.dart';
@@ -21,14 +19,9 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  NotificationSettings? _notificationSettings;
-  bool _loadingNotificationSettings = true;
-  bool _requestingPermission = false;
-
   @override
   void initState() {
     super.initState();
-    _loadNotificationSettings();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final profileId = ref.read(authControllerProvider).session?.user.id;
       if (profileId != null) {
@@ -44,12 +37,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final profileId = ref.watch(authControllerProvider).session?.user.id ?? '';
     final state = ref.watch(notificationControllerProvider);
     final controller = ref.read(notificationControllerProvider.notifier);
-    final shouldShowPermissionPrompt =
-        _notificationSettings != null &&
-        _notificationSettings!.authorizationStatus !=
-            AuthorizationStatus.authorized &&
-        _notificationSettings!.authorizationStatus !=
-            AuthorizationStatus.provisional;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -74,20 +61,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
         ],
       ),
-      body: Column(
-        children: [
-          if (_loadingNotificationSettings)
-            const LinearProgressIndicator(minHeight: 2)
-          else if (shouldShowPermissionPrompt)
-            _NotificationPermissionCard(
-              isLoading: _requestingPermission,
-              onPressed: _requestPushPermission,
-            ),
-          Expanded(
-            child: _buildBody(context, ref, state, controller, profileId),
-          ),
-        ],
-      ),
+      body: _buildBody(context, ref, state, controller, profileId),
     );
   }
 
@@ -127,7 +101,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         itemCount: state.items.length,
-        separatorBuilder: (_, i) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final notif = state.items[index];
           return NotificationTile(
@@ -137,61 +111,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         },
       ),
     );
-  }
-
-  Future<void> _loadNotificationSettings() async {
-    final settings = await ref
-        .read(fcmServiceProvider)
-        .getNotificationSettings();
-    if (!mounted) return;
-    setState(() {
-      _notificationSettings = settings;
-      _loadingNotificationSettings = false;
-    });
-  }
-
-  Future<void> _requestPushPermission() async {
-    if (_requestingPermission) return;
-    setState(() => _requestingPermission = true);
-
-    try {
-      final token = await ref
-          .read(fcmServiceProvider)
-          .requestPermissionAndGetToken();
-      if (!mounted) return;
-
-      if (token == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Bildirim izni verilmedi.')),
-        );
-        return;
-      }
-
-      final profileId = ref.read(authControllerProvider).session?.user.id;
-      if (profileId != null) {
-        await registerCurrentUserFcmToken(
-          repo: ref.read(notificationRepositoryProvider),
-          token: token,
-          currentUserId: () =>
-              ref.read(authControllerProvider).session?.user.id,
-        );
-      }
-
-      await _loadNotificationSettings();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bildirimler etkinleştirildi.')),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Bildirimler açılamadı: $e')));
-    } finally {
-      if (mounted) {
-        setState(() => _requestingPermission = false);
-      }
-    }
   }
 
   void _handleTap(
@@ -210,68 +129,5 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (route != null) {
       context.push(route.path, extra: route.extra);
     }
-  }
-}
-
-class _NotificationPermissionCard extends StatelessWidget {
-  const _NotificationPermissionCard({
-    required this.isLoading,
-    required this.onPressed,
-  });
-
-  final bool isLoading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.notifications_active_outlined,
-              color: AppColors.primary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Yeni mesaj ve teklifler için bildirimleri aç.',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          FilledButton(
-            onPressed: isLoading ? null : onPressed,
-            child: isLoading
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Aç'),
-          ),
-        ],
-      ),
-    );
   }
 }
