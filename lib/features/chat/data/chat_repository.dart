@@ -1,13 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
 import '../../../core/errors/supabase_error_mapper.dart';
+import '../../notifications/data/notification_repository.dart';
 import '../domain/conversation.dart';
 import '../domain/conversation_summary.dart';
 import '../domain/message.dart';
 
 class ChatRepository {
-  const ChatRepository(this._supabase);
+  const ChatRepository(this._supabase, [this._notificationRepo]);
 
   static const _conversationColumns =
       'id, job_id, customer_id, provider_id, last_message_text, '
@@ -17,6 +19,7 @@ class ChatRepository {
       'created_at, edited_at, deleted_at, deleted_by';
 
   final SupabaseClient _supabase;
+  final NotificationRepository? _notificationRepo;
 
   Future<Conversation> createConversation(Conversation conversation) async {
     return SupabaseErrorMapper.guard(
@@ -93,7 +96,62 @@ class ChatRepository {
       },
     );
 
+    await _dispatchMessageNotification(message);
+
     return message;
+  }
+
+  Future<void> _dispatchMessageNotification(Message message) async {
+    final notificationRepo = _notificationRepo;
+    if (notificationRepo == null) return;
+
+    try {
+      final conversation = await _supabase
+          .from('conversations')
+          .select('customer_id, provider_id')
+          .eq('id', message.conversationId)
+          .single();
+
+      final customerId = conversation['customer_id'] as String?;
+      final providerId = conversation['provider_id'] as String?;
+      if (customerId == null || providerId == null) return;
+
+      final providerProfile = await _supabase
+          .from('provider_profiles')
+          .select('profile_id')
+          .eq('id', providerId)
+          .single();
+      final providerProfileId = providerProfile['profile_id'] as String?;
+      if (providerProfileId == null) return;
+
+      final recipientProfileId = message.senderId == customerId
+          ? providerProfileId
+          : message.senderId == providerProfileId
+          ? customerId
+          : null;
+      if (recipientProfileId == null ||
+          recipientProfileId == message.senderId) {
+        return;
+      }
+
+      await notificationRepo.dispatchNotification(
+        recipientProfileId: recipientProfileId,
+        title: 'Yeni Mesaj',
+        body: message.text?.trim().isNotEmpty == true
+            ? message.text!.trim()
+            : 'Görsel gönderildi',
+        data: {
+          'type': 'message',
+          'conversation_id': message.conversationId,
+          'message_id': message.id,
+        },
+      );
+    } catch (error) {
+      debugPrint(
+        'ChatRepository: message notification dispatch skipped: $error',
+      );
+      // Notification delivery must not block the message flow.
+    }
   }
 
   Future<List<Message>> getMessages(
@@ -167,10 +225,19 @@ class ChatRepository {
         .map((rows) => rows.map(Message.fromJson).toList());
   }
 
+  Stream<List<Message>> watchVisibleMessages() {
+    return _supabase
+        .from('messages')
+        .stream(primaryKey: ['id'])
+        .order('created_at', ascending: false)
+        .map((rows) => rows.map(Message.fromJson).toList());
+  }
+
   Future<ConversationSummary> getConversationSummary(
-    String conversationId,
-    {required String role, required String profileId,}
-  ) async {
+    String conversationId, {
+    required String role,
+    required String profileId,
+  }) async {
     return SupabaseErrorMapper.guard(
       'ChatRepository.getConversationSummary',
       () async {

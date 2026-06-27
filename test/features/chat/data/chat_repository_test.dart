@@ -8,10 +8,12 @@ void main() {
   late ChatRepository repository;
   late MockSupabaseClient mockSupabase;
   late MockSupabaseQueryBuilder mockSupabaseQueryBuilder;
+  late MockNotificationRepository mockNotificationRepo;
 
   setUp(() {
     mockSupabase = MockSupabaseClient();
     mockSupabaseQueryBuilder = MockSupabaseQueryBuilder();
+    mockNotificationRepo = MockNotificationRepository();
     repository = ChatRepository(mockSupabase);
   });
 
@@ -165,6 +167,56 @@ void main() {
       ).called(1);
       expect(result.id, 'msg-2');
       expect(result.imageUrl, 'https://r2.example.com/img.jpg');
+    });
+
+    test('dispatches message notification to other participant', () async {
+      final conversationBuilder = MockSupabaseQueryBuilder();
+      final providerBuilder = MockSupabaseQueryBuilder();
+
+      when(
+        () => mockSupabase.rpc(any(), params: any(named: 'params')),
+      ).thenAnswer((_) => FakeRpcBuilder(tMessageMap));
+      when(
+        () => mockSupabase.from('conversations'),
+      ).thenAnswer((_) => conversationBuilder);
+      when(() => conversationBuilder.select(any())).thenAnswer(
+        (_) => FakePostgrestBuilder([
+          {'customer_id': 'cust-1', 'provider_id': 'prov-1'},
+        ], BuilderState()),
+      );
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => providerBuilder);
+      when(() => providerBuilder.select(any())).thenAnswer(
+        (_) => FakePostgrestBuilder([
+          {'profile_id': 'provider-profile-1'},
+        ], BuilderState()),
+      );
+      when(
+        () => mockNotificationRepo.dispatchNotification(
+          recipientProfileId: any(named: 'recipientProfileId'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final repo = ChatRepository(mockSupabase, mockNotificationRepo);
+
+      await repo.sendChatMessage(conversationId: 'conv-1', text: 'Hello');
+
+      verify(
+        () => mockNotificationRepo.dispatchNotification(
+          recipientProfileId: 'provider-profile-1',
+          title: 'Yeni Mesaj',
+          body: 'Hello',
+          data: {
+            'type': 'message',
+            'conversation_id': 'conv-1',
+            'message_id': 'msg-1',
+          },
+        ),
+      ).called(1);
     });
   });
 

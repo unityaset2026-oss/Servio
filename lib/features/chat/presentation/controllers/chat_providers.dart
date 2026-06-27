@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
+import '../../../notifications/presentation/controllers/notification_providers.dart';
 import '../../data/chat_repository.dart';
 import '../../domain/conversation_summary.dart';
 import '../../domain/message.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
-  return ChatRepository(ref.watch(supabaseClientProvider));
+  return ChatRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(notificationRepositoryProvider),
+  );
 });
 
 final chatMessagesStreamProvider = StreamProvider.autoDispose
@@ -22,21 +28,41 @@ final chatControllerProvider =
     });
 
 final conversationSummariesProvider = StreamProvider.autoDispose
-    .family<
-      List<ConversationSummary>,
-      ({String role, String profileId})
-    >((ref, params) async* {
+    .family<List<ConversationSummary>, ({String role, String profileId})>((
+      ref,
+      params,
+    ) async* {
       final repo = ref.watch(chatRepositoryProvider);
+      final refreshController = StreamController<void>();
+
+      late final StreamSubscription<void> conversationSubscription;
+      late final StreamSubscription<List<Message>> messageSubscription;
+
+      void requestRefresh() {
+        if (!refreshController.isClosed) refreshController.add(null);
+      }
+
+      conversationSubscription = repo
+          .watchConversations(role: params.role, profileId: params.profileId)
+          .listen((_) => requestRefresh());
+
+      messageSubscription = repo.watchVisibleMessages().listen(
+        (_) => requestRefresh(),
+        onError: (_) {},
+      );
+
+      ref.onDispose(() {
+        conversationSubscription.cancel();
+        messageSubscription.cancel();
+        refreshController.close();
+      });
 
       yield await repo.getMyConversations(
         role: params.role,
         profileId: params.profileId,
       );
 
-      await for (final _ in repo.watchConversations(
-        role: params.role,
-        profileId: params.profileId,
-      )) {
+      await for (final _ in refreshController.stream) {
         try {
           yield await repo.getMyConversations(
             role: params.role,
@@ -160,14 +186,10 @@ class ChatController extends StateNotifier<ChatControllerState> {
     }
   }
 
-  Future<void> deleteMessage({
-    required String messageId,
-  }) async {
+  Future<void> deleteMessage({required String messageId}) async {
     state = state.copyWith(clearError: true);
     try {
-      final deleted = await _repository.deleteMessage(
-        messageId: messageId,
-      );
+      final deleted = await _repository.deleteMessage(messageId: messageId);
       state = state.copyWith(
         messages: state.messages
             .map((m) => m.id == deleted.id ? deleted : m)

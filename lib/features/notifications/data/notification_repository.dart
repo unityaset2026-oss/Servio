@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
@@ -92,12 +93,19 @@ class NotificationRepository {
     await SupabaseErrorMapper.guard(
       'NotificationRepository.dispatchNotification',
       () async {
-        await _supabase.functions.invoke('send-notification', body: {
-          'recipient_profile_id': recipientProfileId,
-          'title': title,
-          'body': body,
-          'data': data,
-        });
+        final response = await _supabase.functions.invoke(
+          'send-notification',
+          body: {
+            'recipient_profile_id': recipientProfileId,
+            'title': title,
+            'body': body,
+            'data': data,
+          },
+        );
+        debugPrint(
+          'Notification dispatch response: status=${response.status} '
+          'data=${response.data}',
+        );
       },
     );
   }
