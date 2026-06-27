@@ -51,6 +51,25 @@ class ChatRepository {
     );
   }
 
+  Future<Conversation> getOrCreateDirectConversation({
+    required String customerId,
+    required String providerId,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'ChatRepository.getOrCreateDirectConversation',
+      () async {
+        final response = await _supabase.rpc(
+          'get_or_create_direct_conversation',
+          params: {
+            'p_customer_id': customerId,
+            'p_provider_id': providerId,
+          },
+        );
+        return Conversation.fromJson(response);
+      },
+    );
+  }
+
   Future<List<ConversationSummary>> getMyConversations({
     required String role,
     required String profileId,

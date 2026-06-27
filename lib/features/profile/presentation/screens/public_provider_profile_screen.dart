@@ -9,7 +9,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../chat/domain/conversation.dart';
 import '../../../chat/presentation/controllers/chat_providers.dart';
 import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
 import '../../../provider_portfolio/domain/portfolio_collection.dart';
@@ -1060,17 +1059,14 @@ class _ContactButton extends ConsumerWidget {
               : () async {
                   final repo = ref.read(chatRepositoryProvider);
                   try {
-                    final conversation = await repo.createConversation(
-                      Conversation(
-                        id: '',
-                        customerId: customerId,
-                        providerId: profileId,
-                      ),
+                    final conversation = await repo.getOrCreateDirectConversation(
+                      customerId: customerId,
+                      providerId: providerId,
                     );
                     if (context.mounted) {
                       context.push(
                         RoutePaths.chatDetail,
-                        extra: conversation,
+                        extra: conversation.id,
                       );
                     }
                   } catch (_) {
