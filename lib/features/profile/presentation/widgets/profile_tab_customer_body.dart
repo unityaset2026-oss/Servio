@@ -68,7 +68,7 @@ class CustomerBody extends StatelessWidget {
         EditButton(
           onPressed: () => context.push(
             RoutePaths.profileEdit,
-            extra: (profile, null),
+            extra: profile,
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

@@ -118,7 +118,7 @@ class ProviderBodyState extends State<ProviderBody> {
         EditButton(
           onPressed: () => context.push(
             RoutePaths.profileEdit,
-            extra: (widget.profile, null),
+            extra: widget.profile,
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
