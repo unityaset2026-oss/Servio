@@ -33,6 +33,8 @@ class CustomerHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(child: _EmergencyBanner()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          const SliverToBoxAdapter(child: _CampaignBanner()),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           SliverToBoxAdapter(child: _CategorySection(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           const SliverToBoxAdapter(
@@ -306,6 +308,62 @@ class _NearbyProviders extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CampaignBanner extends StatelessWidget {
+  const _CampaignBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Material(
+        color: AppColors.secondary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => context.push(RoutePaths.campaigns),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: AppColors.secondary,
+                  child: Icon(Icons.campaign_rounded, color: AppColors.surface),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kampanyalar',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: AppColors.text,
+                        ),
+                      ),
+                      Text(
+                        'Aktif kampanyaları keşfet, indirim yakala',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textSecondary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

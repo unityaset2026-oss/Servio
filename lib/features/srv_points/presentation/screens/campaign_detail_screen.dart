@@ -262,8 +262,8 @@ class CampaignDetailScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 _ProviderInfoSection(
-                  providerName: _providerFullName,
-                  providerTitle: _providerTitle,
+                  providerName: campaign.providerInfo?['provider_full_name'] as String?,
+                  providerTitle: campaign.providerInfo?['provider_title'] as String?,
                   providerId: campaign.providerId,
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -272,13 +272,8 @@ class CampaignDetailScreen extends ConsumerWidget {
                   height: 54,
                   child: ElevatedButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Bu kampanyayla talep oluşturma yakında eklenecek.',
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                        ),
+                      context.push(
+                        '${RoutePaths.jobCreate}?campaignId=${campaign.id}',
                       );
                     },
                     style: ElevatedButton.styleFrom(
@@ -329,14 +324,6 @@ class CampaignDetailScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String? get _providerFullName {
-    return null;
-  }
-
-  String? get _providerTitle {
-    return null;
   }
 }
 

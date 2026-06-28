@@ -7,6 +7,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/campaign.dart';
 import '../controllers/srv_providers.dart';
 
@@ -18,10 +19,30 @@ class CampaignsScreen extends ConsumerStatefulWidget {
 }
 
 class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
-  String? _selectedCategory;
+  String? _selectedCategoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      final filters = ref.read(campaignFiltersProvider);
+      if (filters.categoryId != null) {
+        setState(() => _selectedCategoryId = filters.categoryId);
+      }
+    });
+  }
 
   void _refresh() {
     ref.invalidate(activeCampaignsProvider);
+  }
+
+  void _onCategorySelected(String? categoryId) {
+    setState(() => _selectedCategoryId = categoryId);
+    ref.read(campaignFiltersProvider.notifier).state =
+        ref.read(campaignFiltersProvider).copyWith(
+              categoryId: categoryId,
+              clearCategory: categoryId == null,
+            );
   }
 
   @override
@@ -48,10 +69,8 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
         child: Column(
           children: [
             _CategoryFilterChips(
-              selected: _selectedCategory,
-              onSelected: (category) {
-                setState(() => _selectedCategory = category);
-              },
+              selectedCategoryId: _selectedCategoryId,
+              onSelected: _onCategorySelected,
             ),
             Expanded(
               child: campaignsAsync.when(
@@ -201,58 +220,95 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
   }
 }
 
-class _CategoryFilterChips extends StatelessWidget {
-  const _CategoryFilterChips({required this.selected, required this.onSelected});
+class _CategoryFilterChips extends ConsumerWidget {
+  const _CategoryFilterChips({required this.selectedCategoryId, required this.onSelected});
 
-  final String? selected;
+  final String? selectedCategoryId;
   final ValueChanged<String?> onSelected;
 
   @override
-  Widget build(BuildContext context) {
-    const categories = ['Tümü', 'Tesisat', 'Elektrik', 'Boya', 'Tadilat'];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        children: categories.map((category) {
-          final isSelected = category == selected ||
-              (selected == null && category == 'Tümü');
-          return Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.xs),
-            child: FilterChip(
-              label: Text(category),
-              selected: isSelected,
-              onSelected: (_) {
-                onSelected(category == 'Tümü' ? null : category);
-              },
-              selectedColor: AppColors.secondary.withValues(alpha: 0.12),
-              checkmarkColor: AppColors.secondary,
-              labelStyle: TextStyle(
-                fontSize: 13,
-                fontWeight:
-                    isSelected ? FontWeight.w700 : FontWeight.w500,
-                color:
-                    isSelected ? AppColors.secondary : AppColors.textSecondary,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                side: BorderSide(
-                  color: isSelected
-                      ? AppColors.secondary.withValues(alpha: 0.3)
-                      : AppColors.border,
+    return categoriesAsync.when(
+      data: (categories) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: FilterChip(
+                  label: const Text('Tümü'),
+                  selected: selectedCategoryId == null,
+                  onSelected: (_) => onSelected(null),
+                  selectedColor: AppColors.secondary.withValues(alpha: 0.12),
+                  checkmarkColor: AppColors.secondary,
+                  labelStyle: TextStyle(
+                    fontSize: 13,
+                    fontWeight:
+                        selectedCategoryId == null ? FontWeight.w700 : FontWeight.w500,
+                    color: selectedCategoryId == null
+                        ? AppColors.secondary
+                        : AppColors.textSecondary,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    side: BorderSide(
+                      color: selectedCategoryId == null
+                          ? AppColors.secondary.withValues(alpha: 0.3)
+                          : AppColors.border,
+                    ),
+                  ),
+                  backgroundColor: AppColors.surface,
+                  elevation: 0,
+                  pressElevation: 0,
                 ),
               ),
-              backgroundColor: AppColors.surface,
-              elevation: 0,
-              pressElevation: 0,
-            ),
-          );
-        }).toList(),
-      ),
+              ...categories.map((category) {
+                final isSelected = selectedCategoryId == category.id;
+                return Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: FilterChip(
+                    label: Text(category.name),
+                    selected: isSelected,
+                    onSelected: (_) {
+                      onSelected(isSelected ? null : category.id);
+                    },
+                    selectedColor: AppColors.secondary.withValues(alpha: 0.12),
+                    checkmarkColor: AppColors.secondary,
+                    labelStyle: TextStyle(
+                      fontSize: 13,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected
+                          ? AppColors.secondary
+                          : AppColors.textSecondary,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      side: BorderSide(
+                        color: isSelected
+                            ? AppColors.secondary.withValues(alpha: 0.3)
+                            : AppColors.border,
+                      ),
+                    ),
+                    backgroundColor: AppColors.surface,
+                    elevation: 0,
+                    pressElevation: 0,
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
