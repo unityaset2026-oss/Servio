@@ -55,7 +55,7 @@ class _ProviderCampaignsScreenState
       backgroundColor: Colors.transparent,
       builder: (_) => _CampaignBoostActionSheet(
         campaignTitle: campaign.title,
-        pointsPerDay: 15,
+        pointsPerDay: 20,
         onBoost: (days) => _boostCampaign(campaign.id, days),
       ),
     );
@@ -145,10 +145,10 @@ class _ProviderCampaignsScreenState
                       onPause: () => _pauseCampaign(campaign),
                       onBoost: () => _showBoostSheet(campaign),
                       onEdit: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Yakında'),
-                            behavior: SnackBarBehavior.floating,
+                        context.push(
+                          RoutePaths.providerCampaignEdit.replaceAll(
+                            ':campaignId',
+                            campaign.id,
                           ),
                         );
                       },

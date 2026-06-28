@@ -1,11 +1,19 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:mime/mime.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../catalog/domain/category.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../../media/data/media_repository.dart';
+import '../../../media/domain/media_entity_type.dart';
 import '../controllers/srv_providers.dart';
 
 class ProviderCampaignCreateScreen extends ConsumerStatefulWidget {
@@ -27,18 +35,9 @@ class _ProviderCampaignCreateScreenState
 
   DateTime? _startDate;
   DateTime? _endDate;
-  String _selectedCategory = 'Tesisat';
+  Category? _selectedCategory;
+  File? _pickedImage;
   bool _isSubmitting = false;
-
-  static const _categories = [
-    'Tesisat',
-    'Elektrik',
-    'Boya',
-    'Tadilat',
-    'Temizlik',
-    'Mobilya',
-    'Klima',
-  ];
 
   @override
   void dispose() {
@@ -79,6 +78,72 @@ class _ProviderCampaignCreateScreenState
     }
   }
 
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    try {
+      final xFile = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1200,
+      );
+      if (xFile == null) return;
+
+      final file = File(xFile.path);
+      final sizeInMb = await file.length() / (1024 * 1024);
+      if (sizeInMb > 10) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Dosya boyutu 10 MB\'dan büyük olamaz.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      final mimeType = lookupMimeType(xFile.path);
+      if (mimeType == null ||
+          !['image/jpeg', 'image/png', 'image/webp'].contains(mimeType)) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sadece JPEG, PNG ve WEBP kabul edilir.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      setState(() => _pickedImage = file);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Görsel seçilemedi: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<String?> _uploadImage(String entityId) async {
+    if (_pickedImage == null) return null;
+
+    final mediaRepo = ref.read(mediaRepositoryProvider);
+    final fileName = _pickedImage!.path.split('/').last;
+    final mimeType = lookupMimeType(_pickedImage!.path) ?? 'image/jpeg';
+
+    final mediaFile = await mediaRepo.uploadMedia(
+      entityType: MediaEntityType.campaign,
+      entityId: entityId,
+      file: _pickedImage!,
+      fileName: fileName,
+      contentType: mimeType,
+    );
+
+    return mediaFile.url;
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -101,10 +166,11 @@ class _ProviderCampaignCreateScreenState
           .where((d) => d.isNotEmpty)
           .toList();
 
-      await repo.createCampaign(
+      final campaign = await repo.createCampaign(
         title: _titleCtrl.text.trim(),
         description: _descriptionCtrl.text.trim(),
         discountRate: 10.00,
+        categoryId: _selectedCategory?.id,
         city: _cityCtrl.text.trim(),
         districts: districts,
         terms: _termsCtrl.text.trim(),
@@ -114,14 +180,41 @@ class _ProviderCampaignCreateScreenState
 
       ref.invalidate(providerCampaignsProvider);
 
+      String? imageError;
+      if (_pickedImage != null) {
+        try {
+          final imageUrl = await _uploadImage(campaign.id);
+          if (imageUrl != null) {
+            await repo.updateCampaignMetadata(
+              campaignId: campaign.id,
+              imageUrl: imageUrl,
+            );
+          }
+        } catch (e) {
+          imageError = e.toString();
+        }
+      }
+
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kampanyanız başarıyla oluşturuldu.'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      if (imageError != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Kampanya oluşturuldu, görsel yüklenemedi: $imageError',
+            ),
+            backgroundColor: AppColors.warning,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Kampanyanız başarıyla oluşturuldu.'),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
       context.pop();
     } catch (e) {
       if (!mounted) return;
@@ -139,6 +232,8 @@ class _ProviderCampaignCreateScreenState
 
   @override
   Widget build(BuildContext context) {
+    final categoriesAsync = ref.watch(activeCategoriesProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -155,17 +250,15 @@ class _ProviderCampaignCreateScreenState
         elevation: 0,
         scrolledUnderElevation: 0.5,
         actions: [
-          TextButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Yakında'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            child: const Icon(Icons.image_outlined,
-                color: AppColors.textSecondary),
+          IconButton(
+            tooltip: 'Görsel ekle',
+            icon: Icon(
+              _pickedImage != null ? Icons.check_circle : Icons.image_outlined,
+              color: _pickedImage != null
+                  ? AppColors.success
+                  : AppColors.textSecondary,
+            ),
+            onPressed: _isSubmitting ? null : _pickImage,
           ),
         ],
       ),
@@ -182,11 +275,44 @@ class _ProviderCampaignCreateScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_pickedImage != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    child: Stack(
+                      children: [
+                        Image.file(
+                          _pickedImage!,
+                          height: 160,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                        Positioned(
+                          top: AppSpacing.xs,
+                          right: AppSpacing.xs,
+                          child: GestureDetector(
+                            onTap: () =>
+                                setState(() => _pickedImage = null),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: Colors.black54,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.close,
+                                  size: 18, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 TextFormField(
                   controller: _titleCtrl,
                   decoration: _inputDecoration('Kampanya Başlığı'),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Başlık zorunludur' : null,
+                      (v == null || v.trim().isEmpty) ? 'Baslik zorunludur' : null,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -283,17 +409,26 @@ class _ProviderCampaignCreateScreenState
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedCategory,
-                  decoration: _inputDecoration('Kategori'),
-                  items: _categories.map((c) {
-                    return DropdownMenuItem(value: c, child: Text(c));
-                  }).toList(),
-                  onChanged: (v) {
-                    if (v != null) {
+                categoriesAsync.when(
+                  data: (categories) => DropdownButtonFormField<Category>(
+                    initialValue: _selectedCategory,
+                    decoration: _inputDecoration('Kategori'),
+                    items: categories.map((c) {
+                      return DropdownMenuItem(
+                        value: c,
+                        child: Text(c.name),
+                      );
+                    }).toList(),
+                    onChanged: (v) {
                       setState(() => _selectedCategory = v);
-                    }
-                  },
+                    },
+                    hint: const Text('Kategori seçin'),
+                  ),
+                  loading: () => const SizedBox(
+                    height: 56,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  error: (_, _) => const SizedBox.shrink(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
@@ -306,7 +441,7 @@ class _ProviderCampaignCreateScreenState
                   controller: _districtsCtrl,
                   decoration: _inputDecoration(
                     'Hizmet Bölgeleri',
-                    helperText: 'Virgülle ayırarak girin',
+                    helperText: 'Virgülle ayirarak girin',
                   ),
                   textInputAction: TextInputAction.next,
                 ),

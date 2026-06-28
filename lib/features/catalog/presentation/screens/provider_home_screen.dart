@@ -15,6 +15,7 @@ import '../../../offers/domain/offer.dart';
 import '../../../offers/domain/offer_status.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../srv_points/presentation/controllers/srv_providers.dart';
 import '../controllers/provider_home_provider.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_job_card.dart';
@@ -48,6 +49,8 @@ class ProviderHomeScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           ],
           SliverToBoxAdapter(child: _StatsRow(homeData: homeData)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          const SliverToBoxAdapter(child: _CampaignBanner()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(
             child: HomeSectionHeader(title: 'Aktif İşler'),
@@ -528,6 +531,73 @@ class _EmergencyJobsBanner extends ConsumerWidget {
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.surface,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CampaignBanner extends ConsumerWidget {
+  const _CampaignBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isUnderReview =
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
+
+    if (isUnderReview) return const SizedBox.shrink();
+
+    final campaignsAsync = ref.watch(providerCampaignsProvider);
+    final campaignCount = campaignsAsync.valueOrNull?.length ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Material(
+        color: AppColors.tertiary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => context.push(RoutePaths.providerCampaigns),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: AppColors.tertiary,
+                  child: Icon(Icons.campaign_rounded, color: AppColors.surface),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kampanyalarım',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: AppColors.text,
+                        ),
+                      ),
+                      Text(
+                        campaignCount > 0
+                            ? '$campaignCount aktif kampanya'
+                            : 'Kampanya oluşturun, müşteri çekin',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),
