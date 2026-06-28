@@ -21,6 +21,7 @@ import 'package:servio/features/profile/domain/provider_profile.dart';
 import 'package:servio/features/profile/domain/profile_result.dart';
 import 'package:servio/features/profile/domain/profile_stats.dart';
 import 'package:servio/features/jobs/domain/job.dart';
+import 'package:servio/features/provider_portfolio/domain/portfolio_collection.dart';
 import 'package:servio/features/provider_portfolio/domain/portfolio_item.dart';
 
 class MockOfferRepository extends Mock implements OfferRepository {}
@@ -98,6 +99,11 @@ void main() {
       when(
         () => mockProfileRepository.getProviderPortfolioItems(any()),
       ).thenAnswer((_) async => const ProfileResult.success(<PortfolioItem>[]));
+      when(
+        () => mockProfileRepository.getProviderPortfolioCollections(any()),
+      ).thenAnswer(
+        (_) async => const ProfileResult.success(<PortfolioCollection>[]),
+      );
       when(
         () => mockProfileRepository.getCategoryName(any()),
       ).thenAnswer((_) async => const ProfileResult.success('Test Category'));
