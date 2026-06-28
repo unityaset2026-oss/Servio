@@ -3,8 +3,8 @@ import 'package:servio/features/media/domain/media_entity_type.dart';
 
 void main() {
   group('MediaEntityType', () {
-    test('has 6 entity types', () {
-      expect(MediaEntityType.values.length, 6);
+    test('has 7 entity types', () {
+      expect(MediaEntityType.values.length, 7);
       expect(MediaEntityType.values, [
         MediaEntityType.avatar,
         MediaEntityType.job,
@@ -12,6 +12,7 @@ void main() {
         MediaEntityType.chat,
         MediaEntityType.review,
         MediaEntityType.providerDocument,
+        MediaEntityType.campaign,
       ]);
     });
 
