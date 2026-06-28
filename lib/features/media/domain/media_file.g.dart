@@ -47,4 +47,5 @@ const _$MediaEntityTypeEnumMap = {
   MediaEntityType.chat: 'chat',
   MediaEntityType.review: 'review',
   MediaEntityType.providerDocument: 'provider_document',
+  MediaEntityType.campaign: 'campaign',
 };

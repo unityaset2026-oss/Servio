@@ -27,6 +27,7 @@ class Campaign with _$Campaign {
     DateTime? boostEnd,
     DateTime? createdAt,
     DateTime? updatedAt,
+    @JsonKey(name: 'provider_info') Map<String, dynamic>? providerInfo,
   }) = _Campaign;
 
   factory Campaign.fromJson(Map<String, dynamic> json) =>

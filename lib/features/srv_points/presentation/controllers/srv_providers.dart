@@ -126,9 +126,49 @@ final loyaltyForProviderProvider = FutureProvider.autoDispose
 
 // ── Campaigns ───────────────────────────────────────────────────────────────
 
+class CampaignFilters {
+  const CampaignFilters({
+    this.categoryId,
+    this.city,
+    this.districts = const [],
+    this.boostedOnly = false,
+  });
+
+  final String? categoryId;
+  final String? city;
+  final List<String> districts;
+  final bool boostedOnly;
+
+  CampaignFilters copyWith({
+    String? categoryId,
+    String? city,
+    List<String>? districts,
+    bool? boostedOnly,
+    bool clearCategory = false,
+    bool clearCity = false,
+    bool clearDistricts = false,
+  }) {
+    return CampaignFilters(
+      categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
+      city: clearCity ? null : (city ?? this.city),
+      districts: clearDistricts ? const [] : (districts ?? this.districts),
+      boostedOnly: boostedOnly ?? this.boostedOnly,
+    );
+  }
+}
+
+final campaignFiltersProvider =
+    StateProvider.autoDispose<CampaignFilters>((ref) => const CampaignFilters());
+
 final activeCampaignsProvider =
     FutureProvider.autoDispose<List<Campaign>>((ref) {
-  return ref.watch(campaignRepositoryProvider).getActiveCampaigns();
+  final filters = ref.watch(campaignFiltersProvider);
+  return ref.watch(campaignRepositoryProvider).getActiveCampaigns(
+        categoryId: filters.categoryId,
+        city: filters.city,
+        districts: filters.districts,
+        boostedOnly: filters.boostedOnly,
+      );
 });
 
 final campaignDetailProvider =

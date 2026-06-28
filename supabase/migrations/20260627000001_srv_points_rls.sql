@@ -143,6 +143,8 @@ create policy "Anyone can read active campaigns"
   for select
   using (
     status = 'active'
+    and start_date <= current_date
+    and end_date >= current_date
   );
 
 create policy "Provider can read own campaigns"

@@ -38,6 +38,7 @@ _$CampaignImpl _$$CampaignImplFromJson(Map<String, dynamic> json) =>
       updatedAt: json['updated_at'] == null
           ? null
           : DateTime.parse(json['updated_at'] as String),
+      providerInfo: json['provider_info'] as Map<String, dynamic>?,
     );
 
 Map<String, dynamic> _$$CampaignImplToJson(_$CampaignImpl instance) =>
@@ -60,6 +61,7 @@ Map<String, dynamic> _$$CampaignImplToJson(_$CampaignImpl instance) =>
       'boost_end': instance.boostEnd?.toIso8601String(),
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
+      'provider_info': instance.providerInfo,
     };
 
 const _$CampaignStatusEnumMap = {

@@ -5,6 +5,11 @@ import '../../../core/errors/supabase_error_mapper.dart';
 import '../domain/campaign.dart';
 import '../domain/campaign_status.dart';
 
+String _todayDate() {
+  final now = DateTime.now();
+  return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+}
+
 class CampaignRepository {
   const CampaignRepository(this._supabase);
 
@@ -172,7 +177,9 @@ class CampaignRepository {
         var query = _supabase
             .from('campaigns')
             .select(_campaignWithProviderColumns)
-            .eq('status', 'active');
+            .eq('status', 'active')
+            .lte('start_date', _todayDate())
+            .gte('end_date', _todayDate());
 
         if (categoryId != null) {
           query = query.eq('category_id', categoryId);

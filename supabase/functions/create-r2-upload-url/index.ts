@@ -114,6 +114,9 @@ serve(async (req) => {
       case 'review':
         objectKey = `review-images/${user.id}/${entity_id}/${uuid}.${fileExt}`
         break
+      case 'campaign':
+        objectKey = `campaigns/${user.id}/${entity_id}/${uuid}.${fileExt}`
+        break
       default:
         return new Response(JSON.stringify({ error: 'Invalid entity type' }), {
           status: 400,

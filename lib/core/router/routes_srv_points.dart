@@ -12,6 +12,7 @@ import '../../features/srv_points/presentation/screens/provider_promotion_histor
 import '../../features/srv_points/presentation/screens/campaigns_screen.dart';
 import '../../features/srv_points/presentation/screens/campaign_detail_screen.dart';
 import '../../features/srv_points/presentation/screens/provider_campaign_create_screen.dart';
+import '../../features/srv_points/presentation/screens/provider_campaign_edit_screen.dart';
 import '../../features/srv_points/presentation/screens/provider_campaigns_screen.dart';
 
 final List<GoRoute> srvPointsRoutes = [
@@ -94,5 +95,13 @@ final List<GoRoute> srvPointsRoutes = [
     path: RoutePaths.providerCampaigns,
     name: 'provider-campaigns',
     builder: (context, state) => const ProviderCampaignsScreen(),
+  ),
+  GoRoute(
+    path: RoutePaths.providerCampaignEdit,
+    name: 'provider-campaign-edit',
+    builder: (context, state) {
+      final campaignId = state.pathParameters['campaignId']!;
+      return ProviderCampaignEditScreen(campaignId: campaignId);
+    },
   ),
 ];

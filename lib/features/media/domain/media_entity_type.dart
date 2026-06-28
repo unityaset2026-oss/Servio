@@ -8,4 +8,5 @@ enum MediaEntityType {
   review,
   @JsonValue('provider_document')
   providerDocument,
+  campaign,
 }

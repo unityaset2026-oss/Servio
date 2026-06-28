@@ -71,6 +71,7 @@ class RouteGuards {
     RoutePaths.campaignDetail,
     RoutePaths.providerCampaignCreate,
     RoutePaths.providerCampaigns,
+    RoutePaths.providerCampaignEdit,
     ..._profileSetupRoutes,
   };
 

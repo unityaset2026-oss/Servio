@@ -39,6 +39,8 @@ mixin _$Campaign {
   DateTime? get boostEnd => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'provider_info')
+  Map<String, dynamic>? get providerInfo => throw _privateConstructorUsedError;
 
   /// Serializes this Campaign to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -74,6 +76,7 @@ abstract class $CampaignCopyWith<$Res> {
     DateTime? boostEnd,
     DateTime? createdAt,
     DateTime? updatedAt,
+    @JsonKey(name: 'provider_info') Map<String, dynamic>? providerInfo,
   });
 }
 
@@ -110,6 +113,7 @@ class _$CampaignCopyWithImpl<$Res, $Val extends Campaign>
     Object? boostEnd = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? providerInfo = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -185,6 +189,10 @@ class _$CampaignCopyWithImpl<$Res, $Val extends Campaign>
                 ? _value.updatedAt
                 : updatedAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
+            providerInfo: freezed == providerInfo
+                ? _value.providerInfo
+                : providerInfo // ignore: cast_nullable_to_non_nullable
+                      as Map<String, dynamic>?,
           )
           as $Val,
     );
@@ -219,6 +227,7 @@ abstract class _$$CampaignImplCopyWith<$Res>
     DateTime? boostEnd,
     DateTime? createdAt,
     DateTime? updatedAt,
+    @JsonKey(name: 'provider_info') Map<String, dynamic>? providerInfo,
   });
 }
 
@@ -254,6 +263,7 @@ class __$$CampaignImplCopyWithImpl<$Res>
     Object? boostEnd = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? providerInfo = freezed,
   }) {
     return _then(
       _$CampaignImpl(
@@ -329,6 +339,10 @@ class __$$CampaignImplCopyWithImpl<$Res>
             ? _value.updatedAt
             : updatedAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        providerInfo: freezed == providerInfo
+            ? _value._providerInfo
+            : providerInfo // ignore: cast_nullable_to_non_nullable
+                  as Map<String, dynamic>?,
       ),
     );
   }
@@ -357,7 +371,9 @@ class _$CampaignImpl implements _Campaign {
     this.boostEnd,
     this.createdAt,
     this.updatedAt,
-  }) : _districts = districts;
+    @JsonKey(name: 'provider_info') final Map<String, dynamic>? providerInfo,
+  }) : _districts = districts,
+       _providerInfo = providerInfo;
 
   factory _$CampaignImpl.fromJson(Map<String, dynamic> json) =>
       _$$CampaignImplFromJson(json);
@@ -408,10 +424,20 @@ class _$CampaignImpl implements _Campaign {
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
+  final Map<String, dynamic>? _providerInfo;
+  @override
+  @JsonKey(name: 'provider_info')
+  Map<String, dynamic>? get providerInfo {
+    final value = _providerInfo;
+    if (value == null) return null;
+    if (_providerInfo is EqualUnmodifiableMapView) return _providerInfo;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
 
   @override
   String toString() {
-    return 'Campaign(id: $id, providerId: $providerId, title: $title, description: $description, discountRate: $discountRate, categoryId: $categoryId, city: $city, districts: $districts, imageUrl: $imageUrl, terms: $terms, startDate: $startDate, endDate: $endDate, status: $status, isBoosted: $isBoosted, boostStart: $boostStart, boostEnd: $boostEnd, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Campaign(id: $id, providerId: $providerId, title: $title, description: $description, discountRate: $discountRate, categoryId: $categoryId, city: $city, districts: $districts, imageUrl: $imageUrl, terms: $terms, startDate: $startDate, endDate: $endDate, status: $status, isBoosted: $isBoosted, boostStart: $boostStart, boostEnd: $boostEnd, createdAt: $createdAt, updatedAt: $updatedAt, providerInfo: $providerInfo)';
   }
 
   @override
@@ -450,12 +476,16 @@ class _$CampaignImpl implements _Campaign {
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.updatedAt == updatedAt) &&
+            const DeepCollectionEquality().equals(
+              other._providerInfo,
+              _providerInfo,
+            ));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     providerId,
@@ -475,7 +505,8 @@ class _$CampaignImpl implements _Campaign {
     boostEnd,
     createdAt,
     updatedAt,
-  );
+    const DeepCollectionEquality().hash(_providerInfo),
+  ]);
 
   /// Create a copy of Campaign
   /// with the given fields replaced by the non-null parameter values.
@@ -511,6 +542,7 @@ abstract class _Campaign implements Campaign {
     final DateTime? boostEnd,
     final DateTime? createdAt,
     final DateTime? updatedAt,
+    @JsonKey(name: 'provider_info') final Map<String, dynamic>? providerInfo,
   }) = _$CampaignImpl;
 
   factory _Campaign.fromJson(Map<String, dynamic> json) =
@@ -552,6 +584,9 @@ abstract class _Campaign implements Campaign {
   DateTime? get createdAt;
   @override
   DateTime? get updatedAt;
+  @override
+  @JsonKey(name: 'provider_info')
+  Map<String, dynamic>? get providerInfo;
 
   /// Create a copy of Campaign
   /// with the given fields replaced by the non-null parameter values.
