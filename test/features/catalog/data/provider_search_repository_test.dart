@@ -13,7 +13,7 @@ final tSearchResultMap = {
   'total_reviews': 12,
   'total_jobs': 50,
   'is_available': true,
-  'profiles': {
+  'profile': {
     'full_name': 'Ahmet Usta',
     'avatar_url': 'https://example.com/avatar.jpg',
     'city': 'İstanbul',
@@ -72,8 +72,8 @@ void main() {
 
       await repository.searchProviders(city: 'İstanbul', district: 'Kadıköy');
 
-      expect(state.eqFilters['profiles.city'], 'İstanbul');
-      expect(state.eqFilters['profiles.district'], 'Kadıköy');
+      expect(state.eqFilters['profile.city'], 'İstanbul');
+      expect(state.eqFilters['profile.district'], 'Kadıköy');
     });
 
     test('applies minRating filter', () async {
