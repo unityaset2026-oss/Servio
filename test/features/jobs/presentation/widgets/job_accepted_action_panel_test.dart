@@ -12,6 +12,7 @@ import 'package:servio/features/chat/presentation/controllers/conversation_boots
 import 'package:servio/features/jobs/domain/job.dart';
 import 'package:servio/features/jobs/presentation/widgets/job_accepted_action_panel.dart';
 import 'package:servio/features/offers/domain/offer.dart';
+import 'package:servio/features/offers/domain/offer_provider_info.dart';
 import 'package:servio/features/offers/domain/offer_status.dart';
 import 'package:servio/features/payments/data/payment_repository.dart';
 import 'package:servio/features/payments/presentation/controllers/payment_providers.dart';
@@ -19,15 +20,15 @@ import 'package:servio/features/profile/presentation/controllers/profile_setup_c
 
 import '../../../../helpers/test_helpers.dart';
 
-class MockAppointmentRepository extends Mock
-    implements AppointmentRepository {}
+class MockAppointmentRepository extends Mock implements AppointmentRepository {}
+
 class MockPaymentRepository extends Mock implements PaymentRepository {}
+
 class MockConversationBootstrapController
     extends StateNotifier<AsyncValue<Conversation?>>
     with Mock
     implements ConversationBootstrapController {
-  MockConversationBootstrapController()
-    : super(const AsyncValue.data(null));
+  MockConversationBootstrapController() : super(const AsyncValue.data(null));
 }
 
 void main() {
@@ -52,6 +53,11 @@ void main() {
     providerId: 'prov-1',
     price: 500.0,
     status: OfferStatus.accepted,
+    providerInfo: const OfferProviderInfo(
+      providerId: 'prov-1',
+      title: 'Kombi Ustası',
+      phone: '5321234567',
+    ),
   );
 
   setUp(() {
@@ -59,10 +65,12 @@ void main() {
     mockPaymentRepo = MockPaymentRepository();
     mockConvoCtrl = MockConversationBootstrapController();
 
-    when(() => mockAppointmentRepo.getAppointmentByJobId('job-1'))
-        .thenAnswer((_) async => null);
-    when(() => mockPaymentRepo.getTransactionByJobId('job-1'))
-        .thenAnswer((_) async => null);
+    when(
+      () => mockAppointmentRepo.getAppointmentByJobId('job-1'),
+    ).thenAnswer((_) async => null);
+    when(
+      () => mockPaymentRepo.getTransactionByJobId('job-1'),
+    ).thenAnswer((_) async => null);
     when(
       () => mockConvoCtrl.openConversation(
         jobId: any(named: 'jobId'),
@@ -90,12 +98,7 @@ void main() {
   group('JobAcceptedActionPanel', () {
     testWidgets('shows Randevu Planla when no appointment', (tester) async {
       await tester.pumpWidget(
-        wrap(
-          JobAcceptedActionPanel(
-            job: testJob,
-            offers: [acceptedOffer],
-          ),
-        ),
+        wrap(JobAcceptedActionPanel(job: testJob, offers: [acceptedOffer])),
       );
       await tester.pumpAndSettle();
 
@@ -104,9 +107,19 @@ void main() {
       expect(find.text('Randevu Planla'), findsOneWidget);
     });
 
-    testWidgets('shows Randevu Detayı when appointment exists', (
+    testWidgets('shows provider contact after accepted offer for customer', (
       tester,
     ) async {
+      await tester.pumpWidget(
+        wrap(JobAcceptedActionPanel(job: testJob, offers: [acceptedOffer])),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Usta iletişimi'), findsOneWidget);
+      expect(find.text('532 123 45 67'), findsOneWidget);
+    });
+
+    testWidgets('shows Randevu Detayı when appointment exists', (tester) async {
       final appointment = Appointment(
         id: 'appt-1',
         jobId: 'job-1',
@@ -116,16 +129,12 @@ void main() {
         scheduledAt: DateTime(2026, 6, 15, 14),
       );
 
-      when(() => mockAppointmentRepo.getAppointmentByJobId('job-1'))
-          .thenAnswer((_) async => appointment);
+      when(
+        () => mockAppointmentRepo.getAppointmentByJobId('job-1'),
+      ).thenAnswer((_) async => appointment);
 
       await tester.pumpWidget(
-        wrap(
-          JobAcceptedActionPanel(
-            job: testJob,
-            offers: [acceptedOffer],
-          ),
-        ),
+        wrap(JobAcceptedActionPanel(job: testJob, offers: [acceptedOffer])),
       );
       await tester.pumpAndSettle();
 
@@ -134,15 +143,10 @@ void main() {
       expect(find.text('Randevu Planla'), findsNothing);
     });
 
-    testWidgets('shows provider messaging when provider view', (
-      tester,
-    ) async {
+    testWidgets('shows provider messaging when provider view', (tester) async {
       await tester.pumpWidget(
         wrap(
-          JobAcceptedActionPanel(
-            job: testJob,
-            offers: [acceptedOffer],
-          ),
+          JobAcceptedActionPanel(job: testJob, offers: [acceptedOffer]),
           role: UserRole.provider,
         ),
       );
@@ -158,19 +162,11 @@ void main() {
 
     testWidgets('shows CTA text when no appointment', (tester) async {
       await tester.pumpWidget(
-        wrap(
-          JobAcceptedActionPanel(
-            job: testJob,
-            offers: [acceptedOffer],
-          ),
-        ),
+        wrap(JobAcceptedActionPanel(job: testJob, offers: [acceptedOffer])),
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('şimdi randevu planlayarak'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('şimdi randevu planlayarak'), findsOneWidget);
     });
 
     testWidgets('shows nothing when no accepted offer', (tester) async {
@@ -183,12 +179,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        wrap(
-          JobAcceptedActionPanel(
-            job: testJob,
-            offers: [pendingOffer],
-          ),
-        ),
+        wrap(JobAcceptedActionPanel(job: testJob, offers: [pendingOffer])),
       );
       await tester.pumpAndSettle();
 

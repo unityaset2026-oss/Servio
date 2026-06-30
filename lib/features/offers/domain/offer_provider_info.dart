@@ -8,6 +8,7 @@ class OfferProviderInfo {
     this.city,
     this.district,
     this.avatarUrl,
+    this.phone,
   });
 
   final String providerId;
@@ -18,6 +19,7 @@ class OfferProviderInfo {
   final String? city;
   final String? district;
   final String? avatarUrl;
+  final String? phone;
 
   factory OfferProviderInfo.fromJson(Map<String, dynamic> json) {
     return OfferProviderInfo(
@@ -29,6 +31,7 @@ class OfferProviderInfo {
       city: json['provider_city'] as String?,
       district: json['provider_district'] as String?,
       avatarUrl: json['provider_avatar_url'] as String?,
+      phone: json['provider_phone'] as String?,
     );
   }
 }

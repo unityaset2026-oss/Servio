@@ -15,6 +15,7 @@ import '../../../offers/domain/offer.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../domain/job.dart';
 import '../controllers/post_acceptance_controller.dart';
+import '../../../../shared/widgets/phone_call_tile.dart';
 
 class JobAcceptedActionPanel extends ConsumerWidget {
   const JobAcceptedActionPanel({
@@ -35,6 +36,10 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     final isCustomer = profileState.selectedRole == UserRole.customer;
 
     if (state.acceptedOffer == null) return const SizedBox.shrink();
+
+    final providerPhone = state.acceptedOffer!.providerInfo?.phone;
+    final showProviderPhone =
+        isCustomer && providerPhone != null && providerPhone.trim().isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.md),
@@ -93,6 +98,10 @@ class JobAcceptedActionPanel extends ConsumerWidget {
                 'tr',
               ).format(state.appointment!.scheduledAt),
             ),
+          if (showProviderPhone) ...[
+            const SizedBox(height: AppSpacing.md),
+            PhoneCallTile(phone: providerPhone, label: 'Usta iletişimi'),
+          ],
           // Faz 5: Odeme alani buraya eklenecek
           const SizedBox(height: AppSpacing.lg),
           if (isCustomer)
@@ -140,10 +149,12 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     WidgetRef ref,
     PostAcceptanceState state,
   ) {
-    final canSchedule =
-        AppointmentAccessPolicy.canScheduleAppointment(state.acceptedOffer);
+    final canSchedule = AppointmentAccessPolicy.canScheduleAppointment(
+      state.acceptedOffer,
+    );
 
-    final hasActiveAppointment = state.appointment != null &&
+    final hasActiveAppointment =
+        state.appointment != null &&
         !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
 
     return Column(
@@ -213,7 +224,8 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     WidgetRef ref,
     PostAcceptanceState state,
   ) {
-    final hasActiveAppointment = state.appointment != null &&
+    final hasActiveAppointment =
+        state.appointment != null &&
         !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
 
     return Column(

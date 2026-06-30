@@ -239,6 +239,7 @@ void main() {
               'avatar_url': 'https://cdn.example.com/avatar.jpg',
               'city': 'İstanbul',
               'district': 'Kadıköy',
+              'phone': '5321234567',
             },
           },
         },
@@ -262,6 +263,7 @@ void main() {
       expect(result.first.providerInfo!.city, 'İstanbul');
       expect(result.first.providerInfo!.district, 'Kadıköy');
       expect(result.first.providerInfo!.avatarUrl, contains('avatar.jpg'));
+      expect(result.first.providerInfo!.phone, '5321234567');
     });
   });
 

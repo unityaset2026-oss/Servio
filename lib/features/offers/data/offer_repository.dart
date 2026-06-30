@@ -29,7 +29,7 @@ class OfferRepository {
       'provider_profiles!offers_provider_id_fkey('
       'id, title, avg_rating, total_reviews, '
       'profile:profiles!provider_profiles_profile_id_fkey('
-      'full_name, avatar_url, city, district'
+      'full_name, avatar_url, city, district, phone'
       '))';
 
   final SupabaseClient _supabase;
@@ -153,17 +153,14 @@ class OfferRepository {
   }
 
   Future<Offer?> getOfferById(String offerId) async {
-    return SupabaseErrorMapper.guard(
-      'OfferRepository.getOfferById',
-      () async {
-        final response = await _supabase
-            .from('offers')
-            .select(_offerColumns)
-            .eq('id', offerId)
-            .maybeSingle();
-        return response != null ? Offer.fromJson(response) : null;
-      },
-    );
+    return SupabaseErrorMapper.guard('OfferRepository.getOfferById', () async {
+      final response = await _supabase
+          .from('offers')
+          .select(_offerColumns)
+          .eq('id', offerId)
+          .maybeSingle();
+      return response != null ? Offer.fromJson(response) : null;
+    });
   }
 
   Future<Offer?> getAcceptedOfferForJob(String jobId) async {
@@ -282,6 +279,7 @@ class OfferRepository {
           'provider_avatar_url': profile['avatar_url'],
           'provider_city': profile['city'],
           'provider_district': profile['district'],
+          'provider_phone': profile['phone'],
         },
       };
     }
