@@ -61,7 +61,7 @@ class CatalogRepository {
             'id, profile_id, title, description, avg_rating, total_reviews, '
             'total_jobs, is_available, '
             'profile:profiles!provider_profiles_profile_id_fkey!inner('
-            'full_name, avatar_url, city, district), '
+            'full_name, phone, avatar_url, city, district), '
             'categories!inner(name)';
 
         // Build filter chain (stays as PostgrestFilterBuilder)
@@ -173,6 +173,7 @@ class CatalogRepository {
       totalJobs: row['total_jobs'] as int?,
       isAvailable: row['is_available'] as bool?,
       fullName: profiles?['full_name'] as String?,
+      phone: profiles?['phone'] as String?,
       avatarUrl: profiles?['avatar_url'] as String?,
       portfolioImageUrl: portfolioImageUrl,
       city: profiles?['city'] as String?,

@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
+import '../../../../shared/widgets/phone_call_tile.dart';
 import '../../../jobs/domain/job.dart';
 import '../../../jobs/presentation/controllers/post_acceptance_controller.dart';
 import '../../../jobs/presentation/widgets/job_detail_section.dart';
@@ -18,6 +19,7 @@ import '../../../reviews/domain/review.dart';
 import '../../../reviews/presentation/controllers/review_providers.dart';
 import '../../../reviews/presentation/widgets/review_list_item.dart';
 import '../../domain/offer.dart';
+import '../../domain/offer_status.dart';
 import 'offer_detail_section_loading.dart';
 
 class OfferDetailProfileSection extends ConsumerWidget {
@@ -53,6 +55,9 @@ class OfferDetailProfileSection extends ConsumerWidget {
           title: 'Müşteri',
           icon: Icons.account_circle_outlined,
           profile: customerView.valueOrNull?.profile ?? customerProfile,
+          phone: offer.status == OfferStatus.accepted
+              ? (customerView.valueOrNull?.profile ?? customerProfile).phone
+              : null,
           customerStats: customerView.valueOrNull?.customerStats,
           customerReviews: customerReviews,
         );
@@ -84,6 +89,9 @@ class OfferDetailProfileSection extends ConsumerWidget {
           title: 'Müşteri',
           icon: Icons.account_circle_outlined,
           profile: view.profile,
+          phone: offer.status == OfferStatus.accepted
+              ? view.profile?.phone
+              : null,
           customerStats: view.customerStats,
           customerReviews: ref.watch(
             revieweeReviewsProvider((
@@ -122,6 +130,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
                     title: 'Hizmet Veren',
                     icon: Icons.person_outline_rounded,
                     profile: view.profile,
+                    phone: view.profile?.phone,
                     providerProfile: view.providerProfile,
                   ),
                 ),
@@ -140,6 +149,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
     required String title,
     required IconData icon,
     required Profile? profile,
+    String? phone,
     ProviderProfile? providerProfile,
     ProfileStats? customerStats,
     AsyncValue<List<Review>>? customerReviews,
@@ -242,6 +252,15 @@ class OfferDetailProfileSection extends ConsumerWidget {
             ],
           ],
         ),
+        if (phone != null && phone.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          PhoneCallTile(
+            phone: phone,
+            label: providerProfile != null
+                ? 'Usta telefonu'
+                : 'Müşteri telefonu',
+          ),
+        ],
         if (customerReviews != null) ...[
           const SizedBox(height: AppSpacing.md),
           customerReviews.when(

@@ -7,6 +7,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/phone_call_tile.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../jobs/presentation/controllers/job_providers.dart';
@@ -143,6 +144,8 @@ class _AppointmentDetailScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildStatusHeader(),
+            const SizedBox(height: AppSpacing.lg),
+            _buildContactSection(isProvider: isProvider),
             const SizedBox(height: AppSpacing.xl),
             _buildSection(
               title: 'Zaman',
@@ -243,6 +246,85 @@ class _AppointmentDetailScreenState
             style: const TextStyle(fontSize: 16, height: 1.4),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildContactSection({required bool isProvider}) {
+    if (isProvider) {
+      final customerProfile = ref.watch(
+        profileViewProvider(_current.customerId),
+      );
+      return _buildContactCard(
+        title: 'Müşteri İletişimi',
+        loading: customerProfile.isLoading,
+        phone: customerProfile.valueOrNull?.profile?.phone,
+        emptyText: 'Müşteri telefonu bulunamadı.',
+      );
+    }
+
+    final providerProfile = ref.watch(
+      providerProfileByIdProvider(_current.providerId),
+    );
+    final profileId = providerProfile.valueOrNull?.profileId;
+    final profileView = profileId == null
+        ? null
+        : ref.watch(profileViewProvider(profileId));
+
+    return _buildContactCard(
+      title: 'Usta İletişimi',
+      loading: providerProfile.isLoading || (profileView?.isLoading ?? false),
+      phone: profileView?.valueOrNull?.profile?.phone,
+      emptyText: 'Usta telefonu bulunamadı.',
+    );
+  }
+
+  Widget _buildContactCard({
+    required String title,
+    required bool loading,
+    required String? phone,
+    required String emptyText,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.phone_rounded, size: 18, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.only(left: 26),
+            child: SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        else if (phone != null && phone.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 26),
+            child: PhoneCallTile(phone: phone, label: title),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(left: 26),
+            child: Text(
+              emptyText,
+              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+            ),
+          ),
       ],
     );
   }

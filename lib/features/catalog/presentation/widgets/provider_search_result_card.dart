@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/phone_call_tile.dart';
 import '../../../reviews/presentation/widgets/rating_stars.dart';
 import '../../domain/provider_search_result.dart';
 
@@ -21,8 +22,13 @@ class ProviderSearchResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
@@ -38,7 +44,10 @@ class ProviderSearchResultCard extends StatelessWidget {
                 child: result.avatarUrl == null
                     ? Text(
                         (result.fullName ?? 'U')[0].toUpperCase(),
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
                       )
                     : null,
               ),
@@ -70,14 +79,19 @@ class ProviderSearchResultCard extends StatelessWidget {
                           const SizedBox(width: AppSpacing.xs),
                         ],
                         if (result.city != null) ...[
-                          Icon(Icons.location_on_outlined, size: 12, color: AppColors.textMuted),
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 12,
+                            color: AppColors.textMuted,
+                          ),
                           const SizedBox(width: 2),
                           Text(
                             result.city!,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textMuted,
-                              fontSize: 11,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                ),
                           ),
                         ],
                       ],
@@ -95,7 +109,11 @@ class ProviderSearchResultCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        Icon(Icons.work_outline, size: 12, color: AppColors.textMuted),
+                        Icon(
+                          Icons.work_outline,
+                          size: 12,
+                          color: AppColors.textMuted,
+                        ),
                         const SizedBox(width: 2),
                         Text(
                           '${result.totalJobs ?? 0}',
@@ -103,6 +121,15 @@ class ProviderSearchResultCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (result.phone != null &&
+                        result.phone!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      PhoneCallTile(
+                        phone: result.phone,
+                        label: 'Usta telefonu',
+                        compact: true,
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -25,6 +25,7 @@ mixin _$ProviderSearchResult {
   String? get profileId => throw _privateConstructorUsedError;
   String? get title => throw _privateConstructorUsedError;
   String? get fullName => throw _privateConstructorUsedError;
+  String? get phone => throw _privateConstructorUsedError;
   String? get avatarUrl => throw _privateConstructorUsedError;
   String? get portfolioImageUrl => throw _privateConstructorUsedError;
   String? get categoryName => throw _privateConstructorUsedError;
@@ -58,6 +59,7 @@ abstract class $ProviderSearchResultCopyWith<$Res> {
     String? profileId,
     String? title,
     String? fullName,
+    String? phone,
     String? avatarUrl,
     String? portfolioImageUrl,
     String? categoryName,
@@ -93,6 +95,7 @@ class _$ProviderSearchResultCopyWithImpl<
     Object? profileId = freezed,
     Object? title = freezed,
     Object? fullName = freezed,
+    Object? phone = freezed,
     Object? avatarUrl = freezed,
     Object? portfolioImageUrl = freezed,
     Object? categoryName = freezed,
@@ -121,6 +124,10 @@ class _$ProviderSearchResultCopyWithImpl<
             fullName: freezed == fullName
                 ? _value.fullName
                 : fullName // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            phone: freezed == phone
+                ? _value.phone
+                : phone // ignore: cast_nullable_to_non_nullable
                       as String?,
             avatarUrl: freezed == avatarUrl
                 ? _value.avatarUrl
@@ -182,6 +189,7 @@ abstract class _$$ProviderSearchResultImplCopyWith<$Res>
     String? profileId,
     String? title,
     String? fullName,
+    String? phone,
     String? avatarUrl,
     String? portfolioImageUrl,
     String? categoryName,
@@ -213,6 +221,7 @@ class __$$ProviderSearchResultImplCopyWithImpl<$Res>
     Object? profileId = freezed,
     Object? title = freezed,
     Object? fullName = freezed,
+    Object? phone = freezed,
     Object? avatarUrl = freezed,
     Object? portfolioImageUrl = freezed,
     Object? categoryName = freezed,
@@ -241,6 +250,10 @@ class __$$ProviderSearchResultImplCopyWithImpl<$Res>
         fullName: freezed == fullName
             ? _value.fullName
             : fullName // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        phone: freezed == phone
+            ? _value.phone
+            : phone // ignore: cast_nullable_to_non_nullable
                   as String?,
         avatarUrl: freezed == avatarUrl
             ? _value.avatarUrl
@@ -296,6 +309,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     this.profileId,
     this.title,
     this.fullName,
+    this.phone,
     this.avatarUrl,
     this.portfolioImageUrl,
     this.categoryName,
@@ -320,6 +334,8 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
   @override
   final String? fullName;
   @override
+  final String? phone;
+  @override
   final String? avatarUrl;
   @override
   final String? portfolioImageUrl;
@@ -342,7 +358,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
 
   @override
   String toString() {
-    return 'ProviderSearchResult(id: $id, profileId: $profileId, title: $title, fullName: $fullName, avatarUrl: $avatarUrl, portfolioImageUrl: $portfolioImageUrl, categoryName: $categoryName, city: $city, district: $district, avgRating: $avgRating, totalReviews: $totalReviews, totalJobs: $totalJobs, isAvailable: $isAvailable, description: $description)';
+    return 'ProviderSearchResult(id: $id, profileId: $profileId, title: $title, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, portfolioImageUrl: $portfolioImageUrl, categoryName: $categoryName, city: $city, district: $district, avgRating: $avgRating, totalReviews: $totalReviews, totalJobs: $totalJobs, isAvailable: $isAvailable, description: $description)';
   }
 
   @override
@@ -356,6 +372,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
             (identical(other.title, title) || other.title == title) &&
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
             (identical(other.avatarUrl, avatarUrl) ||
                 other.avatarUrl == avatarUrl) &&
             (identical(other.portfolioImageUrl, portfolioImageUrl) ||
@@ -385,6 +402,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     profileId,
     title,
     fullName,
+    phone,
     avatarUrl,
     portfolioImageUrl,
     categoryName,
@@ -421,6 +439,7 @@ abstract class _ProviderSearchResult implements ProviderSearchResult {
     final String? profileId,
     final String? title,
     final String? fullName,
+    final String? phone,
     final String? avatarUrl,
     final String? portfolioImageUrl,
     final String? categoryName,
@@ -444,6 +463,8 @@ abstract class _ProviderSearchResult implements ProviderSearchResult {
   String? get title;
   @override
   String? get fullName;
+  @override
+  String? get phone;
   @override
   String? get avatarUrl;
   @override

@@ -14,8 +14,7 @@ import 'package:servio/features/profile/presentation/controllers/profile_setup_c
 
 import '../../../../helpers/test_helpers.dart';
 
-class MockAppointmentRepository extends Mock
-    implements AppointmentRepository {}
+class MockAppointmentRepository extends Mock implements AppointmentRepository {}
 
 void main() {
   late MockAppointmentRepository mockRepo;
@@ -175,6 +174,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Randevuyu İptal Et'));
       await tester.tap(find.text('Randevuyu İptal Et'));
       await tester.pumpAndSettle();
 

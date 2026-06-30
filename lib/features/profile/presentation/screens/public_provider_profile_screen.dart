@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
+import '../../../../shared/widgets/phone_call_tile.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../chat/presentation/controllers/chat_providers.dart';
 import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
@@ -43,7 +44,7 @@ final publicProviderProfileProvider =
       try {
         userProfile = await supabase
             .from('profiles')
-            .select('id, full_name, avatar_url, city, district')
+            .select('id, full_name, phone, avatar_url, city, district')
             .eq('id', profile.profileId)
             .maybeSingle();
       } catch (_) {}
@@ -82,6 +83,7 @@ final publicProviderProfileProvider =
       return PublicProviderProfileState(
         profile: profile,
         fullName: userProfile?['full_name'] as String?,
+        phone: userProfile?['phone'] as String?,
         city: userProfile?['city'] as String?,
         district: userProfile?['district'] as String?,
         avatarUrl: userProfile?['avatar_url'] as String?,
@@ -96,6 +98,7 @@ class PublicProviderProfileState {
   const PublicProviderProfileState({
     this.profile,
     this.fullName,
+    this.phone,
     this.city,
     this.district,
     this.avatarUrl,
@@ -107,6 +110,7 @@ class PublicProviderProfileState {
 
   final ProviderProfile? profile;
   final String? fullName;
+  final String? phone;
   final String? city;
   final String? district;
   final String? avatarUrl;
@@ -202,6 +206,7 @@ class _ProfileContent extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           _InfoSection(
             categoryName: data.categoryName,
+            phone: data.phone,
             experienceYears: profile.experienceYears,
             city: data.city,
             district: data.district,
@@ -225,7 +230,11 @@ class _ProfileContent extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           _ReviewsSection(reviews: data.reviews),
           const SizedBox(height: AppSpacing.xl),
-          _ContactButton(providerId: providerId, profileId: profile.profileId),
+          _ContactActions(
+            providerId: providerId,
+            profileId: profile.profileId,
+            phone: data.phone,
+          ),
           const SizedBox(height: AppSpacing.xl),
         ],
       ),
@@ -563,6 +572,7 @@ class _StatCard extends StatelessWidget {
 class _InfoSection extends StatelessWidget {
   const _InfoSection({
     this.categoryName,
+    this.phone,
     required this.experienceYears,
     this.city,
     this.district,
@@ -572,6 +582,7 @@ class _InfoSection extends StatelessWidget {
   });
 
   final String? categoryName;
+  final String? phone;
   final int experienceYears;
   final String? city;
   final String? district;
@@ -601,6 +612,10 @@ class _InfoSection extends StatelessWidget {
                 label: 'Kategori',
                 value: categoryName!,
               ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            if (phone != null && phone!.trim().isNotEmpty) ...[
+              PhoneCallTile(phone: phone, label: 'Usta telefonu'),
               const SizedBox(height: AppSpacing.md),
             ],
             _InfoRow(
@@ -1034,11 +1049,16 @@ class _ReviewsSection extends StatelessWidget {
   }
 }
 
-class _ContactButton extends ConsumerWidget {
-  const _ContactButton({required this.providerId, required this.profileId});
+class _ContactActions extends ConsumerWidget {
+  const _ContactActions({
+    required this.providerId,
+    required this.profileId,
+    required this.phone,
+  });
 
   final String providerId;
   final String profileId;
+  final String? phone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1049,45 +1069,51 @@ class _ContactButton extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: hPad),
-      child: SizedBox(
-        width: double.infinity,
-        height: 50,
-        child: FilledButton.icon(
-          onPressed: customerId == null
-              ? null
-              : () async {
-                  final repo = ref.read(chatRepositoryProvider);
-                  try {
-                    final conversation = await repo
-                        .getOrCreateDirectConversation(
-                          customerId: customerId,
-                          providerId: providerId,
-                        );
-                    if (context.mounted) {
-                      context.push(
-                        RoutePaths.chatDetail,
-                        extra: conversation.id,
-                      );
-                    }
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Sohbet başlatılamadı.'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
-                  }
-                },
-          icon: const Icon(Icons.chat_rounded, size: 20),
-          label: const Text('Mesaj Gönder'),
-          style: FilledButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+      child: Column(
+        children: [
+          PhoneCallTile(phone: phone, label: 'Ustayı ara'),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: FilledButton.icon(
+              onPressed: customerId == null
+                  ? null
+                  : () async {
+                      final repo = ref.read(chatRepositoryProvider);
+                      try {
+                        final conversation = await repo
+                            .getOrCreateDirectConversation(
+                              customerId: customerId,
+                              providerId: providerId,
+                            );
+                        if (context.mounted) {
+                          context.push(
+                            RoutePaths.chatDetail,
+                            extra: conversation.id,
+                          );
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Sohbet başlatılamadı.'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
+                      }
+                    },
+              icon: const Icon(Icons.chat_rounded, size: 20),
+              label: const Text('Mesaj Gönder'),
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
