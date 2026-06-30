@@ -29,6 +29,19 @@ const fcmServiceAccountJson = Deno.env.get('FCM_SERVICE_ACCOUNT_JSON');
 
 const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
 
+function stringifyFcmData(
+  data: Record<string, unknown> | undefined,
+): Record<string, string> {
+  if (!data) return {};
+
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (value === null || value === undefined) continue;
+    result[key] = typeof value === 'string' ? value : JSON.stringify(value);
+  }
+  return result;
+}
+
 // ---- FCM v1 OAuth token generation ----
 
 let cachedAccessToken: string | null = null;
@@ -270,6 +283,11 @@ serve(async (req: Request) => {
 
     const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
     let sentCount = 0;
+    const fcmData = stringifyFcmData({
+      type: 'message',
+      conversation_id: conversationId,
+      message_id: messageId,
+    });
 
     for (const token of tokens) {
       try {
@@ -286,10 +304,19 @@ serve(async (req: Request) => {
                 title: notificationTitle,
                 body: notificationBody,
               },
-              data: {
-                type: 'message',
-                conversation_id: conversationId,
-                message_id: messageId,
+              data: fcmData,
+              android: {
+                notification: {
+                  channel_id: 'servio_messages',
+                  sound: 'default',
+                },
+              },
+              apns: {
+                payload: {
+                  aps: {
+                    sound: 'default',
+                  },
+                },
               },
             },
           }),
@@ -297,8 +324,9 @@ serve(async (req: Request) => {
         if (fcmResponse.ok) {
           sentCount++;
         } else {
+          const errorBody = await fcmResponse.text();
           console.warn(
-            `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status}`,
+            `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status} ${errorBody}`,
           );
         }
       } catch (e) {

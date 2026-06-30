@@ -106,7 +106,21 @@ interface NotificationRequest {
     job_id?: string;
     offer_id?: string;
     appointment_id?: string;
+    [key: string]: unknown;
   };
+}
+
+function stringifyFcmData(
+  data: Record<string, unknown> | undefined,
+): Record<string, string> {
+  if (!data) return {};
+
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (value === null || value === undefined) continue;
+    result[key] = typeof value === 'string' ? value : JSON.stringify(value);
+  }
+  return result;
 }
 
 serve(async (req: Request) => {
@@ -120,19 +134,39 @@ serve(async (req: Request) => {
       );
     }
 
-    const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user } } = await userSupabase.auth.getUser();
-    if (!user) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid authentication' }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } },
-      );
-    }
-
-    const callerId = user.id;
     const payload: NotificationRequest = await req.json();
+    const eventType = payload.data?.type;
+
+    // Admin/server-side events (provider_approved etc.) use service_role key
+    // and are forwarded directly without user auth checks.
+    const isAdminEvent = eventType && [
+      'provider_approved',
+      'provider_rejected',
+      'provider_revision_requested',
+    ].includes(eventType);
+
+    let callerId: string | null = null;
+
+    if (isAdminEvent) {
+      if (authHeader !== `Bearer ${supabaseServiceKey}`) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid admin authentication' }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+    } else {
+      const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: { user } } = await userSupabase.auth.getUser();
+      if (!user) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid authentication' }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      callerId = user.id;
+    }
 
     // Validate required fields
     if (!payload.recipient_profile_id || !payload.title || !payload.body) {
@@ -143,7 +177,10 @@ serve(async (req: Request) => {
     }
 
     // ---- Event-based authorization ----
-    const eventType = payload.data?.type;
+
+    if (isAdminEvent) {
+      // Admin events are already authorized — skip event-specific checks
+    } else {
 
     switch (eventType) {
       case 'message': {
@@ -406,7 +443,7 @@ serve(async (req: Request) => {
         );
     }
 
-    // ---- Authorized — proceed with service_role client ----
+    } // End of non-admin event switch
 
     // 1. Insert in-app notification record
     const { error: insertError } = await serviceClient
@@ -459,6 +496,7 @@ serve(async (req: Request) => {
     }
 
     const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+    const fcmData = stringifyFcmData(payload.data);
     for (const token of tokens) {
       try {
         const fcmResponse = await fetch(v1Url, {
@@ -474,15 +512,29 @@ serve(async (req: Request) => {
                 title: payload.title,
                 body: payload.body,
               },
-              data: payload.data ?? {},
+              data: fcmData,
+              android: {
+                notification: {
+                  channel_id: 'servio_general',
+                  sound: 'default',
+                },
+              },
+              apns: {
+                payload: {
+                  aps: {
+                    sound: 'default',
+                  },
+                },
+              },
             },
           }),
         });
         if (fcmResponse.ok) {
           sentCount++;
         } else {
+          const errorBody = await fcmResponse.text();
           console.warn(
-            `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status}`,
+            `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status} ${errorBody}`,
           );
         }
       } catch (e) {

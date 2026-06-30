@@ -25,6 +25,7 @@ export function ProviderActions({ providerId }: Props) {
     const result = await approveProvider(providerId);
     if (result.success) {
       toast("Hizmet veren onaylandi.", "success");
+      if (result.warning) toast(result.warning, "info");
     } else {
       setError(result.error);
       toast(result.error, "error");
@@ -42,6 +43,7 @@ export function ProviderActions({ providerId }: Props) {
     const result = await rejectProvider(providerId, revisionNote);
     if (result.success) {
       toast("Basvuru reddedildi.", "success");
+      if (result.warning) toast(result.warning, "info");
     } else {
       setError(result.error);
       toast(result.error, "error");
@@ -61,6 +63,7 @@ export function ProviderActions({ providerId }: Props) {
     const result = await requestRevisionProvider(providerId, revisionNote);
     if (result.success) {
       toast("Revizyon talebi gonderildi.", "success");
+      if (result.warning) toast(result.warning, "info");
     } else {
       setError(result.error);
       toast(result.error, "error");

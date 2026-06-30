@@ -14,6 +14,10 @@ import '../../../../shared/widgets/location_picker_tile.dart';
 import '../../../../shared/widgets/static_map_preview.dart';
 import '../../../catalog/domain/category.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../../catalog/presentation/controllers/customer_home_provider.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../jobs/presentation/controllers/job_providers.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../controllers/emergency_request_controller.dart';
 
 class EmergencyRequestScreen extends ConsumerStatefulWidget {
@@ -45,12 +49,20 @@ class _EmergencyRequestScreenState
     final theme = Theme.of(context);
     final state = ref.watch(emergencyRequestControllerProvider);
 
-    // On success, navigate to success screen then back to home.
+    // On success, invalidate related providers so Taleplerim reflects the new job.
     ref.listen<EmergencyRequestState>(emergencyRequestControllerProvider, (
       previous,
       next,
     ) {
       if (next.createdJob != null && previous?.createdJob == null) {
+        ref.invalidate(jobControllerProvider);
+        ref.invalidate(customerHomeDataProvider);
+        final currentUserId =
+            ref.read(authControllerProvider).session?.user.id;
+        if (currentUserId != null) {
+          ref.invalidate(profileViewProvider(currentUserId));
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(

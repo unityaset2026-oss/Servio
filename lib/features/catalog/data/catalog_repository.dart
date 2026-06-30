@@ -95,8 +95,18 @@ class CatalogRepository {
         final data = await filtered
             .order(sortColumn, ascending: !ascending)
             .range(page.from, page.to);
+        final portfolioCovers = await _getPortfolioCoverUrls(
+          data.map((row) => row['id'] as String),
+        );
 
-        return data.map((row) => _mapSearchResult(row)).toList();
+        return data
+            .map(
+              (row) => _mapSearchResult(
+                row,
+                portfolioImageUrl: portfolioCovers[row['id'] as String],
+              ),
+            )
+            .toList();
       },
     );
   }
@@ -112,7 +122,35 @@ class CatalogRepository {
     }
   }
 
-  ProviderSearchResult _mapSearchResult(Map<String, dynamic> row) {
+  Future<Map<String, String>> _getPortfolioCoverUrls(
+    Iterable<String> providerIds,
+  ) async {
+    final ids = providerIds.toSet().toList();
+    if (ids.isEmpty) return const {};
+
+    final rows = await _supabase
+        .from('portfolio_items')
+        .select('provider_id, image_url')
+        .inFilter('provider_id', ids)
+        .order('sort_order', ascending: true)
+        .order('created_at', ascending: true);
+
+    final covers = <String, String>{};
+    for (final row in rows) {
+      final providerId = row['provider_id'] as String?;
+      final imageUrl = row['image_url'] as String?;
+      if (providerId == null || imageUrl == null || imageUrl.isEmpty) {
+        continue;
+      }
+      covers.putIfAbsent(providerId, () => imageUrl);
+    }
+    return covers;
+  }
+
+  ProviderSearchResult _mapSearchResult(
+    Map<String, dynamic> row, {
+    String? portfolioImageUrl,
+  }) {
     final profiles = row['profile'] as Map<String, dynamic>?;
     final categories = row['categories'] as Map<String, dynamic>?;
     return ProviderSearchResult(
@@ -126,6 +164,7 @@ class CatalogRepository {
       isAvailable: row['is_available'] as bool?,
       fullName: profiles?['full_name'] as String?,
       avatarUrl: profiles?['avatar_url'] as String?,
+      portfolioImageUrl: portfolioImageUrl,
       city: profiles?['city'] as String?,
       district: profiles?['district'] as String?,
       categoryName: categories?['name'] as String?,

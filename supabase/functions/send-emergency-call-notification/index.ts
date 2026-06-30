@@ -8,6 +8,19 @@ const fcmServiceAccountJson = Deno.env.get('FCM_SERVICE_ACCOUNT_JSON');
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+function stringifyFcmData(
+  data: Record<string, unknown> | undefined,
+): Record<string, string> {
+  if (!data) return {};
+
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (value === null || value === undefined) continue;
+    result[key] = typeof value === 'string' ? value : JSON.stringify(value);
+  }
+  return result;
+}
+
 // ---- FCM v1 OAuth token generation ----
 
 let cachedAccessToken: string | null = null;
@@ -270,9 +283,15 @@ serve(async (req: Request) => {
         continue;
       }
       const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+      const fcmData = stringifyFcmData({
+        type: 'emergency_call',
+        job_id: job.id,
+        category_id: job.category_id,
+      });
+      let providerSent = false;
       for (const token of tokens) {
         try {
-          await fetch(v1Url, {
+          const fcmResponse = await fetch(v1Url, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -285,20 +304,37 @@ serve(async (req: Request) => {
                   title: 'Acil Çağrı',
                   body: `${customerName} acil servis çağrısı yaptı: ${job.title}`,
                 },
-                data: {
-                  type: 'emergency_call',
-                  job_id: job.id,
-                  category_id: job.category_id,
+                data: fcmData,
+                android: {
+                  notification: {
+                    channel_id: 'servio_general',
+                    sound: 'default',
+                  },
+                },
+                apns: {
+                  payload: {
+                    aps: {
+                      sound: 'default',
+                    },
+                  },
                 },
               },
             }),
           });
+          if (fcmResponse.ok) {
+            providerSent = true;
+          } else {
+            const errorBody = await fcmResponse.text();
+            console.warn(
+              `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status} ${errorBody}`,
+            );
+          }
         } catch (e) {
           console.warn(`FCM v1 send error: ${(e as Error).message}`);
         }
       }
 
-      notifiedCount++;
+      if (providerSent) notifiedCount++;
     }
 
     console.log(

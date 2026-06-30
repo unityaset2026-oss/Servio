@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -18,13 +19,12 @@ import '../../../provider_portfolio/domain/portfolio_item.dart';
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_availability_card.dart';
-import 'profile_tab_notification_permission_section.dart';
 import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
 
-class ProviderBody extends StatefulWidget {
+class ProviderBody extends ConsumerStatefulWidget {
   const ProviderBody({
     super.key,
     required this.profile,
@@ -48,10 +48,10 @@ class ProviderBody extends StatefulWidget {
   final VoidCallback onLogout;
 
   @override
-  State<ProviderBody> createState() => ProviderBodyState();
+  ConsumerState<ProviderBody> createState() => ProviderBodyState();
 }
 
-class ProviderBodyState extends State<ProviderBody> {
+class ProviderBodyState extends ConsumerState<ProviderBody> {
   late bool _available;
 
   @override
@@ -101,6 +101,7 @@ class ProviderBodyState extends State<ProviderBody> {
             ProfilePill.white(p?.verificationStatus.label ?? 'Başvuru yok'),
         ],
       ),
+      onEntered: () => requestNotificationPermissionForCurrentUser(ref),
       children: [
         StatsRow(
           items: const [
@@ -124,8 +125,6 @@ class ProviderBodyState extends State<ProviderBody> {
           onPressed: () =>
               context.push(RoutePaths.profileEdit, extra: widget.profile),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const ProfileNotificationPermissionSection(),
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.business_rounded,

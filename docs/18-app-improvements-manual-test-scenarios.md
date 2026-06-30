@@ -27,6 +27,7 @@ Bu doküman, `docs/17-app-improvements-integration-plan.md` tamamlanmış kabul 
 - [ ] R2 upload env değerleri doğru.
 - [ ] FCM/APNs ayarları gerçek cihazlarda çalışıyor.
 - [ ] Google Maps API key Android/iOS için geçerli.
+- [ ] İyzico sandbox API key, callback URL ve test kartları hazır.
 - [ ] Admin web staging backend'e bağlı.
 - [ ] En az 1 admin hesabı hazır.
 - [ ] Test için en az 2 fiziksel cihaz hazır: biri müşteri, biri hizmet veren.
@@ -43,6 +44,9 @@ Bu doküman, `docs/17-app-improvements-integration-plan.md` tamamlanmış kabul 
 - [ ] Müşteri lokasyonuna yakın en az 2 hizmet veren.
 - [ ] Hizmet veren kategori/bölgesine uygun en az 1 normal talep.
 - [ ] Hizmet veren kategori/bölgesine uygun en az 1 acil talep.
+- [ ] Ödeme testi için sub merchant kaydı tamamlanmış veya oluşturulabilir hizmet veren hesabı.
+- [ ] Tamamlanmış ve değerlendirme bekleyen en az 1 iş.
+- [ ] Favori, arama ve moderasyon testleri için public provider profili ve yorum/şikayet kaydı.
 
 ## Sonuç İşaretleme
 
@@ -60,9 +64,9 @@ Her senaryoda:
 
 Checklist:
 
-- [ ] Android cihazda uygulama temiz kurulumla açıldı.
-- [ ] iOS cihazda uygulama temiz kurulumla açıldı.
-- [ ] Test hesabı mevcut.
+- [X] Android cihazda uygulama temiz kurulumla açıldı.
+- [X] iOS cihazda uygulama temiz kurulumla açıldı.
+- [X] Test hesabı mevcut.
 - [ ] Kullanıcı çıkış yapılmış durumda.
 
 Adımlar:
@@ -86,8 +90,8 @@ Sonuç:
 
 | Platform | Durum | Not |
 |---|---|---|
-| Android | | |
-| iOS | | |
+| Android |X | |
+| iOS |X | |
 
 ### AUTH-02 - Profil Tipi Sadece Bireysel ve Hizmet Veren Olmalı
 
@@ -1044,7 +1048,428 @@ Sonuç:
 
 ---
 
-## 9. Uçtan Uca Ana İş Akışı
+## 9. Talep Oluşturma, Medya ve Konum
+
+### JOB-01 - Talep Oluşturma Zorunlu Alan ve Validasyon
+
+Checklist:
+
+- [ ] Bireysel müşteri hesabıyla giriş yapıldı.
+- [ ] En az 1 aktif kategori var.
+- [ ] Cihazda konum izni test edilebilir durumda.
+
+Adımlar:
+
+1. Ana sayfadan kategori seçip talep oluşturma ekranını aç.
+2. Formu boş bırakıp devam etmeyi dene.
+3. Başlık, açıklama, kategori ve lokasyon alanlarını sırayla eksik bırakarak submit dene.
+4. Geçerli bilgilerle talebi oluştur.
+5. Taleplerim ve talep detay ekranını aç.
+
+Beklenen sonuç:
+
+- Zorunlu alanlar boşken talep oluşturulmaz.
+- Hata mesajları Türkçe ve ilgili alanın yanında/anlaşılır konumda görünür.
+- Geçerli submit sonrası tek talep kaydı oluşur.
+- Taleplerim listesinde yeni talep doğru kategori, başlık, lokasyon ve durumla görünür.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+### JOB-02 - Fotoğraf ve Video Ekleyerek Talep Oluşturma
+
+Checklist:
+
+- [ ] Cihaz galerisinde küçük ve büyük boyutlu test görseli var.
+- [ ] Cihaz galerisinde desteklenen formatta test videosu var.
+- [ ] R2 upload ortamı çalışıyor.
+
+Adımlar:
+
+1. Talep oluşturma ekranını aç.
+2. Galeriden fotoğraf ekle.
+3. Desteklenen video dosyası ekle.
+4. Desteklenmeyen veya limit üstü dosya eklemeyi dene.
+5. Talebi oluştur.
+6. Talep detayında medya önizlemelerini aç.
+7. DB `media_files` kayıtlarını ve R2 URL'lerini kontrol et.
+
+Beklenen sonuç:
+
+- Desteklenen fotoğraf/video yüklenir ve önizleme görünür.
+- Desteklenmeyen veya limit üstü dosyada anlaşılır hata gösterilir.
+- Başarılı talepte medya kayıtları doğru `entity_type` ve `entity_id` ile bağlanır.
+- Detay ekranında kırık görsel/video placeholder görünmez.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+### JOB-03 - Harita Pin ve GPS Konum Seçimi
+
+Checklist:
+
+- [ ] Google Maps API key Android/iOS için geçerli.
+- [ ] Konum izni ilk kez istenecek veya cihaz ayarlarından sıfırlanmış.
+- [ ] GPS açık.
+
+Adımlar:
+
+1. Talep oluşturma veya acil çağrı konum adımını aç.
+2. Konum izni istendiğinde reddet.
+3. Uygulamanın fallback davranışını kontrol et.
+4. Cihaz ayarlarından konum iznini aç.
+5. Mevcut konumu GPS ile al.
+6. Harita pinini farklı bir noktaya taşı.
+7. Seçilen adres/koordinat ile talep oluştur.
+
+Beklenen sonuç:
+
+- İzin reddedilince uygulama crash olmaz ve kullanıcı ayarlara/yeni denemeye yönlendirilir.
+- İzin verildikten sonra mevcut konum alınır.
+- Pin taşındığında adres/koordinat güncellenir.
+- Oluşan talepte lokasyon DB ile uyumludur.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+---
+
+## 10. Arama, Favoriler ve Profil Düzenleme
+
+### DISC-01 - Kategori ve Lokasyon Bazlı Hizmet Veren Arama
+
+Checklist:
+
+- [ ] En az 3 aktif kategori var.
+- [ ] Aynı kategori içinde farklı ilçelerde onaylı hizmet verenler var.
+- [ ] En az 1 pasif/onaysız hizmet veren var.
+
+Adımlar:
+
+1. Müşteri hesabıyla arama veya katalog ekranını aç.
+2. Kategori filtresi seç.
+3. Lokasyon/ilçe filtresi seç.
+4. Sonuç listesini kontrol et.
+5. Onaysız veya pasif provider'ın listede olmadığını doğrula.
+6. Sonuçsuz filtre kombinasyonu dene.
+
+Beklenen sonuç:
+
+- Sonuçlar seçilen kategori ve lokasyona göre filtrelenir.
+- Sadece onaylı ve public görünür provider'lar listelenir.
+- Sonuçsuz durumda anlamlı boş state görünür.
+- Karttan provider detayına geçiş çalışır.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+### DISC-02 - Favoriye Ekleme ve Çıkarma
+
+Checklist:
+
+- [ ] Müşteri hesabı hazır.
+- [ ] Favoriye eklenebilecek en az 1 onaylı provider var.
+- [ ] Favoriler sayfası veya favori listesi erişilebilir.
+
+Adımlar:
+
+1. Provider kartında veya detayında favori aksiyonuna bas.
+2. Favoriler ekranını aç.
+3. Provider'ın favorilerde göründüğünü doğrula.
+4. Aynı provider'ı favoriden çıkar.
+5. Favoriler ekranını yenile.
+6. Uygulamayı kapatıp açarak favori durumunu tekrar kontrol et.
+
+Beklenen sonuç:
+
+- Favori ekleme/çıkarma state'i anında UI'a yansır.
+- Duplicate favori kaydı oluşmaz.
+- Favoriden çıkarılan provider listeden kalkar.
+- Uygulama yeniden açıldığında favori durumu DB ile tutarlıdır.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+### PROF-01 - Profil Bilgisi ve Avatar Güncelleme
+
+Checklist:
+
+- [ ] Müşteri ve hizmet veren hesapları hazır.
+- [ ] Galeride avatar için test görseli var.
+- [ ] R2 upload ortamı çalışıyor.
+
+Adımlar:
+
+1. Müşteri hesabıyla profil düzenleme ekranını aç.
+2. Ad, telefon, şehir/ilçe ve avatar alanlarını güncelle.
+3. Kaydet ve profil ekranına dön.
+4. Uygulamayı kapatıp aç.
+5. Aynı akışı hizmet veren profilinde tekrarla.
+
+Beklenen sonuç:
+
+- Geçerli profil değişiklikleri kaydedilir ve ekranda kalıcı görünür.
+- Avatar upload başarılı olur ve kırık görsel görünmez.
+- Hizmet veren profilinde kategori/çalışma bölgesi değişikliği başvuru/onay kuralına uygun davranır.
+- Kullanılmayan kurumsal alanlar profil düzenlemede görünmez.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+---
+
+## 11. Randevu, Ödeme ve Değerlendirme
+
+### APPT-01 - Teklif Kabulü Sonrası Randevu Oluşumu ve Durum Takibi
+
+Checklist:
+
+- [ ] Müşteri talebinde kabul edilebilir pending teklif var.
+- [ ] Hizmet veren cihazı açık.
+- [ ] Randevu detay ekranına erişim var.
+
+Adımlar:
+
+1. Müşteri cihazında pending teklifi kabul et.
+2. Randevu detay ekranına git.
+3. Tarih, saat, fiyat, müşteri/provider ve talep bilgilerini kontrol et.
+4. Hizmet veren cihazında randevu/aktif iş detayını aç.
+5. Hizmet veren iş durumunu başlatıldı ve tamamlandı adımlarından geçir.
+6. Müşteri cihazında durum güncellemelerini kontrol et.
+
+Beklenen sonuç:
+
+- Teklif kabulü sonrası randevu tekil ve doğru bilgilerle oluşur.
+- İki cihazda randevu/iş durumu tutarlıdır.
+- Geçersiz durum geçişleri UI veya backend tarafından engellenir.
+- Tamamlanan iş aktif işler listesinden doğru şekilde çıkar.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+### PAY-01 - Kartla Ödeme ve 3D Secure Sandbox Akışı
+
+Checklist:
+
+- [ ] İyzico sandbox ayarları staging backend'de tanımlı.
+- [ ] Hizmet veren sub merchant kaydı hazır veya oluşturulabilir.
+- [ ] Müşteride kabul edilmiş teklif/randevu var.
+- [ ] Test kart bilgileri hazır.
+
+Adımlar:
+
+1. Müşteri cihazında ödeme ekranını aç.
+2. Test kart bilgilerini gir.
+3. 3D Secure doğrulama adımını tamamla.
+4. Uygulamaya geri dönüş/callback davranışını kontrol et.
+5. Ödeme geçmişi ve randevu/iş detayını aç.
+6. Admin web'de transaction kaydını kontrol et.
+
+Beklenen sonuç:
+
+- Ödeme başlatma, 3D Secure ve callback akışı tamamlanır.
+- Başarılı ödeme sonrası transaction kaydı `success` veya ürün kuralındaki başarılı statüye geçer.
+- Kullanıcı aynı ödeme için tekrar tahsilat yapamaz.
+- Ödeme geçmişi ve admin transaction bilgileri tutarlıdır.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+### PAY-02 - Başarısız Ödeme, İade ve Admin Onayı
+
+Checklist:
+
+- [ ] Başarısız ödeme üreten İyzico test kartı hazır.
+- [ ] Başarılı ödemesi olan tamamlanmamış veya tamamlanmış iş var.
+- [ ] Admin ödeme/iade ekranına erişebilir.
+
+Adımlar:
+
+1. Başarısız test kartıyla ödeme dene.
+2. Hata mesajını ve ödeme durumunu kontrol et.
+3. Başarılı ödeme yapılmış bir iş için iade talebi oluştur.
+4. Admin web'de iade talebini aç.
+5. İadeyi onayla veya reddet.
+6. Mobil ödeme geçmişinde sonucu kontrol et.
+
+Beklenen sonuç:
+
+- Başarısız ödeme kullanıcıya açık hata gösterir ve başarılı transaction oluşturmaz.
+- İade talebi tekil ve doğru ödeme kaydına bağlı oluşur.
+- Admin onay/red kararı mobilde ve DB'de tutarlı görünür.
+- İade kararı sonrası yanlış yeniden ödeme/iade aksiyonu sunulmaz.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+| Web | | |
+
+### REV-01 - İş Tamamlandıktan Sonra Değerlendirme
+
+Checklist:
+
+- [ ] Tamamlanmış ve henüz değerlendirilmemiş iş var.
+- [ ] Müşteri hesabı hazır.
+- [ ] Provider detayında puan/yorum alanı görülebilir.
+
+Adımlar:
+
+1. Müşteri cihazında tamamlanan iş detayını aç.
+2. Değerlendirme aksiyonuna bas.
+3. Yıldız vermeden ve boş yorumla kaydetmeyi dene.
+4. Geçerli yıldız ve yorumla değerlendirme gönder.
+5. Aynı iş için tekrar değerlendirme yapmayı dene.
+6. Provider detayında puan ve yorum güncellemesini kontrol et.
+
+Beklenen sonuç:
+
+- Tamamlanmamış işler için değerlendirme aksiyonu görünmez.
+- Zorunlu alan validasyonları çalışır.
+- Aynı iş için duplicate değerlendirme oluşmaz.
+- Provider ortalama puanı/yorum sayısı güncellenir.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+---
+
+## 12. Admin Panel Genel Yönetim
+
+### ADM-USER-01 - Kullanıcı Listeleme, Filtreleme ve Yetki Kontrolü
+
+Checklist:
+
+- [ ] Admin hesabı hazır.
+- [ ] Admin olmayan web kullanıcı hesabı hazır.
+- [ ] Bireysel müşteri ve hizmet veren kayıtları var.
+
+Adımlar:
+
+1. Admin olmayan kullanıcıyla admin web URL'ine gitmeyi dene.
+2. Admin hesabıyla giriş yap.
+3. Kullanıcılar sayfasını aç.
+4. Rol/tip/durum filtrelerini uygula.
+5. Kullanıcı detayını aç.
+
+Beklenen sonuç:
+
+- Admin olmayan kullanıcı admin web'e erişemez.
+- Admin kullanıcı liste ve detay verilerini görebilir.
+- Filtreler doğru sonuç döndürür.
+- Kullanıcı detayında hassas olmayan bilgiler düzgün gösterilir.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Web | | |
+
+### ADM-PROV-01 - Hizmet Veren Evrak İnceleme Kararları
+
+Checklist:
+
+- [ ] Pending hizmet veren başvurusu ve yüklenmiş belge var.
+- [ ] Admin notu girilebilecek alan var.
+- [ ] Mobilde ilgili hizmet veren hesabı hazır.
+
+Adımlar:
+
+1. Admin web'de provider inceleme ekranını aç.
+2. Belge önizleme/indirme aksiyonunu kontrol et.
+3. Başvuruyu `needs_revision` notuyla kaydet.
+4. Mobilde hizmet veren durum ekranını kontrol et.
+5. Aynı başvuruyu tekrar admin'de açıp `approved` veya `rejected` kararı ver.
+6. Mobilde yeni kararın yansımasını kontrol et.
+
+Beklenen sonuç:
+
+- Admin belgeyi görüntüleyebilir ve karar verebilir.
+- Admin notu mobilde anlaşılır şekilde görünür.
+- Revizyon durumunda güncelleme aksiyonu açıktır.
+- Reddedildiğinde yeniden başvuru/güncelleme aksiyonu kapalıdır.
+- Onaylandığında provider marketplace akışlarına erişebilir.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Web | | |
+| Android | | |
+| iOS | | |
+
+### ADM-MOD-01 - Yorum ve Şikayet Moderasyonu
+
+Checklist:
+
+- [ ] En az 1 provider yorumu var.
+- [ ] Test için uygunsuz içerik veya şikayet kaydı var.
+- [ ] Admin moderasyon ekranı erişilebilir.
+
+Adımlar:
+
+1. Admin web'de yorum/şikayet moderasyon ekranını aç.
+2. Yorumu gizle veya moderasyon kararını uygula.
+3. Mobil provider detayını aç.
+4. Gizlenen yorumun public alanda görünmediğini doğrula.
+5. Kararı geri alma aksiyonu varsa uygula ve tekrar kontrol et.
+
+Beklenen sonuç:
+
+- Moderasyon kararı DB'ye kaydedilir.
+- Gizlenen içerik public mobil yüzeylerde görünmez.
+- Provider puan/yorum sayısı ürün kuralına uygun güncellenir.
+- Admin kararları audit/log alanlarına uygun şekilde yansır.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Web | | |
+| Android | | |
+| iOS | | |
+
+---
+
+## 13. Uçtan Uca Ana İş Akışı
 
 ### E2E-01 - Bireysel Müşteri Talep Oluşturur, Provider Teklif Verir, İş Aktifleşir
 
@@ -1120,7 +1545,7 @@ Sonuç:
 
 ---
 
-## 10. Negatif ve Dayanıklılık Senaryoları
+## 14. Negatif ve Dayanıklılık Senaryoları
 
 ### NEG-01 - Çift Tıklama ve Çift Kayıt Koruması
 
@@ -1250,9 +1675,13 @@ Sonuç:
 | Provider ana sayfa | | | | | |
 | Acil çağrı | | | | | |
 | Talep / Teklif | | | | | |
+| Talep medya / konum | | | | | |
+| Arama / Favoriler / Profil | | | | | |
+| Randevu / Ödeme / Değerlendirme | | | | | |
 | Chat CRUD | | | | | |
 | Push / Deep link | | | | | |
 | Admin kategori | | | | | |
+| Admin kullanıcı / evrak / moderasyon | | | | | |
 | Negatif senaryolar | | | | | |
 
 ## Kritik Hata Kaydı
@@ -1260,4 +1689,3 @@ Sonuç:
 | ID | Senaryo | Platform | Adım | Beklenen | Gerçekleşen | Kanıt |
 |---|---|---|---|---|---|---|
 | | | | | | | |
-

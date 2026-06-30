@@ -12,5 +12,5 @@ export type AdminAccessState =
   | { kind: "authorized"; profile: AdminProfile };
 
 export type ActionResult =
-  | { success: true }
+  | { success: true; warning?: string }
   | { success: false; error: string };

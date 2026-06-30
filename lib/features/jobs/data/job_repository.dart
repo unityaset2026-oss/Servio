@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
@@ -133,23 +135,77 @@ class JobRepository {
     return SupabaseErrorMapper.guard(
       'JobRepository.getNearbyAvailableJobs',
       () async {
-        final response = await _supabase.rpc(
-          'get_nearby_available_jobs',
-          params: <String, dynamic>{
-            'p_provider_id': providerId,
-            'p_category_id': categoryId,
-            'p_limit': limit,
-          },
-        );
+        dynamic response;
+        try {
+          response = await _supabase.rpc(
+            'get_nearby_available_jobs',
+            params: <String, dynamic>{
+              'p_provider_id': providerId,
+              'p_category_id': categoryId,
+              'p_limit': limit,
+            },
+          );
+        } on PostgrestException catch (error) {
+          if (error.code != 'PGRST202') rethrow;
+          return _getNearbyAvailableJobsFallback(
+            providerId: providerId,
+            categoryId: categoryId,
+            limit: limit,
+          );
+        }
 
         if (response == null) return <Job>[];
 
-        final list = (response as List<dynamic>)
+        List<dynamic> list;
+        if (response is String) {
+          list = json.decode(response) as List<dynamic>;
+        } else if (response is List) {
+          list = response;
+        } else {
+          return <Job>[];
+        }
+
+        return list
             .map((e) => Job.fromJson(Map<String, dynamic>.from(e)))
             .toList();
-        return list;
       },
     );
+  }
+
+  Future<List<Job>> _getNearbyAvailableJobsFallback({
+    required String providerId,
+    required String categoryId,
+    required int limit,
+  }) async {
+    final provider = await _supabase
+        .from('provider_profiles')
+        .select(
+          'category_id, profile:profiles!provider_profiles_profile_id_fkey(city)',
+        )
+        .eq('id', providerId)
+        .maybeSingle();
+
+    if (provider == null || provider['category_id'] != categoryId) {
+      return <Job>[];
+    }
+
+    final profile = provider['profile'] as Map<String, dynamic>?;
+    final city = profile?['city'] as String?;
+    var query = _supabase
+        .from('jobs')
+        .select(_jobColumns)
+        .eq('category_id', categoryId)
+        .inFilter('status', ['pending', 'offered']);
+
+    if (city != null && city.trim().isNotEmpty) {
+      query = query.eq('city', city.trim());
+    }
+
+    final response = await query
+        .order('created_at', ascending: false)
+        .limit(limit.clamp(1, 50));
+
+    return response.map(Job.fromJson).toList();
   }
 
   Future<Job> updateJob(String jobId, Map<String, dynamic> updates) async {

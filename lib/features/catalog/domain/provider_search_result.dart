@@ -12,6 +12,7 @@ class ProviderSearchResult with _$ProviderSearchResult {
     String? title,
     String? fullName,
     String? avatarUrl,
+    String? portfolioImageUrl,
     String? categoryName,
     String? city,
     String? district,

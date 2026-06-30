@@ -29,6 +29,10 @@ class NotificationRouter {
         return (path: RoutePaths.appointmentDetail, extra: appointmentId);
       case 'emergency_call':
         return (path: RoutePaths.providerEmergencyJobs, extra: null);
+      case 'provider_approved':
+      case 'provider_rejected':
+      case 'provider_revision_requested':
+        return (path: RoutePaths.providerApplicationStatus, extra: null);
       default:
         return null;
     }

@@ -266,13 +266,8 @@ class _AppointmentDetailScreenState
       _current.status,
       UserRole.provider,
     );
-    final jobAsync = ref.watch(jobByIdProvider(_current.jobId));
-    final isUrgentJob = jobAsync.valueOrNull?.isUrgent ?? false;
-
     return Column(
       children: [
-        if (isUrgentJob)
-          _buildTrackingButton(state),
         if (canMarkEnRoute)
           _buildActionButton(
             label: 'Yola Çıktım',
@@ -319,13 +314,8 @@ class _AppointmentDetailScreenState
       _current.status,
       UserRole.customer,
     );
-    final jobAsync = ref.watch(jobByIdProvider(_current.jobId));
-    final isUrgentJob = jobAsync.valueOrNull?.isUrgent ?? false;
-
     return Column(
       children: [
-        if (isUrgentJob)
-          _buildTrackingButton(state),
         const Text(
           'Hizmet veren randevu durumunu güncellediğinde buradan takip edebilirsiniz.',
           textAlign: TextAlign.center,
@@ -470,36 +460,6 @@ class _AppointmentDetailScreenState
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTrackingButton(AppointmentDetailState state) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: OutlinedButton.icon(
-        onPressed: state.isUpdating
-            ? null
-            : () {
-                context.push(
-                  RoutePaths.emergencyLiveTracking,
-                  extra: (
-                    _current,
-                    _current.jobId,
-                    _current.providerId,
-                  ),
-                );
-              },
-        icon: const Icon(Icons.location_on_rounded),
-        label: const Text('Canlı Takip'),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.secondary,
-          minimumSize: const Size(double.infinity, 52),
-          side: const BorderSide(color: AppColors.secondary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
       ),
     );
   }
