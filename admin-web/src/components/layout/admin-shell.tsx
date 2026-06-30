@@ -78,6 +78,15 @@ function AppointmentsIcon() {
   );
 }
 
+function ReviewsIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M3 3h12v8a2 2 0 01-2 2H8l-4 3v-3H3a2 2 0 01-2-2V5a2 2 0 012-2z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M5 7h8M5 10h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function FinansIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -124,6 +133,7 @@ export function AdminShell({
       { href: "/admin/categories", label: "Kategoriler", icon: <CategoriesIcon /> },
       { href: "/admin/offers", label: "Teklifler", icon: <OffersIcon /> },
       { href: "/admin/appointments", label: "Randevular", icon: <AppointmentsIcon /> },
+      { href: "/admin/reviews", label: "Yorumlar", icon: <ReviewsIcon /> },
       { href: "/admin/transactions", label: "Finans", icon: <FinansIcon /> },
       { href: "/admin/srv", label: "SRV", icon: <SrvIcon /> },
     ],

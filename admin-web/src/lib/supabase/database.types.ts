@@ -705,6 +705,8 @@ export type Database = {
           avatar_url: string | null
           city: string | null
           created_at: string | null
+          customer_avg_rating: number
+          customer_total_reviews: number
           customer_type: string | null
           district: string | null
           email: string | null
@@ -724,6 +726,8 @@ export type Database = {
           avatar_url?: string | null
           city?: string | null
           created_at?: string | null
+          customer_avg_rating?: number
+          customer_total_reviews?: number
           customer_type?: string | null
           district?: string | null
           email?: string | null
@@ -743,6 +747,8 @@ export type Database = {
           avatar_url?: string | null
           city?: string | null
           created_at?: string | null
+          customer_avg_rating?: number
+          customer_total_reviews?: number
           customer_type?: string | null
           district?: string | null
           email?: string | null
@@ -1140,31 +1146,56 @@ export type Database = {
         Row: {
           comment: string | null
           created_at: string | null
+          hidden_at: string | null
+          hidden_by: string | null
           id: string
           job_id: string
-          provider_id: string
+          moderation_note: string | null
+          provider_id: string | null
           rating: number
+          reviewee_id: string
           reviewer_id: string
+          target_type: Database["public"]["Enums"]["review_target_type"]
+          updated_at: string | null
         }
         Insert: {
           comment?: string | null
           created_at?: string | null
+          hidden_at?: string | null
+          hidden_by?: string | null
           id?: string
           job_id: string
-          provider_id: string
+          moderation_note?: string | null
+          provider_id?: string | null
           rating: number
+          reviewee_id: string
           reviewer_id: string
+          target_type: Database["public"]["Enums"]["review_target_type"]
+          updated_at?: string | null
         }
         Update: {
           comment?: string | null
           created_at?: string | null
+          hidden_at?: string | null
+          hidden_by?: string | null
           id?: string
           job_id?: string
-          provider_id?: string
+          moderation_note?: string | null
+          provider_id?: string | null
           rating?: number
+          reviewee_id?: string
           reviewer_id?: string
+          target_type?: Database["public"]["Enums"]["review_target_type"]
+          updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "reviews_hidden_by_fkey"
+            columns: ["hidden_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reviews_job_id_fkey"
             columns: ["job_id"]
@@ -1177,6 +1208,13 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_reviewee_id_fkey"
+            columns: ["reviewee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -1488,7 +1526,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      review_target_type: "provider" | "customer"
     }
     CompositeTypes: {
       [_ in never]: never
