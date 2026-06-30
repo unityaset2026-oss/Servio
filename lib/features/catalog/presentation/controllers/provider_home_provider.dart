@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_loader.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../jobs/domain/job.dart';
@@ -28,8 +31,9 @@ class ProviderHomeData {
   final int totalReviews;
 }
 
-final providerHomeDataProvider =
-    FutureProvider.autoDispose<ProviderHomeData>((ref) async {
+final providerHomeDataProvider = FutureProvider.autoDispose<ProviderHomeData>((
+  ref,
+) async {
   final auth = ref.watch(authControllerProvider);
   final uid = auth.session?.user.id;
   if (uid == null) return const ProviderHomeData();
@@ -41,20 +45,55 @@ final providerHomeDataProvider =
   final jobRepo = ref.watch(jobRepositoryProvider);
   final offerRepo = ref.watch(offerRepositoryProvider);
 
-  final activeJobsFuture = jobRepo.getProviderActiveJobs(
-    providerProfile.id,
-    page: const PageRequest(pageSize: 3),
+  final activeJobsFuture = CacheLoader.loadListWithCache<Job>(
+    ref: ref,
+    cacheKey: '${CachePolicy.prefixJobs}:home:active:${providerProfile.id}',
+    fromJson: Job.fromJson,
+    ttl: CachePolicy.ttlJobs,
+    fetch: () => jobRepo.getProviderActiveJobs(
+      providerProfile.id,
+      page: const PageRequest(pageSize: 3),
+    ),
+    onCacheWrite: (data) => HiveCacheStore.writeList(
+      key: '${CachePolicy.prefixJobs}:home:active:${providerProfile.id}',
+      toJson: (j) => j.toJson(),
+      data: data,
+    ),
   );
 
-  final availableJobsFuture = jobRepo.getNearbyAvailableJobs(
-    providerId: providerProfile.id,
-    categoryId: providerProfile.categoryId,
-    limit: 3,
+  final availableJobsFuture = CacheLoader.loadListWithCache<Job>(
+    ref: ref,
+    cacheKey:
+        '${CachePolicy.prefixJobs}:home:available:${providerProfile.id}:${providerProfile.categoryId}',
+    fromJson: Job.fromJson,
+    ttl: CachePolicy.ttlJobs,
+    fetch: () => jobRepo.getNearbyAvailableJobs(
+      providerId: providerProfile.id,
+      categoryId: providerProfile.categoryId,
+      limit: 3,
+    ),
+    onCacheWrite: (data) => HiveCacheStore.writeList(
+      key:
+          '${CachePolicy.prefixJobs}:home:available:${providerProfile.id}:${providerProfile.categoryId}',
+      toJson: (j) => j.toJson(),
+      data: data,
+    ),
   );
 
-  final recentOffersFuture = offerRepo.getProviderOffers(
-    providerProfile.id,
-    page: const PageRequest(pageSize: 2),
+  final recentOffersFuture = CacheLoader.loadListWithCache<Offer>(
+    ref: ref,
+    cacheKey: '${CachePolicy.prefixOffers}:home:recent:${providerProfile.id}',
+    fromJson: Offer.fromJson,
+    ttl: CachePolicy.ttlOffers,
+    fetch: () => offerRepo.getProviderOffers(
+      providerProfile.id,
+      page: const PageRequest(pageSize: 2),
+    ),
+    onCacheWrite: (data) => HiveCacheStore.writeList(
+      key: '${CachePolicy.prefixOffers}:home:recent:${providerProfile.id}',
+      toJson: (o) => o.toJson(),
+      data: data,
+    ),
   );
 
   final results = await Future.wait([

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_failure.dart';
@@ -51,11 +53,28 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
 ) async {
   final repository = ref.watch(profileRepositoryProvider);
 
-  final profileResult = await repository.getCurrentProfile(userId);
-  final profile = profileResult.when(
-    success: (data) => data,
-    failure: (failure) => null,
+  final profileKey = '${CachePolicy.prefixProfile}:$userId';
+  Profile? profile;
+  final profileCached = await HiveCacheStore.read<Profile>(
+    key: profileKey,
+    fromJson: Profile.fromJson,
+    ttl: CachePolicy.ttlProfile,
   );
+  if (profileCached != null && !profileCached.isExpired(CachePolicy.ttlProfile)) {
+    profile = profileCached.data;
+  }
+
+  if (profile == null) {
+    final profileResult = await repository.getCurrentProfile(userId);
+    profile = profileResult.when(success: (data) => data, failure: (_) => null);
+    if (profile != null) {
+      await HiveCacheStore.write(
+        key: profileKey,
+        toJson: (p) => p.toJson(),
+        data: profile,
+      );
+    }
+  }
 
   if (profile == null) {
     return const ProfileViewState(isLoading: false);
@@ -76,6 +95,18 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     );
   }
 
+  final providerProfileKey = '${CachePolicy.prefixProviderProfile}:$userId';
+  ProviderProfile? providerProfile;
+  final ppCached = await HiveCacheStore.read<ProviderProfile>(
+    key: providerProfileKey,
+    fromJson: ProviderProfile.fromJson,
+    ttl: CachePolicy.ttlProviderProfile,
+  );
+  if (ppCached != null &&
+      !ppCached.isExpired(CachePolicy.ttlProviderProfile)) {
+    providerProfile = ppCached.data;
+  }
+
   final results = await Future.wait([
     repository.getCustomerProfileStats(userId),
     repository.getProviderProfileByUserId(userId),
@@ -87,10 +118,20 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     failure: (_) => const ProfileStats(),
   );
 
-  final providerProfile = (results[1] as ProfileResult<ProviderProfile?>).when(
-    success: (data) => data,
-    failure: (_) => null,
-  );
+  if (providerProfile == null) {
+    final ppResult = results[1] as ProfileResult<ProviderProfile?>;
+    providerProfile = ppResult.when(
+      success: (data) => data,
+      failure: (_) => null,
+    );
+    if (providerProfile != null) {
+      await HiveCacheStore.write(
+        key: providerProfileKey,
+        toJson: (pp) => pp.toJson(),
+        data: providerProfile,
+      );
+    }
+  }
 
   final paymentDetails = (results[2] as ProfileResult<ProviderPaymentDetails?>)
       .when(success: (data) => data, failure: (_) => null);

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_loader.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/domain/profile.dart';
@@ -18,11 +21,12 @@ class CustomerHomeData {
   final List<ProviderSearchResult> nearbyProviders;
 }
 
-final customerHomeDataProvider =
-    FutureProvider.autoDispose<CustomerHomeData>((ref) async {
+final customerHomeDataProvider = FutureProvider.autoDispose<CustomerHomeData>((
+  ref,
+) async {
   final catalogRepo = ref.watch(catalogRepositoryProvider);
 
-  final categories = await catalogRepo.getCategories(onlyActive: true);
+  final categories = await ref.watch(activeCategoriesProvider.future);
 
   final auth = ref.watch(authControllerProvider);
   final uid = auth.session?.user.id;
@@ -33,10 +37,25 @@ final customerHomeDataProvider =
     profile = profileView.profile;
   }
 
-  final nearbyProviders = await catalogRepo.searchProviders(
-    city: profile?.city,
-    district: profile?.district,
-    page: const PageRequest(pageSize: 4),
+  final city = profile?.city ?? 'none';
+  final district = profile?.district ?? 'none';
+  final cacheKey = '${CachePolicy.prefixCatalog}:home:nearby:$city:$district';
+
+  final nearbyProviders = await CacheLoader.loadListWithCache(
+    ref: ref,
+    cacheKey: cacheKey,
+    fromJson: ProviderSearchResult.fromJson,
+    ttl: CachePolicy.ttlCatalog,
+    fetch: () => catalogRepo.searchProviders(
+      city: profile?.city,
+      district: profile?.district,
+      page: const PageRequest(pageSize: 4),
+    ),
+    onCacheWrite: (fresh) => HiveCacheStore.writeList(
+      key: cacheKey,
+      toJson: (p) => p.toJson(),
+      data: fresh,
+    ),
   );
 
   return CustomerHomeData(

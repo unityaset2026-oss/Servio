@@ -95,7 +95,7 @@ class CatalogRepository {
         final data = await filtered
             .order(sortColumn, ascending: !ascending)
             .range(page.from, page.to);
-        final portfolioCovers = await _getPortfolioCoverUrls(
+        final portfolioCovers = await _tryGetPortfolioCoverUrls(
           data.map((row) => row['id'] as String),
         );
 
@@ -145,6 +145,16 @@ class CatalogRepository {
       covers.putIfAbsent(providerId, () => imageUrl);
     }
     return covers;
+  }
+
+  Future<Map<String, String>> _tryGetPortfolioCoverUrls(
+    Iterable<String> providerIds,
+  ) async {
+    try {
+      return await _getPortfolioCoverUrls(providerIds);
+    } catch (_) {
+      return const {};
+    }
   }
 
   ProviderSearchResult _mapSearchResult(

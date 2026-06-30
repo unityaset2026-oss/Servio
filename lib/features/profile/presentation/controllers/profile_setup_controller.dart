@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
@@ -422,6 +424,7 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           clearProviderVerificationStatus: true,
           clearVerificationNote: true,
         );
+        await HiveCacheStore.clearByPrefix(CachePolicy.prefixProfile);
         return true;
       },
       failure: (failure) {
@@ -451,6 +454,8 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           providerVerificationStatus: ProviderVerificationStatus.pending,
           clearVerificationNote: true,
         );
+        await HiveCacheStore.clearByPrefix(CachePolicy.prefixProfile);
+        await HiveCacheStore.clearByPrefix(CachePolicy.prefixProviderProfile);
         return true;
       },
       failure: (failure) {

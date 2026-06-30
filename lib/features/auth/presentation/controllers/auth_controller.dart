@@ -7,6 +7,7 @@ import '../../data/auth_repository.dart';
 import '../../domain/auth_failure.dart';
 import '../../domain/auth_session.dart';
 import '../../domain/user_role.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/utils/phone_number.dart';
 
 class AuthControllerState {
@@ -255,6 +256,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     final result = await _repository.signOut();
     return result.when(
       success: (_) {
+        HiveCacheStore.clearAll(); // fire-and-forget cache clear
         state = state.copyWith(
           isSigningOut: false,
           clearSession: true,

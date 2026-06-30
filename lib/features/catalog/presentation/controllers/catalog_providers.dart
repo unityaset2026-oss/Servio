@@ -1,8 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/cache/metadata_cache_store.dart';
+import '../../../../core/cache/cache_loader.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/errors/repository_exception.dart';
@@ -19,53 +19,19 @@ final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
 final activeCategoriesProvider = FutureProvider<List<Category>>((ref) async {
   if (!SupabaseConfig.hasCredentials) return const <Category>[];
 
-  // Return cached data while refreshing in background
-  final cacheEntry = await MetadataCacheStore.read(MetadataCacheStore.keyCategories);
-  if (cacheEntry != null && !cacheEntry.isExpired(MetadataCacheStore.ttlCategories)) {
-    try {
-      final cached = (jsonDecode(cacheEntry.payload) as List)
-          .map((e) => Category.fromJson(e as Map<String, dynamic>))
-          .toList();
-      // Trigger background refresh
-      _refreshCategoriesInBackground(ref);
-      return cached;
-    } catch (_) {
-      // Corrupt cache, fall through to network
-    }
-  }
-
-  return _fetchAndCacheCategories(ref);
-});
-
-Future<List<Category>> _fetchAndCacheCategories(Ref ref) async {
-  final categories = await ref.watch(catalogRepositoryProvider).getCategories();
-  final payload = jsonEncode(categories.map((c) => c.toJson()).toList());
-  await MetadataCacheStore.write(
-    MetadataCacheStore.keyCategories,
-    payload,
-    1,
+  return CacheLoader.loadListWithCache<Category>(
+    ref: ref,
+    cacheKey: CachePolicy.prefixCategories,
+    fromJson: Category.fromJson,
+    ttl: CachePolicy.ttlCategories,
+    fetch: () => ref.watch(catalogRepositoryProvider).getCategories(),
+    onCacheWrite: (data) => HiveCacheStore.writeList(
+      key: CachePolicy.prefixCategories,
+      toJson: (c) => c.toJson(),
+      data: data,
+    ),
   );
-  return categories;
-}
-
-void _refreshCategoriesInBackground(Ref ref) {
-  // Use Future.microtask to avoid blocking the current build
-  Future.microtask(() async {
-    try {
-      final categories = await ref.read(catalogRepositoryProvider).getCategories();
-      final payload = jsonEncode(categories.map((c) => c.toJson()).toList());
-      await MetadataCacheStore.write(
-        MetadataCacheStore.keyCategories,
-        payload,
-        1,
-      );
-      // Invalidate to trigger UI update with fresh data
-      ref.invalidate(activeCategoriesProvider);
-    } catch (_) {
-      // Silently fail — stale cache is better than nothing
-    }
-  });
-}
+});
 
 final categoriesProvider = activeCategoriesProvider;
 
@@ -177,10 +143,17 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
   final CatalogRepository _repository;
 
   Future<void> search(ProviderSearchFilters filters) async {
-    state = ProviderSearchState(
-      isLoading: true,
-      filters: filters,
+    state = ProviderSearchState(isLoading: true, filters: filters);
+
+    final cacheKey = _cacheKeyForFilters(filters);
+    final cached = await HiveCacheStore.readList<ProviderSearchResult>(
+      key: cacheKey,
+      fromJson: ProviderSearchResult.fromJson,
+      ttl: CachePolicy.ttlCatalog,
     );
+    if (cached != null && !cached.isExpired(CachePolicy.ttlCatalog)) {
+      state = ProviderSearchState(results: cached.data, filters: filters);
+    }
 
     try {
       final results = await _repository.searchProviders(
@@ -192,9 +165,32 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
         sortBy: filters.sortBy,
       );
       state = ProviderSearchState(results: results, filters: filters);
+      await HiveCacheStore.writeList(
+        key: cacheKey,
+        toJson: (p) => p.toJson(),
+        data: results,
+      );
     } on RepositoryException catch (e) {
+      if (state.results.isNotEmpty) return;
+      if (cached != null) {
+        state = ProviderSearchState(results: cached.data, filters: filters);
+        return;
+      }
       state = ProviderSearchState(filters: filters, failure: e);
     }
+  }
+
+  String _cacheKeyForFilters(ProviderSearchFilters filters) {
+    return [
+      CachePolicy.prefixCatalog,
+      'search',
+      filters.query?.trim().toLowerCase() ?? '',
+      filters.categoryId ?? '',
+      filters.city ?? '',
+      filters.district ?? '',
+      filters.minRating?.toStringAsFixed(1) ?? '',
+      filters.sortBy,
+    ].join(':');
   }
 }
 
