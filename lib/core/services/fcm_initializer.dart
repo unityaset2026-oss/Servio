@@ -85,7 +85,8 @@ Future<void> requestNotificationPermissionForCurrentUser(WidgetRef ref) async {
     final fcmService = ref.read(fcmServiceProvider);
     final settings = await fcmService.getNotificationSettings();
     debugPrint('FCM: Permission status ${settings.authorizationStatus.name}');
-    if (settings.authorizationStatus == AuthorizationStatus.denied) {
+    if (Platform.isIOS &&
+        settings.authorizationStatus == AuthorizationStatus.denied) {
       debugPrint('FCM: Permission denied, token sync skipped');
       _notificationPermissionRequestCompleted = true;
       return;
