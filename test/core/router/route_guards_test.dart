@@ -90,17 +90,13 @@ void main() {
       );
     });
 
-    test('marks admin route as admin only', () {
-      expect(RouteGuards.accessFor(RoutePaths.admin), RouteAccess.admin);
-    });
-
     test('maps roles to their home route', () {
       expect(RouteGuards.homeForRole(UserRole.customer), RoutePaths.home);
       expect(
         RouteGuards.homeForRole(UserRole.provider),
         RoutePaths.providerHome,
       );
-      expect(RouteGuards.homeForRole(UserRole.admin), RoutePaths.admin);
+      expect(RouteGuards.homeForRole(UserRole.admin), RoutePaths.home);
     });
 
     test('falls back to customer role when auth session is missing', () {

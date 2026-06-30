@@ -260,10 +260,6 @@ String? _redirect(Ref ref, GoRouterState state) {
       return RoutePaths.home;
     }
 
-    if (access == RouteAccess.admin &&
-        profileState.selectedRole != UserRole.admin) {
-      return AuthRedirector.getTargetLocation(ref);
-    }
   } else {
     // Unauthenticated
     if (access != RouteAccess.public) {

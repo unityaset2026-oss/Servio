@@ -9,7 +9,6 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
-import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_setup_select_screen.dart';
 import '../../features/profile/presentation/screens/customer_profile_setup_screen.dart';
 import '../../features/profile/presentation/widgets/provider_profile_setup_content.dart';
@@ -59,11 +58,6 @@ final List<GoRoute> authRoutes = [
     path: RoutePaths.resetPassword,
     name: 'reset-password',
     builder: (context, state) => const ResetPasswordScreen(),
-  ),
-  GoRoute(
-    path: RoutePaths.admin,
-    name: 'admin',
-    builder: (context, state) => const AdminDashboardScreen(),
   ),
   GoRoute(
     path: RoutePaths.profileSetup,

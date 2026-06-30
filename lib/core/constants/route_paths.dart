@@ -11,7 +11,6 @@ class RoutePaths {
   static const otp = '/auth/otp';
   static const forgotPassword = '/auth/forgot-password';
   static const resetPassword = '/auth/reset-password';
-  static const admin = '/admin';
   static const profileSetup = '/profile/setup';
   static const customerProfileSetup = '/profile/setup/customer';
   static const providerProfileSetup = '/profile/setup/provider';

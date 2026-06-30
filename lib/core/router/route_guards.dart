@@ -1,7 +1,7 @@
 import '../constants/route_paths.dart';
 import '../../features/auth/domain/user_role.dart';
 
-enum RouteAccess { public, authenticated, admin }
+enum RouteAccess { public, authenticated }
 
 class RouteGuards {
   const RouteGuards._();
@@ -76,7 +76,6 @@ class RouteGuards {
   };
 
   static RouteAccess accessFor(String location) {
-    if (location == RoutePaths.admin) return RouteAccess.admin;
     final normalized = _normalizeDynamicPath(location);
     if (_normalizedAuthenticatedRoutes.contains(normalized)) {
       return RouteAccess.authenticated;
@@ -168,7 +167,7 @@ class RouteGuards {
   static String homeForRole(UserRole role) {
     return switch (role) {
       UserRole.provider => RoutePaths.providerHome,
-      UserRole.admin => RoutePaths.admin,
+      UserRole.admin => RoutePaths.home,
       UserRole.customer => RoutePaths.home,
     };
   }
