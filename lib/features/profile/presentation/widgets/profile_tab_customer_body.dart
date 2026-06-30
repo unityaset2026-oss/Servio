@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/router/app_shell.dart';
+import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -18,7 +19,7 @@ import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
 
-class CustomerBody extends StatelessWidget {
+class CustomerBody extends ConsumerWidget {
   const CustomerBody({
     super.key,
     required this.profile,
@@ -30,11 +31,12 @@ class CustomerBody extends StatelessWidget {
   final VoidCallback onLogout;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final initials = getInitials(profile.fullName);
 
     return ProfileShell(
       hero: CustomerHero(initials: initials, avatarUrl: profile.avatarUrl),
+      onEntered: () => requestNotificationPermissionForCurrentUser(ref),
       children: [
         StatsRow(
           items: const [

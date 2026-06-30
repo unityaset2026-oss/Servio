@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,7 +24,7 @@ import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
 
-class ProviderBody extends StatefulWidget {
+class ProviderBody extends ConsumerStatefulWidget {
   const ProviderBody({
     super.key,
     required this.profile,
@@ -47,10 +48,10 @@ class ProviderBody extends StatefulWidget {
   final VoidCallback onLogout;
 
   @override
-  State<ProviderBody> createState() => ProviderBodyState();
+  ConsumerState<ProviderBody> createState() => ProviderBodyState();
 }
 
-class ProviderBodyState extends State<ProviderBody> {
+class ProviderBodyState extends ConsumerState<ProviderBody> {
   late bool _available;
 
   @override
@@ -100,6 +101,7 @@ class ProviderBodyState extends State<ProviderBody> {
             ProfilePill.white(p?.verificationStatus.label ?? 'Başvuru yok'),
         ],
       ),
+      onEntered: () => requestNotificationPermissionForCurrentUser(ref),
       children: [
         StatsRow(
           items: const [

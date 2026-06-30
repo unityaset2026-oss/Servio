@@ -1,15 +1,39 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 
-
-
-class ProfileShell extends StatelessWidget {
-  const ProfileShell({super.key, required this.hero, required this.children});
+class ProfileShell extends StatefulWidget {
+  const ProfileShell({
+    super.key,
+    required this.hero,
+    required this.children,
+    this.onEntered,
+  });
   final Widget hero;
   final List<Widget> children;
+  final FutureOr<void> Function()? onEntered;
+
+  @override
+  State<ProfileShell> createState() => _ProfileShellState();
+}
+
+class _ProfileShellState extends State<ProfileShell> {
+  bool _entered = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_entered) return;
+    _entered = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(Future<void>.sync(() => widget.onEntered?.call()));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,8 +44,8 @@ class ProfileShell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            hero,
-            ...children,
+            widget.hero,
+            ...widget.children,
             const SizedBox(height: 100),
           ],
         );
@@ -47,7 +71,6 @@ class ProfileShell extends StatelessWidget {
 // ═══════════════════════════════════════════════════════
 // HERO
 // ═══════════════════════════════════════════════════════
-
 
 class HeroBase extends StatelessWidget {
   const HeroBase({
@@ -100,10 +123,7 @@ class HeroBase extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF152640),
-                      AppColors.surface,
-                    ],
+                    colors: [Color(0xFF152640), AppColors.surface],
                   ),
                 ),
               ),
@@ -193,7 +213,6 @@ class HeroBase extends StatelessWidget {
   }
 }
 
-
 class _AvatarFallback extends StatelessWidget {
   const _AvatarFallback({required this.initials, required this.initSize});
   final String initials;
@@ -206,10 +225,7 @@ class _AvatarFallback extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary,
-            const Color(0xFF234567),
-          ],
+          colors: [AppColors.primary, const Color(0xFF234567)],
         ),
       ),
       child: Center(
