@@ -22,6 +22,8 @@ class Profile with _$Profile {
     String? city,
     double? latitude,
     double? longitude,
+    @Default(0) double customerAvgRating,
+    @Default(0) int customerTotalReviews,
     @Default(true) bool isActive,
     @Default(false) bool isProfileCompleted,
     DateTime? createdAt,

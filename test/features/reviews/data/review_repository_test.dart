@@ -55,6 +55,16 @@ class FakePostgrestBuilder extends Fake
   }
 
   @override
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> filter(
+    String column,
+    String operator,
+    Object? value,
+  ) {
+    state?.calls.add('filter');
+    return this;
+  }
+
+  @override
   PostgrestTransformBuilder<List<Map<String, dynamic>>> order(
     String column, {
     bool ascending = false,
@@ -119,6 +129,8 @@ void main() {
     'id': 'rev-1',
     'job_id': 'job-1',
     'reviewer_id': 'cust-1',
+    'reviewee_id': 'provider-user-1',
+    'target_type': 'provider',
     'provider_id': 'prov-1',
     'rating': 5,
     'comment': 'Great service!',
@@ -129,15 +141,19 @@ void main() {
     test('inserts review and returns it', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tReviewMap], state);
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockReviewsBuilder);
-      when(() => mockReviewsBuilder.insert(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockReviewsBuilder);
+      when(
+        () => mockReviewsBuilder.insert(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final review = Review(
         id: 'rev-1',
         jobId: 'job-1',
         reviewerId: 'cust-1',
+        revieweeId: 'provider-user-1',
+        targetType: ReviewTargetType.provider,
         providerId: 'prov-1',
         rating: 5,
         comment: 'Great service!',
@@ -155,10 +171,12 @@ void main() {
     test('queries with provider_id filter and pagination', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tReviewMap], state);
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockReviewsBuilder);
-      when(() => mockReviewsBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockReviewsBuilder);
+      when(
+        () => mockReviewsBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getProviderReviews('prov-1');
 
@@ -183,53 +201,69 @@ void main() {
     test('returns true when job is completed and no review exists', () async {
       // Jobs query returns a completed job
       final jobData = [
-        {'id': 'job-1', 'status': 'completed'},
+        {'id': 'job-1', 'customer_id': 'cust-1', 'status': 'completed'},
       ];
-      when(() => mockSupabase.from('jobs'))
-          .thenAnswer((_) => mockJobsBuilder);
-      when(() => mockJobsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder(jobData, BuilderState()));
+      when(() => mockSupabase.from('jobs')).thenAnswer((_) => mockJobsBuilder);
+      when(
+        () => mockJobsBuilder.select(any()),
+      ).thenAnswer((_) => FakePostgrestBuilder(jobData, BuilderState()));
 
       // Reviews query returns no review
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockCanReviewReviewsBuilder);
-      when(() => mockCanReviewReviewsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockCanReviewReviewsBuilder);
+      when(
+        () => mockCanReviewReviewsBuilder.select(any()),
+      ).thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
-      final result = await repository.canReview('job-1', 'cust-1');
+      final result = await repository.canReview(
+        jobId: 'job-1',
+        userId: 'cust-1',
+        targetType: ReviewTargetType.provider,
+      );
 
       expect(result, isTrue);
     });
 
     test('returns false when job not found or not completed', () async {
-      when(() => mockSupabase.from('jobs'))
-          .thenAnswer((_) => mockJobsBuilder);
-      when(() => mockJobsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
+      when(() => mockSupabase.from('jobs')).thenAnswer((_) => mockJobsBuilder);
+      when(
+        () => mockJobsBuilder.select(any()),
+      ).thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
-      final result = await repository.canReview('job-1', 'cust-1');
+      final result = await repository.canReview(
+        jobId: 'job-1',
+        userId: 'cust-1',
+        targetType: ReviewTargetType.provider,
+      );
 
       expect(result, isFalse);
     });
 
     test('returns false when review already exists', () async {
       // Jobs query returns completed job
-      when(() => mockSupabase.from('jobs'))
-          .thenAnswer((_) => mockJobsBuilder);
-      when(() => mockJobsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([
-            {'id': 'job-1', 'status': 'completed'},
-          ], BuilderState()));
+      when(() => mockSupabase.from('jobs')).thenAnswer((_) => mockJobsBuilder);
+      when(() => mockJobsBuilder.select(any())).thenAnswer(
+        (_) => FakePostgrestBuilder([
+          {'id': 'job-1', 'customer_id': 'cust-1', 'status': 'completed'},
+        ], BuilderState()),
+      );
 
       // Reviews query returns existing review
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockCanReviewReviewsBuilder);
-      when(() => mockCanReviewReviewsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([
-            {'id': 'rev-existing'},
-          ], BuilderState()));
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockCanReviewReviewsBuilder);
+      when(() => mockCanReviewReviewsBuilder.select(any())).thenAnswer(
+        (_) => FakePostgrestBuilder([
+          {'id': 'rev-existing'},
+        ], BuilderState()),
+      );
 
-      final result = await repository.canReview('job-1', 'cust-1');
+      final result = await repository.canReview(
+        jobId: 'job-1',
+        userId: 'cust-1',
+        targetType: ReviewTargetType.provider,
+      );
 
       expect(result, isFalse);
     });
@@ -239,10 +273,12 @@ void main() {
     test('returns review when found', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tReviewMap], state);
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockReviewsBuilder);
-      when(() => mockReviewsBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockReviewsBuilder);
+      when(
+        () => mockReviewsBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getReviewByJob('job-1');
 
@@ -253,10 +289,12 @@ void main() {
     });
 
     test('returns null when not found', () async {
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockReviewsBuilder);
-      when(() => mockReviewsBuilder.select(any()))
-          .thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockReviewsBuilder);
+      when(
+        () => mockReviewsBuilder.select(any()),
+      ).thenAnswer((_) => FakePostgrestBuilder([], BuilderState()));
 
       final result = await repository.getReviewByJob('nonexistent');
 
@@ -268,10 +306,12 @@ void main() {
     test('returns reviews ordered by date descending', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tReviewMap], state);
-      when(() => mockSupabase.from('reviews'))
-          .thenAnswer((_) => mockReviewsBuilder);
-      when(() => mockReviewsBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('reviews'),
+      ).thenAnswer((_) => mockReviewsBuilder);
+      when(
+        () => mockReviewsBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getUserReviews('cust-1');
 

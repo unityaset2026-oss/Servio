@@ -51,6 +51,26 @@ class CustomerBody extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
+        ProfileSection(
+          icon: Icons.star_rounded,
+          title: 'Değerlendirme',
+          children: [
+            MenuRow(
+              title: 'Müşteri puanı',
+              trailing: Text(
+                stats.totalReviews > 0
+                    ? '${stats.avgRating.toStringAsFixed(1)} (${stats.totalReviews} yorum)'
+                    : 'Henüz yok',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
         const _SrvWalletSection(),
         const SizedBox(height: AppSpacing.lg),
         EditButton(

@@ -7,6 +7,8 @@ void main() {
       'id': 'rev-1',
       'job_id': 'job-1',
       'reviewer_id': 'cust-1',
+      'reviewee_id': 'provider-user-1',
+      'target_type': 'provider',
       'provider_id': 'prov-1',
       'rating': 5,
       'comment': 'Great service!',
@@ -19,6 +21,8 @@ void main() {
       expect(review.id, 'rev-1');
       expect(review.jobId, 'job-1');
       expect(review.reviewerId, 'cust-1');
+      expect(review.revieweeId, 'provider-user-1');
+      expect(review.targetType, ReviewTargetType.provider);
       expect(review.providerId, 'prov-1');
       expect(review.rating, 5);
       expect(review.comment, 'Great service!');
@@ -30,6 +34,8 @@ void main() {
         'id': 'rev-2',
         'job_id': 'job-2',
         'reviewer_id': 'cust-2',
+        'reviewee_id': 'provider-user-2',
+        'target_type': 'provider',
         'provider_id': 'prov-2',
         'rating': 3,
       };
@@ -45,6 +51,7 @@ void main() {
 
       expect(review.jobId, 'job-1');
       expect(review.reviewerId, 'cust-1');
+      expect(review.revieweeId, 'provider-user-1');
       expect(review.providerId, 'prov-1');
     });
 
@@ -53,6 +60,8 @@ void main() {
         id: 'rev-1',
         jobId: 'job-1',
         reviewerId: 'cust-1',
+        revieweeId: 'provider-user-1',
+        targetType: ReviewTargetType.provider,
         providerId: 'prov-1',
         rating: 4,
       );
@@ -60,6 +69,8 @@ void main() {
       final json = review.toJson();
 
       expect(json['id'], 'rev-1');
+      expect(json['reviewee_id'], 'provider-user-1');
+      expect(json['target_type'], 'provider');
       expect(json['rating'], 4);
     });
   });

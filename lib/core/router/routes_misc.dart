@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
 import '../../features/chat/domain/conversation_summary.dart';
+import '../../features/reviews/domain/review_create_args.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
 import '../../features/reviews/presentation/screens/review_create_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -65,17 +66,19 @@ final List<GoRoute> miscRoutes = [
     path: RoutePaths.reviewCreate,
     name: 'review-create',
     builder: (context, state) {
-      final (
-        String jobId,
-        String customerId,
-        String providerId,
-        String providerName,
-      ) = state.extra as (String, String, String, String);
+      final extra = state.extra;
+      if (extra is! ReviewCreateArgs) {
+        return const Scaffold(
+          body: Center(child: Text('Değerlendirme bulunamadı.')),
+        );
+      }
       return ReviewCreateScreen(
-        jobId: jobId,
-        customerId: customerId,
-        providerId: providerId,
-        providerName: providerName,
+        jobId: extra.jobId,
+        reviewerId: extra.reviewerId,
+        revieweeId: extra.revieweeId,
+        targetType: extra.targetType,
+        revieweeName: extra.revieweeName,
+        providerId: extra.providerId,
       );
     },
   ),

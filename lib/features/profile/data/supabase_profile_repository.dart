@@ -23,7 +23,8 @@ class SupabaseProfileRepository implements ProfileRepository {
   static const _profileColumns =
       'id, phone, email, full_name, avatar_url, role, customer_type, address, '
       'preferred_category_ids, district, city, latitude, longitude, is_active, '
-      'is_profile_completed, created_at, updated_at';
+      'customer_avg_rating, customer_total_reviews, is_profile_completed, '
+      'created_at, updated_at';
 
   final SupabaseClient _supabase;
 
@@ -59,11 +60,19 @@ class SupabaseProfileRepository implements ProfileRepository {
       final total = (data['total'] as num?)?.toInt() ?? 0;
       final completed = (data['completed'] as num?)?.toInt() ?? 0;
       final cancelled = (data['cancelled'] as num?)?.toInt() ?? 0;
+      final profile = await _supabase
+          .from('profiles')
+          .select('customer_avg_rating, customer_total_reviews')
+          .eq('id', userId)
+          .maybeSingle();
 
       return ProfileStats(
         totalJobs: total,
         completedJobs: completed,
         activeJobs: total - completed - cancelled,
+        avgRating: (profile?['customer_avg_rating'] as num?)?.toDouble() ?? 0,
+        totalReviews:
+            (profile?['customer_total_reviews'] as num?)?.toInt() ?? 0,
       );
     });
   }
@@ -100,29 +109,26 @@ class SupabaseProfileRepository implements ProfileRepository {
     required bool acceptedMarketing,
   }) async {
     return _guardProfile('saveLegalConsents', () async {
-      await _supabase.from('legal_consents').upsert(
-        [
-          {
-            'user_id': userId,
-            'consent_type': 'kvkk',
-            'accepted': acceptedKvkk,
-            'document_version': '1.0',
-          },
-          {
-            'user_id': userId,
-            'consent_type': 'user_agreement',
-            'accepted': acceptedAgreement,
-            'document_version': '1.0',
-          },
-          {
-            'user_id': userId,
-            'consent_type': 'marketing',
-            'accepted': acceptedMarketing,
-            'document_version': '1.0',
-          },
-        ],
-        onConflict: 'user_id,consent_type',
-      );
+      await _supabase.from('legal_consents').upsert([
+        {
+          'user_id': userId,
+          'consent_type': 'kvkk',
+          'accepted': acceptedKvkk,
+          'document_version': '1.0',
+        },
+        {
+          'user_id': userId,
+          'consent_type': 'user_agreement',
+          'accepted': acceptedAgreement,
+          'document_version': '1.0',
+        },
+        {
+          'user_id': userId,
+          'consent_type': 'marketing',
+          'accepted': acceptedMarketing,
+          'document_version': '1.0',
+        },
+      ], onConflict: 'user_id,consent_type');
     });
   }
 
@@ -232,7 +238,8 @@ class SupabaseProfileRepository implements ProfileRepository {
     return {
       'id': draft.userId,
       'full_name': draft.fullName,
-      if (draft.phone != null) 'phone': normalizeTurkishMobileNumber(draft.phone!),
+      if (draft.phone != null)
+        'phone': normalizeTurkishMobileNumber(draft.phone!),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
       if (draft.avatarUrl != null) 'avatar_url': draft.avatarUrl,
       if (draft.city != null) 'city': draft.city,

@@ -10,9 +10,13 @@ import '../../../jobs/domain/job.dart';
 import '../../../jobs/presentation/controllers/post_acceptance_controller.dart';
 import '../../../jobs/presentation/widgets/job_detail_section.dart';
 import '../../../profile/domain/profile.dart';
+import '../../../profile/domain/profile_stats.dart';
 import '../../../profile/domain/provider_profile.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../../profile/presentation/widgets/profile_tab_helpers.dart';
+import '../../../reviews/domain/review.dart';
+import '../../../reviews/presentation/controllers/review_providers.dart';
+import '../../../reviews/presentation/widgets/review_list_item.dart';
 import '../../domain/offer.dart';
 import 'offer_detail_section_loading.dart';
 
@@ -38,14 +42,24 @@ class OfferDetailProfileSection extends ConsumerWidget {
       // Logic for Provider: Show Customer Info
       final customerProfile = offer.customerProfile;
       if (customerProfile != null) {
+        final customerView = ref.watch(profileViewProvider(customerProfile.id));
+        final customerReviews = ref.watch(
+          revieweeReviewsProvider((
+            revieweeId: customerProfile.id,
+            targetType: ReviewTargetType.customer,
+          )),
+        );
         return _buildProfileSection(
           title: 'Müşteri',
           icon: Icons.account_circle_outlined,
-          profile: customerProfile,
+          profile: customerView.valueOrNull?.profile ?? customerProfile,
+          customerStats: customerView.valueOrNull?.customerStats,
+          customerReviews: customerReviews,
         );
       }
 
-      final customerId = jobAsync.valueOrNull?.customerId ??
+      final customerId =
+          jobAsync.valueOrNull?.customerId ??
           postAcceptanceState?.appointment?.customerId;
 
       if (customerId == null) {
@@ -70,6 +84,13 @@ class OfferDetailProfileSection extends ConsumerWidget {
           title: 'Müşteri',
           icon: Icons.account_circle_outlined,
           profile: view.profile,
+          customerStats: view.customerStats,
+          customerReviews: ref.watch(
+            revieweeReviewsProvider((
+              revieweeId: customerId,
+              targetType: ReviewTargetType.customer,
+            )),
+          ),
         ),
         loading: () => const OfferDetailSectionLoading(),
         error: (err, _) => JobDetailSection(
@@ -120,6 +141,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
     required IconData icon,
     required Profile? profile,
     ProviderProfile? providerProfile,
+    ProfileStats? customerStats,
+    AsyncValue<List<Review>>? customerReviews,
   }) {
     if (profile == null) {
       return JobDetailSection(
@@ -204,9 +227,57 @@ class OfferDetailProfileSection extends ConsumerWidget {
                   fontSize: 14,
                 ),
               ),
+            ] else if (customerStats != null) ...[
+              const Icon(Icons.star_rounded, color: Colors.orange, size: 18),
+              const SizedBox(width: 4),
+              Text(
+                customerStats.totalReviews > 0
+                    ? '${customerStats.avgRating.toStringAsFixed(1)} (${customerStats.totalReviews})'
+                    : 'Yeni',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ],
         ),
+        if (customerReviews != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          customerReviews.when(
+            data: (reviews) {
+              final visible = reviews.take(3).toList();
+              if (visible.isEmpty) {
+                return const Text(
+                  'Bu müşteri için henüz yorum yok.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                );
+              }
+              return Column(
+                children: [
+                  for (final review in visible) ...[
+                    ReviewListItem(
+                      reviewerName: 'Hizmet veren',
+                      rating: review.rating,
+                      comment: review.comment,
+                      createdAt: review.createdAt,
+                    ),
+                    if (review != visible.last)
+                      const SizedBox(height: AppSpacing.sm),
+                  ],
+                ],
+              );
+            },
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+            error: (_, _) => const Text(
+              'Müşteri yorumları yüklenemedi.',
+              style: TextStyle(fontSize: 13, color: AppColors.error),
+            ),
+          ),
+        ],
       ],
     );
   }

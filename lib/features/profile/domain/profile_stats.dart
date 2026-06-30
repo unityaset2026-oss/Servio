@@ -10,6 +10,8 @@ class ProfileStats with _$ProfileStats {
     @Default(0) int totalJobs,
     @Default(0) int completedJobs,
     @Default(0) int activeJobs,
+    @Default(0) double avgRating,
+    @Default(0) int totalReviews,
   }) = _ProfileStats;
 
   factory ProfileStats.fromJson(Map<String, dynamic> json) =>

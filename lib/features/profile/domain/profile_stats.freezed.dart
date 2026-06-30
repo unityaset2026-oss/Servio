@@ -24,6 +24,8 @@ mixin _$ProfileStats {
   int get totalJobs => throw _privateConstructorUsedError;
   int get completedJobs => throw _privateConstructorUsedError;
   int get activeJobs => throw _privateConstructorUsedError;
+  double get avgRating => throw _privateConstructorUsedError;
+  int get totalReviews => throw _privateConstructorUsedError;
 
   /// Serializes this ProfileStats to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -42,7 +44,13 @@ abstract class $ProfileStatsCopyWith<$Res> {
     $Res Function(ProfileStats) then,
   ) = _$ProfileStatsCopyWithImpl<$Res, ProfileStats>;
   @useResult
-  $Res call({int totalJobs, int completedJobs, int activeJobs});
+  $Res call({
+    int totalJobs,
+    int completedJobs,
+    int activeJobs,
+    double avgRating,
+    int totalReviews,
+  });
 }
 
 /// @nodoc
@@ -63,6 +71,8 @@ class _$ProfileStatsCopyWithImpl<$Res, $Val extends ProfileStats>
     Object? totalJobs = null,
     Object? completedJobs = null,
     Object? activeJobs = null,
+    Object? avgRating = null,
+    Object? totalReviews = null,
   }) {
     return _then(
       _value.copyWith(
@@ -77,6 +87,14 @@ class _$ProfileStatsCopyWithImpl<$Res, $Val extends ProfileStats>
             activeJobs: null == activeJobs
                 ? _value.activeJobs
                 : activeJobs // ignore: cast_nullable_to_non_nullable
+                      as int,
+            avgRating: null == avgRating
+                ? _value.avgRating
+                : avgRating // ignore: cast_nullable_to_non_nullable
+                      as double,
+            totalReviews: null == totalReviews
+                ? _value.totalReviews
+                : totalReviews // ignore: cast_nullable_to_non_nullable
                       as int,
           )
           as $Val,
@@ -93,7 +111,13 @@ abstract class _$$ProfileStatsImplCopyWith<$Res>
   ) = __$$ProfileStatsImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int totalJobs, int completedJobs, int activeJobs});
+  $Res call({
+    int totalJobs,
+    int completedJobs,
+    int activeJobs,
+    double avgRating,
+    int totalReviews,
+  });
 }
 
 /// @nodoc
@@ -113,6 +137,8 @@ class __$$ProfileStatsImplCopyWithImpl<$Res>
     Object? totalJobs = null,
     Object? completedJobs = null,
     Object? activeJobs = null,
+    Object? avgRating = null,
+    Object? totalReviews = null,
   }) {
     return _then(
       _$ProfileStatsImpl(
@@ -128,6 +154,14 @@ class __$$ProfileStatsImplCopyWithImpl<$Res>
             ? _value.activeJobs
             : activeJobs // ignore: cast_nullable_to_non_nullable
                   as int,
+        avgRating: null == avgRating
+            ? _value.avgRating
+            : avgRating // ignore: cast_nullable_to_non_nullable
+                  as double,
+        totalReviews: null == totalReviews
+            ? _value.totalReviews
+            : totalReviews // ignore: cast_nullable_to_non_nullable
+                  as int,
       ),
     );
   }
@@ -141,6 +175,8 @@ class _$ProfileStatsImpl implements _ProfileStats {
     this.totalJobs = 0,
     this.completedJobs = 0,
     this.activeJobs = 0,
+    this.avgRating = 0,
+    this.totalReviews = 0,
   });
 
   factory _$ProfileStatsImpl.fromJson(Map<String, dynamic> json) =>
@@ -155,10 +191,16 @@ class _$ProfileStatsImpl implements _ProfileStats {
   @override
   @JsonKey()
   final int activeJobs;
+  @override
+  @JsonKey()
+  final double avgRating;
+  @override
+  @JsonKey()
+  final int totalReviews;
 
   @override
   String toString() {
-    return 'ProfileStats(totalJobs: $totalJobs, completedJobs: $completedJobs, activeJobs: $activeJobs)';
+    return 'ProfileStats(totalJobs: $totalJobs, completedJobs: $completedJobs, activeJobs: $activeJobs, avgRating: $avgRating, totalReviews: $totalReviews)';
   }
 
   @override
@@ -171,13 +213,23 @@ class _$ProfileStatsImpl implements _ProfileStats {
             (identical(other.completedJobs, completedJobs) ||
                 other.completedJobs == completedJobs) &&
             (identical(other.activeJobs, activeJobs) ||
-                other.activeJobs == activeJobs));
+                other.activeJobs == activeJobs) &&
+            (identical(other.avgRating, avgRating) ||
+                other.avgRating == avgRating) &&
+            (identical(other.totalReviews, totalReviews) ||
+                other.totalReviews == totalReviews));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, totalJobs, completedJobs, activeJobs);
+  int get hashCode => Object.hash(
+    runtimeType,
+    totalJobs,
+    completedJobs,
+    activeJobs,
+    avgRating,
+    totalReviews,
+  );
 
   /// Create a copy of ProfileStats
   /// with the given fields replaced by the non-null parameter values.
@@ -198,6 +250,8 @@ abstract class _ProfileStats implements ProfileStats {
     final int totalJobs,
     final int completedJobs,
     final int activeJobs,
+    final double avgRating,
+    final int totalReviews,
   }) = _$ProfileStatsImpl;
 
   factory _ProfileStats.fromJson(Map<String, dynamic> json) =
@@ -209,6 +263,10 @@ abstract class _ProfileStats implements ProfileStats {
   int get completedJobs;
   @override
   int get activeJobs;
+  @override
+  double get avgRating;
+  @override
+  int get totalReviews;
 
   /// Create a copy of ProfileStats
   /// with the given fields replaced by the non-null parameter values.

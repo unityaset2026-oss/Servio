@@ -24,10 +24,14 @@ mixin _$Review {
   String get id => throw _privateConstructorUsedError;
   String get jobId => throw _privateConstructorUsedError;
   String get reviewerId => throw _privateConstructorUsedError;
-  String get providerId => throw _privateConstructorUsedError;
+  String get revieweeId => throw _privateConstructorUsedError;
+  ReviewTargetType get targetType => throw _privateConstructorUsedError;
   int get rating => throw _privateConstructorUsedError;
+  String? get providerId => throw _privateConstructorUsedError;
   String? get comment => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
+  DateTime? get updatedAt => throw _privateConstructorUsedError;
+  DateTime? get hiddenAt => throw _privateConstructorUsedError;
 
   /// Serializes this Review to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -47,10 +51,14 @@ abstract class $ReviewCopyWith<$Res> {
     String id,
     String jobId,
     String reviewerId,
-    String providerId,
+    String revieweeId,
+    ReviewTargetType targetType,
     int rating,
+    String? providerId,
     String? comment,
     DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? hiddenAt,
   });
 }
 
@@ -72,10 +80,14 @@ class _$ReviewCopyWithImpl<$Res, $Val extends Review>
     Object? id = null,
     Object? jobId = null,
     Object? reviewerId = null,
-    Object? providerId = null,
+    Object? revieweeId = null,
+    Object? targetType = null,
     Object? rating = null,
+    Object? providerId = freezed,
     Object? comment = freezed,
     Object? createdAt = freezed,
+    Object? updatedAt = freezed,
+    Object? hiddenAt = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -91,14 +103,22 @@ class _$ReviewCopyWithImpl<$Res, $Val extends Review>
                 ? _value.reviewerId
                 : reviewerId // ignore: cast_nullable_to_non_nullable
                       as String,
-            providerId: null == providerId
-                ? _value.providerId
-                : providerId // ignore: cast_nullable_to_non_nullable
+            revieweeId: null == revieweeId
+                ? _value.revieweeId
+                : revieweeId // ignore: cast_nullable_to_non_nullable
                       as String,
+            targetType: null == targetType
+                ? _value.targetType
+                : targetType // ignore: cast_nullable_to_non_nullable
+                      as ReviewTargetType,
             rating: null == rating
                 ? _value.rating
                 : rating // ignore: cast_nullable_to_non_nullable
                       as int,
+            providerId: freezed == providerId
+                ? _value.providerId
+                : providerId // ignore: cast_nullable_to_non_nullable
+                      as String?,
             comment: freezed == comment
                 ? _value.comment
                 : comment // ignore: cast_nullable_to_non_nullable
@@ -106,6 +126,14 @@ class _$ReviewCopyWithImpl<$Res, $Val extends Review>
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            updatedAt: freezed == updatedAt
+                ? _value.updatedAt
+                : updatedAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            hiddenAt: freezed == hiddenAt
+                ? _value.hiddenAt
+                : hiddenAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
           )
           as $Val,
@@ -125,10 +153,14 @@ abstract class _$$ReviewImplCopyWith<$Res> implements $ReviewCopyWith<$Res> {
     String id,
     String jobId,
     String reviewerId,
-    String providerId,
+    String revieweeId,
+    ReviewTargetType targetType,
     int rating,
+    String? providerId,
     String? comment,
     DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? hiddenAt,
   });
 }
 
@@ -149,10 +181,14 @@ class __$$ReviewImplCopyWithImpl<$Res>
     Object? id = null,
     Object? jobId = null,
     Object? reviewerId = null,
-    Object? providerId = null,
+    Object? revieweeId = null,
+    Object? targetType = null,
     Object? rating = null,
+    Object? providerId = freezed,
     Object? comment = freezed,
     Object? createdAt = freezed,
+    Object? updatedAt = freezed,
+    Object? hiddenAt = freezed,
   }) {
     return _then(
       _$ReviewImpl(
@@ -168,14 +204,22 @@ class __$$ReviewImplCopyWithImpl<$Res>
             ? _value.reviewerId
             : reviewerId // ignore: cast_nullable_to_non_nullable
                   as String,
-        providerId: null == providerId
-            ? _value.providerId
-            : providerId // ignore: cast_nullable_to_non_nullable
+        revieweeId: null == revieweeId
+            ? _value.revieweeId
+            : revieweeId // ignore: cast_nullable_to_non_nullable
                   as String,
+        targetType: null == targetType
+            ? _value.targetType
+            : targetType // ignore: cast_nullable_to_non_nullable
+                  as ReviewTargetType,
         rating: null == rating
             ? _value.rating
             : rating // ignore: cast_nullable_to_non_nullable
                   as int,
+        providerId: freezed == providerId
+            ? _value.providerId
+            : providerId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         comment: freezed == comment
             ? _value.comment
             : comment // ignore: cast_nullable_to_non_nullable
@@ -183,6 +227,14 @@ class __$$ReviewImplCopyWithImpl<$Res>
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        updatedAt: freezed == updatedAt
+            ? _value.updatedAt
+            : updatedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        hiddenAt: freezed == hiddenAt
+            ? _value.hiddenAt
+            : hiddenAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
       ),
     );
@@ -197,10 +249,14 @@ class _$ReviewImpl implements _Review {
     required this.id,
     required this.jobId,
     required this.reviewerId,
-    required this.providerId,
+    required this.revieweeId,
+    this.targetType = ReviewTargetType.provider,
     required this.rating,
+    this.providerId,
     this.comment,
     this.createdAt,
+    this.updatedAt,
+    this.hiddenAt,
   });
 
   factory _$ReviewImpl.fromJson(Map<String, dynamic> json) =>
@@ -213,17 +269,26 @@ class _$ReviewImpl implements _Review {
   @override
   final String reviewerId;
   @override
-  final String providerId;
+  final String revieweeId;
+  @override
+  @JsonKey()
+  final ReviewTargetType targetType;
   @override
   final int rating;
+  @override
+  final String? providerId;
   @override
   final String? comment;
   @override
   final DateTime? createdAt;
+  @override
+  final DateTime? updatedAt;
+  @override
+  final DateTime? hiddenAt;
 
   @override
   String toString() {
-    return 'Review(id: $id, jobId: $jobId, reviewerId: $reviewerId, providerId: $providerId, rating: $rating, comment: $comment, createdAt: $createdAt)';
+    return 'Review(id: $id, jobId: $jobId, reviewerId: $reviewerId, revieweeId: $revieweeId, targetType: $targetType, rating: $rating, providerId: $providerId, comment: $comment, createdAt: $createdAt, updatedAt: $updatedAt, hiddenAt: $hiddenAt)';
   }
 
   @override
@@ -235,12 +300,20 @@ class _$ReviewImpl implements _Review {
             (identical(other.jobId, jobId) || other.jobId == jobId) &&
             (identical(other.reviewerId, reviewerId) ||
                 other.reviewerId == reviewerId) &&
+            (identical(other.revieweeId, revieweeId) ||
+                other.revieweeId == revieweeId) &&
+            (identical(other.targetType, targetType) ||
+                other.targetType == targetType) &&
+            (identical(other.rating, rating) || other.rating == rating) &&
             (identical(other.providerId, providerId) ||
                 other.providerId == providerId) &&
-            (identical(other.rating, rating) || other.rating == rating) &&
             (identical(other.comment, comment) || other.comment == comment) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            (identical(other.updatedAt, updatedAt) ||
+                other.updatedAt == updatedAt) &&
+            (identical(other.hiddenAt, hiddenAt) ||
+                other.hiddenAt == hiddenAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -250,10 +323,14 @@ class _$ReviewImpl implements _Review {
     id,
     jobId,
     reviewerId,
-    providerId,
+    revieweeId,
+    targetType,
     rating,
+    providerId,
     comment,
     createdAt,
+    updatedAt,
+    hiddenAt,
   );
 
   /// Create a copy of Review
@@ -275,10 +352,14 @@ abstract class _Review implements Review {
     required final String id,
     required final String jobId,
     required final String reviewerId,
-    required final String providerId,
+    required final String revieweeId,
+    final ReviewTargetType targetType,
     required final int rating,
+    final String? providerId,
     final String? comment,
     final DateTime? createdAt,
+    final DateTime? updatedAt,
+    final DateTime? hiddenAt,
   }) = _$ReviewImpl;
 
   factory _Review.fromJson(Map<String, dynamic> json) = _$ReviewImpl.fromJson;
@@ -290,13 +371,21 @@ abstract class _Review implements Review {
   @override
   String get reviewerId;
   @override
-  String get providerId;
+  String get revieweeId;
+  @override
+  ReviewTargetType get targetType;
   @override
   int get rating;
+  @override
+  String? get providerId;
   @override
   String? get comment;
   @override
   DateTime? get createdAt;
+  @override
+  DateTime? get updatedAt;
+  @override
+  DateTime? get hiddenAt;
 
   /// Create a copy of Review
   /// with the given fields replaced by the non-null parameter values.
