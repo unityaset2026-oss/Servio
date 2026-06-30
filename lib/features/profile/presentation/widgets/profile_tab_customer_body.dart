@@ -132,8 +132,7 @@ class CustomerHero extends StatelessWidget {
     final compact = screenW < 360;
     final avatarSize = compact ? 80.0 : 96.0;
     final initSize = compact ? 26.0 : 32.0;
-    final heroHeight = top + (compact ? 184.0 : 212.0);
-    final gradientHeight = heroHeight - 48;
+    final heroHeight = top + (compact ? 160.0 : 188.0);
 
     return SizedBox(
       height: heroHeight,
@@ -144,7 +143,7 @@ class CustomerHero extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                height: gradientHeight,
+                height: heroHeight,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -154,16 +153,6 @@ class CustomerHero extends StatelessWidget {
                       Color(0xFF1A2E50),
                       Color(0xFF152640),
                     ],
-                  ),
-                ),
-              ),
-              Container(
-                height: 48,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF152640), AppColors.surface],
                   ),
                 ),
               ),

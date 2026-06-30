@@ -94,9 +94,10 @@ class HeroBase extends StatelessWidget {
     final avatarSize = isCompact ? 80.0 : 96.0;
     final nameSize = isCompact ? 20.0 : 24.0;
     final initSize = isCompact ? 26.0 : 32.0;
+    final heroHeight = 224.0 + top;
 
     return SizedBox(
-      height: 248 + top,
+      height: heroHeight,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -104,7 +105,7 @@ class HeroBase extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                height: 200,
+                height: heroHeight,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -114,16 +115,6 @@ class HeroBase extends StatelessWidget {
                       Color(0xFF1A2E50),
                       Color(0xFF152640),
                     ],
-                  ),
-                ),
-              ),
-              Container(
-                height: 48,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF152640), AppColors.surface],
                   ),
                 ),
               ),
