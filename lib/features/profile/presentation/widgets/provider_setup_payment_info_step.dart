@@ -46,9 +46,11 @@ class _ProviderSetupPaymentInfoStepState
   void _prefillFromDraft() {
     final draft = ref.read(profileSetupControllerProvider).providerDraft;
     if (draft != null) {
-      _ibanCtrl.text = draft.iban ?? '';
+      _ibanCtrl.text = draft.iban?.isNotEmpty == true ? draft.iban! : 'TR';
       _tcknCtrl.text = draft.tckn ?? '';
       _accountNameCtrl.text = draft.accountHolderName ?? '';
+    } else {
+      _ibanCtrl.text = 'TR';
     }
   }
 
@@ -149,7 +151,7 @@ class _ProviderSetupPaymentInfoStepState
               label: 'IBAN Numarası',
               controller: _ibanCtrl,
               hintText: 'TR00 0000 0000 0000 0000 0000 00',
-              textCapitalization: TextCapitalization.characters,
+              textCapitalization: TextCapitalization.none,
               inputFormatters: [IbanInputFormatters.trIban()],
               validator: Validators.compose([
                 Validators.required,

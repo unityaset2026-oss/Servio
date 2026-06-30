@@ -18,7 +18,6 @@ import '../../../provider_portfolio/domain/portfolio_item.dart';
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_availability_card.dart';
-import 'profile_tab_notification_permission_section.dart';
 import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
@@ -124,8 +123,6 @@ class ProviderBodyState extends State<ProviderBody> {
           onPressed: () =>
               context.push(RoutePaths.profileEdit, extra: widget.profile),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const ProfileNotificationPermissionSection(),
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.business_rounded,

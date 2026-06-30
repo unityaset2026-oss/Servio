@@ -3,21 +3,35 @@ import 'package:flutter/services.dart';
 class IbanInputFormatters {
   const IbanInputFormatters._();
 
-  /// Türkiye IBAN girişini TR formatında sınırlar ve 4'lü gruplar halinde biçimler.
+  /// Türkiye IBAN girişini otomatik TR prefix ve sadece rakam girişiyle sınırlar.
+  ///
+  /// - TR prefix'i otomatik eklenir, silinemez.
+  /// - TR sonrası sadece 24 rakam kabul edilir, harfler yok sayılır.
+  /// - 4'lü gruplar halinde biçimlenir: TR00 0000 0000 0000 0000 0000 00
+  /// - Paste ile gelen TR33 0001... gibi değerler normalize edilir.
   static TextInputFormatter trIban({int maxLength = 26}) {
     return TextInputFormatter.withFunction((oldValue, newValue) {
-      final cleaned = newValue.text
-          .replaceAll(RegExp(r'[^A-Za-z0-9]'), '')
-          .toUpperCase();
+      final raw = newValue.text.toUpperCase();
 
-      if (cleaned.isEmpty) {
-        return newValue.copyWith(text: '');
+      // Normalize: remove all non-alpha-numeric, then strip any existing TR prefix
+      final cleaned = raw.replaceAll(RegExp(r'[^A-Z0-9]'), '');
+      final withoutPrefix = cleaned.startsWith('TR') ? cleaned.substring(2) : cleaned;
+
+      // Keep only digits after TR prefix
+      final digitsOnly = withoutPrefix.replaceAll(RegExp(r'[^0-9]'), '');
+
+      // Limit to 24 digits after TR
+      final limitedDigits = digitsOnly.length > 24 ? digitsOnly.substring(0, 24) : digitsOnly;
+
+      if (limitedDigits.isEmpty && (oldValue.text.isEmpty || oldValue.text == 'TR')) {
+        return const TextEditingValue(
+          text: 'TR',
+          selection: TextSelection.collapsed(offset: 2),
+        );
       }
 
-      final limited = cleaned.length > maxLength
-          ? cleaned.substring(0, maxLength)
-          : cleaned;
-      final formatted = _groupByFour(limited);
+      final full = 'TR$limitedDigits';
+      final formatted = _groupByFour(full);
 
       return TextEditingValue(
         text: formatted,

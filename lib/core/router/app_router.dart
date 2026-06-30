@@ -231,12 +231,15 @@ String? _redirect(Ref ref, GoRouterState state) {
       return RoutePaths.providerApplicationStatus;
     }
 
+    final isSetupNavigableRoute =
+        location == RoutePaths.locationPicker ||
+        location == RoutePaths.locationView;
+
     if (!profileState.isCompleted &&
         !onProfileSetup &&
+        !isSetupNavigableRoute &&
         !(isProviderPending &&
             RouteGuards.isAllowedWhenProviderPending(location))) {
-      // If profile is not completed and not on a setup route, redirect to setup
-      // exception: provider status screen is a setup route
       return AuthRedirector.getTargetLocation(ref);
     }
 

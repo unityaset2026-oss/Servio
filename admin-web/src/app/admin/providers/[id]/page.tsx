@@ -135,27 +135,36 @@ export default async function ProviderDetailPage({
                     key={doc.id}
                     className="flex items-center justify-between rounded-xl border border-[var(--color-line)] px-4 py-3"
                   >
-                    <div className="flex items-center gap-3">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-[var(--color-copy)]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-[var(--color-copy)]">
                         <path d="M4 2h5l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5"/>
                         <path d="M9 2v4h4" stroke="currentColor" strokeWidth="1.5"/>
                       </svg>
-                      <div>
-                        <span className="text-sm font-medium">{doc.title}</span>
-                        {doc.fileUrl && (
+                      <div className="min-w-0">
+                        <span className="text-sm font-medium truncate block">{doc.title}</span>
+                        {doc.fileUrl ? (
                           <a
                             href={doc.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ml-2 text-xs text-[var(--color-brand)] hover:underline"
+                            className="text-xs text-[var(--color-brand)] hover:underline"
                           >
                             Goruntule
                           </a>
+                        ) : doc.status !== "missing" ? (
+                          <span className="text-xs text-[var(--color-copy)]">
+                            Dosya linki bekleniyor
+                          </span>
+                        ) : null}
+                        {doc.uploadedAt && (
+                          <span className="ml-2 text-xs text-[var(--color-copy)]">
+                            {new Date(doc.uploadedAt).toLocaleString("tr-TR")}
+                          </span>
                         )}
                       </div>
                     </div>
                     <span
-                      className={`text-xs font-medium ${
+                      className={`shrink-0 text-xs font-medium ${
                         doc.status === "uploaded"
                           ? "text-[var(--color-success)]"
                           : doc.status === "pending"
@@ -164,7 +173,7 @@ export default async function ProviderDetailPage({
                       }`}
                     >
                       {doc.status === "uploaded"
-                        ? "Yuklendi"
+                        ? "Onaylandi"
                         : doc.status === "pending"
                           ? "Incelemede"
                           : "Eksik"}

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +67,7 @@ class FcmInitializer extends ConsumerStatefulWidget {
 
 class _FcmInitializerState extends ConsumerState<FcmInitializer> {
   bool _initialized = false;
+  bool _permissionSyncAttempted = false;
   String? _pendingToken;
 
   @override
@@ -87,10 +89,45 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
     if (!_foregroundPluginInitialized) {
       _foregroundPluginInitialized = true;
       try {
+        final androidPlugin = _foregroundNotificationPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        if (androidPlugin != null) {
+          await androidPlugin.createNotificationChannel(
+            const AndroidNotificationChannel(
+              'servio_messages',
+              'Servio Mesajları',
+              description: 'Yeni mesaj bildirimleri',
+              importance: Importance.high,
+            ),
+          );
+          await androidPlugin.createNotificationChannel(
+            const AndroidNotificationChannel(
+              'servio_offers',
+              'Servio Teklifleri',
+              description: 'Teklif ve randevu bildirimleri',
+              importance: Importance.high,
+            ),
+          );
+          await androidPlugin.createNotificationChannel(
+            const AndroidNotificationChannel(
+              'servio_general',
+              'Servio Genel',
+              description: 'Genel bildirimler',
+              importance: Importance.defaultImportance,
+            ),
+          );
+        }
+
         await _foregroundNotificationPlugin.initialize(
           const InitializationSettings(
             android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-            iOS: DarwinInitializationSettings(),
+            iOS: DarwinInitializationSettings(
+              requestSoundPermission: false,
+              requestBadgePermission: false,
+              requestAlertPermission: false,
+            ),
           ),
         );
       } catch (e) {
@@ -119,7 +156,7 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
               notif.body,
               const NotificationDetails(
                 android: AndroidNotificationDetails(
-                  'servio_fg',
+                  'servio_general',
                   'Servio',
                   channelDescription: 'On plan bildirimleri',
                   importance: Importance.high,
@@ -133,9 +170,39 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
           }
         },
       );
+
+      unawaited(_syncPermissionAndTokenAfterAuth(notificationRepo));
     } catch (e) {
       debugPrint('FCM Initializer: $e');
     }
+  }
+
+  Future<void> _syncPermissionAndTokenAfterAuth(
+    NotificationRepository repo,
+  ) async {
+    if (_permissionSyncAttempted) return;
+
+    final userId =
+        ref.read(authControllerProvider).session?.user.id ??
+        ref.read(supabaseClientProvider).auth.currentUser?.id;
+    if (userId == null) return;
+
+    _permissionSyncAttempted = true;
+
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+
+    final fcmService = ref.read(fcmServiceProvider);
+    final settings = await fcmService.getNotificationSettings();
+    if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      debugPrint('FCM: Permission denied, token sync skipped');
+      return;
+    }
+
+    final token = await fcmService.requestPermissionAndGetToken();
+    if (token == null || !mounted) return;
+
+    await _tryRegisterToken(token, repo);
   }
 
   Future<void> _tryRegisterToken(
@@ -171,10 +238,10 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
     // Listen for auth state changes to register pending token
     ref.listen(authControllerProvider, (prev, next) {
       final userId = next.session?.user.id;
+      final repo = ref.read(notificationRepositoryProvider);
       final pending = _pendingToken;
       if (userId != null && pending != null) {
         _pendingToken = null;
-        final repo = ref.read(notificationRepositoryProvider);
         unawaited(
           registerCurrentUserFcmToken(
             repo: repo,
@@ -184,6 +251,10 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
                 ref.read(supabaseClientProvider).auth.currentUser?.id,
           ),
         );
+      }
+
+      if (userId != null) {
+        unawaited(_syncPermissionAndTokenAfterAuth(repo));
       }
     });
     return widget.child;

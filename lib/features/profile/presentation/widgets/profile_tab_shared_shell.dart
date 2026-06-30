@@ -72,120 +72,123 @@ class HeroBase extends StatelessWidget {
     final nameSize = isCompact ? 20.0 : 24.0;
     final initSize = isCompact ? 26.0 : 32.0;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              height: 200,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.primary,
-                    Color(0xFF1A2E50),
-                    Color(0xFF152640),
-                  ],
-                ),
-              ),
-            ),
-            Container(
-              height: 48,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF152640),
-                    AppColors.surface,
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        Positioned.fill(
-          top: top,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
+    return SizedBox(
+      height: 248 + top,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: avatarSize + 6,
-                height: avatarSize + 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                height: 200,
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: 0.3),
-                      Colors.white.withValues(alpha: 0.05),
+                      AppColors.primary,
+                      Color(0xFF1A2E50),
+                      Color(0xFF152640),
                     ],
                   ),
                 ),
-                padding: const EdgeInsets.all(3),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      width: 3,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.35),
-                        blurRadius: 32,
-                        offset: const Offset(0, 14),
-                      ),
+              ),
+              Container(
+                height: 48,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF152640),
+                      AppColors.surface,
                     ],
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: avatarUrl != null
-                      ? AppCachedImage(
-                          imageUrl: avatarUrl,
-                          fit: BoxFit.cover,
-                          usePlaceholder: true,
-                          placeholder: (context, _) => _AvatarFallback(
-                            initials: initials,
-                            initSize: initSize,
-                          ),
-                          errorWidget: (context, _, _) => _AvatarFallback(
-                            initials: initials,
-                            initSize: initSize,
-                          ),
-                        )
-                      : _AvatarFallback(
-                          initials: initials,
-                          initSize: initSize,
-                        ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm + 4),
-              Text(
-                name,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: nameSize,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: -0.4,
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs + 2),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: pills,
               ),
             ],
           ),
-        ),
-      ],
+          Positioned.fill(
+            top: top,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: avatarSize + 6,
+                  height: avatarSize + 6,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.3),
+                        Colors.white.withValues(alpha: 0.05),
+                      ],
+                    ),
+                  ),
+                  padding: const EdgeInsets.all(3),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        width: 3,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                          blurRadius: 32,
+                          offset: const Offset(0, 14),
+                        ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: avatarUrl != null
+                        ? AppCachedImage(
+                            imageUrl: avatarUrl,
+                            fit: BoxFit.cover,
+                            usePlaceholder: true,
+                            placeholder: (context, _) => _AvatarFallback(
+                              initials: initials,
+                              initSize: initSize,
+                            ),
+                            errorWidget: (context, _, _) => _AvatarFallback(
+                              initials: initials,
+                              initSize: initSize,
+                            ),
+                          )
+                        : _AvatarFallback(
+                            initials: initials,
+                            initSize: initSize,
+                          ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm + 4),
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: nameSize,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    letterSpacing: -0.4,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs + 2),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: pills,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

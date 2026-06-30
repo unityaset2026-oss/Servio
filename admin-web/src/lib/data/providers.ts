@@ -144,6 +144,7 @@ export type ProviderDoc = {
   code: string;
   status: "uploaded" | "missing" | "pending";
   fileUrl?: string;
+  uploadedAt?: string;
 };
 
 export async function getProviderDocuments(
@@ -155,7 +156,7 @@ export async function getProviderDocuments(
   const [docsRes, docTypesRes] = await Promise.all([
     adminClient
       .from("provider_documents")
-      .select("id, document_type_id, status, file_url")
+      .select("id, document_type_id, status, file_url, created_at")
       .eq("provider_id", providerId),
     adminClient
       .from("provider_document_types")
@@ -182,7 +183,8 @@ export async function getProviderDocuments(
           ? "uploaded"
           : "pending") as ProviderDoc["status"]
         : "missing",
-      fileUrl: uploaded?.file_url as string | undefined,
+      fileUrl: (uploaded?.file_url as string) || undefined,
+      uploadedAt: uploaded?.created_at as string | undefined,
     };
   });
 }

@@ -17,7 +17,6 @@ import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
-import 'profile_tab_notification_permission_section.dart';
 
 class CustomerBody extends StatelessWidget {
   const CustomerBody({
@@ -60,8 +59,6 @@ class CustomerBody extends StatelessWidget {
         EditButton(
           onPressed: () => context.push(RoutePaths.profileEdit, extra: profile),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const ProfileNotificationPermissionSection(),
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.person_rounded,

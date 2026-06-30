@@ -14,6 +14,7 @@ import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../domain/category.dart';
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
@@ -249,7 +250,7 @@ class _CategorySection extends ConsumerWidget {
             .map(
               (c) => HomeCategoryChip(
                 label: c.name,
-                icon: Icons.category_rounded,
+                icon: _categoryIcon(c),
                 onTap: () => context.go(
                   '${RoutePaths.providerSearch}?categoryId=${Uri.encodeComponent(c.id)}',
                 ),
@@ -285,31 +286,70 @@ class _NearbyProviders extends ConsumerWidget {
             ),
           );
         }
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Column(
-            children: data.nearbyProviders.take(4).map((p) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        return SizedBox(
+          height: 200,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            itemCount: data.nearbyProviders.take(4).length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              final p = data.nearbyProviders[index];
+              return SizedBox(
+                width: 240,
                 child: HomeServiceCard(
                   title: p.title ?? p.fullName ?? 'Hizmet Veren',
                   category: p.categoryName ?? '',
                   price: '',
                   rating: p.avgRating ?? 0,
                   reviewCount: p.totalReviews ?? 0,
-                  imageUrl: p.avatarUrl,
+                  imageUrl: p.portfolioImageUrl ?? p.avatarUrl,
                   onTap: () => context.push(
                     RoutePaths.providerPublicProfile,
                     extra: p.id,
                   ),
                 ),
               );
-            }).toList(),
+            },
           ),
         );
       },
     );
   }
+}
+
+IconData _categoryIcon(Category category) {
+  final text = '${category.slug} ${category.name} ${category.icon ?? ''}'
+      .toLowerCase();
+
+  if (text.contains('temiz')) return Icons.cleaning_services_rounded;
+  if (text.contains('elektr')) return Icons.electrical_services_rounded;
+  if (text.contains('tesisat') || text.contains('su')) {
+    return Icons.plumbing_rounded;
+  }
+  if (text.contains('klima') || text.contains('kombi')) {
+    return Icons.ac_unit_rounded;
+  }
+  if (text.contains('boya')) return Icons.format_paint_rounded;
+  if (text.contains('nakliye') ||
+      text.contains('tasima') ||
+      text.contains('taşıma')) {
+    return Icons.local_shipping_rounded;
+  }
+  if (text.contains('tamir') || text.contains('onar')) {
+    return Icons.handyman_rounded;
+  }
+  if (text.contains('oto') || text.contains('arac') || text.contains('araç')) {
+    return Icons.car_repair_rounded;
+  }
+  if (text.contains('bahce') || text.contains('bahçe')) {
+    return Icons.yard_rounded;
+  }
+  if (text.contains('guven') || text.contains('güven')) {
+    return Icons.security_rounded;
+  }
+
+  return Icons.home_repair_service_rounded;
 }
 
 class _CampaignBanner extends StatelessWidget {

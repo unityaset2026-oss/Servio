@@ -38,6 +38,12 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Reload when state is cleared (e.g. after emergency job creation)
+    ref.listen(jobControllerProvider, (prev, next) {
+      if (next.data == null && !next.isLoading && prev?.data != null) {
+        Future.microtask(_loadJobs);
+      }
+    });
     final state = ref.watch(jobControllerProvider);
     final theme = Theme.of(context);
 

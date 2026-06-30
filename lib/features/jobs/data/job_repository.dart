@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
@@ -144,10 +146,18 @@ class JobRepository {
 
         if (response == null) return <Job>[];
 
-        final list = (response as List<dynamic>)
+        List<dynamic> list;
+        if (response is String) {
+          list = json.decode(response) as List<dynamic>;
+        } else if (response is List) {
+          list = response;
+        } else {
+          return <Job>[];
+        }
+
+        return list
             .map((e) => Job.fromJson(Map<String, dynamic>.from(e)))
             .toList();
-        return list;
       },
     );
   }
