@@ -34,12 +34,7 @@ class CustomerBody extends StatelessWidget {
     final initials = getInitials(profile.fullName);
 
     return ProfileShell(
-      hero: CustomerHero(
-        initials: initials,
-        name: profile.fullName,
-        phone: profile.phone ?? '',
-        avatarUrl: profile.avatarUrl,
-      ),
+      hero: CustomerHero(initials: initials, avatarUrl: profile.avatarUrl),
       children: [
         StatsRow(
           items: const [
@@ -124,16 +119,8 @@ class CustomerBody extends StatelessWidget {
 // ─── CUSTOMER HERO ────────────────────────────────────
 
 class CustomerHero extends StatelessWidget {
-  const CustomerHero({
-    super.key,
-    required this.initials,
-    required this.name,
-    required this.phone,
-    this.avatarUrl,
-  });
+  const CustomerHero({super.key, required this.initials, this.avatarUrl});
   final String initials;
-  final String name;
-  final String phone;
   final String? avatarUrl;
 
   @override
@@ -142,9 +129,8 @@ class CustomerHero extends StatelessWidget {
     final screenW = MediaQuery.of(context).size.width;
     final compact = screenW < 360;
     final avatarSize = compact ? 80.0 : 96.0;
-    final nameSize = compact ? 20.0 : 24.0;
     final initSize = compact ? 26.0 : 32.0;
-    final heroHeight = top + (compact ? 288.0 : 320.0);
+    final heroHeight = top + (compact ? 184.0 : 212.0);
     final gradientHeight = heroHeight - 48;
 
     return SizedBox(
@@ -292,55 +278,6 @@ class CustomerHero extends StatelessWidget {
                               ),
                             ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm + 4),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                    ),
-                    child: Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: nameSize,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        letterSpacing: -0.4,
-                        height: 1.15,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs + 2),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.phone_rounded,
-                        size: 13,
-                        color: Colors.white.withValues(alpha: 0.55),
-                      ),
-                      const SizedBox(width: AppSpacing.xxs),
-                      Text(
-                        phone,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: const [
-                      ProfilePill.white('BİREYSEL'),
-                      ProfilePill.green('Doğrulanmış'),
-                    ],
                   ),
                 ],
               ),
