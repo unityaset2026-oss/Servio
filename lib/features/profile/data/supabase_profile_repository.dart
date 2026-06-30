@@ -23,8 +23,7 @@ class SupabaseProfileRepository implements ProfileRepository {
   static const _profileColumns =
       'id, phone, email, full_name, avatar_url, role, customer_type, address, '
       'preferred_category_ids, district, city, latitude, longitude, is_active, '
-      'customer_avg_rating, customer_total_reviews, is_profile_completed, '
-      'created_at, updated_at';
+      'is_profile_completed, created_at, updated_at';
 
   final SupabaseClient _supabase;
 
@@ -60,11 +59,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       final total = (data['total'] as num?)?.toInt() ?? 0;
       final completed = (data['completed'] as num?)?.toInt() ?? 0;
       final cancelled = (data['cancelled'] as num?)?.toInt() ?? 0;
-      final profile = await _supabase
-          .from('profiles')
-          .select('customer_avg_rating, customer_total_reviews')
-          .eq('id', userId)
-          .maybeSingle();
+      final profile = await _getCustomerReviewStats(userId);
 
       return ProfileStats(
         totalJobs: total,
@@ -252,6 +247,21 @@ class SupabaseProfileRepository implements ProfileRepository {
       'is_profile_completed': true,
       'role': draft.role.name,
     };
+  }
+
+  Future<Map<String, dynamic>?> _getCustomerReviewStats(String userId) async {
+    try {
+      return await _supabase
+          .from('profiles')
+          .select('customer_avg_rating, customer_total_reviews')
+          .eq('id', userId)
+          .maybeSingle();
+    } on PostgrestException catch (error) {
+      if (error.code == '42703') {
+        return null;
+      }
+      rethrow;
+    }
   }
 
   Future<ProfileResult<T>> _guardProfile<T>(

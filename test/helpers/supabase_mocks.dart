@@ -32,6 +32,7 @@ class BuilderState {
   int? rangeFrom;
   int? rangeTo;
   int? limitCount;
+  String? selectedColumns;
 }
 
 // ---------------------------------------------------------------------------
@@ -48,7 +49,9 @@ class FakePostgrestBuilder extends Fake
 
   @override
   PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(
-      String column, Object value) {
+    String column,
+    Object value,
+  ) {
     state.calls.add('eq');
     state.eqFilters[column] = value;
     return this;
@@ -56,7 +59,9 @@ class FakePostgrestBuilder extends Fake
 
   @override
   PostgrestFilterBuilder<List<Map<String, dynamic>>> neq(
-      String column, Object value) {
+    String column,
+    Object value,
+  ) {
     state.calls.add('neq');
     state.neqFilters[column] = value;
     return this;
@@ -64,7 +69,9 @@ class FakePostgrestBuilder extends Fake
 
   @override
   PostgrestFilterBuilder<List<Map<String, dynamic>>> or(
-      String filter, {String? referencedTable}) {
+    String filter, {
+    String? referencedTable,
+  }) {
     state.calls.add('or');
     state.orFilter = filter;
     return this;
@@ -72,7 +79,9 @@ class FakePostgrestBuilder extends Fake
 
   @override
   PostgrestFilterBuilder<List<Map<String, dynamic>>> inFilter(
-      String column, List<Object?> values) {
+    String column,
+    List<Object?> values,
+  ) {
     state.calls.add('inFilter');
     return this;
   }
@@ -89,14 +98,14 @@ class FakePostgrestBuilder extends Fake
 
   @override
   PostgrestTransformBuilder<Map<String, dynamic>?> maybeSingle() {
-    return FakeMaybeSingleResultBuilder(
-      _data.isNotEmpty ? _data.first : null,
-    );
+    return FakeMaybeSingleResultBuilder(_data.isNotEmpty ? _data.first : null);
   }
 
   @override
   PostgrestFilterBuilder<List<Map<String, dynamic>>> gte(
-      String column, Object value) {
+    String column,
+    Object value,
+  ) {
     state.calls.add('gte');
     state.gteColumn = column;
     state.gteValue = value as double?;
@@ -129,9 +138,11 @@ class FakePostgrestBuilder extends Fake
   }
 
   @override
-  PostgrestTransformBuilder<List<Map<String, dynamic>>> select(
-      [String columns = '*']) {
+  PostgrestTransformBuilder<List<Map<String, dynamic>>> select([
+    String columns = '*',
+  ]) {
     state.calls.add('select');
+    state.selectedColumns = columns;
     return this;
   }
 

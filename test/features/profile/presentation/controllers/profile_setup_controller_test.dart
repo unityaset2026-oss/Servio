@@ -138,50 +138,65 @@ void main() {
     });
 
     group('provider steps', () {
-      test('nextStep advances to next step and initializes profile for documents', () async {
-        final providerProfile = ProviderProfile.fromJson({
-          'id': 'provider-1',
-          'profile_id': 'user-1',
-          'category_id': 'cat-1',
-          'title': 'T',
-          'experience_years': 1,
-          'is_verified': false,
-          'verification_status': 'pending',
-          'avg_rating': 0, 'total_jobs': 0, 'total_reviews': 0, 'is_available': true,
-          'working_districts': [],
-        });
+      test(
+        'nextStep advances to next step and initializes profile for documents',
+        () async {
+          final providerProfile = ProviderProfile.fromJson({
+            'id': 'provider-1',
+            'profile_id': 'user-1',
+            'category_id': 'cat-1',
+            'title': 'T',
+            'experience_years': 1,
+            'is_verified': false,
+            'verification_status': 'pending',
+            'avg_rating': 0,
+            'total_jobs': 0,
+            'total_reviews': 0,
+            'is_available': true,
+            'working_districts': [],
+          });
 
-        final controller = ProfileSetupController(
-          _FakeProfileRepository(
-            upsertResult: const ProfileResult.failure(ProfileFailure.notConfigured()),
-            providerUpsertResult: ProfileResult.success(providerProfile),
-          ),
-          mockMediaRepo,
-        );
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              providerUpsertResult: ProfileResult.success(providerProfile),
+            ),
+            mockMediaRepo,
+          );
 
-        controller.selectAccountType(AccountType.provider);
-        expect(controller.state.currentStep, ProfileSetupStep.personalInfo);
+          controller.selectAccountType(AccountType.provider);
+          expect(controller.state.currentStep, ProfileSetupStep.personalInfo);
 
-        await controller.nextStep(); // to serviceAreas
-        expect(controller.state.currentStep, ProfileSetupStep.serviceAreas);
+          await controller.nextStep(); // to serviceAreas
+          expect(controller.state.currentStep, ProfileSetupStep.serviceAreas);
 
-        // Mock draft to allow initialization
-        controller.updateProviderDraft(const ProviderProfileDraft(
-          userId: 'user-1', fullName: 'N', phone: '1', title: 'T', city: 'C', district: 'D',
-        ));
+          // Mock draft to allow initialization
+          controller.updateProviderDraft(
+            const ProviderProfileDraft(
+              userId: 'user-1',
+              fullName: 'N',
+              phone: '1',
+              title: 'T',
+              city: 'C',
+              district: 'D',
+            ),
+          );
 
-        await controller.nextStep(); // to documents, triggers initialization
-        expect(controller.state.currentStep, ProfileSetupStep.documents);
-        expect(controller.state.providerProfileId, 'provider-1');
+          await controller.nextStep(); // to documents, triggers initialization
+          expect(controller.state.currentStep, ProfileSetupStep.documents);
+          expect(controller.state.providerProfileId, 'provider-1');
 
-        await controller.nextStep(); // to paymentInfo
-        expect(controller.state.currentStep, ProfileSetupStep.paymentInfo);
+          await controller.nextStep(); // to paymentInfo
+          expect(controller.state.currentStep, ProfileSetupStep.paymentInfo);
 
-        await controller.nextStep(); // nowhere
-        expect(controller.state.currentStep, ProfileSetupStep.paymentInfo);
+          await controller.nextStep(); // nowhere
+          expect(controller.state.currentStep, ProfileSetupStep.paymentInfo);
 
-        controller.dispose();
-      });
+          controller.dispose();
+        },
+      );
 
       test('previousStep goes back', () async {
         final providerProfile = ProviderProfile.fromJson({
@@ -543,6 +558,40 @@ void main() {
         },
       );
 
+      test(
+        'loadProfileSetupStatus treats legacy customer profile as completed',
+        () async {
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '5551234567',
+                'full_name': 'Test',
+                'role': 'customer',
+                'city': 'Istanbul',
+                'district': 'Kadikoy',
+                'is_active': true,
+                'is_profile_completed': false,
+              }),
+            ),
+            mockMediaRepo,
+          );
+
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.customer,
+          );
+
+          expect(controller.state.isCompleted, isTrue);
+          expect(controller.state.selectedRole, UserRole.customer);
+
+          controller.dispose();
+        },
+      );
+
       test('loadProfileSetupStatus waits for provider profile', () async {
         final controller = ProfileSetupController(
           _FakeProfileRepository(
@@ -614,6 +663,57 @@ void main() {
             role: UserRole.provider,
           );
 
+          expect(controller.state.isCompleted, isFalse);
+          expect(
+            controller.state.providerVerificationStatus,
+            ProviderVerificationStatus.pending,
+          );
+
+          controller.dispose();
+        },
+      );
+
+      test(
+        'loadProfileSetupStatus uses provider profile when completion flag is stale',
+        () async {
+          final controller = ProfileSetupController(
+            _FakeProfileRepository(
+              upsertResult: const ProfileResult.failure(
+                ProfileFailure.notConfigured(),
+              ),
+              currentProfile: Profile.fromJson({
+                'id': 'user-1',
+                'phone': '5551234567',
+                'full_name': 'Test',
+                'role': 'provider',
+                'is_active': true,
+                'is_profile_completed': false,
+              }),
+              providerProfile: ProviderProfile.fromJson({
+                'id': 'provider-1',
+                'profile_id': 'user-1',
+                'category_id': 'category-1',
+                'title': 'Kombi Ustası',
+                'experience_years': 5,
+                'is_verified': false,
+                'verification_status': 'pending',
+                'avg_rating': 0,
+                'total_jobs': 0,
+                'total_reviews': 0,
+                'is_available': true,
+                'working_districts': ['Kadikoy'],
+              }),
+            ),
+            mockMediaRepo,
+          );
+
+          await controller.loadProfileSetupStatus(
+            userId: 'user-1',
+            role: UserRole.provider,
+          );
+
+          expect(controller.state.selectedRole, UserRole.provider);
+          expect(controller.state.providerProfileId, 'provider-1');
           expect(controller.state.isCompleted, isFalse);
           expect(
             controller.state.providerVerificationStatus,
@@ -797,7 +897,9 @@ void main() {
           ).thenAnswer((_) async => mediaFile);
 
           // 3. Mock repository failure to trigger rollback
-          when(() => mockMediaRepo.deleteMedia(any())).thenAnswer((_) async => {});
+          when(
+            () => mockMediaRepo.deleteMedia(any()),
+          ).thenAnswer((_) async => {});
           when(
             () => mockMediaRepo.deleteMediaFileRecord(any()),
           ).thenAnswer((_) async => {});
@@ -818,41 +920,44 @@ void main() {
       );
     });
 
-    test('deduplicates concurrent profile status loads for same user', () async {
-      final repository = _CountingPendingProfileRepository();
-      final controller = ProfileSetupController(repository, mockMediaRepo);
+    test(
+      'deduplicates concurrent profile status loads for same user',
+      () async {
+        final repository = _CountingPendingProfileRepository();
+        final controller = ProfileSetupController(repository, mockMediaRepo);
 
-      final futureA = controller.loadProfileSetupStatus(
-        userId: 'user-1',
-        role: UserRole.customer,
-      );
-      final futureB = controller.loadProfileSetupStatus(
-        userId: 'user-1',
-        role: UserRole.customer,
-      );
+        final futureA = controller.loadProfileSetupStatus(
+          userId: 'user-1',
+          role: UserRole.customer,
+        );
+        final futureB = controller.loadProfileSetupStatus(
+          userId: 'user-1',
+          role: UserRole.customer,
+        );
 
-      expect(repository.getCurrentProfileCallCount, 1);
-      expect(controller.state.isStatusLoading, isTrue);
+        expect(repository.getCurrentProfileCallCount, 1);
+        expect(controller.state.isStatusLoading, isTrue);
 
-      repository.completeWith(
-        Profile.fromJson({
-          'id': 'user-1',
-          'full_name': 'Test User',
-          'phone': '5551112233',
-          'role': 'customer',
-          'customer_type': 'individual',
-          'is_profile_completed': true,
-        }),
-      );
+        repository.completeWith(
+          Profile.fromJson({
+            'id': 'user-1',
+            'full_name': 'Test User',
+            'phone': '5551112233',
+            'role': 'customer',
+            'customer_type': 'individual',
+            'is_profile_completed': true,
+          }),
+        );
 
-      await Future.wait([futureA, futureB]);
+        await Future.wait([futureA, futureB]);
 
-      expect(repository.getCurrentProfileCallCount, 1);
-      expect(controller.state.isStatusLoading, isFalse);
-      expect(controller.state.isCompleted, isTrue);
+        expect(repository.getCurrentProfileCallCount, 1);
+        expect(controller.state.isStatusLoading, isFalse);
+        expect(controller.state.isCompleted, isTrue);
 
-      controller.dispose();
-    });
+        controller.dispose();
+      },
+    );
   });
 }
 
@@ -874,7 +979,6 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
-
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
@@ -942,7 +1046,6 @@ class _PendingProfileRepository implements ProfileRepository {
   }
 
   @override
-
   @override
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
     required String providerId,
@@ -1005,7 +1108,6 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-
   @override
   Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft) async {
     if (upsertResult.data != null) {
@@ -1081,7 +1183,6 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-
   @override
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
     required String providerId,
@@ -1143,7 +1244,6 @@ class _CountingPendingProfileRepository implements ProfileRepository {
   }
 
   @override
-
   @override
   Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
@@ -1211,7 +1311,6 @@ class _CountingPendingProfileRepository implements ProfileRepository {
   }
 
   @override
-
   @override
   Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
     required String providerId,

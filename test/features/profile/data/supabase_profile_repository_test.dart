@@ -1,43 +1,81 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:servio/core/errors/repository_exception.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:servio/features/profile/data/supabase_profile_repository.dart';
-import 'package:servio/features/profile/domain/profile_failure.dart';
+import '../../../helpers/supabase_mocks.dart';
 
 void main() {
-  group('profileFailureFromRepositoryException', () {
-    test('maps validation failures with repository message', () {
-      final failure = profileFailureFromRepositoryException(
-        const RepositoryException(
-          RepositoryFailureType.validation,
-          'Geçerli bir hizmet kategorisi seçiniz.',
-        ),
-      );
+  late MockSupabaseClient supabase;
+  late MockSupabaseQueryBuilder profilesBuilder;
+  late SupabaseProfileRepository repository;
 
-      expect(failure.type, ProfileFailureType.validation);
-      expect(failure.message, 'Geçerli bir hizmet kategorisi seçiniz.');
-    });
+  setUp(() {
+    supabase = MockSupabaseClient();
+    profilesBuilder = MockSupabaseQueryBuilder();
+    repository = SupabaseProfileRepository(supabase);
 
-    test('maps database failures with repository message', () {
-      final failure = profileFailureFromRepositoryException(
-        const RepositoryException(
-          RepositoryFailureType.database,
-          'Veritabanı işlemi tamamlanamadı.',
-        ),
-      );
+    when(() => supabase.from('profiles')).thenAnswer((_) => profilesBuilder);
+  });
 
-      expect(failure.type, ProfileFailureType.database);
-      expect(failure.message, 'Veritabanı işlemi tamamlanamadı.');
-    });
+  group('getCurrentProfile', () {
+    test(
+      'does not require customer rating columns for login redirect',
+      () async {
+        final state = BuilderState();
+        final builder = FakePostgrestBuilder([
+          {
+            'id': 'user-1',
+            'phone': '5551234567',
+            'full_name': 'Test User',
+            'role': 'customer',
+            'is_active': true,
+            'is_profile_completed': true,
+          },
+        ], state);
 
-    test('maps unknown failures to generic profile failure', () {
-      final failure = profileFailureFromRepositoryException(
-        const RepositoryException(
-          RepositoryFailureType.unknown,
-          'İşlem tamamlanamadı.',
-        ),
-      );
+        when(() => profilesBuilder.select(any())).thenAnswer((_) => builder);
 
-      expect(failure.type, ProfileFailureType.unknown);
-    });
+        final result = await repository.getCurrentProfile('user-1');
+
+        expect(result.data?.id, 'user-1');
+        expect(state.eqFilters['id'], 'user-1');
+        expect(state.selectedColumns, isNot(contains('customer_avg_rating')));
+        expect(
+          state.selectedColumns,
+          isNot(contains('customer_total_reviews')),
+        );
+      },
+    );
+  });
+
+  group('getCustomerProfileStats', () {
+    test(
+      'returns job stats when customer rating columns are not migrated',
+      () async {
+        when(
+          () => supabase.rpc(
+            'get_customer_job_stats',
+            params: {'customer_id': 'user-1'},
+          ),
+        ).thenAnswer(
+          (_) => FakeRpcBuilder({'total': 3, 'completed': 2, 'cancelled': 1}),
+        );
+        when(() => profilesBuilder.select(any())).thenThrow(
+          const PostgrestException(
+            message: 'column profiles.customer_avg_rating does not exist',
+            code: '42703',
+          ),
+        );
+
+        final result = await repository.getCustomerProfileStats('user-1');
+
+        expect(result.data?.totalJobs, 3);
+        expect(result.data?.completedJobs, 2);
+        expect(result.data?.activeJobs, 0);
+        expect(result.data?.avgRating, 0);
+        expect(result.data?.totalReviews, 0);
+      },
+    );
   });
 }

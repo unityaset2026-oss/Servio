@@ -9,6 +9,7 @@ import '../../../auth/domain/user_role.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
 import '../../data/profile_repository.dart';
+import '../../domain/profile.dart';
 import '../../domain/profile_draft.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_setup_step.dart';
@@ -107,7 +108,7 @@ class ProfileSetupState {
 
 class ProfileSetupController extends StateNotifier<ProfileSetupState> {
   ProfileSetupController(this._repository, this._mediaRepository)
-      : super(const ProfileSetupState());
+    : super(const ProfileSetupState());
 
   final ProfileRepository _repository;
   final MediaRepository _mediaRepository;
@@ -338,8 +339,10 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
           effectiveRole,
           profile.customerType,
         );
+        final hasCompletedProfile =
+            profile.isProfileCompleted || _hasLegacyCompletedProfile(profile);
 
-        if (!profile.isProfileCompleted) {
+        if (effectiveRole != UserRole.provider && !hasCompletedProfile) {
           state = state.copyWith(
             selectedRole: effectiveRole,
             accountType: effectiveAccountType,
@@ -368,6 +371,19 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         );
         providerResult.when(
           success: (providerProfile) {
+            if (providerProfile == null && !hasCompletedProfile) {
+              state = state.copyWith(
+                selectedRole: effectiveRole,
+                accountType: effectiveAccountType,
+                providerProfileId: null,
+                isCompleted: false,
+                isStatusLoading: false,
+                clearProviderVerificationStatus: true,
+                clearVerificationNote: true,
+              );
+              return;
+            }
+
             state = state.copyWith(
               selectedRole: effectiveRole,
               accountType: effectiveAccountType,
@@ -464,6 +480,13 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
       },
     );
   }
+}
+
+bool _hasLegacyCompletedProfile(Profile profile) {
+  return (profile.city != null && profile.city!.trim().isNotEmpty) ||
+      (profile.district != null && profile.district!.trim().isNotEmpty) ||
+      (profile.address != null && profile.address!.trim().isNotEmpty) ||
+      profile.preferredCategoryIds.isNotEmpty;
 }
 
 AccountType _accountTypeForProfile(UserRole role, String? customerType) {
