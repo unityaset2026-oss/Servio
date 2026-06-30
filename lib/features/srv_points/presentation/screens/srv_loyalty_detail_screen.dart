@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/constants/route_paths.dart';
 import '../../domain/srv_loyalty_reward.dart';
 import '../controllers/srv_providers.dart';
 
@@ -78,20 +79,15 @@ class SrvLoyaltyDetailScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           if (rewardAvailable) ...[
             const _RewardAvailableCard(),
+            const SizedBox(height: AppSpacing.sm),
+            const _RewardUsageInfo(),
             const SizedBox(height: AppSpacing.xl),
             SizedBox(
               width: double.infinity,
               height: 54,
               child: ElevatedButton(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'İndirim hakkınız bir sonraki teklifte kullanılacak.',
-                      ),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
+                  context.push(RoutePaths.myOffers);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondary,
@@ -102,7 +98,7 @@ class SrvLoyaltyDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 child: const Text(
-                  'İndirim Hakkını Kullan',
+                  'Tekliflerime Git',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -541,6 +537,41 @@ class _InfoItem extends StatelessWidget {
             child: Text(
               text,
               style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RewardUsageInfo extends StatelessWidget {
+  const _RewardUsageInfo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.infoBg.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              'Sadakat indiriminiz, bu hizmet verenden aldiginiz tekliflerde '
+              'otomatik olarak gorunur. Teklif detayinda "Sadakat Indirimini '
+              'Kullan" secenegi ile uygulayabilirsiniz.',
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.35,

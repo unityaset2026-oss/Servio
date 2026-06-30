@@ -304,6 +304,7 @@ class _NearbyProviders extends ConsumerWidget {
                   rating: p.avgRating ?? 0,
                   reviewCount: p.totalReviews ?? 0,
                   imageUrl: p.portfolioImageUrl ?? p.avatarUrl,
+                  isBoosted: p.isBoosted,
                   onTap: () => context.push(
                     RoutePaths.providerPublicProfile,
                     extra: p.id,

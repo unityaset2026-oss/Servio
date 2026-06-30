@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../domain/srv_transaction_filter.dart';
+import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../controllers/srv_providers.dart';
 import '../widgets/srv_widgets.dart';
 
@@ -17,20 +19,26 @@ class SrvTransactionsScreen extends ConsumerStatefulWidget {
 
 class _SrvTransactionsScreenState
     extends ConsumerState<SrvTransactionsScreen> {
-  String? _activeFilter;
-
-  static const _filters = <(String label, String? value)>[
-    ('Tümü', null),
-    ('Kazanılan', 'earning'),
-    ('Gönderilen', 'sent'),
-    ('Harcama', 'spending'),
-    ('Bekleyen', 'pending'),
-  ];
+  SrvTransactionFilter? _activeFilter;
 
   @override
   Widget build(BuildContext context) {
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isProvider = profileState.selectedRole.name == 'provider';
+
+    final filters = <SrvTransactionFilter?>[
+      SrvTransactionFilter.all,
+      SrvTransactionFilter.earned,
+      if (!isProvider) SrvTransactionFilter.sent,
+      SrvTransactionFilter.spent,
+      SrvTransactionFilter.pending,
+      SrvTransactionFilter.underReview,
+    ];
+
     final transactionsAsync = ref.watch(
-      customerTransactionsProvider(_activeFilter),
+      isProvider
+          ? providerTransactionsProvider(_activeFilter)
+          : customerTransactionsProvider(_activeFilter),
     );
 
     return Scaffold(
@@ -48,19 +56,21 @@ class _SrvTransactionsScreenState
               height: 36,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: _filters.length,
+                itemCount: filters.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.xs),
                 itemBuilder: (context, index) {
-                  final (label, filterValue) = _filters[index];
-                  final isActive = _activeFilter == filterValue;
+                  final filter = filters[index];
+                  final label = filter?.label ??
+                      SrvTransactionFilter.all.label;
+                  final isActive = _activeFilter == filter;
                   return ChoiceChip(
                     label: Text(label),
                     selected: isActive,
                     onSelected: (_) {
                       setState(() {
                         _activeFilter =
-                            _activeFilter == filterValue ? null : filterValue;
+                            _activeFilter == filter ? null : filter;
                       });
                     },
                     selectedColor: AppColors.primary,
@@ -103,7 +113,9 @@ class _SrvTransactionsScreenState
                     OutlinedButton(
                       onPressed: () {
                         ref.invalidate(
-                          customerTransactionsProvider(_activeFilter),
+                          isProvider
+                              ? providerTransactionsProvider(_activeFilter)
+                              : customerTransactionsProvider(_activeFilter),
                         );
                       },
                       child: const Text('Tekrar Dene'),
@@ -124,19 +136,28 @@ class _SrvTransactionsScreenState
                 return RefreshIndicator(
                   onRefresh: () async {
                     ref.invalidate(
-                      customerTransactionsProvider(_activeFilter),
+                      isProvider
+                          ? providerTransactionsProvider(_activeFilter)
+                          : customerTransactionsProvider(_activeFilter),
                     );
                   },
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
-                    ),
-                    itemCount: transactions.length,
-                    itemBuilder: (context, index) {
-                      return SrvTransactionTile(
-                        transaction: transactions[index],
-                      );
-                    },
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverList.builder(
+                        itemCount: transactions.length,
+                        itemBuilder: (context, index) {
+                          return SrvTransactionTile(
+                            transaction: transactions[index],
+                          );
+                        },
+                      ),
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpacing.md),
+                          child: SrvNonCashDisclosure(),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },

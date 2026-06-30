@@ -16,6 +16,7 @@ import '../../domain/offer_status.dart';
 import '../../../profile/domain/provider_verification_status.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
+import '../../../srv_points/presentation/controllers/srv_providers.dart';
 
 class OfferCreateScreen extends ConsumerStatefulWidget {
   const OfferCreateScreen({super.key, required this.job});
@@ -164,6 +165,8 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _JobSummaryCard(job: widget.job),
+                  if (widget.job.campaignId != null)
+                    _CampaignInfoBanner(campaignId: widget.job.campaignId!),
                   if (existingOffer.valueOrNull?.status ==
                       OfferStatus.cancelled) ...[
                     const SizedBox(height: AppSpacing.md),
@@ -565,6 +568,66 @@ class _SubmitBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CampaignInfoBanner extends ConsumerWidget {
+  const _CampaignInfoBanner({required this.campaignId});
+
+  final String campaignId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final campaignAsync = ref.watch(campaignDetailProvider(campaignId));
+
+    return campaignAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (campaign) {
+        if (campaign == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: AppColors.secondary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                  color: AppColors.secondary.withValues(alpha: 0.2)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.campaign_rounded,
+                    color: AppColors.secondary, size: 18),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kampanya: ${campaign.title}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text,
+                        ),
+                      ),
+                      Text(
+                        '%${campaign.discountRate.toStringAsFixed(0)} indirim',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

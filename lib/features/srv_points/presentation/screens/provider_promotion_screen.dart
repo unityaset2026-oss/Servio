@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/provider_promotion.dart';
 import '../../domain/provider_promotion_status.dart';
 import '../controllers/srv_providers.dart';
+import '../widgets/srv_widgets.dart';
 
 class ProviderPromotionScreen extends ConsumerStatefulWidget {
   const ProviderPromotionScreen({super.key});
@@ -157,6 +158,8 @@ class _ProviderPromotionScreenState
             const _PackageCard(),
             const SizedBox(height: AppSpacing.lg),
             const _BenefitsList(),
+            const SizedBox(height: AppSpacing.md),
+            const SrvNonCashDisclosure(),
             const SizedBox(height: AppSpacing.xl),
             SizedBox(
               height: 54,

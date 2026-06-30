@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/srv_points/data/srv_points_repository.dart';
+import 'package:servio/features/srv_points/domain/srv_transaction_filter.dart';
 import 'package:servio/features/srv_points/domain/srv_transaction_type.dart';
 import '../../../helpers/supabase_mocks.dart';
 
@@ -138,7 +139,7 @@ void main() {
       expect(state.orderAscending, isFalse);
     });
 
-    test('type filter ile filtrelenmiş işlemleri döndürür', () async {
+    test('filter ile filtrelenmiş işlemleri döndürür', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tTxMap], state);
       when(() => mockSupabase.from('srv_points_transactions'))
@@ -148,11 +149,11 @@ void main() {
 
       final transactions = await repository.getTransactionsForProfile(
         'user-1',
-        typeFilter: 'service_reward',
+        filter: SrvTransactionFilter.earned,
       );
 
       expect(transactions.length, 1);
-      expect(state.eqFilters['transaction_type'], 'service_reward');
+      expect(state.calls.contains('inFilter'), isTrue);
     });
 
     test('boş profil için boş liste döndürür', () async {

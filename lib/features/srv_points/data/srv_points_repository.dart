@@ -6,6 +6,7 @@ import '../domain/srv_wallet.dart';
 import '../domain/srv_transaction.dart';
 import '../domain/srv_discount_request.dart';
 import '../domain/srv_loyalty_reward.dart';
+import '../domain/srv_transaction_filter.dart';
 
 class SrvPointsRepository {
   const SrvPointsRepository(this._supabase);
@@ -84,7 +85,7 @@ class SrvPointsRepository {
 
   Future<List<SrvTransaction>> getTransactionsForProfile(
     String profileId, {
-    String? typeFilter,
+    SrvTransactionFilter? filter,
     PageRequest page = const PageRequest(),
   }) async {
     return SupabaseErrorMapper.guard(
@@ -94,8 +95,14 @@ class SrvPointsRepository {
             .from('srv_points_transactions')
             .select(_txColumns);
 
-        if (typeFilter != null) {
-          query = query.eq('transaction_type', typeFilter);
+        final typeList = filter?.customerTypeList();
+        if (typeList != null && typeList.isNotEmpty) {
+          query = query.inFilter('transaction_type', typeList);
+        }
+
+        final statusFilter = filter?.statusFilter();
+        if (statusFilter != null) {
+          query = query.eq('status', statusFilter);
         }
 
         final response = await query
@@ -109,7 +116,7 @@ class SrvPointsRepository {
 
   Future<List<SrvTransaction>> getTransactionsForProvider(
     String providerId, {
-    String? typeFilter,
+    SrvTransactionFilter? filter,
     PageRequest page = const PageRequest(),
   }) async {
     return SupabaseErrorMapper.guard(
@@ -119,8 +126,14 @@ class SrvPointsRepository {
             .from('srv_points_transactions')
             .select(_txColumns);
 
-        if (typeFilter != null) {
-          query = query.eq('transaction_type', typeFilter);
+        final typeList = filter?.providerTypeList();
+        if (typeList != null && typeList.isNotEmpty) {
+          query = query.inFilter('transaction_type', typeList);
+        }
+
+        final statusFilter = filter?.statusFilter();
+        if (statusFilter != null) {
+          query = query.eq('status', statusFilter);
         }
 
         final response = await query
@@ -304,6 +317,23 @@ class SrvPointsRepository {
             .eq('provider_id', providerId)
             .maybeSingle();
         return response == null ? null : SrvLoyaltyReward.fromJson(response);
+      },
+    );
+  }
+
+  // ── Loyalty Reward Apply ──────────────────────────────────────────────────
+
+  Future<Map<String, dynamic>> applySrvLoyaltyReward({
+    required String offerId,
+  }) async {
+    return SupabaseErrorMapper.guard(
+      'SrvPointsRepository.applySrvLoyaltyReward',
+      () async {
+        final response = await _supabase.rpc(
+          'apply_srv_loyalty_reward',
+          params: {'p_offer_id': offerId},
+        );
+        return Map<String, dynamic>.from(response);
       },
     );
   }

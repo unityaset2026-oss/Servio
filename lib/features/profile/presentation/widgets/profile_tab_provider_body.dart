@@ -292,6 +292,16 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
               ),
               onTap: () => context.push(RoutePaths.providerCampaigns),
             ),
+            const ProfileDivider(),
+            MenuRow(
+              title: 'Gelen SRV İndirimleri',
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+              onTap: () => context.push(RoutePaths.providerSrvDiscountRequests),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.xl),

@@ -14,6 +14,7 @@ import '../../features/srv_points/presentation/screens/campaign_detail_screen.da
 import '../../features/srv_points/presentation/screens/provider_campaign_create_screen.dart';
 import '../../features/srv_points/presentation/screens/provider_campaign_edit_screen.dart';
 import '../../features/srv_points/presentation/screens/provider_campaigns_screen.dart';
+import '../../features/srv_points/presentation/screens/provider_srv_discount_requests_screen.dart';
 
 final List<GoRoute> srvPointsRoutes = [
   // ── Service Completion & SRV Earning (Faz 2) ──────────────────────────
@@ -103,5 +104,10 @@ final List<GoRoute> srvPointsRoutes = [
       final campaignId = state.pathParameters['campaignId']!;
       return ProviderCampaignEditScreen(campaignId: campaignId);
     },
+  ),
+  GoRoute(
+    path: RoutePaths.providerSrvDiscountRequests,
+    name: 'provider-srv-discount-requests',
+    builder: (context, state) => const ProviderSrvDiscountRequestsScreen(),
   ),
 ];

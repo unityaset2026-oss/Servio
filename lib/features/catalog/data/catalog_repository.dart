@@ -98,15 +98,28 @@ class CatalogRepository {
         final portfolioCovers = await _tryGetPortfolioCoverUrls(
           data.map((row) => row['id'] as String),
         );
+        final activePromotions = await _tryGetActivePromotions(
+          data.map((row) => row['id'] as String),
+        );
 
-        return data
+        final results = data
             .map(
               (row) => _mapSearchResult(
                 row,
                 portfolioImageUrl: portfolioCovers[row['id'] as String],
+                activePromotion: activePromotions[row['id'] as String],
               ),
             )
             .toList();
+
+        // Sort: boosted providers first, then by original sort criteria
+        results.sort((a, b) {
+          if (a.isBoosted && !b.isBoosted) return -1;
+          if (!a.isBoosted && b.isBoosted) return 1;
+          return 0;
+        });
+
+        return results;
       },
     );
   }
@@ -119,6 +132,38 @@ class CatalogRepository {
         return 'total_jobs';
       default:
         return 'avg_rating';
+    }
+  }
+
+  Future<Map<String, Map<String, dynamic>>> _getActivePromotions(
+    Iterable<String> providerIds,
+  ) async {
+    final ids = providerIds.toSet().toList();
+    if (ids.isEmpty) return const {};
+
+    final rows = await _supabase
+        .from('provider_promotions')
+        .select('provider_id, end_time')
+        .inFilter('provider_id', ids)
+        .eq('status', 'active')
+        .gt('end_time', DateTime.now().toUtc().toIso8601String());
+
+    final result = <String, Map<String, dynamic>>{};
+    for (final row in rows) {
+      final providerId = row['provider_id'] as String?;
+      if (providerId == null) continue;
+      result.putIfAbsent(providerId, () => row);
+    }
+    return result;
+  }
+
+  Future<Map<String, Map<String, dynamic>>> _tryGetActivePromotions(
+    Iterable<String> providerIds,
+  ) async {
+    try {
+      return await _getActivePromotions(providerIds);
+    } catch (_) {
+      return const {};
     }
   }
 
@@ -160,9 +205,14 @@ class CatalogRepository {
   ProviderSearchResult _mapSearchResult(
     Map<String, dynamic> row, {
     String? portfolioImageUrl,
+    Map<String, dynamic>? activePromotion,
   }) {
     final profiles = row['profile'] as Map<String, dynamic>?;
     final categories = row['categories'] as Map<String, dynamic>?;
+    final isBoosted = activePromotion != null;
+    final boostEnd = activePromotion != null
+        ? DateTime.tryParse(activePromotion['end_time'] as String? ?? '')
+        : null;
     return ProviderSearchResult(
       id: row['id'] as String,
       profileId: row['profile_id'] as String?,
@@ -179,6 +229,8 @@ class CatalogRepository {
       city: profiles?['city'] as String?,
       district: profiles?['district'] as String?,
       categoryName: categories?['name'] as String?,
+      isBoosted: isBoosted,
+      boostEnd: boostEnd,
     );
   }
 }

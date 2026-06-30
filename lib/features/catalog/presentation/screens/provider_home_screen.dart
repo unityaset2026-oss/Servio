@@ -50,6 +50,8 @@ class ProviderHomeScreen extends ConsumerWidget {
           ],
           SliverToBoxAdapter(child: _StatsRow(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          const SliverToBoxAdapter(child: _SrvDiscountRequestsBanner()),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(child: _CampaignBanner()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(
@@ -531,6 +533,100 @@ class _EmergencyJobsBanner extends ConsumerWidget {
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.surface,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SrvDiscountRequestsBanner extends ConsumerWidget {
+  const _SrvDiscountRequestsBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileState = ref.watch(profileSetupControllerProvider);
+    final isUnderReview =
+        profileState.providerVerificationStatus != null &&
+        !profileState.isCompleted;
+
+    if (isUnderReview) return const SizedBox.shrink();
+
+    final requestsAsync = ref.watch(providerIncomingTransfersProvider);
+    final pendingCount = requestsAsync.valueOrNull
+            ?.where((r) => r.status == 'pending')
+            .length ??
+        0;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Material(
+        color: pendingCount > 0
+            ? AppColors.warning.withValues(alpha: 0.08)
+            : AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => context.push(RoutePaths.providerSrvDiscountRequests),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: pendingCount > 0
+                      ? AppColors.warning
+                      : AppColors.secondary,
+                  child: const Icon(Icons.discount_rounded,
+                      color: AppColors.surface),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Gelen SRV İndirimleri',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.text,
+                            ),
+                      ),
+                      Text(
+                        pendingCount > 0
+                            ? '$pendingCount bekleyen indirim talebi'
+                            : 'İndirim talebi bulunmuyor',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (pendingCount > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      '$pendingCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: AppSpacing.xs),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/srv_providers.dart';
+import '../widgets/srv_widgets.dart';
 
 class SrvDiscountRequestScreen extends ConsumerStatefulWidget {
   const SrvDiscountRequestScreen({super.key});
@@ -101,6 +102,8 @@ class _SrvDiscountRequestScreenState
           const SizedBox(height: AppSpacing.md),
           const _SrvHoldNotice(),
           const SizedBox(height: AppSpacing.xl),
+          const SrvNonCashDisclosure(),
+          const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: 54,
             child: ElevatedButton(

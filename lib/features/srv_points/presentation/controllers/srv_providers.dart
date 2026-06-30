@@ -7,6 +7,7 @@ import '../../data/campaign_repository.dart';
 import '../../data/promotion_repository.dart';
 import '../../domain/srv_wallet.dart';
 import '../../domain/srv_transaction.dart';
+import '../../domain/srv_transaction_filter.dart';
 import '../../domain/srv_discount_request.dart';
 import '../../domain/srv_loyalty_reward.dart';
 import '../../domain/campaign.dart';
@@ -65,22 +66,22 @@ final providerWalletProvider = FutureProvider.autoDispose<SrvWallet?>((ref) {
 // ── Transactions ────────────────────────────────────────────────────────────
 
 final customerTransactionsProvider = FutureProvider.autoDispose
-    .family<List<SrvTransaction>, String?>((ref, typeFilter) {
+    .family<List<SrvTransaction>, SrvTransactionFilter?>((ref, filter) {
   final userId = Supabase.instance.client.auth.currentUser?.id;
   if (userId == null) return [];
   return ref.watch(srvPointsRepositoryProvider).getTransactionsForProfile(
         userId,
-        typeFilter: typeFilter,
+        filter: filter,
       );
 });
 
 final providerTransactionsProvider = FutureProvider.autoDispose
-    .family<List<SrvTransaction>, String?>((ref, typeFilter) {
+    .family<List<SrvTransaction>, SrvTransactionFilter?>((ref, filter) {
   final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
   if (providerId == null) return [];
   return ref
       .watch(srvPointsRepositoryProvider)
-      .getTransactionsForProvider(providerId, typeFilter: typeFilter);
+      .getTransactionsForProvider(providerId, filter: filter);
 });
 
 // ── Discount Requests ──────────────────────────────────────────────────────

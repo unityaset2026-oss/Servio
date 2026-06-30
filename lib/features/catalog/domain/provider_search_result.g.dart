@@ -24,6 +24,10 @@ _$ProviderSearchResultImpl _$$ProviderSearchResultImplFromJson(
   totalJobs: (json['total_jobs'] as num?)?.toInt(),
   isAvailable: json['is_available'] as bool?,
   description: json['description'] as String?,
+  isBoosted: json['is_boosted'] as bool? ?? false,
+  boostEnd: json['boost_end'] == null
+      ? null
+      : DateTime.parse(json['boost_end'] as String),
 );
 
 Map<String, dynamic> _$$ProviderSearchResultImplToJson(
@@ -44,4 +48,6 @@ Map<String, dynamic> _$$ProviderSearchResultImplToJson(
   'total_jobs': instance.totalJobs,
   'is_available': instance.isAvailable,
   'description': instance.description,
+  'is_boosted': instance.isBoosted,
+  'boost_end': instance.boostEnd?.toIso8601String(),
 };

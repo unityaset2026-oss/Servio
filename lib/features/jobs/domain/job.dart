@@ -27,6 +27,7 @@ class Job with _$Job {
     @Default(false) bool isUrgent,
     @Default(5.0) double emergencyRadiusKm,
     @Default(false) bool liveLocationEnabled,
+    String? campaignId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _Job;

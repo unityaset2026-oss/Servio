@@ -482,3 +482,36 @@ export async function removeCampaign(campaignId: string): Promise<void> {
 
   if (error) throw new Error(error.message);
 }
+
+export async function markSrvTransactionUnderReview(
+  transactionId: string,
+  adminNote?: string,
+): Promise<void> {
+  const db = await getDb();
+
+  const { error } = await db.rpc("admin_mark_srv_transaction_under_review", {
+    p_transaction_id: transactionId,
+    p_admin_note: adminNote || null,
+  });
+
+  if (error) throw new Error(error.message);
+}
+
+export async function adjustSrvWallet(
+  profileId: string | null,
+  providerId: string | null,
+  pointsAmount: number,
+  adminNote: string,
+): Promise<{ transactionId: string }> {
+  const db = await getDb();
+
+  const { data, error } = await db.rpc("admin_adjust_srv_wallet", {
+    p_profile_id: profileId,
+    p_provider_id: providerId,
+    p_points_amount: pointsAmount,
+    p_admin_note: adminNote,
+  });
+
+  if (error) throw new Error(error.message);
+  return data as { transactionId: string };
+}

@@ -15,6 +15,7 @@ class HomeServiceCard extends StatelessWidget {
     required this.reviewCount,
     this.imageUrl,
     this.onTap,
+    this.isBoosted = false,
   });
 
   final String title;
@@ -24,6 +25,7 @@ class HomeServiceCard extends StatelessWidget {
   final int reviewCount;
   final String? imageUrl;
   final VoidCallback? onTap;
+  final bool isBoosted;
 
   @override
   Widget build(BuildContext context) {
@@ -51,19 +53,61 @@ class HomeServiceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image
-            Container(
-              height: 100,
-              width: double.infinity,
-              color: AppColors.surfaceVariant,
-              child: AppCachedImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                placeholder: (context, url) =>
-                    const _ServiceImagePlaceholder(),
-                errorWidget: (context, url, error) =>
-                    const _ServiceImagePlaceholder(),
-              ),
+            Stack(
+              children: [
+                Container(
+                  height: 100,
+                  width: double.infinity,
+                  color: AppColors.surfaceVariant,
+                  child: AppCachedImage(
+                    imageUrl: imageUrl,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    placeholder: (context, url) =>
+                        const _ServiceImagePlaceholder(),
+                    errorWidget: (context, url, error) =>
+                        const _ServiceImagePlaceholder(),
+                  ),
+                ),
+                if (isBoosted)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warning,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded,
+                              size: 10, color: Colors.white),
+                          SizedBox(width: 3),
+                          Text(
+                            'Öne Çıkan',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),

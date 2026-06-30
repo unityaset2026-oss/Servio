@@ -59,4 +59,5 @@ class RoutePaths {
   static const providerCampaignCreate = '/provider/campaigns/new';
   static const providerCampaigns = '/provider/campaigns';
   static const providerCampaignEdit = '/provider/campaigns/:campaignId/edit';
+  static const providerSrvDiscountRequests = '/provider/srv-discount-requests';
 }

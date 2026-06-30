@@ -18,9 +18,9 @@ class SrvWalletScreen extends ConsumerWidget {
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole.name == 'provider';
 
-    final walletAsync = ref.watch(customerWalletProvider);
-
-    final primaryLabel = isProvider ? 'Harcanan SRV' : null;
+    final walletAsync = ref.watch(
+      isProvider ? providerWalletProvider : customerWalletProvider,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('SRV Cüzdanım')),
@@ -39,7 +39,11 @@ class SrvWalletScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton(
-                onPressed: () => ref.invalidate(customerWalletProvider),
+                onPressed: () {
+                  ref.invalidate(
+                    isProvider ? providerWalletProvider : customerWalletProvider,
+                  );
+                },
                 child: const Text('Tekrar Dene'),
               ),
             ],
@@ -47,10 +51,13 @@ class SrvWalletScreen extends ConsumerWidget {
         ),
         data: (wallet) {
           if (wallet == null) {
-            return const Center(
+            final emptyText = isProvider
+                ? 'Henüz bir SRV cüzdanınız bulunmuyor. Hizmetleriniz tamamlanıp onaylandıkça cüzdanınız aktifleşir.'
+                : 'Henüz bir SRV cüzdanınız bulunmuyor.';
+            return Center(
               child: SrvEmptyState(
                 icon: Icons.account_balance_wallet_outlined,
-                text: 'Henüz bir SRV cüzdanınız bulunmuyor.',
+                text: emptyText,
               ),
             );
           }
@@ -65,13 +72,26 @@ class SrvWalletScreen extends ConsumerWidget {
                   label: 'Kullanılabilir SRV Puan',
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                SrvWalletSummaryGrid(
-                  totalPoints: wallet.totalPoints,
-                  availablePoints: wallet.availablePoints,
-                  pendingPoints: wallet.pendingPoints,
-                  spentPoints: wallet.spentPoints,
-                  spentLabel: primaryLabel,
-                ),
+                if (isProvider)
+                  SrvWalletSummaryGrid(
+                    totalPoints: wallet.totalPoints,
+                    availablePoints: wallet.availablePoints,
+                    pendingPoints: wallet.pendingPoints,
+                    spentPoints: wallet.spentPoints,
+                    spentLabel: 'Harcanan',
+                    extraItem: SummaryItem(
+                      label: 'Dondurulan',
+                      value: wallet.frozenPoints,
+                    ),
+                  )
+                else
+                  SrvWalletSummaryGrid(
+                    totalPoints: wallet.totalPoints,
+                    availablePoints: wallet.availablePoints,
+                    pendingPoints: wallet.pendingPoints,
+                    spentPoints: wallet.spentPoints,
+                    spentLabel: 'Gönderilen / Harcanan',
+                  ),
                 const SizedBox(height: AppSpacing.lg),
                 SizedBox(
                   height: 48,
@@ -88,22 +108,24 @@ class SrvWalletScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    onPressed: () => context.push(RoutePaths.srvLoyalty),
-                    icon: const Icon(Icons.star_outline_rounded, size: 20),
-                    label: const Text('Sadakat Durumum'),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.border),
-                      foregroundColor: AppColors.text,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
+                if (!isProvider) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push(RoutePaths.srvLoyalty),
+                      icon: const Icon(Icons.star_outline_rounded, size: 20),
+                      label: const Text('Sadakat Durumum'),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.border),
+                        foregroundColor: AppColors.text,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 const SrvDisclosureBanner(),
               ],

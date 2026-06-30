@@ -10,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/campaign.dart';
 import '../../domain/campaign_status.dart';
 import '../controllers/srv_providers.dart';
+import '../widgets/srv_widgets.dart';
 
 class ProviderCampaignsScreen extends ConsumerStatefulWidget {
   const ProviderCampaignsScreen({super.key});
@@ -627,6 +628,8 @@ class _CampaignBoostActionSheetState
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const SrvNonCashDisclosure(),
             const SizedBox(height: AppSpacing.lg),
             SizedBox(
               height: 52,

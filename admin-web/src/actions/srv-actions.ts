@@ -9,6 +9,8 @@ import {
   freezeSrvWallet,
   unfreezeSrvWallet,
   removeCampaign,
+  markSrvTransactionUnderReview,
+  adjustSrvWallet,
 } from "@/lib/data/srv";
 
 export async function approveTransaction(
@@ -97,6 +99,46 @@ export async function removeCampaignAction(
   }
 
   revalidatePath("/admin/srv/campaigns");
+  revalidatePath("/admin/srv");
+  return { success: true };
+}
+
+export async function markUnderReview(
+  transactionId: string,
+  adminNote?: string,
+): Promise<ActionResult> {
+  if (!(await verifyAdminAccess())) {
+    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
+  try {
+    await markSrvTransactionUnderReview(transactionId, adminNote);
+  } catch (error) {
+    return { success: false, error: (error as Error).message };
+  }
+
+  revalidatePath("/admin/srv");
+  revalidatePath("/admin/srv/suspicious");
+  return { success: true };
+}
+
+export async function adjustWallet(
+  profileId: string | null,
+  providerId: string | null,
+  pointsAmount: number,
+  adminNote: string,
+): Promise<ActionResult> {
+  if (!(await verifyAdminAccess())) {
+    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
+  try {
+    await adjustSrvWallet(profileId, providerId, pointsAmount, adminNote);
+  } catch (error) {
+    return { success: false, error: (error as Error).message };
+  }
+
+  revalidatePath("/admin/srv/wallets");
   revalidatePath("/admin/srv");
   return { success: true };
 }

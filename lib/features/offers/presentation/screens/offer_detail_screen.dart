@@ -13,6 +13,8 @@ import '../../../jobs/presentation/controllers/post_acceptance_controller.dart';
 import '../../../jobs/presentation/widgets/job_detail_section.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../srv_points/presentation/controllers/srv_providers.dart';
+import '../../../srv_points/domain/campaign.dart';
 import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
 import '../controllers/offer_providers.dart';
@@ -157,6 +159,12 @@ class OfferDetailScreen extends ConsumerWidget {
               ),
 
               const SizedBox(height: AppSpacing.md),
+
+              // Campaign / Loyalty / SRV Discount info
+              if (!isUserProvider) ...[
+                _buildDiscountInfo(context, ref, offer, jobAsync),
+                const SizedBox(height: AppSpacing.md),
+              ],
 
               // Accepted Offer Actions Section
               if (isAccepted && postAcceptanceState != null) ...[
@@ -405,5 +413,187 @@ class OfferDetailScreen extends ConsumerWidget {
         OfferStatusChip(status: offer.status),
       ],
     );
+  }
+
+  Widget _buildDiscountInfo(
+    BuildContext context,
+    WidgetRef ref,
+    Offer offer,
+    AsyncValue jobAsync,
+  ) {
+    final job = jobAsync.valueOrNull;
+    final campaignId = (job != null) ? (job as dynamic).campaignId as String? : null;
+
+    // Priority: campaign > loyalty > SRV transfer
+    if (campaignId != null) {
+      final campaignAsync = ref.watch(campaignDetailProvider(campaignId));
+      return campaignAsync.when(
+        loading: () => const SizedBox.shrink(),
+        error: (_, _) => const SizedBox.shrink(),
+        data: (campaign) {
+          if (campaign == null) return const SizedBox.shrink();
+          return _buildCampaignDiscountCard(context, campaign);
+        },
+      );
+    }
+
+    // Check loyalty reward
+    final loyaltyAsync = ref.watch(loyaltyForProviderProvider(offer.providerId));
+    return loyaltyAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (loyalty) {
+        if (loyalty != null && loyalty.rewardAvailable) {
+          return _buildLoyaltyRewardCard(context, ref, loyalty, offer);
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+
+  Widget _buildCampaignDiscountCard(BuildContext context, Campaign campaign) {
+    return JobDetailSection(
+      icon: Icons.campaign_rounded,
+      title: 'Kampanya İndirimi',
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: AppColors.secondary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.discount_rounded, color: AppColors.secondary, size: 18),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      campaign.title,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.text,
+                      ),
+                    ),
+                    Text(
+                      '%${campaign.discountRate.toStringAsFixed(0)} indirim uygulanıyor',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoyaltyRewardCard(
+    BuildContext context,
+    WidgetRef ref,
+    dynamic loyalty,
+    Offer offer,
+  ) {
+    final completedCount = loyalty.completedCount ?? 5;
+    return JobDetailSection(
+      icon: Icons.star_rounded,
+      title: 'Sadakat İndirimi',
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: AppColors.warning.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.warning.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.stars_rounded, color: AppColors.warning, size: 18),
+                  const SizedBox(width: AppSpacing.sm),
+                  const Expanded(
+                    child: Text(
+                      '%10 sadakat indirimi hakkınız var',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '$completedCount hizmet tamamladınız. Bu teklifte kullanabilirsiniz.',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                height: 38,
+                child: OutlinedButton.icon(
+                  onPressed: () => _applyLoyaltyReward(context, ref, offer),
+                  icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                  label: const Text(
+                    'Sadakat İndirimini Kullan',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.warning,
+                    side: const BorderSide(color: AppColors.warning),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _applyLoyaltyReward(
+    BuildContext context,
+    WidgetRef ref,
+    Offer offer,
+  ) async {
+    try {
+      final repo = ref.read(srvPointsRepositoryProvider);
+      await repo.applySrvLoyaltyReward(offerId: offer.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Sadakat indirimi uygulandı. %10 indirim kazanıldı.'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      ref.invalidate(loyaltyForProviderProvider(offer.providerId));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('İndirim uygulanamadı: $e'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 }

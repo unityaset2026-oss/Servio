@@ -8,6 +8,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../srv_points/presentation/controllers/srv_providers.dart';
 import '../../domain/job_step.dart';
 import '../controllers/job_providers.dart';
 import '../controllers/job_create_controller.dart';
@@ -29,11 +30,30 @@ class JobCreateScreen extends ConsumerStatefulWidget {
 
 class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   final _formKey = GlobalKey<FormState>();
+  String? _campaignId;
+
+  @override
+  void initState() {
+    super.initState();
+    final uri = GoRouterState.of(context).uri;
+    _campaignId = uri.queryParameters['campaignId'];
+    if (_campaignId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(jobCreateControllerProvider.notifier).updateDraft(
+              (draft) => draft.copyWith(campaignId: _campaignId),
+            );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(jobCreateControllerProvider);
     final totalSteps = JobStep.values.length;
+
+    final campaignAsync = _campaignId != null
+        ? ref.watch(campaignDetailProvider(_campaignId!))
+        : null;
 
     return JobShell(
       fallbackRoute: RoutePaths.home,
@@ -42,6 +62,18 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (campaignAsync != null)
+              campaignAsync.when(
+                loading: () => const SizedBox(
+                  height: 44,
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                ),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (campaign) {
+                  if (campaign == null) return const SizedBox.shrink();
+                  return _buildCampaignBanner(campaign);
+                },
+              ),
             JobStepHeader(
               currentStep: state.currentStep.index + 1,
               totalSteps: totalSteps,
@@ -54,6 +86,47 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
             _buildBottomButtons(state),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildCampaignBanner(dynamic campaign) {
+    final discountRate = (campaign as dynamic).discountRate ?? 10;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.secondary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.campaign_rounded, color: AppColors.secondary, size: 20),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Kampanya: ${(campaign as dynamic).title ?? ""}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.text,
+                  ),
+                ),
+                Text(
+                  '%${discountRate.toStringAsFixed(0)} indirim uygulanacak',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -22,6 +22,8 @@ class ProviderSearchResult with _$ProviderSearchResult {
     int? totalJobs,
     bool? isAvailable,
     String? description,
+    @Default(false) bool isBoosted,
+    DateTime? boostEnd,
   }) = _ProviderSearchResult;
 
   factory ProviderSearchResult.fromJson(Map<String, dynamic> json) =>

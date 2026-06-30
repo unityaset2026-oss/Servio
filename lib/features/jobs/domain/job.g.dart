@@ -33,6 +33,7 @@ _$JobImpl _$$JobImplFromJson(Map<String, dynamic> json) => _$JobImpl(
   isUrgent: json['is_urgent'] as bool? ?? false,
   emergencyRadiusKm: (json['emergency_radius_km'] as num?)?.toDouble() ?? 5.0,
   liveLocationEnabled: json['live_location_enabled'] as bool? ?? false,
+  campaignId: json['campaign_id'] as String?,
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),
@@ -61,6 +62,7 @@ Map<String, dynamic> _$$JobImplToJson(_$JobImpl instance) => <String, dynamic>{
   'is_urgent': instance.isUrgent,
   'emergency_radius_km': instance.emergencyRadiusKm,
   'live_location_enabled': instance.liveLocationEnabled,
+  if (instance.campaignId case final value?) 'campaign_id': value,
   if (instance.createdAt?.toIso8601String() case final value?)
     'created_at': value,
   if (instance.updatedAt?.toIso8601String() case final value?)

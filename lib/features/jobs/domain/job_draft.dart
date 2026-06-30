@@ -14,6 +14,7 @@ class JobDraft {
     this.budgetMin,
     this.budgetMax,
     this.preferredDate,
+    this.campaignId,
   });
 
   final String? categoryId;
@@ -30,6 +31,7 @@ class JobDraft {
   final double? budgetMin;
   final double? budgetMax;
   final DateTime? preferredDate;
+  final String? campaignId;
 
   JobDraft copyWith({
     String? categoryId,
@@ -46,6 +48,7 @@ class JobDraft {
     double? budgetMin,
     double? budgetMax,
     DateTime? preferredDate,
+    String? campaignId,
     bool clearDescription = false,
     bool clearCity = false,
     bool clearDistrict = false,
@@ -72,6 +75,7 @@ class JobDraft {
       budgetMax: clearBudgetMax ? null : (budgetMax ?? this.budgetMax),
       preferredDate:
           clearPreferredDate ? null : (preferredDate ?? this.preferredDate),
+      campaignId: campaignId ?? this.campaignId,
     );
   }
 
@@ -98,6 +102,7 @@ class JobDraft {
     if (budgetMin != null) data['budget_min'] = budgetMin;
     if (budgetMax != null) data['budget_max'] = budgetMax;
     if (preferredDate != null) data['preferred_date'] = preferredDate!.toIso8601String().split('T').first;
+    if (campaignId != null) data['campaign_id'] = campaignId;
 
     return data;
   }

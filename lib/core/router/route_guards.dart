@@ -72,6 +72,7 @@ class RouteGuards {
     RoutePaths.providerCampaignCreate,
     RoutePaths.providerCampaigns,
     RoutePaths.providerCampaignEdit,
+    RoutePaths.providerSrvDiscountRequests,
     ..._profileSetupRoutes,
   };
 

@@ -82,6 +82,7 @@ class SrvWalletSummaryGrid extends StatelessWidget {
     required this.pendingPoints,
     required this.spentPoints,
     this.spentLabel,
+    this.extraItem,
   });
 
   final int totalPoints;
@@ -89,6 +90,7 @@ class SrvWalletSummaryGrid extends StatelessWidget {
   final int pendingPoints;
   final int spentPoints;
   final String? spentLabel;
+  final SummaryItem? extraItem;
 
   @override
   Widget build(BuildContext context) {
@@ -99,43 +101,66 @@ class SrvWalletSummaryGrid extends StatelessWidget {
         final tileWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
         final tileHeight = constraints.maxWidth < 360 ? 110.0 : 102.0;
 
-        return GridView.count(
-          crossAxisCount: 2,
-          mainAxisSpacing: AppSpacing.sm,
-          crossAxisSpacing: AppSpacing.sm,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: tileWidth / tileHeight,
+        return Column(
           children: [
-            _SummaryTile(
-              icon: Icons.stacked_bar_chart_rounded,
-              label: 'Toplam',
-              value: '$totalPoints',
-              color: AppColors.primary,
+            GridView.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: AppSpacing.sm,
+              crossAxisSpacing: AppSpacing.sm,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: tileWidth / tileHeight,
+              children: [
+                _SummaryTile(
+                  icon: Icons.stacked_bar_chart_rounded,
+                  label: 'Toplam',
+                  value: '$totalPoints',
+                  color: AppColors.primary,
+                ),
+                _SummaryTile(
+                  icon: Icons.check_circle_outline_rounded,
+                  label: 'Kullanılabilir',
+                  value: '$availablePoints',
+                  color: AppColors.tertiary,
+                ),
+                _SummaryTile(
+                  icon: Icons.hourglass_empty_rounded,
+                  label: 'Bekleyen',
+                  value: '$pendingPoints',
+                  color: AppColors.warning,
+                ),
+                _SummaryTile(
+                  icon: Icons.send_outlined,
+                  label: spentTitle,
+                  value: '$spentPoints',
+                  color: AppColors.textMuted,
+                ),
+              ],
             ),
-            _SummaryTile(
-              icon: Icons.check_circle_outline_rounded,
-              label: 'Kullanılabilir',
-              value: '$availablePoints',
-              color: AppColors.tertiary,
-            ),
-            _SummaryTile(
-              icon: Icons.hourglass_empty_rounded,
-              label: 'Bekleyen',
-              value: '$pendingPoints',
-              color: AppColors.warning,
-            ),
-            _SummaryTile(
-              icon: Icons.send_outlined,
-              label: spentTitle,
-              value: '$spentPoints',
-              color: AppColors.textMuted,
-            ),
+            if (extraItem != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _SummaryTile(
+                icon: Icons.lock_outline_rounded,
+                label: extraItem!.label,
+                value: '${extraItem!.value}',
+                color: AppColors.error,
+              ),
+            ],
           ],
         );
       },
     );
   }
+}
+
+class SummaryItem {
+  const SummaryItem({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final int value;
 }
 
 class _SummaryTile extends StatelessWidget {

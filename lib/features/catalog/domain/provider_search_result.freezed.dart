@@ -36,6 +36,8 @@ mixin _$ProviderSearchResult {
   int? get totalJobs => throw _privateConstructorUsedError;
   bool? get isAvailable => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
+  bool get isBoosted => throw _privateConstructorUsedError;
+  DateTime? get boostEnd => throw _privateConstructorUsedError;
 
   /// Serializes this ProviderSearchResult to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -70,6 +72,8 @@ abstract class $ProviderSearchResultCopyWith<$Res> {
     int? totalJobs,
     bool? isAvailable,
     String? description,
+    bool isBoosted,
+    DateTime? boostEnd,
   });
 }
 
@@ -106,6 +110,8 @@ class _$ProviderSearchResultCopyWithImpl<
     Object? totalJobs = freezed,
     Object? isAvailable = freezed,
     Object? description = freezed,
+    Object? isBoosted = null,
+    Object? boostEnd = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -169,6 +175,14 @@ class _$ProviderSearchResultCopyWithImpl<
                 ? _value.description
                 : description // ignore: cast_nullable_to_non_nullable
                       as String?,
+            isBoosted: null == isBoosted
+                ? _value.isBoosted
+                : isBoosted // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            boostEnd: freezed == boostEnd
+                ? _value.boostEnd
+                : boostEnd // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
           )
           as $Val,
     );
@@ -200,6 +214,8 @@ abstract class _$$ProviderSearchResultImplCopyWith<$Res>
     int? totalJobs,
     bool? isAvailable,
     String? description,
+    bool isBoosted,
+    DateTime? boostEnd,
   });
 }
 
@@ -232,6 +248,8 @@ class __$$ProviderSearchResultImplCopyWithImpl<$Res>
     Object? totalJobs = freezed,
     Object? isAvailable = freezed,
     Object? description = freezed,
+    Object? isBoosted = null,
+    Object? boostEnd = freezed,
   }) {
     return _then(
       _$ProviderSearchResultImpl(
@@ -295,6 +313,14 @@ class __$$ProviderSearchResultImplCopyWithImpl<$Res>
             ? _value.description
             : description // ignore: cast_nullable_to_non_nullable
                   as String?,
+        isBoosted: null == isBoosted
+            ? _value.isBoosted
+            : isBoosted // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        boostEnd: freezed == boostEnd
+            ? _value.boostEnd
+            : boostEnd // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
       ),
     );
   }
@@ -320,6 +346,8 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     this.totalJobs,
     this.isAvailable,
     this.description,
+    this.isBoosted = false,
+    this.boostEnd,
   });
 
   factory _$ProviderSearchResultImpl.fromJson(Map<String, dynamic> json) =>
@@ -355,10 +383,15 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
   final bool? isAvailable;
   @override
   final String? description;
+  @override
+  @JsonKey()
+  final bool isBoosted;
+  @override
+  final DateTime? boostEnd;
 
   @override
   String toString() {
-    return 'ProviderSearchResult(id: $id, profileId: $profileId, title: $title, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, portfolioImageUrl: $portfolioImageUrl, categoryName: $categoryName, city: $city, district: $district, avgRating: $avgRating, totalReviews: $totalReviews, totalJobs: $totalJobs, isAvailable: $isAvailable, description: $description)';
+    return 'ProviderSearchResult(id: $id, profileId: $profileId, title: $title, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, portfolioImageUrl: $portfolioImageUrl, categoryName: $categoryName, city: $city, district: $district, avgRating: $avgRating, totalReviews: $totalReviews, totalJobs: $totalJobs, isAvailable: $isAvailable, description: $description, isBoosted: $isBoosted, boostEnd: $boostEnd)';
   }
 
   @override
@@ -391,7 +424,11 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
             (identical(other.isAvailable, isAvailable) ||
                 other.isAvailable == isAvailable) &&
             (identical(other.description, description) ||
-                other.description == description));
+                other.description == description) &&
+            (identical(other.isBoosted, isBoosted) ||
+                other.isBoosted == isBoosted) &&
+            (identical(other.boostEnd, boostEnd) ||
+                other.boostEnd == boostEnd));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -413,6 +450,8 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     totalJobs,
     isAvailable,
     description,
+    isBoosted,
+    boostEnd,
   );
 
   /// Create a copy of ProviderSearchResult
@@ -450,6 +489,8 @@ abstract class _ProviderSearchResult implements ProviderSearchResult {
     final int? totalJobs,
     final bool? isAvailable,
     final String? description,
+    final bool isBoosted,
+    final DateTime? boostEnd,
   }) = _$ProviderSearchResultImpl;
 
   factory _ProviderSearchResult.fromJson(Map<String, dynamic> json) =
@@ -485,6 +526,10 @@ abstract class _ProviderSearchResult implements ProviderSearchResult {
   bool? get isAvailable;
   @override
   String? get description;
+  @override
+  bool get isBoosted;
+  @override
+  DateTime? get boostEnd;
 
   /// Create a copy of ProviderSearchResult
   /// with the given fields replaced by the non-null parameter values.
