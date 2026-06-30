@@ -67,7 +67,8 @@ class FcmInitializer extends ConsumerStatefulWidget {
 
 class _FcmInitializerState extends ConsumerState<FcmInitializer> {
   bool _initialized = false;
-  bool _permissionSyncAttempted = false;
+  bool _permissionSyncCompleted = false;
+  bool _permissionSyncInProgress = false;
   String? _pendingToken;
 
   @override
@@ -180,29 +181,57 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
   Future<void> _syncPermissionAndTokenAfterAuth(
     NotificationRepository repo,
   ) async {
-    if (_permissionSyncAttempted) return;
+    if (_permissionSyncCompleted || _permissionSyncInProgress) return;
+    _permissionSyncInProgress = true;
 
-    final userId =
-        ref.read(authControllerProvider).session?.user.id ??
-        ref.read(supabaseClientProvider).auth.currentUser?.id;
-    if (userId == null) return;
+    try {
+      String? userId;
+      for (var attempt = 1; attempt <= 10; attempt++) {
+        if (!mounted) return;
+        userId =
+            ref.read(authControllerProvider).session?.user.id ??
+            ref.read(supabaseClientProvider).auth.currentUser?.id;
+        if (userId != null) break;
+        debugPrint('FCM: Waiting for auth session before permission sync');
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
 
-    _permissionSyncAttempted = true;
+      if (userId == null) {
+        debugPrint('FCM: Permission sync skipped, auth session unavailable');
+        return;
+      }
 
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (!mounted) return;
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      if (!mounted) return;
 
-    final fcmService = ref.read(fcmServiceProvider);
-    final settings = await fcmService.getNotificationSettings();
-    if (settings.authorizationStatus == AuthorizationStatus.denied) {
-      debugPrint('FCM: Permission denied, token sync skipped');
-      return;
+      final fcmService = ref.read(fcmServiceProvider);
+      final settings = await fcmService.getNotificationSettings();
+      debugPrint('FCM: Permission status ${settings.authorizationStatus.name}');
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        debugPrint('FCM: Permission denied, token sync skipped');
+        _permissionSyncCompleted = true;
+        return;
+      }
+
+      if (Platform.isAndroid) {
+        final androidPlugin = _foregroundNotificationPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        await androidPlugin?.requestNotificationsPermission();
+      }
+
+      final token = await fcmService.requestPermissionAndGetToken();
+      if (token == null || !mounted) {
+        debugPrint('FCM: Token sync incomplete, token unavailable');
+        return;
+      }
+
+      await _tryRegisterToken(token, repo);
+      _permissionSyncCompleted = true;
+    } finally {
+      _permissionSyncInProgress = false;
     }
-
-    final token = await fcmService.requestPermissionAndGetToken();
-    if (token == null || !mounted) return;
-
-    await _tryRegisterToken(token, repo);
   }
 
   Future<void> _tryRegisterToken(
