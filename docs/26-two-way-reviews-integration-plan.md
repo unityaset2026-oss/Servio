@@ -35,7 +35,7 @@ Tespitler:
 
 Uygulamadan once netlestirilmesi gereken kararlar:
 
-- Musteri yorumlari public mi olacak, sadece hizmet veren/admin tarafinda mi gorunecek?
+- Musteri yorumlari public olacak; diger kullanicilar musteriye yazilan gorunur yorumlari kanit olarak gorebilecek.
 - Hizmet veren musteriyi yazili yorumla mi degerlendirecek, yoksa sadece puan yeterli mi?
 - Ayni is icin her taraf en fazla bir review yazacak. Bu kural DB unique constraint ile zorunlu olmali.
 - Review duzenleme olacak mi? MVP icin onerilen: duzenleme yok, admin silme/gizleme var.
@@ -131,7 +131,7 @@ Okuma:
 - Musteriye yazilan yorumlar icin urun kararina gore:
   - Secenek A: Sadece ilgili musteri, yorumu yazan provider ve admin okuyabilir.
   - Secenek B: Musteri profili public olacaksa gorunur yorumlar public okunabilir.
-- MVP onerisi: Musteri yorumlari sadece ilgili taraflar ve admin tarafinda gorunsun.
+- Uygulanan karar: Musteri yorumlari provider yorumlari gibi public okunabilir; gizlenen yorumlar public listelerde gorunmez.
 
 Ekleme:
 

@@ -102,3 +102,15 @@ final canReviewProvider =
         targetType: params.targetType,
       );
     });
+
+final revieweeReviewsProvider =
+    FutureProvider.family<
+      List<Review>,
+      ({String revieweeId, ReviewTargetType targetType})
+    >((ref, params) async {
+      final repository = ref.watch(reviewRepositoryProvider);
+      return repository.getReviewsForReviewee(
+        revieweeId: params.revieweeId,
+        targetType: params.targetType,
+      );
+    });

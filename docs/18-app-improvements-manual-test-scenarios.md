@@ -1690,6 +1690,7 @@ Beklenen sonuç:
 - Aynı taraf aynı iş ve hedef tipi için ikinci değerlendirme gönderemez.
 - Provider profilinde sadece provider hedefli ve gizlenmemiş yorumlar görünür.
 - Müşteri profilindeki puan ortalaması provider'ın müşteri değerlendirmesiyle güncellenir.
+- Müşteriye yazılan gizlenmemiş yorumlar diğer kullanıcılar tarafından görülebilir.
 - Tamamlanmamış randevularda değerlendirme CTA'sı görünmez.
 
 Sonuç:
