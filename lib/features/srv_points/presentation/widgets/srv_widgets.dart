@@ -19,11 +19,7 @@ import '../../domain/campaign_status.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 class SrvBalanceCard extends StatelessWidget {
-  const SrvBalanceCard({
-    super.key,
-    required this.balance,
-    required this.label,
-  });
+  const SrvBalanceCard({super.key, required this.balance, required this.label});
 
   final int balance;
   final String label;
@@ -98,39 +94,46 @@ class SrvWalletSummaryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final spentTitle = spentLabel ?? 'Harcanan';
 
-    return GridView.count(
-      crossAxisCount: 2,
-      mainAxisSpacing: AppSpacing.sm,
-      crossAxisSpacing: AppSpacing.sm,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.6,
-      children: [
-        _SummaryTile(
-          icon: Icons.stacked_bar_chart_rounded,
-          label: 'Toplam',
-          value: '$totalPoints',
-          color: AppColors.primary,
-        ),
-        _SummaryTile(
-          icon: Icons.check_circle_outline_rounded,
-          label: 'Kullanılabilir',
-          value: '$availablePoints',
-          color: AppColors.tertiary,
-        ),
-        _SummaryTile(
-          icon: Icons.hourglass_empty_rounded,
-          label: 'Bekleyen',
-          value: '$pendingPoints',
-          color: AppColors.warning,
-        ),
-        _SummaryTile(
-          icon: Icons.send_outlined,
-          label: spentTitle,
-          value: '$spentPoints',
-          color: AppColors.textMuted,
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
+        final tileHeight = constraints.maxWidth < 360 ? 110.0 : 102.0;
+
+        return GridView.count(
+          crossAxisCount: 2,
+          mainAxisSpacing: AppSpacing.sm,
+          crossAxisSpacing: AppSpacing.sm,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: tileWidth / tileHeight,
+          children: [
+            _SummaryTile(
+              icon: Icons.stacked_bar_chart_rounded,
+              label: 'Toplam',
+              value: '$totalPoints',
+              color: AppColors.primary,
+            ),
+            _SummaryTile(
+              icon: Icons.check_circle_outline_rounded,
+              label: 'Kullanılabilir',
+              value: '$availablePoints',
+              color: AppColors.tertiary,
+            ),
+            _SummaryTile(
+              icon: Icons.hourglass_empty_rounded,
+              label: 'Bekleyen',
+              value: '$pendingPoints',
+              color: AppColors.warning,
+            ),
+            _SummaryTile(
+              icon: Icons.send_outlined,
+              label: spentTitle,
+              value: '$spentPoints',
+              color: AppColors.textMuted,
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -160,22 +163,24 @@ class _SummaryTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 22, color: color),
+          Icon(icon, size: 20, color: color),
           const SizedBox(height: AppSpacing.xxs),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: value.length > 5 ? 16 : 18,
               fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textMuted,
-            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -203,8 +208,8 @@ class SrvTransactionTile extends StatelessWidget {
     final amountColor = isPending
         ? AppColors.textMuted
         : isEarning
-            ? AppColors.tertiary
-            : AppColors.error;
+        ? AppColors.tertiary
+        : AppColors.error;
 
     final dateStr = transaction.createdAt != null
         ? _formatDate(transaction.createdAt!)
@@ -214,10 +219,7 @@ class SrvTransactionTile extends StatelessWidget {
       leading: SrvTransactionTypeIcon(type: transaction.transactionType),
       title: Text(
         transaction.transactionType.label,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,10 +228,7 @@ class SrvTransactionTile extends StatelessWidget {
           if (dateStr.isNotEmpty)
             Text(
               dateStr,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
         ],
       ),
@@ -263,8 +262,7 @@ class SrvTransactionTile extends StatelessWidget {
       SrvTransactionType.providerSatisfactionBonus ||
       SrvTransactionType.discountTransferRelease ||
       SrvTransactionType.discountTransferRefund ||
-      SrvTransactionType.adminAdjustment =>
-        true,
+      SrvTransactionType.adminAdjustment => true,
       _ => false,
     };
   }
@@ -346,14 +344,12 @@ class SrvTransactionTypeIcon extends StatelessWidget {
   IconData _iconForType(SrvTransactionType t) {
     return switch (t) {
       SrvTransactionType.serviceReward ||
-      SrvTransactionType.providerSatisfactionBonus =>
-        Icons.verified_rounded,
+      SrvTransactionType.providerSatisfactionBonus => Icons.verified_rounded,
       SrvTransactionType.providerDissatisfactionPenalty =>
         Icons.gpp_maybe_rounded,
       SrvTransactionType.discountTransferHold ||
       SrvTransactionType.discountTransferRelease ||
-      SrvTransactionType.discountTransferRefund =>
-        Icons.discount_outlined,
+      SrvTransactionType.discountTransferRefund => Icons.discount_outlined,
       SrvTransactionType.adSpend => Icons.campaign_outlined,
       SrvTransactionType.campaignBoost => Icons.trending_up_rounded,
       SrvTransactionType.refund => Icons.replay_rounded,
@@ -367,13 +363,11 @@ class SrvTransactionTypeIcon extends StatelessWidget {
       SrvTransactionType.providerSatisfactionBonus ||
       SrvTransactionType.discountTransferRelease ||
       SrvTransactionType.discountTransferRefund ||
-      SrvTransactionType.refund =>
-        AppColors.tertiary,
+      SrvTransactionType.refund => AppColors.tertiary,
       SrvTransactionType.providerDissatisfactionPenalty => AppColors.error,
       SrvTransactionType.discountTransferHold => AppColors.warning,
       SrvTransactionType.adSpend ||
-      SrvTransactionType.campaignBoost =>
-        AppColors.secondary,
+      SrvTransactionType.campaignBoost => AppColors.secondary,
       SrvTransactionType.adminAdjustment => AppColors.primary,
     };
   }
@@ -384,11 +378,7 @@ class SrvTransactionTypeIcon extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class SrvLoyaltyProgressCard extends StatelessWidget {
-  const SrvLoyaltyProgressCard({
-    super.key,
-    required this.reward,
-    this.onTap,
-  });
+  const SrvLoyaltyProgressCard({super.key, required this.reward, this.onTap});
 
   final SrvLoyaltyReward reward;
   final VoidCallback? onTap;
@@ -470,8 +460,9 @@ class SrvLoyaltyProgressCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color:
-                          hasReward ? AppColors.tertiary : AppColors.textMuted,
+                      color: hasReward
+                          ? AppColors.tertiary
+                          : AppColors.textMuted,
                     ),
                   ),
                 ],
@@ -562,11 +553,7 @@ class SrvDisclosureBanner extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class SrvEmptyState extends StatelessWidget {
-  const SrvEmptyState({
-    super.key,
-    required this.icon,
-    required this.text,
-  });
+  const SrvEmptyState({super.key, required this.icon, required this.text});
 
   final IconData icon;
   final String text;
@@ -580,10 +567,7 @@ class SrvEmptyState extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Text(
           text,
-          style: const TextStyle(
-            fontSize: 15,
-            color: AppColors.textMuted,
-          ),
+          style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
           textAlign: TextAlign.center,
         ),
       ],
@@ -596,11 +580,7 @@ class SrvEmptyState extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class SrvInfoNotice extends StatelessWidget {
-  const SrvInfoNotice({
-    super.key,
-    required this.icon,
-    required this.message,
-  });
+  const SrvInfoNotice({super.key, required this.icon, required this.message});
 
   final IconData icon;
   final String message;
@@ -786,7 +766,11 @@ class SrvEarnedResultCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.verified_rounded, size: 40, color: AppColors.tertiary),
+          const Icon(
+            Icons.verified_rounded,
+            size: 40,
+            color: AppColors.tertiary,
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             '+$pointsEarned SRV',
@@ -928,9 +912,7 @@ class SrvDiscountOptionCard extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               ),
               child: const Text('Talep Et'),
             ),
@@ -946,10 +928,7 @@ class SrvDiscountOptionCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class SrvDiscountRequestStatusCard extends StatelessWidget {
-  const SrvDiscountRequestStatusCard({
-    super.key,
-    required this.request,
-  });
+  const SrvDiscountRequestStatusCard({super.key, required this.request});
 
   final SrvDiscountRequest request;
 
@@ -1001,7 +980,10 @@ class SrvDiscountRequestStatusCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               '%${request.discountRate.toInt()} indirim talebi',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -1270,8 +1252,11 @@ class ActivePromotionStatusCard extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: const Icon(Icons.trending_up_rounded,
-                size: 20, color: AppColors.primary),
+            child: const Icon(
+              Icons.trending_up_rounded,
+              size: 20,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -1280,10 +1265,7 @@ class ActivePromotionStatusCard extends StatelessWidget {
               children: [
                 const Text(
                   'Öne Çıkarma Aktif',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -1304,8 +1286,7 @@ class ActivePromotionStatusCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color:
-                      hoursLeft > 0 ? AppColors.tertiary : AppColors.error,
+                  color: hoursLeft > 0 ? AppColors.tertiary : AppColors.error,
                 ),
               ),
               const Text(
@@ -1435,7 +1416,10 @@ class FeaturedProviderBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: AppColors.secondary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -1510,10 +1494,7 @@ class SrvSpendConfirmationDialog extends StatelessWidget {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: onCancel,
-          child: const Text('İptal'),
-        ),
+        TextButton(onPressed: onCancel, child: const Text('İptal')),
         FilledButton(
           onPressed: onConfirm,
           style: FilledButton.styleFrom(
@@ -1559,8 +1540,11 @@ class CampaignCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
                     color: AppColors.surfaceVariant,
-                    child: const Icon(Icons.campaign_outlined,
-                        color: AppColors.textMuted, size: 32),
+                    child: const Icon(
+                      Icons.campaign_outlined,
+                      color: AppColors.textMuted,
+                      size: 32,
+                    ),
                   ),
                 ),
               ),
@@ -1590,8 +1574,7 @@ class CampaignCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.xs),
-                      if (campaign.isBoosted)
-                        const CampaignBoostBanner(),
+                      if (campaign.isBoosted) const CampaignBoostBanner(),
                       const Spacer(),
                       CampaignStatusChip(status: campaign.status),
                     ],
@@ -1622,8 +1605,11 @@ class CampaignCard extends StatelessWidget {
                   Row(
                     children: [
                       if (campaign.city != null) ...[
-                        const Icon(Icons.location_on_outlined,
-                            size: 14, color: AppColors.textMuted),
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
+                          color: AppColors.textMuted,
+                        ),
                         const SizedBox(width: 2),
                         Text(
                           campaign.city!,
@@ -1634,8 +1620,11 @@ class CampaignCard extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                       ],
-                      const Icon(Icons.calendar_today_outlined,
-                          size: 13, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 13,
+                        color: AppColors.textMuted,
+                      ),
                       const SizedBox(width: 2),
                       Text(
                         _formatDate(campaign.endDate),
@@ -1667,11 +1656,7 @@ class CampaignCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class CampaignForm extends StatefulWidget {
-  const CampaignForm({
-    super.key,
-    required this.onSubmit,
-    this.initialCampaign,
-  });
+  const CampaignForm({super.key, required this.onSubmit, this.initialCampaign});
 
   final void Function({
     required String title,
@@ -1684,7 +1669,8 @@ class CampaignForm extends StatefulWidget {
     List<String>? districts,
     String? imageUrl,
     String? terms,
-  }) onSubmit;
+  })
+  onSubmit;
   final Campaign? initialCampaign;
 
   @override
@@ -1761,7 +1747,9 @@ class _CampaignFormState extends State<CampaignForm> {
             ),
             keyboardType: TextInputType.number,
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'İndirim oranı zorunludur';
+              if (v == null || v.trim().isEmpty) {
+                return 'İndirim oranı zorunludur';
+              }
               final rate = double.tryParse(v);
               if (rate == null || rate <= 0 || rate > 100) {
                 return 'Geçerli bir oran girin (1-100)';
@@ -1831,10 +1819,9 @@ class _CampaignFormState extends State<CampaignForm> {
 
     widget.onSubmit(
       title: _titleCtrl.text.trim(),
-      description:
-          _descriptionCtrl.text.trim().isEmpty
-              ? null
-              : _descriptionCtrl.text.trim(),
+      description: _descriptionCtrl.text.trim().isEmpty
+          ? null
+          : _descriptionCtrl.text.trim(),
       discountRate: double.parse(_discountRateCtrl.text.trim()),
       startDate: _startDate,
       endDate: _endDate,
@@ -1898,7 +1885,10 @@ class CampaignStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _statusColor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -1937,7 +1927,10 @@ class CampaignBoostBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: AppColors.warning.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -2076,15 +2069,15 @@ class _BoostOption extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             Row(
               children: [
-                const Icon(Icons.star_rounded,
-                    size: 16, color: AppColors.secondary),
+                const Icon(
+                  Icons.star_rounded,
+                  size: 16,
+                  color: AppColors.secondary,
+                ),
                 const SizedBox(width: 2),
                 Text(
                   '$srvCost SRV',
@@ -2134,16 +2127,16 @@ class _CampaignTermsSectionState extends State<CampaignTermsSection> {
             onTap: () => setState(() => _expanded = !_expanded),
             child: Row(
               children: [
-                const Icon(Icons.description_outlined,
-                    size: 18, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.description_outlined,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 const Expanded(
                   child: Text(
                     'Şartlar ve Koşullar',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
                 Icon(
