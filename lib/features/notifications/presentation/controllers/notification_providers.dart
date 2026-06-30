@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_entry.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../data/notification_repository.dart';
 import '../../domain/notification_item.dart';
@@ -51,7 +54,26 @@ class NotificationController extends StateNotifier<NotificationState> {
   final NotificationRepository _repository;
 
   Future<void> loadNotifications(String profileId) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    final cacheKey = '${CachePolicy.prefixNotifications}:$profileId';
+    final CacheEntry<List<NotificationItem>>? cached =
+        await HiveCacheStore.readList<NotificationItem>(
+          key: cacheKey,
+          fromJson: NotificationItem.fromJson,
+          ttl: CachePolicy.ttlNotifications,
+        );
+    if (cached != null && !cached.isExpired(CachePolicy.ttlNotifications)) {
+      state = state.copyWith(
+        isLoading: false,
+        items: cached.data,
+        hasMore: cached.data.length >= 20,
+      );
+    }
+
+    if (state.items.isEmpty) {
+      state = state.copyWith(isLoading: true, clearFailure: true);
+    } else {
+      state = state.copyWith(clearFailure: true);
+    }
     try {
       final items = await _repository.getNotifications(profileId);
       state = state.copyWith(
@@ -59,7 +81,24 @@ class NotificationController extends StateNotifier<NotificationState> {
         items: items,
         hasMore: items.length >= 20,
       );
+      await HiveCacheStore.writeList(
+        key: cacheKey,
+        toJson: (n) => n.toJson(),
+        data: items,
+      );
     } catch (e) {
+      if (state.items.isNotEmpty) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      if (cached != null) {
+        state = state.copyWith(
+          isLoading: false,
+          items: cached.data,
+          hasMore: cached.data.length >= 20,
+        );
+        return;
+      }
       state = state.copyWith(isLoading: false, failure: e);
     }
   }
@@ -72,6 +111,11 @@ class NotificationController extends StateNotifier<NotificationState> {
         isRefreshing: false,
         items: items,
         hasMore: items.length >= 20,
+      );
+      await HiveCacheStore.writeList(
+        key: '${CachePolicy.prefixNotifications}:$profileId',
+        toJson: (n) => n.toJson(),
+        data: items,
       );
     } catch (e) {
       state = state.copyWith(isRefreshing: false, failure: e);
@@ -89,6 +133,7 @@ class NotificationController extends StateNotifier<NotificationState> {
           return n;
         }).toList(),
       );
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixNotifications);
     } catch (_) {
       // Non-blocking failure — state update is optimistic
     }
@@ -100,6 +145,9 @@ class NotificationController extends StateNotifier<NotificationState> {
       state = state.copyWith(
         items: state.items.map((n) => n.copyWith(isRead: true)).toList(),
       );
+      await HiveCacheStore.clear(
+        '${CachePolicy.prefixNotifications}:$profileId',
+      );
     } catch (_) {
       // Non-blocking failure
     }
@@ -108,10 +156,12 @@ class NotificationController extends StateNotifier<NotificationState> {
 
 final notificationControllerProvider =
     StateNotifierProvider<NotificationController, NotificationState>((ref) {
-  return NotificationController(ref.watch(notificationRepositoryProvider));
-});
+      return NotificationController(ref.watch(notificationRepositoryProvider));
+    });
 
-final notificationUnreadCountProvider =
-    FutureProvider.family<int, String>((ref, profileId) async {
+final notificationUnreadCountProvider = FutureProvider.family<int, String>((
+  ref,
+  profileId,
+) async {
   return ref.watch(notificationRepositoryProvider).getUnreadCount(profileId);
 });

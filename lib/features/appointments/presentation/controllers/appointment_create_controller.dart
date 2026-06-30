@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../data/appointment_repository.dart';
@@ -9,10 +11,7 @@ class AppointmentCreateState {
   final bool isSubmitting;
   final RepositoryException? failure;
 
-  AppointmentCreateState({
-    this.isSubmitting = false,
-    this.failure,
-  });
+  AppointmentCreateState({this.isSubmitting = false, this.failure});
 
   AppointmentCreateState copyWith({
     bool? isSubmitting,
@@ -26,8 +25,10 @@ class AppointmentCreateState {
   }
 }
 
-class AppointmentCreateController extends StateNotifier<AppointmentCreateState> {
-  AppointmentCreateController(this._repository) : super(AppointmentCreateState());
+class AppointmentCreateController
+    extends StateNotifier<AppointmentCreateState> {
+  AppointmentCreateController(this._repository)
+    : super(AppointmentCreateState());
 
   final AppointmentRepository _repository;
 
@@ -46,6 +47,9 @@ class AppointmentCreateController extends StateNotifier<AppointmentCreateState> 
         note: note,
       );
       state = state.copyWith(isSubmitting: false);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixAppointments);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
       return appointment;
     } catch (e) {
       state = state.copyWith(
@@ -62,6 +66,11 @@ class AppointmentCreateController extends StateNotifier<AppointmentCreateState> 
 }
 
 final appointmentCreateControllerProvider =
-    StateNotifierProvider.autoDispose<AppointmentCreateController, AppointmentCreateState>((ref) {
-  return AppointmentCreateController(ref.watch(appointmentRepositoryProvider));
-});
+    StateNotifierProvider.autoDispose<
+      AppointmentCreateController,
+      AppointmentCreateState
+    >((ref) {
+      return AppointmentCreateController(
+        ref.watch(appointmentRepositoryProvider),
+      );
+    });

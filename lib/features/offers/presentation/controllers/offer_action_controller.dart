@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../data/offer_repository.dart';
@@ -59,6 +61,8 @@ class OfferActionController extends StateNotifier<OfferActionState> {
     try {
       await _offerRepository.acceptOffer(offerId);
       state = state.copyWith(isAccepting: false, clearActiveOfferId: true);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -79,6 +83,8 @@ class OfferActionController extends StateNotifier<OfferActionState> {
     try {
       await _offerRepository.updateOfferStatus(offerId, OfferStatus.rejected);
       state = state.copyWith(isRejecting: false, clearActiveOfferId: true);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -99,6 +105,8 @@ class OfferActionController extends StateNotifier<OfferActionState> {
     try {
       await _offerRepository.updateOfferStatus(offerId, OfferStatus.cancelled);
       state = state.copyWith(isCancelling: false, clearActiveOfferId: true);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
       return true;
     } catch (e) {
       state = state.copyWith(

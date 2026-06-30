@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_entry.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../data/favorite_provider_repository.dart';
 import '../../domain/favorite_provider.dart';
 
-final favoriteProviderRepositoryProvider =
-    Provider<FavoriteProviderRepository>((ref) {
-  return FavoriteProviderRepository(ref.watch(supabaseClientProvider));
-});
+final favoriteProviderRepositoryProvider = Provider<FavoriteProviderRepository>(
+  (ref) {
+    return FavoriteProviderRepository(ref.watch(supabaseClientProvider));
+  },
+);
 
 class FavoriteListState {
   const FavoriteListState({
@@ -28,11 +32,36 @@ class FavoriteListController extends StateNotifier<FavoriteListState> {
   final FavoriteProviderRepository _repository;
 
   Future<void> loadFavorites(String customerId) async {
-    state = const FavoriteListState(isLoading: true);
+    final cacheKey = '${CachePolicy.prefixFavorites}:$customerId';
+    final CacheEntry<List<FavoriteProvider>>? cached =
+        await HiveCacheStore.readList<FavoriteProvider>(
+          key: cacheKey,
+          fromJson: FavoriteProvider.fromJson,
+          ttl: CachePolicy.ttlFavorites,
+        );
+    if (cached != null && !cached.isExpired(CachePolicy.ttlFavorites)) {
+      state = FavoriteListState(favorites: cached.data);
+    }
+
+    if (state.favorites.isEmpty) {
+      state = const FavoriteListState(isLoading: true);
+    }
     try {
       final favorites = await _repository.getFavorites(customerId);
       state = FavoriteListState(favorites: favorites);
+      await HiveCacheStore.writeList(
+        key: cacheKey,
+        toJson: (f) => f.toJson(),
+        data: favorites,
+      );
     } on RepositoryException catch (e) {
+      if (state.favorites.isNotEmpty) {
+        return;
+      }
+      if (state.favorites.isEmpty && cached != null) {
+        state = FavoriteListState(favorites: cached.data);
+        return;
+      }
       state = FavoriteListState(failure: e);
     }
   }
@@ -43,6 +72,7 @@ class FavoriteListController extends StateNotifier<FavoriteListState> {
         customerId: customerId,
         providerId: providerId,
       );
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixFavorites);
       await loadFavorites(customerId);
     } on RepositoryException catch (e) {
       state = FavoriteListState(failure: e);
@@ -60,16 +90,17 @@ final favoriteListControllerProvider =
       );
     });
 
-final isFavoriteProvider = FutureProvider.family<
-  bool,
-  ({String customerId, String providerId})
->((ref, params) async {
-  final repo = ref.watch(favoriteProviderRepositoryProvider);
-  return repo.isFavorite(
-    customerId: params.customerId,
-    providerId: params.providerId,
-  );
-});
+final isFavoriteProvider =
+    FutureProvider.family<bool, ({String customerId, String providerId})>((
+      ref,
+      params,
+    ) async {
+      final repo = ref.watch(favoriteProviderRepositoryProvider);
+      return repo.isFavorite(
+        customerId: params.customerId,
+        providerId: params.providerId,
+      );
+    });
 
 /// Manages favorite toggle with optimistic updates.
 class FavoriteToggleController extends StateNotifier<bool?> {
@@ -97,6 +128,7 @@ class FavoriteToggleController extends StateNotifier<bool?> {
           providerId: _providerId,
         );
       }
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixFavorites);
     } on RepositoryException {
       state = wasFavorite; // Revert on failure
     }
@@ -110,8 +142,8 @@ class FavoriteToggleController extends StateNotifier<bool?> {
   }
 }
 
-final favoriteToggleControllerProvider =
-    StateNotifierProvider.autoDispose.family<
+final favoriteToggleControllerProvider = StateNotifierProvider.autoDispose
+    .family<
       FavoriteToggleController,
       bool?,
       ({String customerId, String providerId})

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../../media/data/media_repository.dart';
@@ -57,11 +59,58 @@ class PortfolioController extends StateNotifier<PortfolioState> {
   final PortfolioRepository _portfolioRepository;
   final MediaRepository _mediaRepository;
 
+  String? _currentProviderId;
+
+  Future<void> _invalidatePortfolioCache() async {
+    if (_currentProviderId != null) {
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixPortfolio);
+    }
+    await HiveCacheStore.clearByPrefix(CachePolicy.prefixProviderProfile);
+  }
+
   Future<void> loadPortfolio(String providerId) async {
-    state = state.copyWith(isLoading: true, clearFailure: true);
+    _currentProviderId = providerId;
+    final cacheKey = '${CachePolicy.prefixPortfolio}:$providerId';
+    var hasCachedData = false;
+
+    if (state.collections.isEmpty && state.itemsByCollection.isEmpty) {
+      final cachedCol = await HiveCacheStore.readList<PortfolioCollection>(
+        key: '$cacheKey:collections',
+        fromJson: PortfolioCollection.fromJson,
+        ttl: CachePolicy.ttlPortfolio,
+      );
+      final cachedItems = await HiveCacheStore.readList<PortfolioItem>(
+        key: '$cacheKey:items',
+        fromJson: PortfolioItem.fromJson,
+        ttl: CachePolicy.ttlPortfolio,
+      );
+
+      if (cachedCol != null &&
+          !cachedCol.isExpired(CachePolicy.ttlPortfolio) &&
+          cachedItems != null &&
+          !cachedItems.isExpired(CachePolicy.ttlPortfolio)) {
+        final itemsByCol = <String, List<PortfolioItem>>{};
+        for (final item in cachedItems.data) {
+          final colId = item.collectionId;
+          if (colId != null) {
+            itemsByCol.putIfAbsent(colId, () => []).add(item);
+          }
+        }
+        state = state.copyWith(
+          collections: cachedCol.data,
+          itemsByCollection: itemsByCol,
+        );
+        hasCachedData = true;
+      }
+    }
+
+    if (!hasCachedData) {
+      state = state.copyWith(isLoading: true, clearFailure: true);
+    } else {
+      state = state.copyWith(clearFailure: true);
+    }
     try {
-      final collections =
-          await _portfolioRepository.getCollections(providerId);
+      final collections = await _portfolioRepository.getCollections(providerId);
       final allItems = await _portfolioRepository.getAllItems(providerId);
 
       final itemsByCol = <String, List<PortfolioItem>>{};
@@ -77,7 +126,22 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         itemsByCollection: itemsByCol,
         isLoading: false,
       );
+
+      await HiveCacheStore.writeList(
+        key: '$cacheKey:collections',
+        toJson: (c) => c.toJson(),
+        data: collections,
+      );
+      await HiveCacheStore.writeList(
+        key: '$cacheKey:items',
+        toJson: (i) => i.toJson(),
+        data: allItems,
+      );
     } catch (e) {
+      if (hasCachedData) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
       state = state.copyWith(
         isLoading: false,
         failure: repositoryExceptionFromObject(e),
@@ -106,6 +170,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         collections: [...state.collections, collection],
         isLoading: false,
       );
+      await _invalidatePortfolioCache();
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -149,6 +214,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         itemsByCollection: updatedItems,
         isUploading: false,
       );
+      await _invalidatePortfolioCache();
     } catch (e) {
       if (uploadedObjectKey != null) {
         try {
@@ -182,6 +248,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
             .toList(),
         isLoading: false,
       );
+      await _invalidatePortfolioCache();
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -202,8 +269,9 @@ class PortfolioController extends StateNotifier<PortfolioState> {
             MediaEntityType.portfolio,
             item.providerId,
           );
-          final mediaFile =
-              mediaFiles.firstWhere((m) => m.url == item.imageUrl);
+          final mediaFile = mediaFiles.firstWhere(
+            (m) => m.url == item.imageUrl,
+          );
           await _mediaRepository.deleteMedia(mediaFile.objectKey);
           await _mediaRepository.deleteMediaFileRecord(mediaFile.objectKey);
         } catch (_) {}
@@ -217,11 +285,13 @@ class PortfolioController extends StateNotifier<PortfolioState> {
       updatedItems.remove(collectionId);
 
       state = state.copyWith(
-        collections:
-            state.collections.where((c) => c.id != collectionId).toList(),
+        collections: state.collections
+            .where((c) => c.id != collectionId)
+            .toList(),
         itemsByCollection: updatedItems,
         isLoading: false,
       );
+      await _invalidatePortfolioCache();
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -254,8 +324,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
           MediaEntityType.portfolio,
           t.providerId,
         );
-        final mediaFile =
-            mediaFiles.firstWhere((m) => m.url == t.imageUrl);
+        final mediaFile = mediaFiles.firstWhere((m) => m.url == t.imageUrl);
         await _mediaRepository.deleteMedia(mediaFile.objectKey);
         await _mediaRepository.deleteMediaFileRecord(mediaFile.objectKey);
       } catch (_) {}
@@ -274,6 +343,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
       } else {
         state = state.copyWith(isLoading: false);
       }
+      await _invalidatePortfolioCache();
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -287,8 +357,9 @@ class PortfolioController extends StateNotifier<PortfolioState> {
     required int oldIndex,
     required int newIndex,
   }) async {
-    final items =
-        List<PortfolioItem>.from(state.itemsByCollection[collectionId] ?? []);
+    final items = List<PortfolioItem>.from(
+      state.itemsByCollection[collectionId] ?? [],
+    );
     if (items.length < 2) return;
 
     final movedIndex = oldIndex < newIndex ? newIndex - 1 : newIndex;
@@ -300,14 +371,11 @@ class PortfolioController extends StateNotifier<PortfolioState> {
     state = state.copyWith(itemsByCollection: updatedItems);
 
     try {
-      final result =
-          await _portfolioRepository.updateItemsSortOrder(items);
+      final result = await _portfolioRepository.updateItemsSortOrder(items);
       updatedItems[collectionId] = result;
       state = state.copyWith(itemsByCollection: updatedItems);
     } catch (e) {
-      state = state.copyWith(
-        failure: repositoryExceptionFromObject(e),
-      );
+      state = state.copyWith(failure: repositoryExceptionFromObject(e));
     }
   }
 
@@ -320,21 +388,20 @@ class PortfolioController extends StateNotifier<PortfolioState> {
     state = state.copyWith(collections: collections);
 
     try {
-      final result =
-          await _portfolioRepository.updateCollectionsSortOrder(collections);
+      final result = await _portfolioRepository.updateCollectionsSortOrder(
+        collections,
+      );
       state = state.copyWith(collections: result);
     } catch (e) {
-      state = state.copyWith(
-        failure: repositoryExceptionFromObject(e),
-      );
+      state = state.copyWith(failure: repositoryExceptionFromObject(e));
     }
   }
 }
 
 final portfolioControllerProvider =
     StateNotifierProvider<PortfolioController, PortfolioState>((ref) {
-  return PortfolioController(
-    portfolioRepository: ref.watch(portfolioRepositoryProvider),
-    mediaRepository: ref.watch(mediaRepositoryProvider),
-  );
-});
+      return PortfolioController(
+        portfolioRepository: ref.watch(portfolioRepositoryProvider),
+        mediaRepository: ref.watch(mediaRepositoryProvider),
+      );
+    });

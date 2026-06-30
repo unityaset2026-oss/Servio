@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/config/r2_config.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
@@ -283,6 +285,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       }
 
       state = state.copyWith(job: updated, isEditing: false, isSaving: false);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
       return true;
     } catch (e) {
       // Rollback: delete newly uploaded objects if job update failed
@@ -307,6 +310,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       await _jobRepository.deleteJob(state.job.id);
       _invalidateProfileStats();
       _ref.invalidate(jobControllerProvider);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
       return true;
     } catch (e) {
       state = state.copyWith(

@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_entry.dart';
+import '../../../../core/cache/cache_loader.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
@@ -12,7 +16,22 @@ final jobRepositoryProvider = Provider<JobRepository>((ref) {
 });
 
 final jobByIdProvider = FutureProvider.family<Job?, String>((ref, jobId) async {
-  return ref.watch(jobRepositoryProvider).getJob(jobId);
+  final cacheKey = '${CachePolicy.prefixJobs}:$jobId';
+  return CacheLoader.loadWithCache<Job?>(
+    ref: ref,
+    cacheKey: cacheKey,
+    fromJson: Job.fromJson,
+    ttl: CachePolicy.ttlJobs,
+    fetch: () => ref.watch(jobRepositoryProvider).getJob(jobId),
+    onCacheWrite: (job) async {
+      if (job == null) return;
+      await HiveCacheStore.write(
+        key: cacheKey,
+        toJson: (j) => j.toJson(),
+        data: job,
+      );
+    },
+  );
 });
 
 final jobControllerProvider =
@@ -31,7 +50,10 @@ class JobController extends StateNotifier<AsyncControllerState<List<Job>>> {
     String customerId, {
     PageRequest page = const PageRequest(),
   }) {
-    return _load(() => _repository.getCustomerJobs(customerId, page: page));
+    return _load(
+      () => _repository.getCustomerJobs(customerId, page: page),
+      '${CachePolicy.prefixJobs}:customer:$customerId',
+    );
   }
 
   Future<void> loadAvailableJobs({
@@ -39,29 +61,76 @@ class JobController extends StateNotifier<AsyncControllerState<List<Job>>> {
     String? city,
     PageRequest page = const PageRequest(),
   }) {
+    final cityPart = city ?? 'all';
     return _load(
       () => _repository.getAvailableJobs(
         categoryId: categoryId,
         city: city,
         page: page,
       ),
+      '${CachePolicy.prefixJobs}:available:$categoryId:$cityPart',
     );
   }
 
   Future<Job?> createJob(Job job) async {
-    return _mutate(() => _repository.createJob(job), append: true);
+    final result = await _mutate(
+      () => _repository.createJob(job),
+      append: true,
+    );
+    if (result != null) {
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
+    }
+    return result;
   }
 
   Future<Job?> updateJobStatus(String jobId, JobStatus status) async {
-    return _mutate(() => _repository.updateJobStatus(jobId, status));
+    final result = await _mutate(
+      () => _repository.updateJobStatus(jobId, status),
+    );
+    if (result != null) {
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
+    }
+    return result;
   }
 
-  Future<void> _load(Future<List<Job>> Function() operation) async {
-    state = state.copyWith(isLoading: true, clearError: true);
+  Future<void> _load(
+    Future<List<Job>> Function() operation,
+    String cacheKey,
+  ) async {
+    CacheEntry<List<Job>>? cached;
+    if (state.data == null) {
+      cached = await HiveCacheStore.readList<Job>(
+        key: cacheKey,
+        fromJson: Job.fromJson,
+        ttl: CachePolicy.ttlJobs,
+      );
+      if (cached != null && !cached.isExpired(CachePolicy.ttlJobs)) {
+        state = state.copyWith(data: cached.data);
+      }
+    }
+
+    if (state.data == null) {
+      state = state.copyWith(isLoading: true, clearError: true);
+    } else {
+      state = state.copyWith(clearError: true);
+    }
     try {
       final jobs = await operation();
       state = state.copyWith(isLoading: false, data: jobs);
+      await HiveCacheStore.writeList(
+        key: cacheKey,
+        toJson: (j) => j.toJson(),
+        data: jobs,
+      );
     } catch (error) {
+      if (state.data != null) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      if (cached != null) {
+        state = state.copyWith(isLoading: false, data: cached.data);
+        return;
+      }
       state = state.copyWith(
         isLoading: false,
         error: repositoryExceptionFromObject(error),

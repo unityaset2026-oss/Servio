@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_loader.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../data/review_repository.dart';
@@ -68,6 +71,8 @@ class ReviewCreateController extends StateNotifier<ReviewCreateState> {
     try {
       await _repository.createReview(review);
       state = state.copyWith(isSubmitting: false, hasSubmitted: true);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixReviews);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixProfile);
       return true;
     } on RepositoryException catch (e) {
       state = state.copyWith(isSubmitting: false, failure: e);
@@ -108,9 +113,22 @@ final revieweeReviewsProvider =
       List<Review>,
       ({String revieweeId, ReviewTargetType targetType})
     >((ref, params) async {
+      final cacheKey =
+          '${CachePolicy.prefixReviews}:${params.targetType.name}:${params.revieweeId}';
       final repository = ref.watch(reviewRepositoryProvider);
-      return repository.getReviewsForReviewee(
-        revieweeId: params.revieweeId,
-        targetType: params.targetType,
+      return CacheLoader.loadListWithCache<Review>(
+        ref: ref,
+        cacheKey: cacheKey,
+        fromJson: Review.fromJson,
+        ttl: CachePolicy.ttlReviews,
+        fetch: () => repository.getReviewsForReviewee(
+          revieweeId: params.revieweeId,
+          targetType: params.targetType,
+        ),
+        onCacheWrite: (reviews) => HiveCacheStore.writeList(
+          key: cacheKey,
+          toJson: (r) => r.toJson(),
+          data: reviews,
+        ),
       );
     });

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_entry.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
@@ -36,6 +39,7 @@ class AppointmentController
   }) {
     return _load(
       () => _repository.getCustomerAppointments(customerId, page: page),
+      '${CachePolicy.prefixAppointments}:customer:$customerId',
     );
   }
 
@@ -45,6 +49,7 @@ class AppointmentController
   }) {
     return _load(
       () => _repository.getProviderAppointments(providerId, page: page),
+      '${CachePolicy.prefixAppointments}:provider:$providerId',
     );
   }
 
@@ -58,26 +63,70 @@ class AppointmentController
         : loadCustomerAppointments(userId, page: page);
   }
 
-  Future<Appointment?> createAppointment(Appointment appointment) {
-    return _mutate(
+  Future<Appointment?> createAppointment(Appointment appointment) async {
+    final result = await _mutate(
       () => _repository.createAppointment(appointment),
       append: true,
     );
+    if (result != null) {
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixAppointments);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
+    }
+    return result;
   }
 
   Future<Appointment?> updateStatus(
     String appointmentId,
     AppointmentStatus status,
-  ) {
-    return _mutate(() => _repository.updateStatus(appointmentId, status));
+  ) async {
+    final result = await _mutate(
+      () => _repository.updateStatus(appointmentId, status),
+    );
+    if (result != null) {
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixAppointments);
+    }
+    return result;
   }
 
-  Future<void> _load(Future<List<Appointment>> Function() operation) async {
-    state = state.copyWith(isLoading: true, clearError: true);
+  Future<void> _load(
+    Future<List<Appointment>> Function() operation,
+    String cacheKey,
+  ) async {
+    CacheEntry<List<Appointment>>? cached;
+    if (state.data == null) {
+      cached = await HiveCacheStore.readList<Appointment>(
+        key: cacheKey,
+        fromJson: Appointment.fromJson,
+        ttl: CachePolicy.ttlAppointments,
+      );
+      if (cached != null && !cached.isExpired(CachePolicy.ttlAppointments)) {
+        state = state.copyWith(data: cached.data);
+      }
+    }
+
+    if (state.data == null) {
+      state = state.copyWith(isLoading: true, clearError: true);
+    } else {
+      state = state.copyWith(clearError: true);
+    }
     try {
       final appointments = await operation();
       state = state.copyWith(isLoading: false, data: appointments);
+      await HiveCacheStore.writeList(
+        key: cacheKey,
+        toJson: (a) => a.toJson(),
+        data: appointments,
+      );
     } catch (error) {
+      if (state.data != null) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      if (cached != null) {
+        state = state.copyWith(isLoading: false, data: cached.data);
+        return;
+      }
       state = state.copyWith(
         isLoading: false,
         error: repositoryExceptionFromObject(error),

@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_entry.dart';
+import '../../../../core/cache/cache_loader.dart';
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/data/page_request.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
@@ -17,11 +21,27 @@ final offerRepositoryProvider = Provider<OfferRepository>((ref) {
   );
 });
 
-final offerByIdProvider = FutureProvider.autoDispose.family<Offer?, String>(
-  (ref, offerId) async {
-    return ref.watch(offerRepositoryProvider).getOfferById(offerId);
-  },
-);
+final offerByIdProvider = FutureProvider.autoDispose.family<Offer?, String>((
+  ref,
+  offerId,
+) async {
+  final cacheKey = '${CachePolicy.prefixOffers}:$offerId';
+  return CacheLoader.loadWithCache<Offer?>(
+    ref: ref,
+    cacheKey: cacheKey,
+    fromJson: Offer.fromJson,
+    ttl: CachePolicy.ttlOffers,
+    fetch: () => ref.watch(offerRepositoryProvider).getOfferById(offerId),
+    onCacheWrite: (offer) async {
+      if (offer == null) return;
+      await HiveCacheStore.write(
+        key: cacheKey,
+        toJson: (o) => o.toJson(),
+        data: offer,
+      );
+    },
+  );
+});
 
 final providerOfferForJobProvider = FutureProvider.autoDispose
     .family<Offer?, String>((ref, jobId) {
@@ -56,26 +76,71 @@ class OfferController extends StateNotifier<AsyncControllerState<List<Offer>>> {
     String jobId, {
     PageRequest page = const PageRequest(),
   }) {
-    return _load(() => _repository.getOffersForJob(jobId, page: page));
+    return _load(
+      () => _repository.getOffersForJob(jobId, page: page),
+      '${CachePolicy.prefixOffers}:job:$jobId',
+    );
   }
 
   Future<void> loadProviderOffers(
     String providerId, {
     PageRequest page = const PageRequest(),
   }) {
-    return _load(() => _repository.getProviderOffers(providerId, page: page));
+    return _load(
+      () => _repository.getProviderOffers(providerId, page: page),
+      '${CachePolicy.prefixOffers}:provider:$providerId',
+    );
   }
 
-  Future<Offer?> updateOfferStatus(String offerId, OfferStatus status) {
-    return _mutate(() => _repository.updateOfferStatus(offerId, status));
+  Future<Offer?> updateOfferStatus(String offerId, OfferStatus status) async {
+    final result = await _mutate(
+      () => _repository.updateOfferStatus(offerId, status),
+    );
+    if (result != null) {
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixJobs);
+    }
+    return result;
   }
 
-  Future<void> _load(Future<List<Offer>> Function() operation) async {
-    state = state.copyWith(isLoading: true, clearError: true);
+  Future<void> _load(
+    Future<List<Offer>> Function() operation,
+    String cacheKey,
+  ) async {
+    CacheEntry<List<Offer>>? cached;
+    if (state.data == null) {
+      cached = await HiveCacheStore.readList<Offer>(
+        key: cacheKey,
+        fromJson: Offer.fromJson,
+        ttl: CachePolicy.ttlOffers,
+      );
+      if (cached != null && !cached.isExpired(CachePolicy.ttlOffers)) {
+        state = state.copyWith(data: cached.data);
+      }
+    }
+
+    if (state.data == null) {
+      state = state.copyWith(isLoading: true, clearError: true);
+    } else {
+      state = state.copyWith(clearError: true);
+    }
     try {
       final offers = await operation();
       state = state.copyWith(isLoading: false, data: offers);
+      await HiveCacheStore.writeList(
+        key: cacheKey,
+        toJson: (o) => o.toJson(),
+        data: offers,
+      );
     } catch (error) {
+      if (state.data != null) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      if (cached != null) {
+        state = state.copyWith(isLoading: false, data: cached.data);
+        return;
+      }
       state = state.copyWith(
         isLoading: false,
         error: repositoryExceptionFromObject(error),

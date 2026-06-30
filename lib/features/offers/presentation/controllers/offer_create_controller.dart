@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/cache/cache_policy.dart';
+import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../data/offer_repository.dart';
@@ -55,6 +57,7 @@ class OfferCreateController extends StateNotifier<OfferCreateState> {
       );
 
       state = state.copyWith(isSubmitting: false);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixOffers);
       return offer;
     } catch (e) {
       state = state.copyWith(
