@@ -14,6 +14,8 @@ import '../../../jobs/presentation/controllers/provider_available_jobs_controlle
 import '../../../offers/presentation/controllers/offer_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../reviews/domain/review.dart';
+import '../../../reviews/domain/review_create_args.dart';
 import '../../../reviews/presentation/controllers/review_providers.dart';
 import '../../domain/appointment.dart';
 import '../../domain/appointment_access_policy.dart';
@@ -76,8 +78,9 @@ class _AppointmentDetailScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            failure?.message ?? 'Randevu durumu güncellenemedi. '
-                'Lütfen tekrar deneyin.',
+            failure?.message ??
+                'Randevu durumu güncellenemedi. '
+                    'Lütfen tekrar deneyin.',
           ),
         ),
       );
@@ -246,6 +249,9 @@ class _AppointmentDetailScreenState
 
   Widget _buildProviderActions(AppointmentDetailState state) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
+      if (_current.status == AppointmentStatus.completed) {
+        return _buildReviewButton(ReviewTargetType.customer);
+      }
       return const SizedBox.shrink();
     }
 
@@ -253,7 +259,8 @@ class _AppointmentDetailScreenState
       _current.status,
       UserRole.provider,
     );
-    final canStart = AppointmentAccessPolicy.canStartAppointment(
+    final canStart =
+        AppointmentAccessPolicy.canStartAppointment(
           _current.status,
           UserRole.provider,
         ) &&
@@ -271,8 +278,7 @@ class _AppointmentDetailScreenState
         if (canMarkEnRoute)
           _buildActionButton(
             label: 'Yola Çıktım',
-            onPressed: () =>
-                _updateStatus(AppointmentStatus.providerEnRoute),
+            onPressed: () => _updateStatus(AppointmentStatus.providerEnRoute),
             isPrimary: true,
             isLoading: state.isUpdating,
           ),
@@ -305,7 +311,7 @@ class _AppointmentDetailScreenState
   Widget _buildCustomerActions(AppointmentDetailState state) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       if (_current.status == AppointmentStatus.completed) {
-        return _buildReviewButton();
+        return _buildReviewButton(ReviewTargetType.provider);
       }
       return const SizedBox.shrink();
     }
@@ -335,12 +341,33 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildReviewButton() {
+  Widget _buildReviewButton(ReviewTargetType targetType) {
+    final reviewerId = targetType == ReviewTargetType.provider
+        ? _current.customerId
+        : ref.watch(authControllerProvider).session?.user.id;
+    if (reviewerId == null) {
+      return const SizedBox.shrink();
+    }
+
     final canReviewAsync = ref.watch(
-      canReviewProvider((jobId: _current.jobId, userId: _current.customerId)),
+      canReviewProvider((
+        jobId: _current.jobId,
+        userId: reviewerId,
+        targetType: targetType,
+      )),
     );
-    final providerProfile = ref.watch(providerProfileByIdProvider(_current.providerId));
-    final providerName = providerProfile.valueOrNull?.title ?? 'Hizmet Veren';
+    final providerProfile = ref.watch(
+      providerProfileByIdProvider(_current.providerId),
+    );
+    final customerProfile = ref.watch(profileViewProvider(_current.customerId));
+    final provider = providerProfile.valueOrNull;
+    final customer = customerProfile.valueOrNull?.profile;
+    final revieweeId = targetType == ReviewTargetType.provider
+        ? provider?.profileId
+        : _current.customerId;
+    final revieweeName = targetType == ReviewTargetType.provider
+        ? provider?.title ?? 'Hizmet Veren'
+        : customer?.fullName ?? 'Müşteri';
 
     final canReview = canReviewAsync.valueOrNull ?? false;
     final alreadyReviewed = canReviewAsync.hasValue && !canReview;
@@ -350,7 +377,22 @@ class _AppointmentDetailScreenState
         if (alreadyReviewed)
           _buildAlreadyReviewed()
         else
-          _buildReviewPrompt(canReview, canReviewAsync.isLoading, providerName),
+          _buildReviewPrompt(
+            canReview && revieweeId != null,
+            canReviewAsync.isLoading ||
+                (targetType == ReviewTargetType.provider &&
+                    providerProfile.isLoading) ||
+                (targetType == ReviewTargetType.customer &&
+                    customerProfile.isLoading),
+            ReviewCreateArgs(
+              jobId: _current.jobId,
+              reviewerId: reviewerId,
+              revieweeId: revieweeId ?? '',
+              targetType: targetType,
+              revieweeName: revieweeName,
+              providerId: _current.providerId,
+            ),
+          ),
         const SizedBox(height: AppSpacing.xl),
         _buildSrvConfirmCta(),
       ],
@@ -371,30 +413,35 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildReviewPrompt(bool canReview, bool isLoading, String providerName) {
+  Widget _buildReviewPrompt(
+    bool canReview,
+    bool isLoading,
+    ReviewCreateArgs args,
+  ) {
+    final isProviderReview = args.targetType == ReviewTargetType.provider;
     return Column(
       children: [
-        const Icon(Icons.rate_review_outlined, size: 48, color: AppColors.tertiary),
+        const Icon(
+          Icons.rate_review_outlined,
+          size: 48,
+          color: AppColors.tertiary,
+        ),
         const SizedBox(height: AppSpacing.md),
-        const Text(
-          'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?',
+        Text(
+          isProviderReview
+              ? 'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?'
+              : 'İş tamamlandı! Müşteriyi değerlendirmek ister misiniz?',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: AppColors.text),
+          style: const TextStyle(fontSize: 14, color: AppColors.text),
         ),
         const SizedBox(height: AppSpacing.lg),
         _buildActionButton(
-          label: 'Değerlendir',
+          label: isProviderReview
+              ? 'Hizmet vereni değerlendir'
+              : 'Müşteriyi değerlendir',
           onPressed: () {
             if (!canReview) return;
-            context.push(
-              RoutePaths.reviewCreate,
-              extra: (
-                _current.jobId,
-                _current.customerId,
-                _current.providerId,
-                providerName,
-              ),
-            );
+            context.push(RoutePaths.reviewCreate, extra: args);
           },
           isPrimary: true,
           isLoading: isLoading,

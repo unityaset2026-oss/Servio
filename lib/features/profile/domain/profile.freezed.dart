@@ -34,6 +34,8 @@ mixin _$Profile {
   String? get city => throw _privateConstructorUsedError;
   double? get latitude => throw _privateConstructorUsedError;
   double? get longitude => throw _privateConstructorUsedError;
+  double get customerAvgRating => throw _privateConstructorUsedError;
+  int get customerTotalReviews => throw _privateConstructorUsedError;
   bool get isActive => throw _privateConstructorUsedError;
   bool get isProfileCompleted => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
@@ -67,6 +69,8 @@ abstract class $ProfileCopyWith<$Res> {
     String? city,
     double? latitude,
     double? longitude,
+    double customerAvgRating,
+    int customerTotalReviews,
     bool isActive,
     bool isProfileCompleted,
     DateTime? createdAt,
@@ -102,6 +106,8 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
     Object? city = freezed,
     Object? latitude = freezed,
     Object? longitude = freezed,
+    Object? customerAvgRating = null,
+    Object? customerTotalReviews = null,
     Object? isActive = null,
     Object? isProfileCompleted = null,
     Object? createdAt = freezed,
@@ -161,6 +167,14 @@ class _$ProfileCopyWithImpl<$Res, $Val extends Profile>
                 ? _value.longitude
                 : longitude // ignore: cast_nullable_to_non_nullable
                       as double?,
+            customerAvgRating: null == customerAvgRating
+                ? _value.customerAvgRating
+                : customerAvgRating // ignore: cast_nullable_to_non_nullable
+                      as double,
+            customerTotalReviews: null == customerTotalReviews
+                ? _value.customerTotalReviews
+                : customerTotalReviews // ignore: cast_nullable_to_non_nullable
+                      as int,
             isActive: null == isActive
                 ? _value.isActive
                 : isActive // ignore: cast_nullable_to_non_nullable
@@ -205,6 +219,8 @@ abstract class _$$ProfileImplCopyWith<$Res> implements $ProfileCopyWith<$Res> {
     String? city,
     double? latitude,
     double? longitude,
+    double customerAvgRating,
+    int customerTotalReviews,
     bool isActive,
     bool isProfileCompleted,
     DateTime? createdAt,
@@ -239,6 +255,8 @@ class __$$ProfileImplCopyWithImpl<$Res>
     Object? city = freezed,
     Object? latitude = freezed,
     Object? longitude = freezed,
+    Object? customerAvgRating = null,
+    Object? customerTotalReviews = null,
     Object? isActive = null,
     Object? isProfileCompleted = null,
     Object? createdAt = freezed,
@@ -298,6 +316,14 @@ class __$$ProfileImplCopyWithImpl<$Res>
             ? _value.longitude
             : longitude // ignore: cast_nullable_to_non_nullable
                   as double?,
+        customerAvgRating: null == customerAvgRating
+            ? _value.customerAvgRating
+            : customerAvgRating // ignore: cast_nullable_to_non_nullable
+                  as double,
+        customerTotalReviews: null == customerTotalReviews
+            ? _value.customerTotalReviews
+            : customerTotalReviews // ignore: cast_nullable_to_non_nullable
+                  as int,
         isActive: null == isActive
             ? _value.isActive
             : isActive // ignore: cast_nullable_to_non_nullable
@@ -337,6 +363,8 @@ class _$ProfileImpl implements _Profile {
     this.city,
     this.latitude,
     this.longitude,
+    this.customerAvgRating = 0,
+    this.customerTotalReviews = 0,
     this.isActive = true,
     this.isProfileCompleted = false,
     this.createdAt,
@@ -383,6 +411,12 @@ class _$ProfileImpl implements _Profile {
   final double? longitude;
   @override
   @JsonKey()
+  final double customerAvgRating;
+  @override
+  @JsonKey()
+  final int customerTotalReviews;
+  @override
+  @JsonKey()
   final bool isActive;
   @override
   @JsonKey()
@@ -394,7 +428,7 @@ class _$ProfileImpl implements _Profile {
 
   @override
   String toString() {
-    return 'Profile(id: $id, phone: $phone, fullName: $fullName, email: $email, avatarUrl: $avatarUrl, role: $role, customerType: $customerType, address: $address, preferredCategoryIds: $preferredCategoryIds, district: $district, city: $city, latitude: $latitude, longitude: $longitude, isActive: $isActive, isProfileCompleted: $isProfileCompleted, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Profile(id: $id, phone: $phone, fullName: $fullName, email: $email, avatarUrl: $avatarUrl, role: $role, customerType: $customerType, address: $address, preferredCategoryIds: $preferredCategoryIds, district: $district, city: $city, latitude: $latitude, longitude: $longitude, customerAvgRating: $customerAvgRating, customerTotalReviews: $customerTotalReviews, isActive: $isActive, isProfileCompleted: $isProfileCompleted, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -424,6 +458,10 @@ class _$ProfileImpl implements _Profile {
                 other.latitude == latitude) &&
             (identical(other.longitude, longitude) ||
                 other.longitude == longitude) &&
+            (identical(other.customerAvgRating, customerAvgRating) ||
+                other.customerAvgRating == customerAvgRating) &&
+            (identical(other.customerTotalReviews, customerTotalReviews) ||
+                other.customerTotalReviews == customerTotalReviews) &&
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
             (identical(other.isProfileCompleted, isProfileCompleted) ||
@@ -436,7 +474,7 @@ class _$ProfileImpl implements _Profile {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     phone,
@@ -451,11 +489,13 @@ class _$ProfileImpl implements _Profile {
     city,
     latitude,
     longitude,
+    customerAvgRating,
+    customerTotalReviews,
     isActive,
     isProfileCompleted,
     createdAt,
     updatedAt,
-  );
+  ]);
 
   /// Create a copy of Profile
   /// with the given fields replaced by the non-null parameter values.
@@ -486,6 +526,8 @@ abstract class _Profile implements Profile {
     final String? city,
     final double? latitude,
     final double? longitude,
+    final double customerAvgRating,
+    final int customerTotalReviews,
     final bool isActive,
     final bool isProfileCompleted,
     final DateTime? createdAt,
@@ -520,6 +562,10 @@ abstract class _Profile implements Profile {
   double? get latitude;
   @override
   double? get longitude;
+  @override
+  double get customerAvgRating;
+  @override
+  int get customerTotalReviews;
   @override
   bool get isActive;
   @override

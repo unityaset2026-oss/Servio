@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../domain/review.dart';
 import '../controllers/review_providers.dart';
 import 'rating_stars.dart';
 
@@ -10,15 +11,19 @@ class ReviewForm extends ConsumerStatefulWidget {
   const ReviewForm({
     super.key,
     required this.jobId,
-    required this.customerId,
-    required this.providerId,
-    required this.providerName,
+    required this.reviewerId,
+    required this.revieweeId,
+    required this.targetType,
+    required this.revieweeName,
+    this.providerId,
   });
 
   final String jobId;
-  final String customerId;
-  final String providerId;
-  final String providerName;
+  final String reviewerId;
+  final String revieweeId;
+  final ReviewTargetType targetType;
+  final String revieweeName;
+  final String? providerId;
 
   @override
   ConsumerState<ReviewForm> createState() => _ReviewFormState();
@@ -42,7 +47,9 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
     final notifier = ref.read(reviewCreateControllerProvider.notifier);
     final success = await notifier.submitReview(
       jobId: widget.jobId,
-      reviewerId: widget.customerId,
+      reviewerId: widget.reviewerId,
+      revieweeId: widget.revieweeId,
+      targetType: widget.targetType,
       providerId: widget.providerId,
       rating: _rating,
       comment: _commentController.text,
@@ -63,7 +70,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
-          '${widget.providerName} için değerlendirmeniz',
+          '${widget.revieweeName} için değerlendirmeniz',
           style: Theme.of(context).textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),

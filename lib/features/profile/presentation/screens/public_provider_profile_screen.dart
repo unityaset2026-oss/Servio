@@ -20,67 +20,77 @@ import '../../domain/provider_verification_status.dart';
 import '../controllers/profile_providers.dart';
 
 final publicProviderProfileProvider =
-    FutureProvider.family<PublicProviderProfileState, String>(
-  (ref, providerId) async {
-    final profileRepo = ref.watch(profileRepositoryProvider);
-    final supabase = ref.watch(supabaseClientProvider);
+    FutureProvider.family<PublicProviderProfileState, String>((
+      ref,
+      providerId,
+    ) async {
+      final profileRepo = ref.watch(profileRepositoryProvider);
+      final supabase = ref.watch(supabaseClientProvider);
 
-    final profileResult = await profileRepo.getProviderProfileById(providerId);
-    final profile = profileResult.when(success: (d) => d, failure: (_) => null);
+      final profileResult = await profileRepo.getProviderProfileById(
+        providerId,
+      );
+      final profile = profileResult.when(
+        success: (d) => d,
+        failure: (_) => null,
+      );
 
-    if (profile == null) {
-      return const PublicProviderProfileState();
-    }
+      if (profile == null) {
+        return const PublicProviderProfileState();
+      }
 
-    Map<String, dynamic>? userProfile;
-    try {
-      userProfile = await supabase
-          .from('profiles')
-          .select('id, full_name, avatar_url, city, district')
-          .eq('id', profile.profileId)
-          .maybeSingle();
-    } catch (_) {}
+      Map<String, dynamic>? userProfile;
+      try {
+        userProfile = await supabase
+            .from('profiles')
+            .select('id, full_name, avatar_url, city, district')
+            .eq('id', profile.profileId)
+            .maybeSingle();
+      } catch (_) {}
 
-    String? categoryName;
-    try {
-      final catResult = await profileRepo.getCategoryName(profile.categoryId);
-      categoryName = catResult.when(success: (d) => d, failure: (_) => null);
-    } catch (_) {}
+      String? categoryName;
+      try {
+        final catResult = await profileRepo.getCategoryName(profile.categoryId);
+        categoryName = catResult.when(success: (d) => d, failure: (_) => null);
+      } catch (_) {}
 
-    List<PortfolioCollection> collections = [];
-    List<PortfolioItem> portfolioItems = [];
-    try {
-      final colResult =
-          await profileRepo.getProviderPortfolioCollections(providerId);
-      collections = colResult.when(success: (d) => d, failure: (_) => []);
-      final itemResult =
-          await profileRepo.getProviderPortfolioItems(providerId);
-      portfolioItems = itemResult.when(success: (d) => d, failure: (_) => []);
-    } catch (_) {}
+      List<PortfolioCollection> collections = [];
+      List<PortfolioItem> portfolioItems = [];
+      try {
+        final colResult = await profileRepo.getProviderPortfolioCollections(
+          providerId,
+        );
+        collections = colResult.when(success: (d) => d, failure: (_) => []);
+        final itemResult = await profileRepo.getProviderPortfolioItems(
+          providerId,
+        );
+        portfolioItems = itemResult.when(success: (d) => d, failure: (_) => []);
+      } catch (_) {}
 
-    List<Map<String, dynamic>> reviews = [];
-    try {
-      reviews = await supabase
-          .from('reviews')
-          .select('id, rating, comment, created_at')
-          .eq('provider_id', providerId)
-          .order('created_at', ascending: false)
-          .range(0, 9);
-    } catch (_) {}
+      List<Map<String, dynamic>> reviews = [];
+      try {
+        reviews = await supabase
+            .from('reviews')
+            .select('id, rating, comment, created_at')
+            .eq('provider_id', providerId)
+            .eq('target_type', 'provider')
+            .filter('hidden_at', 'is', null)
+            .order('created_at', ascending: false)
+            .range(0, 9);
+      } catch (_) {}
 
-    return PublicProviderProfileState(
-      profile: profile,
-      fullName: userProfile?['full_name'] as String?,
-      city: userProfile?['city'] as String?,
-      district: userProfile?['district'] as String?,
-      avatarUrl: userProfile?['avatar_url'] as String?,
-      categoryName: categoryName,
-      collections: collections,
-      portfolioItems: portfolioItems,
-      reviews: reviews,
-    );
-  },
-);
+      return PublicProviderProfileState(
+        profile: profile,
+        fullName: userProfile?['full_name'] as String?,
+        city: userProfile?['city'] as String?,
+        district: userProfile?['district'] as String?,
+        avatarUrl: userProfile?['avatar_url'] as String?,
+        categoryName: categoryName,
+        collections: collections,
+        portfolioItems: portfolioItems,
+        reviews: reviews,
+      );
+    });
 
 class PublicProviderProfileState {
   const PublicProviderProfileState({
@@ -128,9 +138,7 @@ class PublicProviderProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Hizmet Veren Profili'),
-        actions: [
-          FavoriteToggleButton(providerId: providerId),
-        ],
+        actions: [FavoriteToggleButton(providerId: providerId)],
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -139,10 +147,7 @@ class PublicProviderProfileScreen extends ConsumerWidget {
           if (data.profile == null) {
             return const Center(child: Text('Hizmet veren bulunamadı.'));
           }
-          return _ProfileContent(
-            data: data,
-            providerId: providerId,
-          );
+          return _ProfileContent(data: data, providerId: providerId);
         },
       ),
     );
@@ -204,7 +209,8 @@ class _ProfileContent extends ConsumerWidget {
             emergencyService: profile.emergencyService,
             emergencyRadiusKm: profile.emergencyRadiusKm,
           ),
-          if (data.collections.isNotEmpty && data.portfolioItems.isNotEmpty) ...[
+          if (data.collections.isNotEmpty &&
+              data.portfolioItems.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
             _PortfolioSection(
               collections: data.collections,
@@ -219,10 +225,7 @@ class _ProfileContent extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           _ReviewsSection(reviews: data.reviews),
           const SizedBox(height: AppSpacing.xl),
-          _ContactButton(
-            providerId: providerId,
-            profileId: profile.profileId,
-          ),
+          _ContactButton(providerId: providerId, profileId: profile.profileId),
           const SizedBox(height: AppSpacing.xl),
         ],
       ),
@@ -330,10 +333,7 @@ class _HeroSection extends StatelessWidget {
                             initSize: initSize,
                           ),
                         )
-                      : _AvatarFallback(
-                          initials: initials,
-                          initSize: initSize,
-                        ),
+                      : _AvatarFallback(initials: initials, initSize: initSize),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm + 4),
@@ -410,11 +410,11 @@ class _AvatarFallback extends StatelessWidget {
 
 class _Pill extends StatelessWidget {
   const _Pill.green(this.text)
-      : bgColor = const Color(0xFF1A3D2A),
-        textColor = const Color(0xFF7DE3A4);
+    : bgColor = const Color(0xFF1A3D2A),
+      textColor = const Color(0xFF7DE3A4);
   const _Pill.muted(this.text)
-      : bgColor = const Color(0x1AFFFFFF),
-        textColor = const Color(0xCCFFFFFF);
+    : bgColor = const Color(0x1AFFFFFF),
+      textColor = const Color(0xCCFFFFFF);
 
   final String text;
   final Color bgColor;
@@ -507,7 +507,9 @@ class _StatCard extends StatelessWidget {
     final tiny = MediaQuery.of(context).size.width < 360;
 
     return Container(
-      padding: EdgeInsets.symmetric(vertical: tiny ? AppSpacing.sm : AppSpacing.lg),
+      padding: EdgeInsets.symmetric(
+        vertical: tiny ? AppSpacing.sm : AppSpacing.lg,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -589,9 +591,7 @@ class _InfoSection extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.4),
-          ),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.4)),
         ),
         child: Column(
           children: [
@@ -723,8 +723,11 @@ class _PortfolioSection extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.photo_library_rounded,
-                    size: 15, color: AppColors.primary),
+                child: const Icon(
+                  Icons.photo_library_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               const Text(
@@ -745,15 +748,11 @@ class _PortfolioSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: hPad),
             itemCount: collections.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(width: AppSpacing.sm),
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
               final collection = collections[index];
               final images = itemsByCollection[collection.id] ?? [];
-              return _PortfolioThumb(
-                collection: collection,
-                images: images,
-              );
+              return _PortfolioThumb(collection: collection, images: images);
             },
           ),
         ),
@@ -763,10 +762,7 @@ class _PortfolioSection extends StatelessWidget {
 }
 
 class _PortfolioThumb extends StatelessWidget {
-  const _PortfolioThumb({
-    required this.collection,
-    required this.images,
-  });
+  const _PortfolioThumb({required this.collection, required this.images});
 
   final PortfolioCollection collection;
   final List<PortfolioItem> images;
@@ -804,8 +800,7 @@ class _PortfolioThumb extends StatelessWidget {
                           child: Icon(
                             Icons.image_outlined,
                             size: 28,
-                            color:
-                                AppColors.textMuted.withValues(alpha: 0.4),
+                            color: AppColors.textMuted.withValues(alpha: 0.4),
                           ),
                         ),
                 ),
@@ -815,17 +810,21 @@ class _PortfolioThumb extends StatelessWidget {
                     top: 4,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius:
-                            BorderRadius.circular(AppRadius.pill),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.photo_library_rounded,
-                              color: Colors.white, size: 10),
+                          const Icon(
+                            Icons.photo_library_rounded,
+                            color: Colors.white,
+                            size: 10,
+                          ),
                           const SizedBox(width: 2),
                           Text(
                             '${images.length}',
@@ -859,10 +858,7 @@ class _PortfolioThumb extends StatelessWidget {
   }
 }
 
-void _openImageViewer(
-  BuildContext context,
-  List<PortfolioItem> images,
-) {
+void _openImageViewer(BuildContext context, List<PortfolioItem> images) {
   Navigator.of(context).push(
     PageRouteBuilder(
       opaque: false,
@@ -920,8 +916,11 @@ class _DescriptionSection extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.info_outline_rounded,
-                    size: 15, color: AppColors.primary),
+                child: const Icon(
+                  Icons.info_outline_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               const Text(
@@ -973,8 +972,11 @@ class _ReviewsSection extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.reviews_rounded,
-                    size: 15, color: AppColors.primary),
+                child: const Icon(
+                  Icons.reviews_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
@@ -1033,10 +1035,7 @@ class _ReviewsSection extends StatelessWidget {
 }
 
 class _ContactButton extends ConsumerWidget {
-  const _ContactButton({
-    required this.providerId,
-    required this.profileId,
-  });
+  const _ContactButton({required this.providerId, required this.profileId});
 
   final String providerId;
   final String profileId;
@@ -1059,10 +1058,11 @@ class _ContactButton extends ConsumerWidget {
               : () async {
                   final repo = ref.read(chatRepositoryProvider);
                   try {
-                    final conversation = await repo.getOrCreateDirectConversation(
-                      customerId: customerId,
-                      providerId: providerId,
-                    );
+                    final conversation = await repo
+                        .getOrCreateDirectConversation(
+                          customerId: customerId,
+                          providerId: providerId,
+                        );
                     if (context.mounted) {
                       context.push(
                         RoutePaths.chatDetail,

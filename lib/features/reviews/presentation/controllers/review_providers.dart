@@ -42,19 +42,24 @@ class ReviewCreateController extends StateNotifier<ReviewCreateState> {
   Future<bool> submitReview({
     required String jobId,
     required String reviewerId,
-    required String providerId,
+    required String revieweeId,
+    required ReviewTargetType targetType,
     required int rating,
+    String? providerId,
     String? comment,
   }) async {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
 
-    final trimmedComment =
-        (comment != null && comment.trim().isNotEmpty) ? comment.trim() : null;
+    final trimmedComment = (comment != null && comment.trim().isNotEmpty)
+        ? comment.trim()
+        : null;
 
     final review = Review(
       id: '',
       jobId: jobId,
       reviewerId: reviewerId,
+      revieweeId: revieweeId,
+      targetType: targetType,
       providerId: providerId,
       rating: rating,
       comment: trimmedComment,
@@ -76,18 +81,24 @@ class ReviewCreateController extends StateNotifier<ReviewCreateState> {
 }
 
 final reviewCreateControllerProvider =
-    StateNotifierProvider.autoDispose<ReviewCreateController, ReviewCreateState>(
-  (ref) {
-    return ReviewCreateController(ref.watch(reviewRepositoryProvider));
-  },
-);
+    StateNotifierProvider.autoDispose<
+      ReviewCreateController,
+      ReviewCreateState
+    >((ref) {
+      return ReviewCreateController(ref.watch(reviewRepositoryProvider));
+    });
 
 /// Eligible review check provider: watches whether the current user can
 /// review a specific job.
 final canReviewProvider =
-    FutureProvider.family<bool, ({String jobId, String userId})>(
-  (ref, params) async {
-    final repository = ref.watch(reviewRepositoryProvider);
-    return repository.canReview(params.jobId, params.userId);
-  },
-);
+    FutureProvider.family<
+      bool,
+      ({String jobId, String userId, ReviewTargetType targetType})
+    >((ref, params) async {
+      final repository = ref.watch(reviewRepositoryProvider);
+      return repository.canReview(
+        jobId: params.jobId,
+        userId: params.userId,
+        targetType: params.targetType,
+      );
+    });

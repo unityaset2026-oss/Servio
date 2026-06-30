@@ -8,7 +8,8 @@ class ReviewRepository {
   const ReviewRepository(this._supabase);
 
   static const _reviewColumns =
-      'id, job_id, reviewer_id, provider_id, rating, comment, created_at';
+      'id, job_id, reviewer_id, reviewee_id, target_type, provider_id, rating, '
+      'comment, created_at, updated_at, hidden_at';
 
   final SupabaseClient _supabase;
 
@@ -41,6 +42,8 @@ class ReviewRepository {
             .from('reviews')
             .select(_reviewColumns)
             .eq('provider_id', providerId)
+            .eq('target_type', ReviewTargetType.provider.value)
+            .filter('hidden_at', 'is', null)
             .order('created_at', ascending: false)
             .range(page.from, page.to);
         return response.map(Review.fromJson).toList();
@@ -48,58 +51,113 @@ class ReviewRepository {
     );
   }
 
-  /// Returns true if the user can review the given job.
-  ///
-  /// A review is allowed only if:
-  /// - the job belongs to the user (customer_id)
-  /// - the job status is 'completed'
-  /// - no review already exists for this job
-  Future<bool> canReview(String jobId, String userId) async {
+  Future<bool> canReview({
+    required String jobId,
+    required String userId,
+    required ReviewTargetType targetType,
+  }) async {
     return SupabaseErrorMapper.guard('ReviewRepository.canReview', () async {
-      final response = await _supabase
+      final job = await _supabase
           .from('jobs')
-          .select('id, status')
+          .select('id, customer_id, status')
           .eq('id', jobId)
-          .eq('customer_id', userId)
           .eq('status', 'completed')
           .maybeSingle();
 
-      if (response == null) return false;
+      if (job == null) return false;
 
       final existing = await _supabase
           .from('reviews')
           .select('id')
           .eq('job_id', jobId)
+          .eq('reviewer_id', userId)
+          .eq('target_type', targetType.value)
           .maybeSingle();
 
-      return existing == null;
+      if (existing != null) return false;
+
+      if (targetType == ReviewTargetType.provider) {
+        return job['customer_id'] == userId;
+      }
+
+      final providerProfile = await _supabase
+          .from('provider_profiles')
+          .select('id')
+          .eq('profile_id', userId)
+          .maybeSingle();
+
+      final providerId = providerProfile?['id'] as String?;
+      if (providerId == null) return false;
+
+      final acceptedOffer = await _supabase
+          .from('offers')
+          .select('id')
+          .eq('job_id', jobId)
+          .eq('provider_id', providerId)
+          .eq('status', 'accepted')
+          .maybeSingle();
+
+      return acceptedOffer != null;
     });
   }
 
   /// Returns the review for a specific job, or null if none exists.
   Future<Review?> getReviewByJob(String jobId) async {
+    return getReviewByJobAndTarget(jobId, ReviewTargetType.provider);
+  }
+
+  Future<Review?> getReviewByJobAndTarget(
+    String jobId,
+    ReviewTargetType targetType,
+  ) async {
     return SupabaseErrorMapper.guard(
-      'ReviewRepository.getReviewByJob',
+      'ReviewRepository.getReviewByJobAndTarget',
       () async {
         final response = await _supabase
             .from('reviews')
             .select(_reviewColumns)
             .eq('job_id', jobId)
+            .eq('target_type', targetType.value)
             .maybeSingle();
         return response == null ? null : Review.fromJson(response);
       },
     );
   }
 
-  /// Returns all reviews written by a specific user.
-  Future<List<Review>> getUserReviews(String userId) async {
+  Future<List<Review>> getReviewsForReviewee({
+    required String revieweeId,
+    required ReviewTargetType targetType,
+    PageRequest page = const PageRequest(),
+  }) async {
     return SupabaseErrorMapper.guard(
-      'ReviewRepository.getUserReviews',
+      'ReviewRepository.getReviewsForReviewee',
       () async {
         final response = await _supabase
             .from('reviews')
             .select(_reviewColumns)
-            .eq('reviewer_id', userId)
+            .eq('reviewee_id', revieweeId)
+            .eq('target_type', targetType.value)
+            .filter('hidden_at', 'is', null)
+            .order('created_at', ascending: false)
+            .range(page.from, page.to);
+        return response.map(Review.fromJson).toList();
+      },
+    );
+  }
+
+  /// Returns all reviews written by a specific user.
+  Future<List<Review>> getUserReviews(String userId) async {
+    return getReviewsWrittenBy(userId);
+  }
+
+  Future<List<Review>> getReviewsWrittenBy(String reviewerId) async {
+    return SupabaseErrorMapper.guard(
+      'ReviewRepository.getReviewsWrittenBy',
+      () async {
+        final response = await _supabase
+            .from('reviews')
+            .select(_reviewColumns)
+            .eq('reviewer_id', reviewerId)
             .order('created_at', ascending: false)
             .range(0, 99);
         return response.map(Review.fromJson).toList();
