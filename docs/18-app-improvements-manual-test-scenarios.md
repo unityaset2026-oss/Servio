@@ -1665,6 +1665,42 @@ Sonuç:
 
 ---
 
+## RVW-01 - İki Taraflı Değerlendirme Akışı
+
+Checklist:
+
+- [ ] Tamamlanmış randevusu olan müşteri hesabı hazır.
+- [ ] Aynı işin kabul edilmiş hizmet veren hesabı hazır.
+- [ ] Supabase migration'ları güncel.
+
+Adımlar:
+
+1. Müşteri hesabıyla tamamlanmış randevu detayını aç.
+2. `Hizmet vereni değerlendir` CTA'sından 5 yıldız ve opsiyonel yorum gönder.
+3. Aynı randevu detayını tekrar aç.
+4. Hizmet veren hesabıyla aynı tamamlanmış randevu detayını aç.
+5. `Müşteriyi değerlendir` CTA'sından puan ve opsiyonel yorum gönder.
+6. Provider public profilini ve müşteri profilindeki değerlendirme özetini kontrol et.
+7. Aynı tarafla aynı iş için tekrar değerlendirme göndermeyi dene.
+
+Beklenen sonuç:
+
+- Müşteri provider'ı, provider müşteriyi ayrı ayrı değerlendirebilir.
+- Bir tarafın değerlendirmesi diğer tarafın değerlendirme hakkını kapatmaz.
+- Aynı taraf aynı iş ve hedef tipi için ikinci değerlendirme gönderemez.
+- Provider profilinde sadece provider hedefli ve gizlenmemiş yorumlar görünür.
+- Müşteri profilindeki puan ortalaması provider'ın müşteri değerlendirmesiyle güncellenir.
+- Tamamlanmamış randevularda değerlendirme CTA'sı görünmez.
+
+Sonuç:
+
+| Platform | Durum | Not |
+|---|---|---|
+| Android | | |
+| iOS | | |
+
+---
+
 ## Test Kapanış Özeti
 
 | Modül | Android | iOS | Web | Kritik Bulgu | Not |
