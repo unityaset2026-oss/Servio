@@ -32,7 +32,9 @@ class _ProviderSrvDiscountRequestsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            accept ? 'İndirim talebi kabul edildi.' : 'İndirim talebi reddedildi.',
+            accept
+                ? 'İndirim talebi kabul edildi.'
+                : 'İndirim talebi reddedildi.',
           ),
           backgroundColor: accept ? AppColors.success : AppColors.textMuted,
           behavior: SnackBarBehavior.floating,
@@ -80,8 +82,11 @@ class _ProviderSrvDiscountRequestsScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded,
-                  size: 48, color: AppColors.error),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: AppColors.error,
+              ),
               const SizedBox(height: AppSpacing.md),
               Text(
                 '$error',
@@ -145,10 +150,12 @@ class _ProviderSrvDiscountRequestsScreenState
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: _statusColor(request.status)
-                                    .withValues(alpha: 0.1),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.pill),
+                                color: _statusColor(
+                                  request.status,
+                                ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
                               ),
                               child: Text(
                                 _statusLabel(request.status),
@@ -181,7 +188,7 @@ class _ProviderSrvDiscountRequestsScreenState
                             ),
                             const SizedBox(width: AppSpacing.xxs),
                             Text(
-                              'Müşteri: ${_shortId(request.customerId)}',
+                              'Müşteri: ${request.customerName ?? _shortId(request.customerId)}',
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -200,7 +207,7 @@ class _ProviderSrvDiscountRequestsScreenState
                             ),
                             const SizedBox(width: AppSpacing.xxs),
                             Text(
-                              'Talep: ${_shortId(request.jobId)}',
+                              'Talep: ${request.jobTitle ?? _shortId(request.jobId)}',
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,
@@ -208,6 +215,26 @@ class _ProviderSrvDiscountRequestsScreenState
                             ),
                           ],
                         ),
+                        if (request.offerPrice != null) ...[
+                          const SizedBox(height: AppSpacing.xxs),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.receipt_long_outlined,
+                                size: 16,
+                                color: AppColors.textSecondary,
+                              ),
+                              const SizedBox(width: AppSpacing.xxs),
+                              Text(
+                                'Teklif: ${NumberFormat.currency(locale: 'tr_TR', symbol: '₺').format(request.offerPrice)}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.sm),
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -242,18 +269,16 @@ class _ProviderSrvDiscountRequestsScreenState
                                 child: OutlinedButton(
                                   onPressed: _isProcessing
                                       ? null
-                                      : () => _handleRespond(
-                                            request.id,
-                                            false,
-                                          ),
+                                      : () => _handleRespond(request.id, false),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.error,
                                     side: const BorderSide(
                                       color: AppColors.error,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadius.md),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.md,
+                                      ),
                                     ),
                                   ),
                                   child: const Text(
@@ -269,17 +294,15 @@ class _ProviderSrvDiscountRequestsScreenState
                                 child: ElevatedButton(
                                   onPressed: _isProcessing
                                       ? null
-                                      : () => _handleRespond(
-                                            request.id,
-                                            true,
-                                          ),
+                                      : () => _handleRespond(request.id, true),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.tertiary,
                                     foregroundColor: Colors.white,
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadius.md),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.md,
+                                      ),
                                     ),
                                   ),
                                   child: _isProcessing

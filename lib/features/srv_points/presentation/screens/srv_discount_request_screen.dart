@@ -51,8 +51,7 @@ class _SrvDiscountRequestScreenState
 
   @override
   Widget build(BuildContext context) {
-    final offerId =
-        GoRouterState.of(context).pathParameters['offerId'] ?? '';
+    final offerId = GoRouterState.of(context).pathParameters['offerId'] ?? '';
     final walletAsync = ref.watch(customerWalletProvider);
 
     return Scaffold(
@@ -74,20 +73,16 @@ class _SrvDiscountRequestScreenState
       body: SafeArea(
         child: walletAsync.when(
           data: (wallet) => _buildContent(context, offerId, wallet),
-          loading: () =>
-              const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, _) => _buildError(err.toString()),
         ),
       ),
     );
   }
 
-  Widget _buildContent(
-    BuildContext context,
-    String offerId,
-    wallet,
-  ) {
+  Widget _buildContent(BuildContext context, String offerId, wallet) {
     final balance = wallet?.availablePoints ?? 0;
+    final hasEnoughBalance = balance >= 40;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -104,11 +99,16 @@ class _SrvDiscountRequestScreenState
           const SizedBox(height: AppSpacing.xl),
           const SrvNonCashDisclosure(),
           const SizedBox(height: AppSpacing.md),
+          if (!hasEnoughBalance) ...[
+            _InsufficientBalanceNotice(balance: balance),
+            const SizedBox(height: AppSpacing.md),
+          ],
           SizedBox(
             height: 54,
             child: ElevatedButton(
-              onPressed:
-                  _isSubmitting ? null : () => _submitDiscountRequest(offerId),
+              onPressed: !_isSubmitting && hasEnoughBalance
+                  ? () => _submitDiscountRequest(offerId)
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.secondary,
                 foregroundColor: AppColors.surface,
@@ -149,14 +149,59 @@ class _SrvDiscountRequestScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded,
-                size: 48, color: AppColors.error),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 48,
+              color: AppColors.error,
+            ),
             const SizedBox(height: AppSpacing.md),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.error)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.error),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _InsufficientBalanceNotice extends StatelessWidget {
+  const _InsufficientBalanceNotice({required this.balance});
+
+  final int balance;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.24)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: AppColors.warning,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              'İndirim talebi için 40 SRV gerekir. Mevcut bakiyeniz: '
+              '$balance SRV.',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -192,8 +237,11 @@ class _OfferSummaryCard extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Icon(Icons.description_outlined,
-                color: AppColors.primary, size: 22),
+            child: const Icon(
+              Icons.description_outlined,
+              color: AppColors.primary,
+              size: 22,
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -248,8 +296,11 @@ class _BalanceCard extends StatelessWidget {
               color: AppColors.warning.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Icon(Icons.wallet_outlined,
-                color: AppColors.warning, size: 20),
+            child: const Icon(
+              Icons.wallet_outlined,
+              color: AppColors.warning,
+              size: 20,
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -329,8 +380,11 @@ class _SrvDiscountOptionCard extends StatelessWidget {
                   color: AppColors.secondary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: const Icon(Icons.discount_outlined,
-                    color: AppColors.secondary, size: 18),
+                child: const Icon(
+                  Icons.discount_outlined,
+                  color: AppColors.secondary,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               const Expanded(
@@ -354,8 +408,11 @@ class _SrvDiscountOptionCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_outline,
-                    size: 18, color: AppColors.success),
+                const Icon(
+                  Icons.check_circle_outline,
+                  size: 18,
+                  color: AppColors.success,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 const Expanded(
                   child: Text(
@@ -386,14 +443,12 @@ class _SrvHoldNotice extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.infoBg.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border:
-            Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
+        border: Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded,
-              size: 18, color: AppColors.primary),
+          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
           SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(

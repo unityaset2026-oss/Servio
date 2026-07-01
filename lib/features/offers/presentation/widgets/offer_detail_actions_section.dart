@@ -16,10 +16,7 @@ import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
 
 class OfferDetailActionsSection extends ConsumerStatefulWidget {
-  const OfferDetailActionsSection({
-    super.key,
-    required this.offer,
-  });
+  const OfferDetailActionsSection({super.key, required this.offer});
 
   final Offer offer;
 
@@ -50,8 +47,9 @@ class _OfferDetailActionsSectionState
               width: double.infinity,
               height: 48,
               child: ElevatedButton.icon(
-                onPressed:
-                    _isOpening ? null : () => _handleMessageAction(context),
+                onPressed: _isOpening
+                    ? null
+                    : () => _handleMessageAction(context),
                 icon: _isOpening
                     ? const SizedBox(
                         width: 18,
@@ -89,11 +87,13 @@ class _OfferDetailActionsSectionState
     final offer = widget.offer;
     final status = offer.status;
 
-    final canRequest = status == OfferStatus.pending ||
-        status == OfferStatus.accepted;
+    final canRequest =
+        status == OfferStatus.pending || status == OfferStatus.accepted;
 
     // Check if a higher-priority discount (loyalty) exists
-    final loyaltyAsync = ref.watch(loyaltyForProviderProvider(offer.providerId));
+    final loyaltyAsync = ref.watch(
+      loyaltyForProviderProvider(offer.providerId),
+    );
     final loyalty = loyaltyAsync.valueOrNull;
     final hasLoyaltyReward = loyalty != null && loyalty.rewardAvailable;
 
@@ -106,8 +106,7 @@ class _OfferDetailActionsSectionState
     // this section when campaign applies.
 
     final walletAsync = ref.watch(customerWalletProvider);
-    final discountRequestsAsync =
-        ref.watch(incomingDiscountRequestsProvider);
+    final discountRequestsAsync = ref.watch(incomingDiscountRequestsProvider);
 
     return JobDetailSection(
       icon: Icons.discount_rounded,
@@ -131,8 +130,7 @@ class _OfferDetailActionsSectionState
             return _buildSrvDiscountCta(
               context,
               canRequest: canRequest,
-              walletAvailable:
-                  walletAsync.valueOrNull?.availablePoints ?? 0,
+              walletAvailable: walletAsync.valueOrNull?.availablePoints ?? 0,
             );
           },
         ),
@@ -140,13 +138,19 @@ class _OfferDetailActionsSectionState
     );
   }
 
-  SrvDiscountRequest? _findActiveRequest(
-      List<SrvDiscountRequest> requests) {
+  SrvDiscountRequest? _findActiveRequest(List<SrvDiscountRequest> requests) {
     final offer = widget.offer;
     return requests.cast<SrvDiscountRequest?>().firstWhere(
-          (r) => r!.offerId == offer.id || r.jobId == offer.jobId,
-          orElse: () => null,
-        );
+      (r) =>
+          r != null &&
+          (r.offerId == offer.id || r.jobId == offer.jobId) &&
+          _isActiveDiscountRequest(r.status),
+      orElse: () => null,
+    );
+  }
+
+  bool _isActiveDiscountRequest(String status) {
+    return status == 'pending' || status == 'accepted';
   }
 
   Widget _buildSrvDiscountCta(
@@ -163,8 +167,8 @@ class _OfferDetailActionsSectionState
           canRequest && hasBalance
               ? '40 SRV puanınızla bu hizmetten %10 indirim talep edebilirsiniz.'
               : !canRequest
-                  ? 'Bu teklif için indirim talebi şu anda yapılamaz.'
-                  : 'İndirim talebi için 40 SRV puan gerekiyor. Bakiyeniz: $walletAvailable SRV',
+              ? 'Bu teklif için indirim talebi şu anda yapılamaz.'
+              : 'İndirim talebi için 40 SRV puan gerekiyor. Bakiyeniz: $walletAvailable SRV',
           style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -173,9 +177,7 @@ class _OfferDetailActionsSectionState
           height: 44,
           child: OutlinedButton.icon(
             onPressed: canRequest && hasBalance
-                ? () => context.push(
-                      '/offers/${widget.offer.id}/srv-discount',
-                    )
+                ? () => context.push('/offers/${widget.offer.id}/srv-discount')
                 : null,
             icon: const Icon(Icons.stars_rounded, size: 18),
             label: Text(

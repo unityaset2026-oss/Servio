@@ -18,6 +18,9 @@ _$SrvDiscountRequestImpl _$$SrvDiscountRequestImplFromJson(
   discountRate: (json['discount_rate'] as num).toDouble(),
   status: json['status'] as String? ?? 'pending',
   holdTransactionId: json['hold_transaction_id'] as String?,
+  customerName: json['customer_name'] as String?,
+  jobTitle: json['job_title'] as String?,
+  offerPrice: (json['offer_price'] as num?)?.toDouble(),
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),

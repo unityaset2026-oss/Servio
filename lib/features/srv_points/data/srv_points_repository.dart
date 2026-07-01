@@ -26,6 +26,12 @@ class SrvPointsRepository {
       'discount_rate, status, hold_transaction_id, created_at, responded_at, '
       'released_at';
 
+  static const _discountWithDetailsColumns =
+      '$_discountColumns, '
+      'customer:profiles!srv_discount_requests_customer_id_fkey(full_name), '
+      'job:jobs!srv_discount_requests_job_id_fkey(title), '
+      'offer:offers!srv_discount_requests_offer_id_fkey(price)';
+
   static const _loyaltyColumns =
       'id, customer_id, provider_id, completed_count, reward_available, '
       'reward_used_at, cycle_started_at, updated_at';
@@ -180,10 +186,7 @@ class SrvPointsRepository {
       () async {
         final response = await _supabase.rpc(
           'request_srv_discount',
-          params: {
-            'p_offer_id': offerId,
-            'p_points_amount': pointsAmount,
-          },
+          params: {'p_offer_id': offerId, 'p_points_amount': pointsAmount},
         );
         return Map<String, dynamic>.from(response);
       },
@@ -241,11 +244,11 @@ class SrvPointsRepository {
       () async {
         final response = await _supabase
             .from('srv_discount_requests')
-            .select(_discountColumns)
+            .select(_discountWithDetailsColumns)
             .eq('provider_id', providerId)
             .order('created_at', ascending: false)
             .range(page.from, page.to);
-        return response.map(SrvDiscountRequest.fromJson).toList();
+        return response.map(_discountRequestFromJson).toList();
       },
     );
   }
@@ -266,6 +269,26 @@ class SrvPointsRepository {
         return response.map(SrvDiscountRequest.fromJson).toList();
       },
     );
+  }
+
+  SrvDiscountRequest _discountRequestFromJson(Map<String, dynamic> json) {
+    final normalized = Map<String, dynamic>.from(json);
+    final customer = normalized.remove('customer');
+    if (customer is Map<String, dynamic>) {
+      normalized['customer_name'] = customer['full_name'];
+    }
+
+    final job = normalized.remove('job');
+    if (job is Map<String, dynamic>) {
+      normalized['job_title'] = job['title'];
+    }
+
+    final offer = normalized.remove('offer');
+    if (offer is Map<String, dynamic>) {
+      normalized['offer_price'] = offer['price'];
+    }
+
+    return SrvDiscountRequest.fromJson(normalized);
   }
 
   Future<SrvDiscountRequest?> getDiscountRequestForJob(String jobId) async {

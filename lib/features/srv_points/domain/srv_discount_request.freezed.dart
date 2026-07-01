@@ -30,6 +30,12 @@ mixin _$SrvDiscountRequest {
   double get discountRate => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   String? get holdTransactionId => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
+  String? get customerName => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
+  String? get jobTitle => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
+  double? get offerPrice => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get respondedAt => throw _privateConstructorUsedError;
   DateTime? get releasedAt => throw _privateConstructorUsedError;
@@ -61,6 +67,9 @@ abstract class $SrvDiscountRequestCopyWith<$Res> {
     double discountRate,
     String status,
     String? holdTransactionId,
+    @JsonKey(includeToJson: false) String? customerName,
+    @JsonKey(includeToJson: false) String? jobTitle,
+    @JsonKey(includeToJson: false) double? offerPrice,
     DateTime? createdAt,
     DateTime? respondedAt,
     DateTime? releasedAt,
@@ -91,6 +100,9 @@ class _$SrvDiscountRequestCopyWithImpl<$Res, $Val extends SrvDiscountRequest>
     Object? discountRate = null,
     Object? status = null,
     Object? holdTransactionId = freezed,
+    Object? customerName = freezed,
+    Object? jobTitle = freezed,
+    Object? offerPrice = freezed,
     Object? createdAt = freezed,
     Object? respondedAt = freezed,
     Object? releasedAt = freezed,
@@ -133,6 +145,18 @@ class _$SrvDiscountRequestCopyWithImpl<$Res, $Val extends SrvDiscountRequest>
                 ? _value.holdTransactionId
                 : holdTransactionId // ignore: cast_nullable_to_non_nullable
                       as String?,
+            customerName: freezed == customerName
+                ? _value.customerName
+                : customerName // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            jobTitle: freezed == jobTitle
+                ? _value.jobTitle
+                : jobTitle // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            offerPrice: freezed == offerPrice
+                ? _value.offerPrice
+                : offerPrice // ignore: cast_nullable_to_non_nullable
+                      as double?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -170,6 +194,9 @@ abstract class _$$SrvDiscountRequestImplCopyWith<$Res>
     double discountRate,
     String status,
     String? holdTransactionId,
+    @JsonKey(includeToJson: false) String? customerName,
+    @JsonKey(includeToJson: false) String? jobTitle,
+    @JsonKey(includeToJson: false) double? offerPrice,
     DateTime? createdAt,
     DateTime? respondedAt,
     DateTime? releasedAt,
@@ -199,6 +226,9 @@ class __$$SrvDiscountRequestImplCopyWithImpl<$Res>
     Object? discountRate = null,
     Object? status = null,
     Object? holdTransactionId = freezed,
+    Object? customerName = freezed,
+    Object? jobTitle = freezed,
+    Object? offerPrice = freezed,
     Object? createdAt = freezed,
     Object? respondedAt = freezed,
     Object? releasedAt = freezed,
@@ -241,6 +271,18 @@ class __$$SrvDiscountRequestImplCopyWithImpl<$Res>
             ? _value.holdTransactionId
             : holdTransactionId // ignore: cast_nullable_to_non_nullable
                   as String?,
+        customerName: freezed == customerName
+            ? _value.customerName
+            : customerName // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        jobTitle: freezed == jobTitle
+            ? _value.jobTitle
+            : jobTitle // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        offerPrice: freezed == offerPrice
+            ? _value.offerPrice
+            : offerPrice // ignore: cast_nullable_to_non_nullable
+                  as double?,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -272,6 +314,9 @@ class _$SrvDiscountRequestImpl implements _SrvDiscountRequest {
     required this.discountRate,
     this.status = 'pending',
     this.holdTransactionId,
+    @JsonKey(includeToJson: false) this.customerName,
+    @JsonKey(includeToJson: false) this.jobTitle,
+    @JsonKey(includeToJson: false) this.offerPrice,
     this.createdAt,
     this.respondedAt,
     this.releasedAt,
@@ -300,6 +345,15 @@ class _$SrvDiscountRequestImpl implements _SrvDiscountRequest {
   @override
   final String? holdTransactionId;
   @override
+  @JsonKey(includeToJson: false)
+  final String? customerName;
+  @override
+  @JsonKey(includeToJson: false)
+  final String? jobTitle;
+  @override
+  @JsonKey(includeToJson: false)
+  final double? offerPrice;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? respondedAt;
@@ -308,7 +362,7 @@ class _$SrvDiscountRequestImpl implements _SrvDiscountRequest {
 
   @override
   String toString() {
-    return 'SrvDiscountRequest(id: $id, jobId: $jobId, offerId: $offerId, customerId: $customerId, providerId: $providerId, pointsAmount: $pointsAmount, discountRate: $discountRate, status: $status, holdTransactionId: $holdTransactionId, createdAt: $createdAt, respondedAt: $respondedAt, releasedAt: $releasedAt)';
+    return 'SrvDiscountRequest(id: $id, jobId: $jobId, offerId: $offerId, customerId: $customerId, providerId: $providerId, pointsAmount: $pointsAmount, discountRate: $discountRate, status: $status, holdTransactionId: $holdTransactionId, customerName: $customerName, jobTitle: $jobTitle, offerPrice: $offerPrice, createdAt: $createdAt, respondedAt: $respondedAt, releasedAt: $releasedAt)';
   }
 
   @override
@@ -330,6 +384,12 @@ class _$SrvDiscountRequestImpl implements _SrvDiscountRequest {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.holdTransactionId, holdTransactionId) ||
                 other.holdTransactionId == holdTransactionId) &&
+            (identical(other.customerName, customerName) ||
+                other.customerName == customerName) &&
+            (identical(other.jobTitle, jobTitle) ||
+                other.jobTitle == jobTitle) &&
+            (identical(other.offerPrice, offerPrice) ||
+                other.offerPrice == offerPrice) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.respondedAt, respondedAt) ||
@@ -351,6 +411,9 @@ class _$SrvDiscountRequestImpl implements _SrvDiscountRequest {
     discountRate,
     status,
     holdTransactionId,
+    customerName,
+    jobTitle,
+    offerPrice,
     createdAt,
     respondedAt,
     releasedAt,
@@ -384,6 +447,9 @@ abstract class _SrvDiscountRequest implements SrvDiscountRequest {
     required final double discountRate,
     final String status,
     final String? holdTransactionId,
+    @JsonKey(includeToJson: false) final String? customerName,
+    @JsonKey(includeToJson: false) final String? jobTitle,
+    @JsonKey(includeToJson: false) final double? offerPrice,
     final DateTime? createdAt,
     final DateTime? respondedAt,
     final DateTime? releasedAt,
@@ -410,6 +476,15 @@ abstract class _SrvDiscountRequest implements SrvDiscountRequest {
   String get status;
   @override
   String? get holdTransactionId;
+  @override
+  @JsonKey(includeToJson: false)
+  String? get customerName;
+  @override
+  @JsonKey(includeToJson: false)
+  String? get jobTitle;
+  @override
+  @JsonKey(includeToJson: false)
+  double? get offerPrice;
   @override
   DateTime? get createdAt;
   @override
