@@ -7,11 +7,7 @@ import 'package:servio/features/auth/presentation/screens/login_screen.dart';
 
 void main() {
   testWidgets('Servio app renders initial shell', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: ServioApp(),
-      ),
-    );
+    await tester.pumpWidget(const ProviderScope(child: ServioApp()));
     await tester.pumpAndSettle(); // Handle all transitions
 
     // Should find the logo which is present in both Splash and Onboarding
@@ -24,7 +20,7 @@ void main() {
     );
 
     expect(find.text('Giriş Yap'), findsWidgets);
-    expect(find.text('E-posta'), findsOneWidget);
+    expect(find.text('E-posta'), findsWidgets);
     expect(find.text('Şifre'), findsOneWidget);
     expect(find.text('Şifremi Unuttum'), findsOneWidget);
     expect(find.text('Google ile devam et'), findsOneWidget);

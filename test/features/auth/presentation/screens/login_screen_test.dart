@@ -18,11 +18,11 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 class _FakeAuthSession extends Fake implements AuthSession {
   @override
   AuthUser get user => AuthUser(
-        id: 'user-1',
-        fullName: 'Test User',
-        email: 'test@test.com',
-        role: UserRole.customer,
-      );
+    id: 'user-1',
+    fullName: 'Test User',
+    email: 'test@test.com',
+    role: UserRole.customer,
+  );
 }
 
 void main() {
@@ -46,8 +46,9 @@ void main() {
     registerFallbackValue(UserRole.customer);
     final fakeSession = _FakeAuthSession();
     registerFallbackValue(fakeSession);
-    when(() => mockAuthRepo.authStateChanges())
-        .thenAnswer((_) => Stream.value(fakeSession));
+    when(
+      () => mockAuthRepo.authStateChanges(),
+    ).thenAnswer((_) => Stream.value(fakeSession));
 
     when(
       () => mockAuthRepo.signInWithEmail(
@@ -55,9 +56,13 @@ void main() {
         password: any(named: 'password'),
         role: any(named: 'role'),
       ),
-    ).thenAnswer(
-      (_) async => AuthResult.success(fakeSession),
-    );
+    ).thenAnswer((_) async => AuthResult.success(fakeSession));
+    when(
+      () => mockAuthRepo.requestPhoneOtp(
+        phone: any(named: 'phone'),
+        role: any(named: 'role'),
+      ),
+    ).thenAnswer((_) async => const AuthResult.success(null));
   });
 
   Widget buildApp(ProviderContainer container) {
@@ -75,6 +80,10 @@ void main() {
               path: '/',
               builder: (context, state) => const SizedBox.shrink(),
             ),
+            GoRoute(
+              path: '/auth/otp',
+              builder: (context, state) => const SizedBox.shrink(),
+            ),
           ],
         ),
       ),
@@ -87,7 +96,7 @@ void main() {
     await tester.pumpWidget(buildApp(container));
     await tester.pumpAndSettle();
 
-    expect(find.text('E-posta'), findsOneWidget);
+    expect(find.text('E-posta'), findsWidgets);
     expect(find.text('Şifre'), findsOneWidget);
     expect(find.text('Giriş Yap'), findsWidgets);
   });
@@ -112,5 +121,19 @@ void main() {
 
     expect(find.text('Şifremi Unuttum'), findsOneWidget);
     expect(find.text('Hesabınız yok mu? Hesap Oluştur'), findsOneWidget);
+  });
+
+  testWidgets('can switch to phone login mode', (tester) async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Telefon'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Telefon'), findsWidgets);
+    expect(find.text('Kod Gönder'), findsOneWidget);
+    expect(find.text('Şifre'), findsNothing);
   });
 }
