@@ -60,12 +60,16 @@ void main() {
         ),
       ).thenAnswer((_) async => [job]);
 
-      await controller.loadAvailableJobs(categoryId: 'cat-1', city: 'Istanbul');
+      await controller.loadAvailableJobs(
+        providerId: 'provider-1',
+        categoryId: 'cat-1',
+        city: 'Istanbul',
+      );
 
       expect(controller.state.data, [job]);
       verify(
         () => mockRepository.getAvailableJobs(
-          providerId: null,
+          providerId: 'provider-1',
           categoryId: 'cat-1',
           city: 'Istanbul',
           page: any(named: 'page'),

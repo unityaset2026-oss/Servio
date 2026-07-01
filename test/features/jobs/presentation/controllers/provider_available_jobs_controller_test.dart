@@ -43,13 +43,16 @@ void main() {
         ),
       ).thenAnswer((_) async => tJobs);
 
-      await controller.loadAvailableJobs(categoryId: 'cat-1');
+      await controller.loadAvailableJobs(
+        providerId: 'provider-1',
+        categoryId: 'cat-1',
+      );
 
       expect(controller.state.data, tJobs);
       expect(controller.state.isLoading, isFalse);
       verify(
         () => mockRepository.getAvailableJobs(
-          providerId: null,
+          providerId: 'provider-1',
           categoryId: 'cat-1',
           city: null,
           districts: null,
@@ -72,7 +75,10 @@ void main() {
         const RepositoryException(RepositoryFailureType.database, 'Err'),
       );
 
-      await controller.loadAvailableJobs(categoryId: 'cat-1');
+      await controller.loadAvailableJobs(
+        providerId: 'provider-1',
+        categoryId: 'cat-1',
+      );
 
       expect(controller.state.error, isNotNull);
       expect(controller.state.isLoading, isFalse);
@@ -90,11 +96,11 @@ void main() {
         ),
       ).thenAnswer((_) async => tJobs);
 
-      await controller.refresh(categoryId: 'cat-1');
+      await controller.refresh(providerId: 'provider-1', categoryId: 'cat-1');
 
       verify(
         () => mockRepository.getAvailableJobs(
-          providerId: null,
+          providerId: 'provider-1',
           categoryId: 'cat-1',
         ),
       ).called(1);

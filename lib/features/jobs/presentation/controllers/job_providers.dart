@@ -57,7 +57,7 @@ class JobController extends StateNotifier<AsyncControllerState<List<Job>>> {
   }
 
   Future<void> loadAvailableJobs({
-    String? providerId,
+    required String providerId,
     required String categoryId,
     String? city,
     PageRequest page = const PageRequest(),

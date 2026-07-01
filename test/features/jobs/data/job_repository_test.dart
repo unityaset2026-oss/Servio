@@ -89,4 +89,44 @@ void main() {
       expect(result.single.id, 'job-1');
     });
   });
+
+  group('getAvailableJobs', () {
+    test('uses ranked available jobs RPC with provider context', () async {
+      when(
+        () => mockSupabase.rpc(
+          'get_ranked_available_jobs',
+          params: any(named: 'params'),
+        ),
+      ).thenAnswer((_) => FakeRpcBuilder([tJobMap]));
+
+      final result = await repository.getAvailableJobs(
+        providerId: 'provider-1',
+        categoryId: 'cat-1',
+        city: 'Istanbul',
+        districts: const ['Kadikoy', 'Atasehir'],
+        urgentOnly: true,
+        budgetMin: 1000,
+        budgetMax: 3000,
+      );
+
+      final captured =
+          verify(
+                () => mockSupabase.rpc(
+                  'get_ranked_available_jobs',
+                  params: captureAny(named: 'params'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(captured['p_provider_id'], 'provider-1');
+      expect(captured['p_category_id'], 'cat-1');
+      expect(captured['p_city'], 'Istanbul');
+      expect(captured['p_districts'], ['Kadikoy', 'Atasehir']);
+      expect(captured['p_urgent_only'], isTrue);
+      expect(captured['p_budget_min'], 1000);
+      expect(captured['p_budget_max'], 3000);
+      expect(captured['p_limit'], 20);
+      expect(captured['p_offset'], 0);
+      expect(result.single.id, 'job-1');
+    });
+  });
 }

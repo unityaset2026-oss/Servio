@@ -15,7 +15,7 @@ class ProviderAvailableJobsController
   final JobRepository _jobRepository;
 
   Future<void> loadAvailableJobs({
-    String? providerId,
+    required String providerId,
     required String categoryId,
     String? city,
     List<String>? districts,
@@ -42,7 +42,7 @@ class ProviderAvailableJobsController
   }
 
   Future<void> refresh({
-    String? providerId,
+    required String providerId,
     required String categoryId,
     String? city,
     List<String>? districts,

@@ -83,7 +83,7 @@ class JobRepository {
   }
 
   Future<List<Job>> getAvailableJobs({
-    String? providerId,
+    required String providerId,
     required String categoryId,
     String? city,
     List<String>? districts,
@@ -95,21 +95,19 @@ class JobRepository {
     return SupabaseErrorMapper.guard(
       'JobRepository.getAvailableJobs',
       () async {
-        if (providerId != null) {
-          try {
-            return await _getRankedAvailableJobs(
-              providerId: providerId,
-              categoryId: categoryId,
-              city: city,
-              districts: districts,
-              urgentOnly: urgentOnly,
-              budgetMin: budgetMin,
-              budgetMax: budgetMax,
-              page: page,
-            );
-          } on PostgrestException catch (error) {
-            if (error.code != 'PGRST202') rethrow;
-          }
+        try {
+          return await _getRankedAvailableJobs(
+            providerId: providerId,
+            categoryId: categoryId,
+            city: city,
+            districts: districts,
+            urgentOnly: urgentOnly,
+            budgetMin: budgetMin,
+            budgetMax: budgetMax,
+            page: page,
+          );
+        } on PostgrestException catch (error) {
+          if (error.code != 'PGRST202') rethrow;
         }
 
         var query = _supabase
