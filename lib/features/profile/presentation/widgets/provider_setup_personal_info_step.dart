@@ -17,8 +17,6 @@ import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../auth/presentation/widgets/phone_formatter.dart';
 import '../../../auth/presentation/widgets/consent_tile.dart';
-import '../../../media/data/media_repository.dart';
-import '../../../media/domain/media_entity_type.dart';
 import '../../domain/provider_profile_draft.dart';
 import '../controllers/profile_setup_controller.dart';
 import 'profile_step_header.dart';
@@ -48,7 +46,6 @@ class _ProviderSetupPersonalInfoStepState
   final _experienceFocus = FocusNode();
   final _descFocus = FocusNode();
   String? _avatarUrl;
-  bool _isUploadingAvatar = false;
 
   var _acceptedKvkk = false;
   var _acceptedAgreement = false;
@@ -177,30 +174,26 @@ class _ProviderSetupPersonalInfoStepState
     final userId = ref.read(authControllerProvider).session?.user.id;
     if (userId == null) return;
 
-    setState(() => _isUploadingAvatar = true);
-    try {
-      final mediaRepo = ref.read(mediaRepositoryProvider);
-      final file = File(image.path);
-      final fileName = p.basename(image.path);
-      final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
+    final file = File(image.path);
+    final fileName = p.basename(image.path);
+    final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
 
-      final mediaFile = await mediaRepo.uploadMedia(
-        entityType: MediaEntityType.avatar,
-        entityId: userId,
-        file: file,
-        fileName: fileName,
-        contentType: contentType,
-      );
+    final url = await ref.read(profileSetupControllerProvider.notifier)
+        .uploadSetupAvatar(
+          entityId: userId,
+          file: file,
+          fileName: fileName,
+          contentType: contentType,
+        );
 
-      setState(() => _avatarUrl = mediaFile.url);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Profil fotoğrafı yüklenemedi: $e')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isUploadingAvatar = false);
+    if (url != null && mounted) {
+      setState(() => _avatarUrl = url);
+    } else if (mounted) {
+      final failure = ref.read(profileSetupControllerProvider).failure;
+      if (failure != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failure.message)),
+        );
       }
     }
   }
@@ -218,6 +211,9 @@ class _ProviderSetupPersonalInfoStepState
 
   @override
   Widget build(BuildContext context) {
+    final setupState = ref.watch(profileSetupControllerProvider);
+    final isUploadingAvatar = setupState.isUploadingAvatar;
+
     return Form(
       key: _formKey,
       child: Column(
@@ -293,8 +289,8 @@ class _ProviderSetupPersonalInfoStepState
               ),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
-                onPressed: _isUploadingAvatar ? null : _pickAvatar,
-                icon: _isUploadingAvatar
+                onPressed: isUploadingAvatar ? null : _pickAvatar,
+                icon: isUploadingAvatar
                     ? const SizedBox(
                         width: 18,
                         height: 18,

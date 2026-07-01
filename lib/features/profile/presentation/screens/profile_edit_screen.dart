@@ -12,11 +12,9 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
-import '../../../media/data/media_repository.dart';
-import '../../../media/domain/media_entity_type.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_draft.dart';
-import '../controllers/profile_providers.dart';
+import '../controllers/profile_edit_controller.dart';
 import '../controllers/profile_view_providers.dart';
 import '../widgets/profile_edit_categories.dart';
 import '../widgets/profile_edit_location.dart';
@@ -48,9 +46,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   double? _latitude;
   double? _longitude;
   String? _avatarUrl;
-  bool _isUploadingAvatar = false;
-
-  final _saving = ValueNotifier<bool>(false);
 
   @override
   void initState() {
@@ -76,7 +71,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _cityCtrl.dispose();
     _districtCtrl.dispose();
     _addressCtrl.dispose();
-    _saving.dispose();
     super.dispose();
   }
 
@@ -91,31 +85,27 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
     if (image == null) return;
 
-    setState(() => _isUploadingAvatar = true);
+    final file = File(image.path);
+    final fileName = p.basename(image.path);
+    final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
 
-    try {
-      final mediaRepo = ref.read(mediaRepositoryProvider);
-      final file = File(image.path);
-      final fileName = p.basename(image.path);
-      final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
+    final url = await ref.read(profileEditControllerProvider.notifier)
+        .uploadAvatar(
+          entityId: widget.profile.id,
+          file: file,
+          fileName: fileName,
+          contentType: contentType,
+        );
 
-      final mediaFile = await mediaRepo.uploadMedia(
-        entityType: MediaEntityType.avatar,
-        entityId: widget.profile.id,
-        file: file,
-        fileName: fileName,
-        contentType: contentType,
-      );
-
-      setState(() => _avatarUrl = mediaFile.url);
-    } catch (e) {
-      if (mounted) {
+    if (url != null && mounted) {
+      setState(() => _avatarUrl = url);
+    } else if (mounted) {
+      final error = ref.read(profileEditControllerProvider).error;
+      if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Avatar yüklenemedi: $e')),
+          SnackBar(content: Text(error.message)),
         );
       }
-    } finally {
-      if (mounted) setState(() => _isUploadingAvatar = false);
     }
   }
 
@@ -124,70 +114,59 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
     final profile = widget.profile;
     final userId = profile.id;
-    final repository = ref.read(profileRepositoryProvider);
 
-    _saving.value = true;
+    final draft = ProfileDraft(
+      userId: userId,
+      fullName: _nameCtrl.text.trim(),
+      phone: normalizeTurkishMobileNumber(_phoneCtrl.text),
+      email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
+      avatarUrl: _avatarUrl,
+      city: _cityCtrl.text.trim(),
+      district: _districtCtrl.text.trim(),
+      address: _addressCtrl.text.trim().isEmpty
+          ? null
+          : _addressCtrl.text.trim(),
+      latitude: _latitude,
+      longitude: _longitude,
+      customerType: 'individual',
+      role: profile.role,
+      preferredCategories: _selectedCategories.toList(),
+    );
 
-    try {
-      final draft = ProfileDraft(
-        userId: userId,
-        fullName: _nameCtrl.text.trim(),
-        phone: normalizeTurkishMobileNumber(_phoneCtrl.text),
-        email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
-        avatarUrl: _avatarUrl,
-        city: _cityCtrl.text.trim(),
-        district: _districtCtrl.text.trim(),
-        address: _addressCtrl.text.trim().isEmpty
-            ? null
-            : _addressCtrl.text.trim(),
-        latitude: _latitude,
-        longitude: _longitude,
-        customerType: 'individual',
-        role: profile.role,
-        preferredCategories: _selectedCategories.toList(),
-      );
+    final result = await ref.read(profileEditControllerProvider.notifier)
+        .saveProfile(draft: draft);
 
-      final result = await repository.upsertProfile(draft);
+    if (!mounted) return;
 
-      final profileUpdated = result.when(
-        success: (_) => true,
-        failure: (failure) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(failure.message),
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            );
-          }
-          return false;
-        },
-      );
-
-      if (!profileUpdated) return;
-
+    if (result != null) {
       ref.invalidate(profileViewProvider(userId));
-
-      if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profil güncellendi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      context.pop();
+    } else {
+      final error = ref.read(profileEditControllerProvider).error;
+      if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profil güncellendi.'),
+          SnackBar(
+            content: Text(error.message),
             behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
-        context.pop();
       }
-    } finally {
-      if (mounted) _saving.value = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(activeCategoriesProvider);
+    final editState = ref.watch(profileEditControllerProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profili Düzenle')),
@@ -209,7 +188,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 emailController: _emailCtrl,
                 avatarUrl: _avatarUrl,
                 onAvatarChanged: _onAvatarChanged,
-                isUploadingAvatar: _isUploadingAvatar,
+                isUploadingAvatar: editState.isUploadingAvatar,
               ),
               const SizedBox(height: AppSpacing.lg),
               ProfileEditLocation(
@@ -241,40 +220,35 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: _saving,
-                  builder: (context, saving, child) {
-                    return ElevatedButton(
-                      onPressed: saving ? null : _onSave,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.surface,
-                        disabledBackgroundColor: AppColors.surfaceVariant,
-                        disabledForegroundColor: AppColors.textMuted,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                child: ElevatedButton(
+                  onPressed: editState.isSaving ? null : _onSave,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.surface,
+                    disabledBackgroundColor: AppColors.surfaceVariant,
+                    disabledForegroundColor: AppColors.textMuted,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                    ),
+                  ),
+                  child: editState.isSaving
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.surface,
+                          ),
+                        )
+                      : const Text(
+                          'Değişiklikleri Kaydet',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                          ),
                         ),
-                      ),
-                      child: saving
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.surface,
-                              ),
-                            )
-                          : const Text(
-                              'Değişiklikleri Kaydet',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                    );
-                  },
                 ),
               ),
             ],

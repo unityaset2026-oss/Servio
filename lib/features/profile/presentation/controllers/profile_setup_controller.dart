@@ -36,6 +36,7 @@ class ProfileSetupState {
     this.isStatusLoading = false,
     this.uploadedDocuments = const <String, ProviderDocument>{},
     this.isUploadingDocument = false,
+    this.isUploadingAvatar = false,
     this.acceptedKvkk = false,
     this.acceptedAgreement = false,
   });
@@ -54,6 +55,7 @@ class ProfileSetupState {
   final bool isStatusLoading;
   final Map<String, ProviderDocument> uploadedDocuments;
   final bool isUploadingDocument;
+  final bool isUploadingAvatar;
   final bool acceptedKvkk;
   final bool acceptedAgreement;
 
@@ -76,6 +78,7 @@ class ProfileSetupState {
     bool? isStatusLoading,
     Map<String, ProviderDocument>? uploadedDocuments,
     bool? isUploadingDocument,
+    bool? isUploadingAvatar,
     bool? acceptedKvkk,
     bool? acceptedAgreement,
   }) {
@@ -100,6 +103,7 @@ class ProfileSetupState {
       isStatusLoading: isStatusLoading ?? this.isStatusLoading,
       uploadedDocuments: uploadedDocuments ?? this.uploadedDocuments,
       isUploadingDocument: isUploadingDocument ?? this.isUploadingDocument,
+      isUploadingAvatar: isUploadingAvatar ?? this.isUploadingAvatar,
       acceptedKvkk: acceptedKvkk ?? this.acceptedKvkk,
       acceptedAgreement: acceptedAgreement ?? this.acceptedAgreement,
     );
@@ -141,6 +145,32 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
 
   void updateProviderDraft(ProviderProfileDraft draft) {
     state = state.copyWith(providerDraft: draft);
+  }
+
+  Future<String?> uploadSetupAvatar({
+    required String entityId,
+    required File file,
+    required String fileName,
+    required String contentType,
+  }) async {
+    state = state.copyWith(isUploadingAvatar: true, clearFailure: true);
+    try {
+      final mediaFile = await _mediaRepository.uploadMedia(
+        entityType: MediaEntityType.avatar,
+        entityId: entityId,
+        file: file,
+        fileName: fileName,
+        contentType: contentType,
+      );
+      state = state.copyWith(isUploadingAvatar: false);
+      return mediaFile.url;
+    } catch (e) {
+      state = state.copyWith(
+        isUploadingAvatar: false,
+        failure: ProfileFailure.validation('Profil fotoğrafı yüklenemedi: $e'),
+      );
+      return null;
+    }
   }
 
   Future<void> uploadDocument({
