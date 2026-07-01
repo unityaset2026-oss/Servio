@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/hive_cache_store.dart';
 import '../../../auth/domain/user_role.dart';
+import '../../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../../provider_portfolio/domain/portfolio_item.dart';
+import '../../../reviews/domain/review.dart';
+import '../../../reviews/presentation/controllers/review_providers.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_failure.dart';
 import '../../domain/profile_result.dart';
@@ -10,8 +14,6 @@ import '../../domain/profile_stats.dart';
 import '../../domain/provider_document.dart';
 import '../../domain/provider_payment_details.dart';
 import '../../domain/provider_profile.dart';
-import '../../../provider_portfolio/domain/portfolio_collection.dart';
-import '../../../provider_portfolio/domain/portfolio_item.dart';
 import 'profile_providers.dart';
 
 class ProfileViewState {
@@ -39,6 +41,106 @@ class ProfileViewState {
   final bool isLoading;
   final ProfileFailure? failure;
 }
+
+class PublicProviderProfileState {
+  const PublicProviderProfileState({
+    this.profile,
+    this.fullName,
+    this.phone,
+    this.city,
+    this.district,
+    this.avatarUrl,
+    this.categoryName,
+    this.collections = const [],
+    this.portfolioItems = const [],
+    this.reviews = const [],
+  });
+
+  final ProviderProfile? profile;
+  final String? fullName;
+  final String? phone;
+  final String? city;
+  final String? district;
+  final String? avatarUrl;
+  final String? categoryName;
+  final List<PortfolioCollection> collections;
+  final List<PortfolioItem> portfolioItems;
+  final List<Review> reviews;
+
+  Map<String, List<PortfolioItem>> get itemsByCollection {
+    final map = <String, List<PortfolioItem>>{};
+    for (final item in portfolioItems) {
+      if (item.collectionId != null) {
+        map.putIfAbsent(item.collectionId!, () => []).add(item);
+      }
+    }
+    return map;
+  }
+}
+
+final publicProviderProfileProvider =
+    FutureProvider.family<PublicProviderProfileState, String>((
+      ref,
+      providerId,
+    ) async {
+      final profileRepo = ref.watch(profileRepositoryProvider);
+      final reviewRepo = ref.watch(reviewRepositoryProvider);
+
+      final profileResult = await profileRepo.getProviderProfileById(
+        providerId,
+      );
+      final profile = profileResult.when(
+        success: (d) => d,
+        failure: (_) => null,
+      );
+
+      if (profile == null) {
+        return const PublicProviderProfileState();
+      }
+
+      Profile? userProfile;
+      try {
+        final result = await profileRepo.getCurrentProfile(profile.profileId);
+        userProfile = result.when(success: (d) => d, failure: (_) => null);
+      } catch (_) {}
+
+      String? categoryName;
+      try {
+        final catResult = await profileRepo.getCategoryName(profile.categoryId);
+        categoryName = catResult.when(success: (d) => d, failure: (_) => null);
+      } catch (_) {}
+
+      List<PortfolioCollection> collections = [];
+      List<PortfolioItem> portfolioItems = [];
+      try {
+        final colResult = await profileRepo.getProviderPortfolioCollections(
+          providerId,
+        );
+        collections = colResult.when(success: (d) => d, failure: (_) => []);
+        final itemResult = await profileRepo.getProviderPortfolioItems(
+          providerId,
+        );
+        portfolioItems = itemResult.when(success: (d) => d, failure: (_) => []);
+      } catch (_) {}
+
+      List<Review> reviews = [];
+      try {
+        reviews = await reviewRepo.getProviderReviews(providerId);
+      } catch (_) {}
+
+      return PublicProviderProfileState(
+        profile: profile,
+        fullName: userProfile?.fullName,
+        phone: userProfile?.phone,
+        city: userProfile?.city,
+        district: userProfile?.district,
+        avatarUrl: userProfile?.avatarUrl,
+        categoryName: categoryName,
+        collections: collections,
+        portfolioItems: portfolioItems,
+        reviews: reviews,
+      );
+    });
 
 final providerProfileByIdProvider =
     FutureProvider.family<ProviderProfile?, String>((ref, providerId) async {

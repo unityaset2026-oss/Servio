@@ -4,86 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/distance.dart';
-import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../profile/domain/provider_verification_status.dart';
-import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../controllers/emergency_providers.dart';
-
-final _emergencyJobsProvider =
-    FutureProvider.autoDispose<List<_EmergencyJobViewModel>>((ref) async {
-      final uid = ref.read(authControllerProvider).session?.user.id;
-      if (uid == null) return [];
-
-      final profileView = await ref.read(profileViewProvider(uid).future);
-      final providerProfile = profileView.providerProfile;
-      if (providerProfile == null) return [];
-      // Only approved providers with emergency service enabled can see emergency jobs.
-      if (!providerProfile.verificationStatus.isApproved) return [];
-      if (!providerProfile.emergencyService) return [];
-
-      final repository = ref.read(emergencyRepositoryProvider);
-      final profile = profileView.profile;
-
-      final jobs = await repository.getNearbyEmergencyJobs(
-        providerId: providerProfile.id,
-        categoryId: providerProfile.categoryId,
-      );
-
-      return jobs.map((job) {
-        final distance = (job.latitude != null && job.longitude != null)
-            ? haversineKm(
-                lat1: profile?.latitude ?? 0,
-                lon1: profile?.longitude ?? 0,
-                lat2: job.latitude!,
-                lon2: job.longitude!,
-              )
-            : null;
-
-        return _EmergencyJobViewModel(
-          jobId: job.id,
-          title: job.title,
-          description: job.description ?? '',
-          categoryId: job.categoryId,
-          district: job.district ?? '',
-          city: job.city ?? '',
-          distanceKm: distance,
-          createdAt: job.createdAt ?? DateTime.now(),
-          providerProfileId: providerProfile.id,
-        );
-      }).toList();
-    });
-
-class _EmergencyJobViewModel {
-  const _EmergencyJobViewModel({
-    required this.jobId,
-    required this.title,
-    required this.description,
-    required this.categoryId,
-    required this.district,
-    required this.city,
-    this.distanceKm,
-    required this.createdAt,
-    required this.providerProfileId,
-  });
-
-  final String jobId;
-  final String title;
-  final String description;
-  final String categoryId;
-  final String district;
-  final String city;
-  final double? distanceKm;
-  final DateTime createdAt;
-  final String providerProfileId;
-}
 
 class ProviderEmergencyJobsScreen extends ConsumerWidget {
   const ProviderEmergencyJobsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final jobsAsync = ref.watch(_emergencyJobsProvider);
+    final jobsAsync = ref.watch(emergencyJobsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -118,8 +46,8 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
 
           return RefreshIndicator(
             onRefresh: () async {
-              ref.invalidate(_emergencyJobsProvider);
-              await ref.read(_emergencyJobsProvider.future);
+              ref.invalidate(emergencyJobsProvider);
+              await ref.read(emergencyJobsProvider.future);
             },
             child: ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -147,7 +75,7 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
               Text('Yüklenemedi: $error'),
               const SizedBox(height: AppSpacing.md),
               FilledButton(
-                onPressed: () => ref.invalidate(_emergencyJobsProvider),
+                onPressed: () => ref.invalidate(emergencyJobsProvider),
                 child: const Text('Tekrar Dene'),
               ),
             ],
@@ -158,12 +86,19 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
   }
 }
 
-class _EmergencyJobCard extends ConsumerWidget {
+class _EmergencyJobCard extends ConsumerStatefulWidget {
   const _EmergencyJobCard({required this.job});
 
-  final _EmergencyJobViewModel job;
+  final EmergencyJobViewModel job;
 
-  Future<void> _acceptCall(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<_EmergencyJobCard> createState() => _EmergencyJobCardState();
+}
+
+class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
+  bool _isAccepting = false;
+
+  Future<void> _acceptCall() async {
     final priceController = TextEditingController();
 
     final confirmed = await showDialog<bool>(
@@ -175,7 +110,7 @@ class _EmergencyJobCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              job.title,
+              widget.job.title,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -204,7 +139,7 @@ class _EmergencyJobCard extends ConsumerWidget {
       ),
     );
 
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed != true || !mounted) return;
 
     final priceText = priceController.text.trim();
     if (priceText.isEmpty) return;
@@ -212,36 +147,40 @@ class _EmergencyJobCard extends ConsumerWidget {
     final price = double.tryParse(priceText);
     if (price == null) return;
 
+    setState(() => _isAccepting = true);
     try {
-      final repository = ref.read(emergencyRepositoryProvider);
-      await repository.acceptEmergencyCall(
-        jobId: job.jobId,
-        providerId: job.providerProfileId,
-        price: price,
-        description: 'Acil servis çağrısı kabul edildi.',
-      );
+      await ref.read(emergencyRepositoryProvider).acceptEmergencyCall(
+            jobId: widget.job.jobId,
+            providerId: widget.job.providerProfileId,
+            price: price,
+            description: 'Acil servis çağrısı kabul edildi.',
+          );
 
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Acil çağrı kabul edildi!'),
-            backgroundColor: AppColors.tertiary,
-          ),
-        );
-        ref.invalidate(_emergencyJobsProvider);
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Acil çağrı kabul edildi!'),
+          backgroundColor: AppColors.tertiary,
+        ),
+      );
+      ref.invalidate(emergencyJobsProvider);
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: AppColors.error),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Hata: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isAccepting = false);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final job = widget.job;
 
     return Card(
       elevation: 0,
@@ -322,9 +261,18 @@ class _EmergencyJobCard extends ConsumerWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => _acceptCall(context, ref),
-                icon: const Icon(Icons.check_rounded, size: 18),
-                label: const Text('Teklif Ver'),
+                onPressed: _isAccepting ? null : _acceptCall,
+                icon: _isAccepting
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.check_rounded, size: 18),
+                label: Text(_isAccepting ? 'Gönderiliyor...' : 'Teklif Ver'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                 ),

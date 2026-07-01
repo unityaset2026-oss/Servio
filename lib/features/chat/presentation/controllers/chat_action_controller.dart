@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/services/supabase_provider.dart';
 import '../../../../shared/domain/location_result.dart';
 import '../../../appointments/data/appointment_repository.dart';
 import '../../../appointments/domain/appointment.dart';
@@ -17,22 +19,34 @@ final chatActionControllerProvider =
         chatRepository: ref.watch(chatRepositoryProvider),
         offerRepository: ref.watch(offerRepositoryProvider),
         appointmentRepository: ref.watch(appointmentRepositoryProvider),
+        supabaseClient: ref.watch(supabaseClientProvider),
       ),
     );
 
 class ChatActionState {
-  const ChatActionState({this.isLoading = false, this.error});
+  const ChatActionState({
+    this.isLoading = false,
+    this.isUploading = false,
+    this.isSending = false,
+    this.error,
+  });
 
   final bool isLoading;
+  final bool isUploading;
+  final bool isSending;
   final String? error;
 
   ChatActionState copyWith({
     bool? isLoading,
+    bool? isUploading,
+    bool? isSending,
     String? error,
     bool clearError = false,
   }) {
     return ChatActionState(
       isLoading: isLoading ?? this.isLoading,
+      isUploading: isUploading ?? this.isUploading,
+      isSending: isSending ?? this.isSending,
       error: clearError ? null : error ?? this.error,
     );
   }
@@ -43,14 +57,17 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     required ChatRepository chatRepository,
     required OfferRepository offerRepository,
     required AppointmentRepository appointmentRepository,
+    required SupabaseClient supabaseClient,
   }) : _chatRepository = chatRepository,
        _offerRepository = offerRepository,
        _appointmentRepository = appointmentRepository,
+       _supabaseClient = supabaseClient,
        super(const ChatActionState());
 
   final ChatRepository _chatRepository;
   final OfferRepository _offerRepository;
   final AppointmentRepository _appointmentRepository;
+  final SupabaseClient _supabaseClient;
 
   Future<Offer?> fetchOfferForDetail({
     required ConversationSummary summary,
@@ -161,5 +178,47 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     }
 
     return parts.join(', ');
+  }
+
+  Future<String?> resolveProviderProfileId(String profileId) async {
+    try {
+      final result = await _supabaseClient
+          .from('provider_profiles')
+          .select('id')
+          .eq('profile_id', profileId)
+          .maybeSingle();
+      return result?['id'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void setSending(bool value) {
+    state = state.copyWith(isSending: value);
+  }
+
+  void setUploading(bool value) {
+    state = state.copyWith(isUploading: value);
+  }
+
+  Future<String?> createDirectConversation({
+    required String customerId,
+    required String providerId,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final conversation = await _chatRepository.getOrCreateDirectConversation(
+        customerId: customerId,
+        providerId: providerId,
+      );
+      state = state.copyWith(isLoading: false);
+      return conversation.id;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Sohbet başlatılamadı.',
+      );
+      return null;
+    }
   }
 }

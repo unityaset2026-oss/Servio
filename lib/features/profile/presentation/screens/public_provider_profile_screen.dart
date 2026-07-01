@@ -3,132 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
-import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../../shared/widgets/phone_call_tile.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
-import '../../../chat/presentation/controllers/chat_providers.dart';
+import '../../../chat/presentation/controllers/chat_action_controller.dart';
 import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
 import '../../../provider_portfolio/domain/portfolio_collection.dart';
 import '../../../provider_portfolio/domain/portfolio_item.dart';
+import '../../../reviews/domain/review.dart';
 import '../../../reviews/presentation/widgets/rating_stars.dart';
 import '../../../reviews/presentation/widgets/review_list_item.dart';
 import '../../domain/provider_profile.dart';
 import '../../domain/provider_verification_status.dart';
-import '../controllers/profile_providers.dart';
-
-final publicProviderProfileProvider =
-    FutureProvider.family<PublicProviderProfileState, String>((
-      ref,
-      providerId,
-    ) async {
-      final profileRepo = ref.watch(profileRepositoryProvider);
-      final supabase = ref.watch(supabaseClientProvider);
-
-      final profileResult = await profileRepo.getProviderProfileById(
-        providerId,
-      );
-      final profile = profileResult.when(
-        success: (d) => d,
-        failure: (_) => null,
-      );
-
-      if (profile == null) {
-        return const PublicProviderProfileState();
-      }
-
-      Map<String, dynamic>? userProfile;
-      try {
-        userProfile = await supabase
-            .from('profiles')
-            .select('id, full_name, phone, avatar_url, city, district')
-            .eq('id', profile.profileId)
-            .maybeSingle();
-      } catch (_) {}
-
-      String? categoryName;
-      try {
-        final catResult = await profileRepo.getCategoryName(profile.categoryId);
-        categoryName = catResult.when(success: (d) => d, failure: (_) => null);
-      } catch (_) {}
-
-      List<PortfolioCollection> collections = [];
-      List<PortfolioItem> portfolioItems = [];
-      try {
-        final colResult = await profileRepo.getProviderPortfolioCollections(
-          providerId,
-        );
-        collections = colResult.when(success: (d) => d, failure: (_) => []);
-        final itemResult = await profileRepo.getProviderPortfolioItems(
-          providerId,
-        );
-        portfolioItems = itemResult.when(success: (d) => d, failure: (_) => []);
-      } catch (_) {}
-
-      List<Map<String, dynamic>> reviews = [];
-      try {
-        reviews = await supabase
-            .from('reviews')
-            .select('id, rating, comment, created_at')
-            .eq('provider_id', providerId)
-            .eq('target_type', 'provider')
-            .filter('hidden_at', 'is', null)
-            .order('created_at', ascending: false)
-            .range(0, 9);
-      } catch (_) {}
-
-      return PublicProviderProfileState(
-        profile: profile,
-        fullName: userProfile?['full_name'] as String?,
-        phone: userProfile?['phone'] as String?,
-        city: userProfile?['city'] as String?,
-        district: userProfile?['district'] as String?,
-        avatarUrl: userProfile?['avatar_url'] as String?,
-        categoryName: categoryName,
-        collections: collections,
-        portfolioItems: portfolioItems,
-        reviews: reviews,
-      );
-    });
-
-class PublicProviderProfileState {
-  const PublicProviderProfileState({
-    this.profile,
-    this.fullName,
-    this.phone,
-    this.city,
-    this.district,
-    this.avatarUrl,
-    this.categoryName,
-    this.collections = const [],
-    this.portfolioItems = const [],
-    this.reviews = const [],
-  });
-
-  final ProviderProfile? profile;
-  final String? fullName;
-  final String? phone;
-  final String? city;
-  final String? district;
-  final String? avatarUrl;
-  final String? categoryName;
-  final List<PortfolioCollection> collections;
-  final List<PortfolioItem> portfolioItems;
-  final List<Map<String, dynamic>> reviews;
-
-  Map<String, List<PortfolioItem>> get itemsByCollection {
-    final map = <String, List<PortfolioItem>>{};
-    for (final item in portfolioItems) {
-      if (item.collectionId != null) {
-        map.putIfAbsent(item.collectionId!, () => []).add(item);
-      }
-    }
-    return map;
-  }
-}
+import '../controllers/profile_view_providers.dart';
 
 class PublicProviderProfileScreen extends ConsumerWidget {
   const PublicProviderProfileScreen({super.key, required this.providerId});
@@ -966,7 +856,7 @@ class _DescriptionSection extends StatelessWidget {
 class _ReviewsSection extends StatelessWidget {
   const _ReviewsSection({required this.reviews});
 
-  final List<Map<String, dynamic>> reviews;
+  final List<Review> reviews;
 
   @override
   Widget build(BuildContext context) {
@@ -1034,11 +924,9 @@ class _ReviewsSection extends StatelessWidget {
                   final review = reviews[index];
                   return ReviewListItem(
                     reviewerName: 'Kullanıcı',
-                    rating: review['rating'] as int,
-                    comment: review['comment'] as String?,
-                    createdAt: review['created_at'] != null
-                        ? DateTime.tryParse(review['created_at'] as String)
-                        : null,
+                    rating: review.rating,
+                    comment: review.comment,
+                    createdAt: review.createdAt,
                   );
                 },
               ),
@@ -1080,28 +968,24 @@ class _ContactActions extends ConsumerWidget {
               onPressed: customerId == null
                   ? null
                   : () async {
-                      final repo = ref.read(chatRepositoryProvider);
-                      try {
-                        final conversation = await repo
-                            .getOrCreateDirectConversation(
-                              customerId: customerId,
-                              providerId: providerId,
-                            );
-                        if (context.mounted) {
-                          context.push(
-                            RoutePaths.chatDetail,
-                            extra: conversation.id,
+                      final conversationId = await ref
+                          .read(chatActionControllerProvider.notifier)
+                          .createDirectConversation(
+                            customerId: customerId,
+                            providerId: providerId,
                           );
-                        }
-                      } catch (_) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Sohbet başlatılamadı.'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
+                      if (conversationId != null && context.mounted) {
+                        context.push(
+                          RoutePaths.chatDetail,
+                          extra: conversationId,
+                        );
+                      } else if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Sohbet başlatılamadı.'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
                       }
                     },
               icon: const Icon(Icons.chat_rounded, size: 20),

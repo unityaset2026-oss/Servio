@@ -9,7 +9,6 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/constants/route_paths.dart';
-import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -44,20 +43,15 @@ class ChatDetailScreen extends ConsumerStatefulWidget {
 class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   final _messageCtrl = TextEditingController();
   final _scrollController = ScrollController();
-  bool _isUploading = false;
-  bool _isSending = false;
-  ConversationSummary? _summary;
   bool _didInitialScroll = false;
 
   @override
   void initState() {
     super.initState();
-    _summary = widget.summary;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(chatRepositoryProvider)
           .markConversationRead(widget.conversationId);
-      _tryLoadSummaryIfMissing();
     });
   }
 
@@ -68,37 +62,16 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     super.dispose();
   }
 
-  void _tryLoadSummaryIfMissing() {
-    if (_summary != null) return;
-    final profileState = ref.read(profileSetupControllerProvider);
-    final currentUserId = ref.read(authControllerProvider).session?.user.id;
-    final isProvider = profileState.selectedRole == UserRole.provider;
-    if (currentUserId == null) return;
-
-    ref
-        .read(chatActionControllerProvider.notifier)
-        .fetchConversationSummary(
-          conversationId: widget.conversationId,
-          role: isProvider ? 'provider' : 'customer',
-          profileId: currentUserId,
-        )
-        .then((summary) {
-          if (summary != null && mounted) {
-            setState(() => _summary = summary);
-          }
-        });
-  }
-
   void _sendMessage() {
     final text = _messageCtrl.text.trim();
     if (text.isEmpty) return;
-    setState(() => _isSending = true);
+    ref.read(chatActionControllerProvider.notifier).setSending(true);
     ref
         .read(chatControllerProvider.notifier)
         .sendChatMessage(conversationId: widget.conversationId, text: text)
         .then((_) {
           if (mounted) {
-            setState(() => _isSending = false);
+            ref.read(chatActionControllerProvider.notifier).setSending(false);
           }
         });
     _messageCtrl.clear();
@@ -113,7 +86,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     );
     if (xFile == null) return;
 
-    setState(() => _isUploading = true);
+    ref.read(chatActionControllerProvider.notifier).setUploading(true);
 
     try {
       final file = File(xFile.path);
@@ -147,7 +120,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _isUploading = false);
+      if (mounted) {
+        ref.read(chatActionControllerProvider.notifier).setUploading(false);
+      }
     }
   }
 
@@ -156,7 +131,6 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       if (!_scrollController.hasClients) return;
       final max = _scrollController.position.maxScrollExtent;
       final current = _scrollController.position.pixels;
-      // Only scroll if user is near bottom (within 200px)
       if (max - current < 200 || !_didInitialScroll) {
         _scrollController.animateTo(
           max,
@@ -170,10 +144,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
   // ── Actions ──────────────────────────────────────────────────────────────
 
-  void _openJobDetail() {
-    final effective = _summary;
-    if (effective?.jobId != null) {
-      context.push(RoutePaths.jobDetail, extra: effective!.jobId!);
+  void _openJobDetail(ConversationSummary? summary) {
+    if (summary?.jobId != null) {
+      context.push(RoutePaths.jobDetail, extra: summary!.jobId!);
     } else {
       ScaffoldMessenger.of(
         context,
@@ -181,9 +154,8 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     }
   }
 
-  Future<void> _openOffersView() async {
-    final effective = _summary;
-    final jobId = effective?.jobId;
+  Future<void> _openOffersView(ConversationSummary? summary) async {
+    final jobId = summary?.jobId;
     if (jobId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -202,9 +174,8 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     }
   }
 
-  Future<void> _openOfferDetail() async {
-    final effective = _summary;
-    if (effective == null) {
+  Future<void> _openOfferDetail(ConversationSummary? summary) async {
+    if (summary == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Teklif bilgisi bulunamadı.')),
@@ -222,7 +193,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     final offer = await ref
         .read(chatActionControllerProvider.notifier)
         .fetchOfferForDetail(
-          summary: effective,
+          summary: summary,
           providerId: currentUserId ?? '',
         );
 
@@ -236,14 +207,14 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     }
   }
 
-  Future<void> _shareLocation() async {
+  Future<void> _shareLocation(ConversationSummary? summary) async {
     final result = await context.push<LocationResult>(
       RoutePaths.locationPicker,
       extra:
-          _summary != null &&
-              _summary!.jobLatitude != null &&
-              _summary!.jobLongitude != null
-          ? (_summary!.jobLatitude!, _summary!.jobLongitude!)
+          summary != null &&
+              summary.jobLatitude != null &&
+              summary.jobLongitude != null
+          ? (summary.jobLatitude!, summary.jobLongitude!)
           : null,
     );
 
@@ -258,16 +229,15 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         .sendChatMessage(conversationId: widget.conversationId, text: text);
   }
 
-  void _viewLocation() {
-    final effective = _summary;
-    if (effective?.jobLatitude != null && effective?.jobLongitude != null) {
+  void _viewLocation(ConversationSummary? summary) {
+    if (summary?.jobLatitude != null && summary?.jobLongitude != null) {
       context.push(
         RoutePaths.locationView,
         extra: LocationViewExtra(
-          latitude: effective!.jobLatitude!,
-          longitude: effective.jobLongitude!,
-          city: effective.jobCity,
-          district: effective.jobDistrict,
+          latitude: summary!.jobLatitude!,
+          longitude: summary.jobLongitude!,
+          city: summary.jobCity,
+          district: summary.jobDistrict,
         ),
       );
     } else {
@@ -277,9 +247,8 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     }
   }
 
-  Future<void> _openAppointmentStatus() async {
-    final effective = _summary;
-    final jobId = effective?.jobId;
+  Future<void> _openAppointmentStatus(ConversationSummary? summary) async {
+    final jobId = summary?.jobId;
     if (jobId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -311,8 +280,6 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     }
   }
 
-  // ── Build ────────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
     ref.listen(chatMessagesStreamProvider(widget.conversationId), (
@@ -335,31 +302,40 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     final isProvider =
         ref.watch(profileSetupControllerProvider).selectedRole ==
         UserRole.provider;
+    final actionState = ref.watch(chatActionControllerProvider);
+    final isUploading = actionState.isUploading;
+    final isSending = actionState.isSending;
+
+    final summaryProvider = widget.summary;
+    ConversationSummary? effectiveSummary = summaryProvider;
+    if (effectiveSummary == null && currentUserId != null) {
+      final summaryAsync = ref.watch(conversationSummaryProvider((
+        conversationId: widget.conversationId,
+        role: isProvider ? 'provider' : 'customer',
+        profileId: currentUserId,
+      )));
+      effectiveSummary = summaryAsync.valueOrNull;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         titleSpacing: 0,
         title: _ChatHeader(
-          summary: _summary,
+          summary: effectiveSummary,
           onTap: isProvider
               ? null
               : () async {
-                  if (_summary == null) return;
-                  try {
-                    final result = await ref
-                        .read(supabaseClientProvider)
-                        .from('provider_profiles')
-                        .select('id')
-                        .eq('profile_id', _summary!.providerId)
-                        .maybeSingle();
-                    if (result != null && context.mounted) {
-                      context.push(
-                        RoutePaths.providerPublicProfile,
-                        extra: result['id'] as String,
-                      );
-                    }
-                  } catch (_) {}
+                  if (effectiveSummary == null) return;
+                  final providerProfileId = await ref
+                      .read(chatActionControllerProvider.notifier)
+                      .resolveProviderProfileId(effectiveSummary.providerId);
+                  if (providerProfileId != null && context.mounted) {
+                    context.push(
+                      RoutePaths.providerPublicProfile,
+                      extra: providerProfileId,
+                    );
+                  }
                 },
         ),
         backgroundColor: AppColors.background,
@@ -400,15 +376,15 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           ),
           _QuickActionsBar(
             isProvider: isProvider,
-            summary: _summary,
-            onJobDetail: _openJobDetail,
-            onOffersView: _openOffersView,
-            onOfferDetail: _openOfferDetail,
-            onShareLocation: _shareLocation,
-            onViewLocation: _viewLocation,
-            onAppointmentStatus: _openAppointmentStatus,
+            summary: effectiveSummary,
+            onJobDetail: () => _openJobDetail(effectiveSummary),
+            onOffersView: () => _openOffersView(effectiveSummary),
+            onOfferDetail: () => _openOfferDetail(effectiveSummary),
+            onShareLocation: () => _shareLocation(effectiveSummary),
+            onViewLocation: () => _viewLocation(effectiveSummary),
+            onAppointmentStatus: () => _openAppointmentStatus(effectiveSummary),
           ),
-          _buildInput(),
+          _buildInput(isUploading, isSending),
         ],
       ),
     );
@@ -463,8 +439,8 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
-  Widget _buildInput() {
-    final canSend = _messageCtrl.text.trim().isNotEmpty && !_isSending;
+  Widget _buildInput(bool isUploading, bool isSending) {
+    final canSend = _messageCtrl.text.trim().isNotEmpty && !isSending;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
@@ -486,7 +462,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           children: [
             IconButton(
               tooltip: 'Görsel ekle',
-              icon: _isUploading
+              icon: isUploading
                   ? const SizedBox(
                       width: 18,
                       height: 18,
@@ -500,7 +476,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                 ),
                 minimumSize: const Size(40, 40),
               ),
-              onPressed: _isUploading || _isSending
+              onPressed: isUploading || isSending
                   ? null
                   : _pickAndUploadImage,
             ),
@@ -525,7 +501,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   controller: _messageCtrl,
                   minLines: 1,
                   maxLines: 5,
-                  enabled: !_isSending && !_isUploading,
+                  enabled: !isSending && !isUploading,
                   decoration: const InputDecoration(
                     hintText: 'Mesaj yazın...',
                     hintStyle: TextStyle(
@@ -555,7 +531,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             const SizedBox(width: AppSpacing.sm),
             IconButton(
               tooltip: 'Gönder',
-              icon: _isSending
+              icon: isSending
                   ? const SizedBox(
                       width: 16,
                       height: 16,
