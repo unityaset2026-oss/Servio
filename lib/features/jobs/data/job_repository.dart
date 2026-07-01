@@ -14,7 +14,7 @@ class JobRepository {
       'id, customer_id, category_id, title, description, image_urls, district, '
       'city, address, latitude, longitude, status, preferred_date, budget_min, '
       'budget_max, is_urgent, emergency_radius_km, live_location_enabled, '
-      'created_at, updated_at';
+      'campaign_id, created_at, updated_at';
 
   final SupabaseClient _supabase;
 

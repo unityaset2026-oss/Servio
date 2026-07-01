@@ -31,17 +31,27 @@ class JobCreateScreen extends ConsumerStatefulWidget {
 class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   final _formKey = GlobalKey<FormState>();
   String? _campaignId;
+  bool _didReadRouteParams = false;
 
   @override
-  void initState() {
-    super.initState();
-    final uri = GoRouterState.of(context).uri;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didReadRouteParams) return;
+    _didReadRouteParams = true;
+
+    final Uri uri;
+    try {
+      uri = GoRouterState.of(context).uri;
+    } catch (_) {
+      return;
+    }
+
     _campaignId = uri.queryParameters['campaignId'];
     if (_campaignId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(jobCreateControllerProvider.notifier).updateDraft(
-              (draft) => draft.copyWith(campaignId: _campaignId),
-            );
+        ref
+            .read(jobCreateControllerProvider.notifier)
+            .updateDraft((draft) => draft.copyWith(campaignId: _campaignId));
       });
     }
   }
@@ -66,7 +76,9 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
               campaignAsync.when(
                 loading: () => const SizedBox(
                   height: 44,
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
                 error: (_, _) => const SizedBox.shrink(),
                 data: (campaign) {
@@ -93,7 +105,12 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   Widget _buildCampaignBanner(dynamic campaign) {
     final discountRate = (campaign as dynamic).discountRate ?? 10;
     return Container(
-      margin: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.secondary.withValues(alpha: 0.08),
@@ -102,7 +119,11 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.campaign_rounded, color: AppColors.secondary, size: 20),
+          const Icon(
+            Icons.campaign_rounded,
+            color: AppColors.secondary,
+            size: 20,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -275,8 +296,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
       JobStep.category => draft?.categoryId != null,
       JobStep.details =>
         (draft?.title.isNotEmpty ?? false) && draft!.title.length >= 5,
-      JobStep.location =>
-        draft?.latitude != null && draft?.longitude != null,
+      JobStep.location => draft?.latitude != null && draft?.longitude != null,
       JobStep.media => true, // All fields optional
       JobStep.budgetDate => () {
         final min = draft?.budgetMin;
@@ -297,8 +317,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     final step = ref.read(jobCreateControllerProvider).currentStep;
 
     // Validate form fields for detail, location, and budgetDate steps
-      if (step == JobStep.details ||
-        step == JobStep.budgetDate) {
+    if (step == JobStep.details || step == JobStep.budgetDate) {
       if (!_formKey.currentState!.validate()) {
         _scrollToFirstError();
         return;
