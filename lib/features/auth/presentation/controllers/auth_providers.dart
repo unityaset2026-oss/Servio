@@ -18,3 +18,7 @@ final authControllerProvider =
     StateNotifierProvider<AuthController, AuthControllerState>((ref) {
       return AuthController(ref.watch(authRepositoryProvider));
     });
+
+final currentUserIdProvider = Provider<String?>((ref) {
+  return ref.watch(authControllerProvider).session?.user.id;
+});

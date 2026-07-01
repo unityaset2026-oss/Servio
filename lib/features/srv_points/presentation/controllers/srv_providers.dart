@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/services/supabase_provider.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../data/srv_points_repository.dart';
 import '../../data/campaign_repository.dart';
 import '../../data/promotion_repository.dart';
@@ -30,7 +30,7 @@ final promotionRepositoryProvider = Provider<PromotionRepository>((ref) {
 // ── Provider ID resolution ──────────────────────────────────────────────────
 
 final currentProviderIdProvider = FutureProvider.autoDispose<String?>((ref) async {
-  final userId = Supabase.instance.client.auth.currentUser?.id;
+  final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return null;
   try {
     final response = await ref
@@ -48,7 +48,7 @@ final currentProviderIdProvider = FutureProvider.autoDispose<String?>((ref) asyn
 // ── Wallet ──────────────────────────────────────────────────────────────────
 
 final customerWalletProvider = FutureProvider.autoDispose<SrvWallet?>((ref) {
-  final userId = Supabase.instance.client.auth.currentUser?.id;
+  final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return null;
   return ref
       .watch(srvPointsRepositoryProvider)
@@ -67,7 +67,7 @@ final providerWalletProvider = FutureProvider.autoDispose<SrvWallet?>((ref) {
 
 final customerTransactionsProvider = FutureProvider.autoDispose
     .family<List<SrvTransaction>, SrvTransactionFilter?>((ref, filter) {
-  final userId = Supabase.instance.client.auth.currentUser?.id;
+  final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return [];
   return ref.watch(srvPointsRepositoryProvider).getTransactionsForProfile(
         userId,
@@ -88,7 +88,7 @@ final providerTransactionsProvider = FutureProvider.autoDispose
 
 final incomingDiscountRequestsProvider =
     FutureProvider.autoDispose<List<SrvDiscountRequest>>((ref) {
-  final userId = Supabase.instance.client.auth.currentUser?.id;
+  final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return [];
   return ref
       .watch(srvPointsRepositoryProvider)
@@ -108,7 +108,7 @@ final providerIncomingTransfersProvider =
 
 final customerLoyaltyRewardsProvider =
     FutureProvider.autoDispose<List<SrvLoyaltyReward>>((ref) {
-  final userId = Supabase.instance.client.auth.currentUser?.id;
+  final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return [];
   return ref
       .watch(srvPointsRepositoryProvider)
@@ -117,7 +117,7 @@ final customerLoyaltyRewardsProvider =
 
 final loyaltyForProviderProvider = FutureProvider.autoDispose
     .family<SrvLoyaltyReward?, String>((ref, providerId) {
-  final userId = Supabase.instance.client.auth.currentUser?.id;
+  final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return null;
   return ref.watch(srvPointsRepositoryProvider).getLoyaltyRewardForProvider(
         customerId: userId,
