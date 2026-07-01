@@ -9,9 +9,16 @@ import {
   freezeWallet,
   unfreezeWallet,
   removeCampaignAction,
+  cancelPromotionAction,
 } from "@/actions/srv-actions";
 
-type ActionType = "approve" | "cancel" | "freeze" | "unfreeze" | "remove_campaign";
+type ActionType =
+  | "approve"
+  | "cancel"
+  | "freeze"
+  | "unfreeze"
+  | "remove_campaign"
+  | "cancel_promotion";
 
 type SrvActionModalProps = {
   open: boolean;
@@ -53,6 +60,9 @@ export function SrvActionModal({
           break;
         case "remove_campaign":
           result = await removeCampaignAction(itemId);
+          break;
+        case "cancel_promotion":
+          result = await cancelPromotionAction(itemId);
           break;
       }
 
@@ -174,6 +184,14 @@ function getActionConfig(actionType: ActionType) {
         confirmLabel: "Kaldir",
         color: "var(--color-danger)",
         successMessage: "Kampanya kaldirildi.",
+      };
+    case "cancel_promotion":
+      return {
+        title: "Reklami Iptal Et",
+        description: "Bu reklami iptal etmek uzere oldugunuzu dogrulayin:",
+        confirmLabel: "Iptal Et",
+        color: "var(--color-danger)",
+        successMessage: "Reklam iptal edildi.",
       };
   }
 }

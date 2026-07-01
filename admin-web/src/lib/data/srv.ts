@@ -397,15 +397,10 @@ export async function approveSrvTransaction(
 ): Promise<void> {
   const db = await getDb();
 
-  const { error } = await db
-    .from("srv_points_transactions")
-    .update({
-      status: "approved",
-      risk_flag: false,
-      admin_note: adminNote || null,
-      confirmed_at: new Date().toISOString(),
-    })
-    .eq("id", transactionId);
+  const { error } = await db.rpc("admin_approve_srv_transaction", {
+    p_transaction_id: transactionId,
+    p_admin_note: adminNote || null,
+  });
 
   if (error) throw new Error(error.message);
 }
@@ -416,10 +411,10 @@ export async function cancelSrvTransaction(
 ): Promise<void> {
   const db = await getDb();
 
-  const { error } = await db
-    .from("srv_points_transactions")
-    .update({ status: "cancelled", admin_note: adminNote || null })
-    .eq("id", transactionId);
+  const { error } = await db.rpc("admin_cancel_srv_transaction", {
+    p_transaction_id: transactionId,
+    p_admin_note: adminNote || null,
+  });
 
   if (error) throw new Error(error.message);
 }
@@ -427,23 +422,10 @@ export async function cancelSrvTransaction(
 export async function freezeSrvWallet(walletId: string): Promise<void> {
   const db = await getDb();
 
-  const { data: wallet, error: fetchError } = await db
-    .from("srv_points_wallets")
-    .select("available_points, frozen_points")
-    .eq("id", walletId)
-    .single();
-
-  if (fetchError) throw new Error(fetchError.message);
-  if (!wallet) throw new Error("Cuzdan bulunamadi.");
-
-  const { error } = await db
-    .from("srv_points_wallets")
-    .update({
-      frozen_points:
-        Number(wallet.frozen_points) + Number(wallet.available_points),
-      available_points: 0,
-    })
-    .eq("id", walletId);
+  const { error } = await db.rpc("admin_freeze_srv_wallet", {
+    p_wallet_id: walletId,
+    p_admin_note: null,
+  });
 
   if (error) throw new Error(error.message);
 }
@@ -451,23 +433,10 @@ export async function freezeSrvWallet(walletId: string): Promise<void> {
 export async function unfreezeSrvWallet(walletId: string): Promise<void> {
   const db = await getDb();
 
-  const { data: wallet, error: fetchError } = await db
-    .from("srv_points_wallets")
-    .select("available_points, frozen_points")
-    .eq("id", walletId)
-    .single();
-
-  if (fetchError) throw new Error(fetchError.message);
-  if (!wallet) throw new Error("Cuzdan bulunamadi.");
-
-  const { error } = await db
-    .from("srv_points_wallets")
-    .update({
-      available_points:
-        Number(wallet.available_points) + Number(wallet.frozen_points),
-      frozen_points: 0,
-    })
-    .eq("id", walletId);
+  const { error } = await db.rpc("admin_unfreeze_srv_wallet", {
+    p_wallet_id: walletId,
+    p_admin_note: null,
+  });
 
   if (error) throw new Error(error.message);
 }
@@ -475,10 +444,23 @@ export async function unfreezeSrvWallet(walletId: string): Promise<void> {
 export async function removeCampaign(campaignId: string): Promise<void> {
   const db = await getDb();
 
-  const { error } = await db
-    .from("campaigns")
-    .update({ status: "removed" })
-    .eq("id", campaignId);
+  const { error } = await db.rpc("admin_remove_campaign", {
+    p_campaign_id: campaignId,
+    p_admin_note: null,
+  });
+
+  if (error) throw new Error(error.message);
+}
+
+export async function cancelProviderPromotion(
+  promotionId: string,
+): Promise<void> {
+  const db = await getDb();
+
+  const { error } = await db.rpc("admin_cancel_provider_promotion", {
+    p_promotion_id: promotionId,
+    p_admin_note: null,
+  });
 
   if (error) throw new Error(error.message);
 }
@@ -491,7 +473,7 @@ export async function markSrvTransactionUnderReview(
 
   const { error } = await db.rpc("admin_mark_srv_transaction_under_review", {
     p_transaction_id: transactionId,
-    p_admin_note: adminNote || null,
+    p_risk_reason: adminNote || null,
   });
 
   if (error) throw new Error(error.message);

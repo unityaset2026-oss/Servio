@@ -9,6 +9,7 @@ import {
   freezeSrvWallet,
   unfreezeSrvWallet,
   removeCampaign,
+  cancelProviderPromotion,
   markSrvTransactionUnderReview,
   adjustSrvWallet,
 } from "@/lib/data/srv";
@@ -100,6 +101,23 @@ export async function removeCampaignAction(
 
   revalidatePath("/admin/srv/campaigns");
   revalidatePath("/admin/srv");
+  return { success: true };
+}
+
+export async function cancelPromotionAction(
+  promotionId: string,
+): Promise<ActionResult> {
+  if (!(await verifyAdminAccess())) {
+    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
+  try {
+    await cancelProviderPromotion(promotionId);
+  } catch (error) {
+    return { success: false, error: (error as Error).message };
+  }
+
+  revalidatePath("/admin/srv/promotions");
   return { success: true };
 }
 

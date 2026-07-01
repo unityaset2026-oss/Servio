@@ -8,6 +8,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Pagination } from "@/components/ui/pagination";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { SrvStatusBadge } from "@/components/srv/srv-status-badge";
+import { SrvActionModal } from "@/components/srv/srv-action-modal";
 import { SrvTabs } from "@/components/srv/srv-tabs";
 import type { SrvPromotionItem } from "@/lib/data/srv";
 
@@ -83,6 +84,11 @@ export function PromotionTable({
   const router = useRouter();
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const [search, setSearch] = useState("");
+  const [modalTarget, setModalTarget] = useState<{
+    id: string;
+    label: string;
+    type: "cancel_promotion";
+  } | null>(null);
 
   const filtered = useMemo(() => {
     if (!search.trim()) return promotions;
@@ -96,6 +102,33 @@ export function PromotionTable({
   }, [promotions, search]);
 
   const activeCount = promotions.filter((p) => p.status === "active").length;
+
+  const allColumns: Column<SrvPromotionItem>[] = [
+    ...columns,
+    {
+      key: "actions",
+      header: "Islem",
+      render: (row) =>
+        row.status === "active" ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setModalTarget({
+                id: row.id,
+                label: promotionTypeLabels[row.promotionType] || row.promotionType,
+                type: "cancel_promotion",
+              });
+            }}
+            className="rounded-full bg-[rgba(143,45,36,0.12)] px-3 py-1 text-xs font-medium text-[var(--color-danger)] transition hover:bg-[rgba(143,45,36,0.2)]"
+          >
+            Iptal Et
+          </button>
+        ) : (
+          <span className="text-xs text-[var(--color-copy)]">-</span>
+        ),
+    },
+  ];
 
   return (
     <ErrorBoundary>
@@ -148,7 +181,7 @@ export function PromotionTable({
             </div>
           </div>
           <DataTable
-            columns={columns}
+            columns={allColumns}
             rows={filtered}
             getRowKey={(row) => row.id}
             emptyMessage="Reklam bulunamadi."
@@ -161,6 +194,14 @@ export function PromotionTable({
             }
           />
         </Panel>
+
+        <SrvActionModal
+          open={modalTarget !== null}
+          onClose={() => setModalTarget(null)}
+          actionType={modalTarget?.type ?? "cancel_promotion"}
+          itemId={modalTarget?.id ?? ""}
+          itemLabel={modalTarget?.label ?? ""}
+        />
       </div>
     </ErrorBoundary>
   );
