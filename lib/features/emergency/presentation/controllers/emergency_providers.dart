@@ -97,3 +97,56 @@ final emergencyJobCountProvider = FutureProvider.autoDispose<int>((ref) async {
 
   return jobs.length;
 });
+
+class EmergencyActionState {
+  const EmergencyActionState({this.isAccepting = false, this.error});
+
+  final bool isAccepting;
+  final String? error;
+
+  EmergencyActionState copyWith({
+    bool? isAccepting,
+    String? error,
+    bool clearError = false,
+  }) {
+    return EmergencyActionState(
+      isAccepting: isAccepting ?? this.isAccepting,
+      error: clearError ? null : error ?? this.error,
+    );
+  }
+}
+
+class EmergencyActionController extends StateNotifier<EmergencyActionState> {
+  EmergencyActionController(this._repository) : super(const EmergencyActionState());
+
+  final EmergencyRepository _repository;
+
+  Future<bool> acceptJob({
+    required String jobId,
+    required String providerId,
+    required double price,
+  }) async {
+    state = state.copyWith(isAccepting: true, clearError: true);
+    try {
+      await _repository.acceptEmergencyCall(
+        jobId: jobId,
+        providerId: providerId,
+        price: price,
+        description: 'Acil servis çağrısı kabul edildi.',
+      );
+      state = state.copyWith(isAccepting: false);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isAccepting: false, error: 'Hata: $e');
+      return false;
+    }
+  }
+}
+
+final emergencyActionControllerProvider =
+    StateNotifierProvider.autoDispose<
+      EmergencyActionController,
+      EmergencyActionState
+    >((ref) {
+      return EmergencyActionController(ref.watch(emergencyRepositoryProvider));
+    });

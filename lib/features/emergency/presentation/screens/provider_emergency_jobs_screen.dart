@@ -96,8 +96,6 @@ class _EmergencyJobCard extends ConsumerStatefulWidget {
 }
 
 class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
-  bool _isAccepting = false;
-
   Future<void> _acceptCall() async {
     final priceController = TextEditingController();
 
@@ -147,16 +145,17 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
     final price = double.tryParse(priceText);
     if (price == null) return;
 
-    setState(() => _isAccepting = true);
-    try {
-      await ref.read(emergencyRepositoryProvider).acceptEmergencyCall(
-            jobId: widget.job.jobId,
-            providerId: widget.job.providerProfileId,
-            price: price,
-            description: 'Acil servis çağrısı kabul edildi.',
-          );
+    final success = await ref
+        .read(emergencyActionControllerProvider.notifier)
+        .acceptJob(
+          jobId: widget.job.jobId,
+          providerId: widget.job.providerProfileId,
+          price: price,
+        );
 
-      if (!mounted) return;
+    if (!mounted) return;
+
+    if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Acil çağrı kabul edildi!'),
@@ -164,16 +163,16 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
         ),
       );
       ref.invalidate(emergencyJobsProvider);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Hata: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isAccepting = false);
+    } else {
+      final error = ref.read(emergencyActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 
@@ -181,6 +180,7 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final job = widget.job;
+    final isAccepting = ref.watch(emergencyActionControllerProvider).isAccepting;
 
     return Card(
       elevation: 0,
@@ -261,8 +261,8 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: _isAccepting ? null : _acceptCall,
-                icon: _isAccepting
+                onPressed: isAccepting ? null : _acceptCall,
+                icon: isAccepting
                     ? const SizedBox(
                         height: 18,
                         width: 18,
@@ -272,7 +272,7 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
                         ),
                       )
                     : const Icon(Icons.check_rounded, size: 18),
-                label: Text(_isAccepting ? 'Gönderiliyor...' : 'Teklif Ver'),
+                label: Text(isAccepting ? 'Gönderiliyor...' : 'Teklif Ver'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                 ),

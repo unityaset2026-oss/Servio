@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,6 +8,8 @@ import '../../../../shared/domain/location_result.dart';
 import '../../../appointments/data/appointment_repository.dart';
 import '../../../appointments/domain/appointment.dart';
 import '../../../appointments/presentation/controllers/appointment_providers.dart';
+import '../../../media/data/media_repository.dart';
+import '../../../media/domain/media_entity_type.dart';
 import '../../../offers/data/offer_repository.dart';
 import '../../../offers/domain/offer.dart';
 import '../../../offers/presentation/controllers/offer_providers.dart';
@@ -19,6 +23,7 @@ final chatActionControllerProvider =
         chatRepository: ref.watch(chatRepositoryProvider),
         offerRepository: ref.watch(offerRepositoryProvider),
         appointmentRepository: ref.watch(appointmentRepositoryProvider),
+        mediaRepository: ref.watch(mediaRepositoryProvider),
         supabaseClient: ref.watch(supabaseClientProvider),
       ),
     );
@@ -57,16 +62,19 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     required ChatRepository chatRepository,
     required OfferRepository offerRepository,
     required AppointmentRepository appointmentRepository,
+    required MediaRepository mediaRepository,
     required SupabaseClient supabaseClient,
   }) : _chatRepository = chatRepository,
        _offerRepository = offerRepository,
        _appointmentRepository = appointmentRepository,
+       _mediaRepository = mediaRepository,
        _supabaseClient = supabaseClient,
        super(const ChatActionState());
 
   final ChatRepository _chatRepository;
   final OfferRepository _offerRepository;
   final AppointmentRepository _appointmentRepository;
+  final MediaRepository _mediaRepository;
   final SupabaseClient _supabaseClient;
 
   Future<Offer?> fetchOfferForDetail({
@@ -217,6 +225,32 @@ class ChatActionController extends StateNotifier<ChatActionState> {
       state = state.copyWith(
         isLoading: false,
         error: 'Sohbet başlatılamadı.',
+      );
+      return null;
+    }
+  }
+
+  Future<String?> uploadChatImage({
+    required String conversationId,
+    required File file,
+    required String fileName,
+    required String contentType,
+  }) async {
+    state = state.copyWith(isUploading: true, clearError: true);
+    try {
+      final mediaFile = await _mediaRepository.uploadMedia(
+        entityType: MediaEntityType.chat,
+        entityId: conversationId,
+        file: file,
+        fileName: fileName,
+        contentType: contentType,
+      );
+      state = state.copyWith(isUploading: false);
+      return mediaFile.url;
+    } catch (e) {
+      state = state.copyWith(
+        isUploading: false,
+        error: 'Görsel gönderilemedi: $e',
       );
       return null;
     }

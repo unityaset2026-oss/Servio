@@ -18,6 +18,7 @@ class JobCreateState {
     this.draft,
     this.isSummaryConfirmed = false,
     this.isSubmitting = false,
+    this.isPicking = false,
     this.failure,
   });
 
@@ -25,6 +26,7 @@ class JobCreateState {
   final JobDraft? draft;
   final bool isSummaryConfirmed;
   final bool isSubmitting;
+  final bool isPicking;
   final RepositoryException? failure;
 
   JobCreateState copyWith({
@@ -32,6 +34,7 @@ class JobCreateState {
     JobDraft? draft,
     bool? isSummaryConfirmed,
     bool? isSubmitting,
+    bool? isPicking,
     RepositoryException? failure,
     bool clearFailure = false,
   }) {
@@ -40,6 +43,7 @@ class JobCreateState {
       draft: draft ?? this.draft,
       isSummaryConfirmed: isSummaryConfirmed ?? this.isSummaryConfirmed,
       isSubmitting: isSubmitting ?? this.isSubmitting,
+      isPicking: isPicking ?? this.isPicking,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
@@ -61,6 +65,10 @@ class JobCreateController extends StateNotifier<JobCreateState> {
 
   final JobRepository _repository;
   final MediaRepository _mediaRepository;
+
+  void setPicking(bool value) {
+    state = state.copyWith(isPicking: value);
+  }
 
   void nextStep() {
     final steps = JobStep.values;

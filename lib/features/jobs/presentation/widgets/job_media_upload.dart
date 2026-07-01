@@ -21,7 +21,6 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
   static const _allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
   final List<String> _selectedPaths = [];
-  bool _isPicking = false;
 
   @override
   void initState() {
@@ -35,10 +34,14 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
 
   @override
   Widget build(BuildContext context) {
+    final isPicking = ref.watch(
+      jobCreateControllerProvider.select((s) => s.isPicking),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildUploadHero(),
+        _buildUploadHero(isPicking),
         if (_selectedPaths.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           _buildSelectedGrid(),
@@ -47,7 +50,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
     );
   }
 
-  Widget _buildUploadHero() {
+  Widget _buildUploadHero(bool isPicking) {
     final hasImages = _selectedPaths.isNotEmpty;
     final remaining = 5 - _selectedPaths.length;
 
@@ -125,7 +128,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
               _UploadDropZone(
                 isFull: remaining == 0,
                 hasImages: hasImages,
-                isPicking: _isPicking,
+                isPicking: isPicking,
                 onTap: remaining > 0 ? _pickImages : null,
               ),
               if (hasImages) ...[
@@ -258,9 +261,8 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
 
   Future<void> _pickImages() async {
     final picker = ImagePicker();
+    ref.read(jobCreateControllerProvider.notifier).setPicking(true);
     try {
-      setState(() => _isPicking = true);
-
       final List<XFile> images = await picker.pickMultiImage(
         imageQuality: 75,
         maxWidth: 1080,
@@ -317,7 +319,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
       }
     } finally {
       if (mounted) {
-        setState(() => _isPicking = false);
+        ref.read(jobCreateControllerProvider.notifier).setPicking(false);
       }
     }
   }

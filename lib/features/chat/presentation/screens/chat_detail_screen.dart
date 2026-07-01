@@ -17,8 +17,6 @@ import '../../../../shared/domain/location_view_extra.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../jobs/presentation/controllers/job_providers.dart';
-import '../../../media/data/media_repository.dart';
-import '../../../media/domain/media_entity_type.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../domain/conversation_summary.dart';
 import '../../domain/message.dart';
@@ -86,42 +84,35 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     );
     if (xFile == null) return;
 
-    ref.read(chatActionControllerProvider.notifier).setUploading(true);
+    final file = File(xFile.path);
+    final fileName = p.basename(xFile.path);
+    final contentType = lookupMimeType(xFile.path) ?? 'image/jpeg';
 
-    try {
-      final file = File(xFile.path);
-      final fileName = p.basename(xFile.path);
-      final contentType = lookupMimeType(xFile.path) ?? 'image/jpeg';
+    final imageUrl = await ref
+        .read(chatActionControllerProvider.notifier)
+        .uploadChatImage(
+          conversationId: widget.conversationId,
+          file: file,
+          fileName: fileName,
+          contentType: contentType,
+        );
 
-      final mediaRepo = ref.read(mediaRepositoryProvider);
-      final mediaFile = await mediaRepo.uploadMedia(
-        entityType: MediaEntityType.chat,
-        entityId: widget.conversationId,
-        file: file,
-        fileName: fileName,
-        contentType: contentType,
-      );
-
-      if (mounted) {
-        await ref
-            .read(chatControllerProvider.notifier)
-            .sendChatMessage(
-              conversationId: widget.conversationId,
-              imageUrl: mediaFile.url,
-            );
-      }
-    } catch (e) {
-      if (mounted) {
+    if (imageUrl != null && mounted) {
+      await ref
+          .read(chatControllerProvider.notifier)
+          .sendChatMessage(
+            conversationId: widget.conversationId,
+            imageUrl: imageUrl,
+          );
+    } else if (mounted) {
+      final error = ref.read(chatActionControllerProvider).error;
+      if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Görsel gönderilemedi: $e'),
+            content: Text(error),
             backgroundColor: AppColors.error,
           ),
         );
-      }
-    } finally {
-      if (mounted) {
-        ref.read(chatActionControllerProvider.notifier).setUploading(false);
       }
     }
   }

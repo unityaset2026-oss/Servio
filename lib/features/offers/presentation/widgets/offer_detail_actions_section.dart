@@ -15,29 +15,22 @@ import '../../../srv_points/domain/srv_discount_request.dart';
 import '../../domain/offer.dart';
 import '../../domain/offer_status.dart';
 
-class OfferDetailActionsSection extends ConsumerStatefulWidget {
+class OfferDetailActionsSection extends ConsumerWidget {
   const OfferDetailActionsSection({super.key, required this.offer});
 
   final Offer offer;
 
   @override
-  ConsumerState<OfferDetailActionsSection> createState() =>
-      _OfferDetailActionsSectionState();
-}
-
-class _OfferDetailActionsSectionState
-    extends ConsumerState<OfferDetailActionsSection> {
-  bool _isOpening = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole == UserRole.provider;
     final label = isProvider ? 'Müşteriye Mesaj At' : 'Ustaya Mesaj At';
+    final bootstrapState = ref.watch(conversationBootstrapControllerProvider);
+    final isOpening = bootstrapState.isLoading;
 
     return Column(
       children: [
-        if (!isProvider) _buildSrvDiscountSection(context),
+        if (!isProvider) _buildSrvDiscountSection(context, ref),
         if (!isProvider) const SizedBox(height: AppSpacing.md),
         JobDetailSection(
           icon: Icons.chat_bubble_outline_rounded,
@@ -47,10 +40,10 @@ class _OfferDetailActionsSectionState
               width: double.infinity,
               height: 48,
               child: ElevatedButton.icon(
-                onPressed: _isOpening
-                    ? null
-                    : () => _handleMessageAction(context),
-                icon: _isOpening
+              onPressed: isOpening
+                  ? null
+                  : () => _handleMessageAction(context, ref),
+                icon: isOpening
                     ? const SizedBox(
                         width: 18,
                         height: 18,
@@ -61,7 +54,7 @@ class _OfferDetailActionsSectionState
                       )
                     : const Icon(Icons.chat_bubble_outline_rounded, size: 18),
                 label: Text(
-                  _isOpening ? 'Açılıyor...' : label,
+                  isOpening ? 'Açılıyor...' : label,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
@@ -83,8 +76,8 @@ class _OfferDetailActionsSectionState
     );
   }
 
-  Widget _buildSrvDiscountSection(BuildContext context) {
-    final offer = widget.offer;
+  Widget _buildSrvDiscountSection(BuildContext context, WidgetRef ref) {
+    final offer = this.offer;
     final status = offer.status;
 
     final canRequest =
@@ -139,7 +132,7 @@ class _OfferDetailActionsSectionState
   }
 
   SrvDiscountRequest? _findActiveRequest(List<SrvDiscountRequest> requests) {
-    final offer = widget.offer;
+    final offer = this.offer;
     return requests.cast<SrvDiscountRequest?>().firstWhere(
       (r) =>
           r != null &&
@@ -177,7 +170,7 @@ class _OfferDetailActionsSectionState
           height: 44,
           child: OutlinedButton.icon(
             onPressed: canRequest && hasBalance
-                ? () => context.push('/offers/${widget.offer.id}/srv-discount')
+                ? () => context.push('/offers/${offer.id}/srv-discount')
                 : null,
             icon: const Icon(Icons.stars_rounded, size: 18),
             label: Text(
@@ -282,18 +275,14 @@ class _OfferDetailActionsSectionState
     };
   }
 
-  Future<void> _handleMessageAction(BuildContext context) async {
-    setState(() => _isOpening = true);
-
+  Future<void> _handleMessageAction(BuildContext context, WidgetRef ref) async {
     final bootstrap = ref.read(
       conversationBootstrapControllerProvider.notifier,
     );
     final conversation = await bootstrap.openConversation(
-      jobId: widget.offer.jobId,
-      providerId: widget.offer.providerId,
+      jobId: offer.jobId,
+      providerId: offer.providerId,
     );
-
-    if (mounted) setState(() => _isOpening = false);
 
     if (conversation != null && context.mounted) {
       context.push(RoutePaths.chatDetail, extra: conversation.id);

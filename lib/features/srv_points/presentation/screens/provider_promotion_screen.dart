@@ -21,8 +21,6 @@ class ProviderPromotionScreen extends ConsumerStatefulWidget {
 
 class _ProviderPromotionScreenState
     extends ConsumerState<ProviderPromotionScreen> {
-  bool _showSuccess = false;
-  ProviderPromotion? _createdPromotion;
 
   Future<void> _purchasePromotion() async {
     final confirmed = await showDialog<bool>(
@@ -45,11 +43,6 @@ class _ProviderPromotionScreenState
     if (result != null) {
       ref.invalidate(providerWalletProvider);
       ref.invalidate(activePromotionProvider);
-      final activeNow = await ref.read(activePromotionProvider.future);
-      setState(() {
-        _showSuccess = true;
-        _createdPromotion = activeNow;
-      });
     } else {
       final error = ref.read(srvPointsActionControllerProvider).error;
       if (error != null) {
@@ -69,6 +62,7 @@ class _ProviderPromotionScreenState
     final walletAsync = ref.watch(providerWalletProvider);
     final activePromotionAsync = ref.watch(activePromotionProvider);
     final actionState = ref.watch(srvPointsActionControllerProvider);
+    final showSuccess = actionState.result != null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -87,7 +81,7 @@ class _ProviderPromotionScreenState
         scrolledUnderElevation: 0.5,
       ),
       body: SafeArea(
-        child: _showSuccess
+        child: showSuccess
             ? _buildSuccessView(activePromotionAsync)
             : activePromotionAsync.when(
                 data: (activePromo) => _buildContent(
@@ -201,7 +195,7 @@ class _ProviderPromotionScreenState
 
   Widget _buildSuccessView(
       AsyncValue<ProviderPromotion?> activePromoAsync) {
-    final promo = _createdPromotion;
+    final promo = activePromoAsync.valueOrNull;
     final remaining = promo != null
         ? promo.endTime.difference(DateTime.now())
         : Duration.zero;
