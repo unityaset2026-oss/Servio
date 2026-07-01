@@ -15,6 +15,7 @@ class AuthControllerState {
     this.isSubmitting = false,
     this.isResendingOtp = false,
     this.isSigningOut = false,
+    this.isDeletingAccount = false,
     this.session,
     this.failure,
     this.selectedRole = UserRole.customer,
@@ -24,6 +25,7 @@ class AuthControllerState {
   final bool isSubmitting;
   final bool isResendingOtp;
   final bool isSigningOut;
+  final bool isDeletingAccount;
   final AuthSession? session;
   final AuthFailure? failure;
   final UserRole selectedRole;
@@ -37,6 +39,7 @@ class AuthControllerState {
     bool? isSubmitting,
     bool? isResendingOtp,
     bool? isSigningOut,
+    bool? isDeletingAccount,
     AuthSession? session,
     bool clearSession = false,
     AuthFailure? failure,
@@ -48,6 +51,7 @@ class AuthControllerState {
       isSubmitting: isSubmitting ?? this.isSubmitting,
       isResendingOtp: isResendingOtp ?? this.isResendingOtp,
       isSigningOut: isSigningOut ?? this.isSigningOut,
+      isDeletingAccount: isDeletingAccount ?? this.isDeletingAccount,
       session: clearSession ? null : session ?? this.session,
       failure: clearFailure ? null : failure ?? this.failure,
       selectedRole: selectedRole ?? this.selectedRole,
@@ -266,6 +270,26 @@ class AuthController extends StateNotifier<AuthControllerState> {
       },
       failure: (failure) {
         state = state.copyWith(isSigningOut: false, failure: failure);
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteAccount() async {
+    state = state.copyWith(isDeletingAccount: true, clearFailure: true);
+    final result = await _repository.deleteAccount();
+    return result.when(
+      success: (_) {
+        HiveCacheStore.clearAll();
+        state = state.copyWith(
+          isDeletingAccount: false,
+          clearSession: true,
+          clearFailure: true,
+        );
+        return true;
+      },
+      failure: (failure) {
+        state = state.copyWith(isDeletingAccount: false, failure: failure);
         return false;
       },
     );

@@ -25,10 +25,12 @@ class CustomerBody extends ConsumerWidget {
     required this.profile,
     required this.stats,
     required this.onLogout,
+    required this.onDeleteAccount,
   });
   final Profile profile;
   final ProfileStats stats;
   final VoidCallback onLogout;
+  final VoidCallback onDeleteAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -133,6 +135,8 @@ class CustomerBody extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
         LogoutButton(onTap: onLogout),
+        const SizedBox(height: AppSpacing.sm),
+        DeleteAccountButton(onTap: onDeleteAccount),
       ],
     );
   }

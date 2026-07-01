@@ -30,6 +30,7 @@ class ProviderBody extends ConsumerStatefulWidget {
     required this.profile,
     required this.pp,
     required this.onLogout,
+    required this.onDeleteAccount,
     this.categoryName,
     this.paymentDetails,
     this.documents = const <ProviderDocument>[],
@@ -46,6 +47,7 @@ class ProviderBody extends ConsumerStatefulWidget {
   final List<PortfolioItem> portfolioItems;
   final Future<bool> Function(bool value)? onAvailabilityChanged;
   final VoidCallback onLogout;
+  final VoidCallback onDeleteAccount;
 
   @override
   ConsumerState<ProviderBody> createState() => ProviderBodyState();
@@ -288,6 +290,8 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         ),
         const SizedBox(height: AppSpacing.xl),
         LogoutButton(onTap: widget.onLogout),
+        const SizedBox(height: AppSpacing.sm),
+        DeleteAccountButton(onTap: widget.onDeleteAccount),
       ],
     );
   }

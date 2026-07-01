@@ -69,7 +69,7 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       if (persistedRole != null) {
-        // Clear after first use to avoid using it for subsequent sessions 
+        // Clear after first use to avoid using it for subsequent sessions
         // that might have different roles (e.g. manual sign in)
         await _clearPersistedOAuthRole();
       }
@@ -86,7 +86,8 @@ class SupabaseAuthRepository implements AuthRepository {
         .maybeSingle();
 
     if (existingProfile == null) {
-      final fullName = user.userMetadata?['full_name'] as String? ??
+      final fullName =
+          user.userMetadata?['full_name'] as String? ??
           user.email?.split('@').first ??
           'Kullanıcı';
 
@@ -206,8 +207,10 @@ class SupabaseAuthRepository implements AuthRepository {
 
       // Check for duplicate phone before creating an auth user.
       // Uses an RPC function so anon users can query without direct table access.
-      final phoneCheck = await _supabase
-          .rpc('check_phone_exists', params: {'phone_number': phone});
+      final phoneCheck = await _supabase.rpc(
+        'check_phone_exists',
+        params: {'phone_number': phone},
+      );
       if (phoneCheck is bool && phoneCheck) {
         return const AuthResult.failure(AuthFailure.phoneAlreadyExists());
       }
@@ -328,10 +331,7 @@ class SupabaseAuthRepository implements AuthRepository {
       await _supabase.auth.signInWithOAuth(
         provider,
         redirectTo: kIsWeb ? null : 'io.supabase.servio://login-callback/',
-        queryParams: {
-          'access_type': 'offline',
-          'prompt': 'consent',
-        },
+        queryParams: {'access_type': 'offline', 'prompt': 'consent'},
       );
       return const AuthResult.success(null);
     } on AuthException catch (error) {
@@ -373,6 +373,22 @@ class SupabaseAuthRepository implements AuthRepository {
       return const AuthResult.success(null);
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
+    } catch (_) {
+      return const AuthResult.failure(AuthFailure.unknown());
+    }
+  }
+
+  @override
+  Future<AuthResult<void>> deleteAccount() async {
+    try {
+      await _clearPersistedOAuthRole();
+      await _supabase.functions.invoke('delete-account');
+      await _supabase.auth.signOut();
+      return const AuthResult.success(null);
+    } on AuthException catch (error) {
+      return AuthResult.failure(AuthFailure.fromAuthException(error.message));
+    } on FunctionException {
+      return const AuthResult.failure(AuthFailure.unknown());
     } catch (_) {
       return const AuthResult.failure(AuthFailure.unknown());
     }

@@ -5,7 +5,6 @@ import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../controllers/profile_providers.dart';
 import '../controllers/profile_view_providers.dart';
 
-
 import 'profile_tab_customer_body.dart';
 import 'profile_tab_provider_body.dart';
 import 'profile_tab_skeleton.dart';
@@ -30,12 +29,12 @@ class CustomerProfileTab extends ConsumerWidget {
           profile: s.profile!,
           stats: s.customerStats,
           onLogout: () => profileLogout(context, ref),
+          onDeleteAccount: () => profileDeleteAccount(context, ref),
         );
       },
     );
   }
 }
-
 
 class ProviderProfileTab extends ConsumerWidget {
   const ProviderProfileTab({super.key});
@@ -78,10 +77,9 @@ class ProviderProfileTab extends ConsumerWidget {
                       return didUpdate;
                     },
               onLogout: () => profileLogout(context, ref),
+              onDeleteAccount: () => profileDeleteAccount(context, ref),
             )
           : const ProfileError(),
     );
   }
 }
-
-

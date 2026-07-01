@@ -151,6 +151,41 @@ void main() {
 
       controller.dispose();
     });
+
+    test('clears session when account deletion succeeds', () async {
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: AuthResult.success(_session()),
+          initialSession: _session(),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final success = await controller.deleteAccount();
+
+      expect(success, isTrue);
+      expect(controller.state.session, isNull);
+      expect(controller.state.isDeletingAccount, isFalse);
+
+      controller.dispose();
+    });
+
+    test('stores failure when account deletion fails', () async {
+      final controller = AuthController(
+        _FakeAuthRepository(
+          signInResult: AuthResult.success(_session()),
+          deleteAccountResult: const AuthResult.failure(AuthFailure.network()),
+        ),
+      );
+
+      final success = await controller.deleteAccount();
+
+      expect(success, isFalse);
+      expect(controller.state.failure?.type, AuthFailureType.network);
+      expect(controller.state.isDeletingAccount, isFalse);
+
+      controller.dispose();
+    });
   });
 }
 
@@ -171,12 +206,14 @@ class _FakeAuthRepository implements AuthRepository {
   const _FakeAuthRepository({
     required this.signInResult,
     this.signOutResult = const AuthResult.success(null),
+    this.deleteAccountResult = const AuthResult.success(null),
     this.signUpResult = const AuthResult.success(null),
     this.initialSession,
   });
 
   final AuthResult<AuthSession> signInResult;
   final AuthResult<void> signOutResult;
+  final AuthResult<void> deleteAccountResult;
   final AuthResult<AuthSession?> signUpResult;
   final AuthSession? initialSession;
 
@@ -249,5 +286,10 @@ class _FakeAuthRepository implements AuthRepository {
   @override
   Future<AuthResult<void>> signOut() async {
     return signOutResult;
+  }
+
+  @override
+  Future<AuthResult<void>> deleteAccount() async {
+    return deleteAccountResult;
   }
 }

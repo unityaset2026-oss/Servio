@@ -6,7 +6,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 
-
 import 'profile_tab_helpers.dart';
 
 class EditButton extends StatelessWidget {
@@ -49,7 +48,6 @@ class EditButton extends StatelessWidget {
     );
   }
 }
-
 
 class LogoutButton extends ConsumerWidget {
   const LogoutButton({super.key, required this.onTap});
@@ -119,6 +117,43 @@ class LogoutButton extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class DeleteAccountButton extends ConsumerWidget {
+  const DeleteAccountButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    final isLoading = auth.isDeletingAccount;
+    final hPad = padHorizontal(context);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: hPad),
+      child: TextButton.icon(
+        onPressed: isLoading ? null : onTap,
+        icon: isLoading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.error,
+                ),
+              )
+            : const Icon(Icons.delete_forever_rounded, size: 19),
+        label: const Text('Hesabımı Sil'),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.error,
+          minimumSize: const Size.fromHeight(44),
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     );
