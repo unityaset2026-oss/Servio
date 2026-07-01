@@ -199,6 +199,7 @@ class _ProviderCampaignCreateScreenState
       }
     }
 
+    if (!mounted) return;
     if (imageError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
