@@ -12,8 +12,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../catalog/domain/category.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
-import '../../../media/data/media_repository.dart';
-import '../../../media/domain/media_entity_type.dart';
+import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
 
 class ProviderCampaignCreateScreen extends ConsumerStatefulWidget {
@@ -37,7 +36,6 @@ class _ProviderCampaignCreateScreenState
   DateTime? _endDate;
   Category? _selectedCategory;
   File? _pickedImage;
-  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -128,20 +126,9 @@ class _ProviderCampaignCreateScreenState
 
   Future<String?> _uploadImage(String entityId) async {
     if (_pickedImage == null) return null;
-
-    final mediaRepo = ref.read(mediaRepositoryProvider);
-    final fileName = _pickedImage!.path.split('/').last;
-    final mimeType = lookupMimeType(_pickedImage!.path) ?? 'image/jpeg';
-
-    final mediaFile = await mediaRepo.uploadMedia(
-      entityType: MediaEntityType.campaign,
-      entityId: entityId,
-      file: _pickedImage!,
-      fileName: fileName,
-      contentType: mimeType,
-    );
-
-    return mediaFile.url;
+    return ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .uploadCampaignImage(entityId: entityId, file: _pickedImage!);
   }
 
   Future<void> _submit() async {
@@ -157,82 +144,87 @@ class _ProviderCampaignCreateScreenState
       return;
     }
 
-    setState(() => _isSubmitting = true);
-    try {
-      final repo = ref.read(campaignRepositoryProvider);
-      final districts = _districtsCtrl.text
-          .split(',')
-          .map((d) => d.trim())
-          .where((d) => d.isNotEmpty)
-          .toList();
+    final districts = _districtsCtrl.text
+        .split(',')
+        .map((d) => d.trim())
+        .where((d) => d.isNotEmpty)
+        .toList();
 
-      final campaign = await repo.createCampaign(
-        title: _titleCtrl.text.trim(),
-        description: _descriptionCtrl.text.trim(),
-        discountRate: 10.00,
-        categoryId: _selectedCategory?.id,
-        city: _cityCtrl.text.trim(),
-        districts: districts,
-        terms: _termsCtrl.text.trim(),
-        startDate: _startDate!,
-        endDate: _endDate!,
-      );
+    final campaign = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .createCampaign(
+          title: _titleCtrl.text.trim(),
+          description: _descriptionCtrl.text.trim(),
+          discountRate: 10.00,
+          categoryId: _selectedCategory?.id,
+          city: _cityCtrl.text.trim(),
+          districts: districts,
+          terms: _termsCtrl.text.trim(),
+          startDate: _startDate!,
+          endDate: _endDate!,
+        );
 
-      ref.invalidate(providerCampaignsProvider);
+    if (!mounted) return;
 
-      String? imageError;
-      if (_pickedImage != null) {
-        try {
-          final imageUrl = await _uploadImage(campaign.id);
-          if (imageUrl != null) {
-            await repo.updateCampaignMetadata(
-              campaignId: campaign.id,
-              imageUrl: imageUrl,
-            );
-          }
-        } catch (e) {
-          imageError = e.toString();
-        }
-      }
-
-      if (!mounted) return;
-      if (imageError != null) {
+    if (campaign == null) {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Kampanya oluşturuldu, görsel yüklenemedi: $imageError',
-            ),
-            backgroundColor: AppColors.warning,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Kampanyanız başarıyla oluşturuldu.'),
-            backgroundColor: AppColors.success,
+            content: Text(error),
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
-      context.pop();
-    } catch (e) {
-      if (!mounted) return;
+      return;
+    }
+
+    ref.invalidate(providerCampaignsProvider);
+
+    String? imageError;
+    if (_pickedImage != null) {
+      try {
+        final imageUrl = await _uploadImage(campaign.id);
+        if (imageUrl != null) {
+          await ref
+              .read(srvPointsActionControllerProvider.notifier)
+              .updateCampaign(
+                campaignId: campaign.id,
+                imageUrl: imageUrl,
+              );
+        }
+      } catch (e) {
+        imageError = e.toString();
+      }
+    }
+
+    if (imageError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Kampanya oluşturulamadı: $e'),
-          backgroundColor: AppColors.error,
+          content: Text(
+            'Kampanya oluşturuldu, görsel yüklenemedi: $imageError',
+          ),
+          backgroundColor: AppColors.warning,
           behavior: SnackBarBehavior.floating,
         ),
       );
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kampanyanız başarıyla oluşturuldu.'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
+    context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(activeCategoriesProvider);
+    final isSubmitting = ref.watch(srvPointsActionControllerProvider).isSubmitting;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -258,7 +250,7 @@ class _ProviderCampaignCreateScreenState
                   ? AppColors.success
                   : AppColors.textSecondary,
             ),
-            onPressed: _isSubmitting ? null : _pickImage,
+            onPressed: isSubmitting ? null : _pickImage,
           ),
         ],
       ),
@@ -477,7 +469,7 @@ class _ProviderCampaignCreateScreenState
             width: double.infinity,
             height: 54,
             child: ElevatedButton(
-              onPressed: _isSubmitting ? null : _submit,
+              onPressed: isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.secondary,
                 foregroundColor: AppColors.surface,
@@ -488,7 +480,7 @@ class _ProviderCampaignCreateScreenState
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
-              child: _isSubmitting
+              child: isSubmitting
                   ? const SizedBox(
                       height: 22,
                       width: 22,

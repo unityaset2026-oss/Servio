@@ -9,6 +9,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/campaign.dart';
 import '../../domain/campaign_status.dart';
+import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
 import '../widgets/srv_widgets.dart';
 
@@ -27,26 +28,31 @@ class _ProviderCampaignsScreenState
   }
 
   Future<void> _pauseCampaign(Campaign campaign) async {
-    try {
-      final repo = ref.read(campaignRepositoryProvider);
-      await repo.pauseCampaign(campaign.id);
+    final result = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .pauseCampaign(campaign.id);
+
+    if (!mounted) return;
+
+    if (result != null) {
       ref.invalidate(providerCampaignsProvider);
-      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Kampanya duraklatıldı.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Duraklatılamadı: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } else {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -63,12 +69,15 @@ class _ProviderCampaignsScreenState
   }
 
   Future<void> _boostCampaign(String campaignId, int days) async {
-    try {
-      final repo = ref.read(campaignRepositoryProvider);
-      await repo.boostCampaign(campaignId: campaignId, days: days);
+    final result = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .boostCampaign(campaignId: campaignId, days: days);
+
+    if (!mounted) return;
+
+    if (result != null) {
       ref.invalidate(providerCampaignsProvider);
       ref.invalidate(providerWalletProvider);
-      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Kampanya öne çıkarıldı.'),
@@ -76,16 +85,19 @@ class _ProviderCampaignsScreenState
           behavior: SnackBarBehavior.floating,
         ),
       );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Öne çıkarılamadı: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } else {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
+    Navigator.of(context).pop();
   }
 
   @override
@@ -461,7 +473,7 @@ class _ActionChip extends StatelessWidget {
   }
 }
 
-class _CampaignBoostActionSheet extends StatefulWidget {
+class _CampaignBoostActionSheet extends ConsumerStatefulWidget {
   const _CampaignBoostActionSheet({
     required this.campaignTitle,
     required this.pointsPerDay,
@@ -470,28 +482,26 @@ class _CampaignBoostActionSheet extends StatefulWidget {
 
   final String campaignTitle;
   final int pointsPerDay;
-  final ValueChanged<int> onBoost;
+  final void Function(int days) onBoost;
 
   @override
-  State<_CampaignBoostActionSheet> createState() =>
+  ConsumerState<_CampaignBoostActionSheet> createState() =>
       _CampaignBoostActionSheetState();
 }
 
 class _CampaignBoostActionSheetState
-    extends State<_CampaignBoostActionSheet> {
+    extends ConsumerState<_CampaignBoostActionSheet> {
   int _selectedDays = 1;
-  bool _isLoading = false;
 
   static const _options = [1, 3, 7];
 
   Future<void> _confirm() async {
-    setState(() => _isLoading = true);
     widget.onBoost(_selectedDays);
-    if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = ref.watch(srvPointsActionControllerProvider).isSubmitting;
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -634,7 +644,7 @@ class _CampaignBoostActionSheetState
             SizedBox(
               height: 52,
               child: ElevatedButton(
-                onPressed: _isLoading ? null : _confirm,
+                onPressed: isLoading ? null : _confirm,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                   foregroundColor: AppColors.surface,

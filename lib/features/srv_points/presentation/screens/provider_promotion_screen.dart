@@ -7,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/provider_promotion.dart';
 import '../../domain/provider_promotion_status.dart';
+import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
 import '../widgets/srv_widgets.dart';
 
@@ -20,7 +21,6 @@ class ProviderPromotionScreen extends ConsumerStatefulWidget {
 
 class _ProviderPromotionScreenState
     extends ConsumerState<ProviderPromotionScreen> {
-  bool _isSubmitting = false;
   bool _showSuccess = false;
   ProviderPromotion? _createdPromotion;
 
@@ -36,35 +36,31 @@ class _ProviderPromotionScreenState
 
     if (confirmed != true) return;
 
-    setState(() => _isSubmitting = true);
-    try {
-      final repo = ref.read(srvPointsRepositoryProvider);
-      await repo.purchaseProviderPromotion(
-        promotionType: 'profile_boost',
-        days: 1,
-      );
+    final result = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .purchasePromotion(promotionType: 'profile_boost', days: 1);
 
+    if (!mounted) return;
+
+    if (result != null) {
       ref.invalidate(providerWalletProvider);
       ref.invalidate(activePromotionProvider);
-
-      if (!mounted) return;
-
       final activeNow = await ref.read(activePromotionProvider.future);
       setState(() {
-        _isSubmitting = false;
         _showSuccess = true;
         _createdPromotion = activeNow;
       });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Öne çıkarma başlatılamadı: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } else {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -72,6 +68,7 @@ class _ProviderPromotionScreenState
   Widget build(BuildContext context) {
     final walletAsync = ref.watch(providerWalletProvider);
     final activePromotionAsync = ref.watch(activePromotionProvider);
+    final actionState = ref.watch(srvPointsActionControllerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -97,6 +94,7 @@ class _ProviderPromotionScreenState
                   context,
                   walletAsync,
                   activePromotionAsync,
+                  actionState.isSubmitting,
                 ),
                 loading: () =>
                     const Center(child: CircularProgressIndicator()),
@@ -119,6 +117,7 @@ class _ProviderPromotionScreenState
     BuildContext context,
     AsyncValue walletAsync,
     AsyncValue<ProviderPromotion?> activePromoAsync,
+    bool isSubmitting,
   ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -165,7 +164,7 @@ class _ProviderPromotionScreenState
               height: 54,
               child: ElevatedButton(
                 onPressed:
-                    _isSubmitting ? null : _purchasePromotion,
+                    isSubmitting ? null : _purchasePromotion,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                   foregroundColor: AppColors.surface,
@@ -176,7 +175,7 @@ class _ProviderPromotionScreenState
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: _isSubmitting
+                child: isSubmitting
                     ? const SizedBox(
                         height: 22,
                         width: 22,

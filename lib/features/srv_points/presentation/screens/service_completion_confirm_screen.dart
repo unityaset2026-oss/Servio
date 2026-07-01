@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../controllers/srv_providers.dart';
+import '../controllers/srv_action_controller.dart';
 import '../widgets/srv_widgets.dart';
 
 class ServiceCompletionConfirmScreen extends ConsumerStatefulWidget {
@@ -26,7 +26,6 @@ class ServiceCompletionConfirmScreen extends ConsumerStatefulWidget {
 class _ServiceCompletionConfirmScreenState
     extends ConsumerState<ServiceCompletionConfirmScreen> {
   int? _selectedIndex;
-  bool _isSubmitting = false;
 
   static const _options = [
     (
@@ -57,38 +56,28 @@ class _ServiceCompletionConfirmScreenState
 
     final satisfactions = ['satisfied', 'neutral', 'dissatisfied'];
 
-    setState(() {
-      _isSubmitting = true;
-    });
+    final result = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .confirmServiceCompletion(
+          jobId: widget.jobId,
+          appointmentId: widget.appointmentId,
+          satisfaction: satisfactions[_selectedIndex!],
+        );
 
-    try {
-      final repo = ref.read(srvPointsRepositoryProvider);
-      final result = await repo.confirmServiceCompletion(
-        jobId: widget.jobId,
-        appointmentId: widget.appointmentId,
-        satisfaction: satisfactions[_selectedIndex!],
-      );
+    if (!mounted) return;
 
-      if (!mounted) return;
-
-      setState(() {
-        _isSubmitting = false;
-      });
-
+    if (result != null) {
       await _showSuccessDialog(result);
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        _isSubmitting = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Onaylama sırasında bir hata oluştu: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+    } else {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 
@@ -173,9 +162,11 @@ class _ServiceCompletionConfirmScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isSubmitting = ref.watch(srvPointsActionControllerProvider).isSubmitting;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Hizmet Onayı')),
-      body: _isSubmitting
+      body: isSubmitting
           ? const Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -267,7 +258,7 @@ class _ServiceCompletionConfirmScreenState
                     height: 48,
                     child: ElevatedButton(
                       onPressed:
-                          _selectedIndex != null && !_isSubmitting
+                          _selectedIndex != null && !isSubmitting
                               ? _confirm
                               : null,
                       style: ElevatedButton.styleFrom(

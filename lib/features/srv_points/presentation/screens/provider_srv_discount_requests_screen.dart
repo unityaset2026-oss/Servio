@@ -5,61 +5,17 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
 import '../widgets/srv_widgets.dart';
 
-class ProviderSrvDiscountRequestsScreen extends ConsumerStatefulWidget {
+class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
   const ProviderSrvDiscountRequestsScreen({super.key});
 
   @override
-  ConsumerState<ProviderSrvDiscountRequestsScreen> createState() =>
-      _ProviderSrvDiscountRequestsScreenState();
-}
-
-class _ProviderSrvDiscountRequestsScreenState
-    extends ConsumerState<ProviderSrvDiscountRequestsScreen> {
-  bool _isProcessing = false;
-
-  Future<void> _handleRespond(String requestId, bool accept) async {
-    setState(() => _isProcessing = true);
-    try {
-      final repo = ref.read(srvPointsRepositoryProvider);
-      await repo.respondSrvDiscountRequest(
-        discountRequestId: requestId,
-        accept: accept,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            accept
-                ? 'İndirim talebi kabul edildi.'
-                : 'İndirim talebi reddedildi.',
-          ),
-          backgroundColor: accept ? AppColors.success : AppColors.textMuted,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      ref.invalidate(providerIncomingTransfersProvider);
-      ref.invalidate(providerWalletProvider);
-      ref.invalidate(providerTransactionsProvider(null));
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('İşlem başarısız: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final requestsAsync = ref.watch(providerIncomingTransfersProvider);
+    final actionState = ref.watch(srvPointsActionControllerProvider);
     final dateFormat = DateFormat('d MMMM yyyy, HH:mm', 'tr');
 
     return Scaffold(
@@ -267,9 +223,11 @@ class _ProviderSrvDiscountRequestsScreenState
                             children: [
                               Expanded(
                                 child: OutlinedButton(
-                                  onPressed: _isProcessing
+                                  onPressed: actionState.isProcessing
                                       ? null
-                                      : () => _handleRespond(request.id, false),
+                                      : () => _handleRespond(
+                                          ref, request.id, false,
+                                        ),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.error,
                                     side: const BorderSide(
@@ -292,9 +250,11 @@ class _ProviderSrvDiscountRequestsScreenState
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: ElevatedButton(
-                                  onPressed: _isProcessing
+                                  onPressed: actionState.isProcessing
                                       ? null
-                                      : () => _handleRespond(request.id, true),
+                                      : () => _handleRespond(
+                                          ref, request.id, true,
+                                        ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.tertiary,
                                     foregroundColor: Colors.white,
@@ -305,7 +265,7 @@ class _ProviderSrvDiscountRequestsScreenState
                                       ),
                                     ),
                                   ),
-                                  child: _isProcessing
+                                  child: actionState.isProcessing
                                       ? const SizedBox(
                                           height: 20,
                                           width: 20,
@@ -336,29 +296,45 @@ class _ProviderSrvDiscountRequestsScreenState
       ),
     );
   }
+}
 
-  Color _statusColor(String status) {
-    return switch (status) {
-      'pending' => AppColors.warning,
-      'accepted' => AppColors.tertiary,
-      'rejected' => AppColors.error,
-      'released' => AppColors.primary,
-      _ => AppColors.textMuted,
-    };
-  }
+Future<void> _handleRespond(
+  WidgetRef ref,
+  String requestId,
+  bool accept,
+) async {
+  final success = await ref
+      .read(srvPointsActionControllerProvider.notifier)
+      .respondToDiscount(discountRequestId: requestId, accept: accept);
 
-  String _statusLabel(String status) {
-    return switch (status) {
-      'pending' => 'Beklemede',
-      'accepted' => 'Kabul Edildi',
-      'rejected' => 'Reddedildi',
-      'released' => 'Hizmet tamamlanınca aktarılacak',
-      'refunded' => 'İade edildi',
-      _ => status,
-    };
+  if (success) {
+    ref.invalidate(providerIncomingTransfersProvider);
+    ref.invalidate(providerWalletProvider);
+    ref.invalidate(providerTransactionsProvider(null));
   }
+}
 
-  String _shortId(String id) {
-    return id.length > 8 ? '${id.substring(0, 8)}...' : id;
-  }
+Color _statusColor(String status) {
+  return switch (status) {
+    'pending' => AppColors.warning,
+    'accepted' => AppColors.tertiary,
+    'rejected' => AppColors.error,
+    'released' => AppColors.primary,
+    _ => AppColors.textMuted,
+  };
+}
+
+String _statusLabel(String status) {
+  return switch (status) {
+    'pending' => 'Beklemede',
+    'accepted' => 'Kabul Edildi',
+    'rejected' => 'Reddedildi',
+    'released' => 'Hizmet tamamlanınca aktarılacak',
+    'refunded' => 'İade edildi',
+    _ => status,
+  };
+}
+
+String _shortId(String id) {
+  return id.length > 8 ? '${id.substring(0, 8)}...' : id;
 }

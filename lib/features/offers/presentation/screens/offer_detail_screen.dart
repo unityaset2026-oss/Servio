@@ -13,6 +13,7 @@ import '../../../jobs/presentation/controllers/post_acceptance_controller.dart';
 import '../../../jobs/presentation/widgets/job_detail_section.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../srv_points/presentation/controllers/srv_action_controller.dart';
 import '../../../srv_points/presentation/controllers/srv_providers.dart';
 import '../../../srv_points/domain/campaign.dart';
 import '../../domain/offer.dart';
@@ -573,10 +574,13 @@ class OfferDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     Offer offer,
   ) async {
-    try {
-      final repo = ref.read(srvPointsRepositoryProvider);
-      await repo.applySrvLoyaltyReward(offerId: offer.id);
-      if (!context.mounted) return;
+    final result = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .applyLoyaltyReward(offerId: offer.id);
+
+    if (!context.mounted) return;
+
+    if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Sadakat indirimi uygulandı. %10 indirim kazanıldı.'),
@@ -585,15 +589,17 @@ class OfferDetailScreen extends ConsumerWidget {
         ),
       );
       ref.invalidate(loyaltyForProviderProvider(offer.providerId));
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('İndirim uygulanamadı: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } else {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 }

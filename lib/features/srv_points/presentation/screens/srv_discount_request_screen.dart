@@ -5,54 +5,18 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
 import '../widgets/srv_widgets.dart';
 
-class SrvDiscountRequestScreen extends ConsumerStatefulWidget {
+class SrvDiscountRequestScreen extends ConsumerWidget {
   const SrvDiscountRequestScreen({super.key});
 
   @override
-  ConsumerState<SrvDiscountRequestScreen> createState() =>
-      _SrvDiscountRequestScreenState();
-}
-
-class _SrvDiscountRequestScreenState
-    extends ConsumerState<SrvDiscountRequestScreen> {
-  bool _isSubmitting = false;
-
-  Future<void> _submitDiscountRequest(String offerId) async {
-    setState(() => _isSubmitting = true);
-    try {
-      final repo = ref.read(srvPointsRepositoryProvider);
-      await repo.requestSrvDiscount(offerId: offerId);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('İndirim talebiniz başarıyla gönderildi.'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      ref.invalidate(customerWalletProvider);
-      if (mounted) context.pop();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Talep gönderilemedi: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final offerId = GoRouterState.of(context).pathParameters['offerId'] ?? '';
     final walletAsync = ref.watch(customerWalletProvider);
+    final actionState = ref.watch(srvPointsActionControllerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -72,15 +36,59 @@ class _SrvDiscountRequestScreenState
       ),
       body: SafeArea(
         child: walletAsync.when(
-          data: (wallet) => _buildContent(context, offerId, wallet),
+          data: (wallet) => _buildContent(
+            context, ref, offerId, wallet, actionState.isSubmitting,
+          ),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, _) => _buildError(err.toString()),
         ),
       ),
     );
   }
+}
 
-  Widget _buildContent(BuildContext context, String offerId, wallet) {
+Future<void> _handleSubmit(
+  BuildContext context,
+  WidgetRef ref,
+  String offerId,
+) async {
+  final success = await ref
+      .read(srvPointsActionControllerProvider.notifier)
+      .requestDiscount(offerId: offerId);
+
+  if (!context.mounted) return;
+
+  if (success) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('İndirim talebiniz başarıyla gönderildi.'),
+        backgroundColor: AppColors.success,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    ref.invalidate(customerWalletProvider);
+    GoRouter.of(context).pop();
+  } else {
+    final error = ref.read(srvPointsActionControllerProvider).error;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+}
+
+Widget _buildContent(
+  BuildContext context,
+  WidgetRef ref,
+  String offerId,
+  wallet,
+  bool isSubmitting,
+) {
     final balance = wallet?.availablePoints ?? 0;
     final hasEnoughBalance = balance >= 40;
 
@@ -106,8 +114,8 @@ class _SrvDiscountRequestScreenState
           SizedBox(
             height: 54,
             child: ElevatedButton(
-              onPressed: !_isSubmitting && hasEnoughBalance
-                  ? () => _submitDiscountRequest(offerId)
+              onPressed: !isSubmitting && hasEnoughBalance
+                  ? () => _handleSubmit(context, ref, offerId)
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.secondary,
@@ -119,7 +127,7 @@ class _SrvDiscountRequestScreenState
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
-              child: _isSubmitting
+              child: isSubmitting
                   ? const SizedBox(
                       height: 22,
                       width: 22,
@@ -142,29 +150,28 @@ class _SrvDiscountRequestScreenState
     );
   }
 
-  Widget _buildError(String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: AppColors.error,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.error),
-            ),
-          ],
-        ),
+Widget _buildError(String message) {
+  return Center(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 48,
+            color: AppColors.error,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.error),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _InsufficientBalanceNotice extends StatelessWidget {

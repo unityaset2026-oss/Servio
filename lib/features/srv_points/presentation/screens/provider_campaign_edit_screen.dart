@@ -12,9 +12,8 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../catalog/domain/category.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
-import '../../../media/data/media_repository.dart';
-import '../../../media/domain/media_entity_type.dart';
 import '../../domain/campaign.dart';
+import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
 
 class ProviderCampaignEditScreen extends ConsumerStatefulWidget {
@@ -41,7 +40,6 @@ class _ProviderCampaignEditScreenState
   Category? _selectedCategory;
   File? _pickedImage;
   String? _existingImageUrl;
-  bool _isSubmitting = false;
   bool _initialized = false;
 
   @override
@@ -146,20 +144,12 @@ class _ProviderCampaignEditScreenState
 
   Future<String?> _uploadImage() async {
     if (_pickedImage == null) return null;
-
-    final mediaRepo = ref.read(mediaRepositoryProvider);
-    final fileName = _pickedImage!.path.split('/').last;
-    final mimeType = lookupMimeType(_pickedImage!.path) ?? 'image/jpeg';
-
-    final mediaFile = await mediaRepo.uploadMedia(
-      entityType: MediaEntityType.campaign,
-      entityId: widget.campaignId,
-      file: _pickedImage!,
-      fileName: fileName,
-      contentType: mimeType,
-    );
-
-    return mediaFile.url;
+    return ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .uploadCampaignImage(
+          entityId: widget.campaignId,
+          file: _pickedImage!,
+        );
   }
 
   Future<void> _submit() async {
@@ -175,34 +165,34 @@ class _ProviderCampaignEditScreenState
       return;
     }
 
-    setState(() => _isSubmitting = true);
-    try {
-      final imageUrl = await _uploadImage();
+    final districts = _districtsCtrl.text
+        .split(',')
+        .map((d) => d.trim())
+        .where((d) => d.isNotEmpty)
+        .toList();
 
-      final repo = ref.read(campaignRepositoryProvider);
-      final districts = _districtsCtrl.text
-          .split(',')
-          .map((d) => d.trim())
-          .where((d) => d.isNotEmpty)
-          .toList();
+    final imageUrl = await _uploadImage();
 
-      await repo.updateCampaignMetadata(
-        campaignId: widget.campaignId,
-        title: _titleCtrl.text.trim(),
-        description: _descriptionCtrl.text.trim(),
-        categoryId: _selectedCategory?.id,
-        city: _cityCtrl.text.trim(),
-        districts: districts,
-        terms: _termsCtrl.text.trim(),
-        startDate: _startDate!,
-        endDate: _endDate!,
-        imageUrl: imageUrl ?? _existingImageUrl,
-      );
+    final campaign = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .updateCampaign(
+          campaignId: widget.campaignId,
+          title: _titleCtrl.text.trim(),
+          description: _descriptionCtrl.text.trim(),
+          categoryId: _selectedCategory?.id,
+          city: _cityCtrl.text.trim(),
+          districts: districts,
+          terms: _termsCtrl.text.trim(),
+          startDate: _startDate!,
+          endDate: _endDate!,
+          imageUrl: imageUrl ?? _existingImageUrl,
+        );
 
+    if (!mounted) return;
+
+    if (campaign != null) {
       ref.invalidate(providerCampaignsProvider);
       ref.invalidate(campaignDetailProvider(widget.campaignId));
-
-      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Kampanya güncellendi.'),
@@ -211,17 +201,17 @@ class _ProviderCampaignEditScreenState
         ),
       );
       context.pop();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Kampanya güncellenemedi: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+    } else {
+      final error = ref.read(srvPointsActionControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -281,6 +271,7 @@ class _ProviderCampaignEditScreenState
     BuildContext context,
     AsyncValue<List<Category>> categoriesAsync,
   ) {
+    final isSubmitting = ref.watch(srvPointsActionControllerProvider).isSubmitting;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -305,7 +296,7 @@ class _ProviderCampaignEditScreenState
                   ? AppColors.success
                   : AppColors.textSecondary,
             ),
-            onPressed: _isSubmitting ? null : _pickImage,
+            onPressed: isSubmitting ? null : _pickImage,
           ),
         ],
       ),
@@ -495,7 +486,7 @@ class _ProviderCampaignEditScreenState
             width: double.infinity,
             height: 54,
             child: ElevatedButton(
-              onPressed: _isSubmitting ? null : _submit,
+              onPressed: isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.secondary,
                 foregroundColor: AppColors.surface,
@@ -506,7 +497,7 @@ class _ProviderCampaignEditScreenState
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
-              child: _isSubmitting
+              child: isSubmitting
                   ? const SizedBox(
                       height: 22,
                       width: 22,
