@@ -88,6 +88,8 @@ class CatalogRepository {
           filtered = filtered.gte('avg_rating', minRating);
         }
 
+        filtered = filtered.eq('verification_status', 'approved');
+
         // Apply ordering and pagination
         final sortColumn = _sortColumn(sortBy);
         final ascending =
@@ -112,8 +114,10 @@ class CatalogRepository {
             )
             .toList();
 
-        // Sort: boosted providers first, then by original sort criteria
+        // Promotion is a limited boost: availability stays ahead of paid order.
         results.sort((a, b) {
+          final availability = _compareBoolDesc(a.isAvailable, b.isAvailable);
+          if (availability != 0) return availability;
           if (a.isBoosted && !b.isBoosted) return -1;
           if (!a.isBoosted && b.isBoosted) return 1;
           return 0;
@@ -135,18 +139,27 @@ class CatalogRepository {
     }
   }
 
+  int _compareBoolDesc(bool? a, bool? b) {
+    if (a == b) return 0;
+    if (a == true) return -1;
+    if (b == true) return 1;
+    return 0;
+  }
+
   Future<Map<String, Map<String, dynamic>>> _getActivePromotions(
     Iterable<String> providerIds,
   ) async {
     final ids = providerIds.toSet().toList();
     if (ids.isEmpty) return const {};
+    final now = DateTime.now().toUtc().toIso8601String();
 
     final rows = await _supabase
         .from('provider_promotions')
         .select('provider_id, end_time')
         .inFilter('provider_id', ids)
         .eq('status', 'active')
-        .gt('end_time', DateTime.now().toUtc().toIso8601String());
+        .lte('start_time', now)
+        .gt('end_time', now);
 
     final result = <String, Map<String, dynamic>>{};
     for (final row in rows) {
