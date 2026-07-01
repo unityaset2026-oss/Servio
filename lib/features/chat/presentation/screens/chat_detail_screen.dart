@@ -4,14 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/domain/location_result.dart';
 import '../../../../shared/domain/location_view_extra.dart';
 import '../../../auth/domain/user_role.dart';
@@ -19,10 +16,13 @@ import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../jobs/presentation/controllers/job_providers.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../domain/conversation_summary.dart';
-import '../../domain/message.dart';
 import '../controllers/chat_action_controller.dart';
 import '../controllers/chat_providers.dart';
-import '../widgets/message_bubble.dart';
+import '../widgets/chat_app_bar.dart';
+import '../widgets/chat_empty_states.dart';
+import '../widgets/chat_input_bar.dart';
+import '../widgets/chat_message_list.dart';
+import '../widgets/chat_quick_actions.dart';
 
 class ChatDetailScreen extends ConsumerStatefulWidget {
   const ChatDetailScreen({
@@ -132,8 +132,6 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       }
     });
   }
-
-  // ── Actions ──────────────────────────────────────────────────────────────
 
   void _openJobDetail(ConversationSummary? summary) {
     if (summary?.jobId != null) {
@@ -312,7 +310,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         titleSpacing: 0,
-        title: _ChatHeader(
+        title: ChatAppBar(
           summary: effectiveSummary,
           onTap: isProvider
               ? null
@@ -348,14 +346,19 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             child: messagesAsync.when(
               data: (messages) {
                 if (messages.isEmpty) {
-                  return const _EmptyChatState();
+                  return const ChatEmptyState();
                 }
                 final orderedMessages = [...messages]
                   ..sort((a, b) => a.createdAt!.compareTo(b.createdAt!));
-                return _buildMessageList(orderedMessages, currentUserId);
+                return ChatMessageList(
+                  messages: orderedMessages,
+                  currentUserId: currentUserId,
+                  scrollController: _scrollController,
+                  onScrollToBottom: _scrollToBottomIfNearBottom,
+                );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => _ChatErrorState(
+              error: (e, _) => ChatErrorState(
                 message: '$e',
                 onRetry: () {
                   ref.invalidate(
@@ -365,7 +368,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
               ),
             ),
           ),
-          _QuickActionsBar(
+          ChatQuickActionsBar(
             isProvider: isProvider,
             summary: effectiveSummary,
             onJobDetail: () => _openJobDetail(effectiveSummary),
@@ -375,531 +378,15 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             onViewLocation: () => _viewLocation(effectiveSummary),
             onAppointmentStatus: () => _openAppointmentStatus(effectiveSummary),
           ),
-          _buildInput(isUploading, isSending),
+          ChatInputBar(
+            messageCtrl: _messageCtrl,
+            isUploading: isUploading,
+            isSending: isSending,
+            onSend: _sendMessage,
+            onPickImage: _pickAndUploadImage,
+            onChanged: () => setState(() {}),
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildMessageList(List<Message> messages, String? currentUserId) {
-    _scrollToBottomIfNearBottom();
-
-    // Group messages by day
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-
-    return DecoratedBox(
-      decoration: const BoxDecoration(color: AppColors.background),
-      child: ListView.builder(
-        controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.sm,
-        ),
-        reverse: false,
-        itemCount: messages.length,
-        itemBuilder: (context, index) {
-          final message = messages[index];
-          final isMe = message.senderId == currentUserId;
-
-          final showDayDivider =
-              index == 0 ||
-              !_isSameDay(messages[index - 1].createdAt!, message.createdAt!);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showDayDivider)
-                _DayDivider(
-                  date: message.createdAt!,
-                  today: today,
-                  yesterday: yesterday,
-                ),
-              MessageBubble(message: message, isMe: isMe),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
-
-  Widget _buildInput(bool isUploading, bool isSending) {
-    final canSend = _messageCtrl.text.trim().isNotEmpty && !isSending;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          top: BorderSide(color: AppColors.border.withValues(alpha: 0.55)),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            IconButton(
-              tooltip: 'Görsel ekle',
-              icon: isUploading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.add_rounded, size: 22),
-              color: AppColors.primary,
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.surfaceVariant.withValues(
-                  alpha: 0.55,
-                ),
-                minimumSize: const Size(40, 40),
-              ),
-              onPressed: isUploading || isSending
-                  ? null
-                  : _pickAndUploadImage,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.shadow.withValues(alpha: 0.06),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: TextField(
-                  controller: _messageCtrl,
-                  minLines: 1,
-                  maxLines: 5,
-                  enabled: !isSending && !isUploading,
-                  decoration: const InputDecoration(
-                    hintText: 'Mesaj yazın...',
-                    hintStyle: TextStyle(
-                      color: AppColors.textMuted,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    border: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 0,
-                      vertical: 11,
-                    ),
-                  ),
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 15,
-                    height: 1.25,
-                  ),
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _sendMessage(),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            IconButton(
-              tooltip: 'Gönder',
-              icon: isSending
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.secondary,
-                      ),
-                    )
-                  : Icon(
-                      Icons.send_rounded,
-                      size: 20,
-                      color: canSend ? Colors.white : AppColors.textMuted,
-                    ),
-              style: IconButton.styleFrom(
-                backgroundColor: canSend
-                    ? AppColors.secondary
-                    : AppColors.surfaceVariant,
-                disabledBackgroundColor: AppColors.surfaceVariant,
-                minimumSize: const Size(42, 42),
-              ),
-              onPressed: canSend ? _sendMessage : null,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DayDivider extends StatelessWidget {
-  const _DayDivider({
-    required this.date,
-    required this.today,
-    required this.yesterday,
-  });
-
-  final DateTime date;
-  final DateTime today;
-  final DateTime yesterday;
-
-  @override
-  Widget build(BuildContext context) {
-    final dateDay = DateTime(date.year, date.month, date.day);
-    final label = dateDay == today
-        ? 'Bugün'
-        : dateDay == yesterday
-        ? 'Dün'
-        : DateFormat('d MMMM yyyy', 'tr').format(date);
-
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChatHeader extends StatelessWidget {
-  const _ChatHeader({required this.summary, this.onTap});
-
-  final ConversationSummary? summary;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = summary?.otherPartyName ?? 'Servio Sohbeti';
-    final subTitle = 'Sohbet';
-    final jobTitle = summary?.jobTitle;
-
-    final row = Row(
-      children: [
-        CircleAvatar(
-          radius: 20,
-          backgroundImage: summary?.otherPartyAvatarUrl != null
-              ? NetworkImage(summary!.otherPartyAvatarUrl!)
-              : null,
-          backgroundColor: AppColors.primary.withValues(alpha: 0.08),
-          child: summary?.otherPartyAvatarUrl == null
-              ? Text(
-                  _initials(name),
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                )
-              : null,
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                jobTitle ?? subTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-
-    if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: row,
-      );
-    }
-    return row;
-  }
-
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.characters.first.toUpperCase();
-    return '${parts.first.characters.first}${parts.last.characters.first}'
-        .toUpperCase();
-  }
-}
-
-class _QuickActionsBar extends StatelessWidget {
-  const _QuickActionsBar({
-    required this.isProvider,
-    required this.summary,
-    required this.onJobDetail,
-    required this.onOffersView,
-    required this.onOfferDetail,
-    required this.onShareLocation,
-    required this.onViewLocation,
-    required this.onAppointmentStatus,
-  });
-
-  final bool isProvider;
-  final ConversationSummary? summary;
-  final VoidCallback onJobDetail;
-  final VoidCallback onOffersView;
-  final VoidCallback onOfferDetail;
-  final VoidCallback onShareLocation;
-  final VoidCallback onViewLocation;
-  final VoidCallback onAppointmentStatus;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.border.withValues(alpha: 0.35)),
-        ),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            if (isProvider)
-              _QuickActionChip(
-                label: 'Teklifim',
-                icon: Icons.receipt_long_rounded,
-                onPressed: onOfferDetail,
-              )
-            else
-              _QuickActionChip(
-                label: 'Teklifler',
-                icon: Icons.receipt_long_rounded,
-                onPressed: onOffersView,
-              ),
-            const SizedBox(width: AppSpacing.xs),
-            _QuickActionChip(
-              label: 'Konum',
-              icon: Icons.location_on_rounded,
-              onPressed: onShareLocation,
-            ),
-            if (summary?.jobLatitude != null &&
-                summary?.jobLongitude != null) ...[
-              const SizedBox(width: AppSpacing.xs),
-              _QuickActionChip(
-                label: 'Harita',
-                icon: Icons.map_rounded,
-                onPressed: onViewLocation,
-              ),
-            ],
-            const SizedBox(width: AppSpacing.xs),
-            _QuickActionChip(
-              label: 'Randevu',
-              icon: Icons.calendar_today_rounded,
-              onPressed: onAppointmentStatus,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionChip extends StatelessWidget {
-  const _QuickActionChip({
-    required this.label,
-    this.icon,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData? icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.background,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.9)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 16, color: AppColors.primary),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyChatState extends StatelessWidget {
-  const _EmptyChatState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 78,
-              height: 78,
-              decoration: BoxDecoration(
-                color: AppColors.secondary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.forum_outlined,
-                color: AppColors.secondary,
-                size: 34,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const Text(
-              'Henüz mesaj yok.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'İlk mesajı göndererek detayları netleştirin.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 13,
-                height: 1.35,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ChatErrorState extends StatelessWidget {
-  const _ChatErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.18),
-                ),
-              ),
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.error,
-                  fontSize: 14,
-                  height: 1.35,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton.tonalIcon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Tekrar Dene'),
-            ),
-          ],
-        ),
       ),
     );
   }
