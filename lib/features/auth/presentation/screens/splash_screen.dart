@@ -34,7 +34,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Future<void> _initializeAsync() async {
     try {
       await initializeDateFormatting('tr_TR', null);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Splash: date formatting init failed: $e');
+    }
     if (mounted) {
       setState(() => _initComplete = true);
     }

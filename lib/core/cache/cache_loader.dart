@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../utils/non_blocking_error_logger.dart';
 import 'hive_cache_store.dart';
 
 class CacheLoader {
@@ -107,7 +108,9 @@ class CacheLoader {
         final data = await fetch();
         await onCacheWrite(data);
         ref.invalidateSelf();
-      } catch (_) {}
+      } catch (error) {
+        logNonBlockingError('CacheLoader: background refresh failed', error);
+      }
     });
   }
 
@@ -121,7 +124,12 @@ class CacheLoader {
         final data = await fetch();
         await onCacheWrite(data);
         ref.invalidateSelf();
-      } catch (_) {}
+      } catch (error) {
+        logNonBlockingError(
+          'CacheLoader: background list refresh failed',
+          error,
+        );
+      }
     });
   }
 }

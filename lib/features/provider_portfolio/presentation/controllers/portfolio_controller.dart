@@ -8,6 +8,7 @@ import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
+import '../../../../core/utils/non_blocking_error_logger.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
 import '../../data/portfolio_repository.dart';
@@ -220,7 +221,12 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         try {
           await _mediaRepository.deleteMedia(uploadedObjectKey);
           await _mediaRepository.deleteMediaFileRecord(uploadedObjectKey);
-        } catch (_) {}
+        } catch (error) {
+          logNonBlockingError(
+            'Portfolio: uploaded media rollback cleanup failed',
+            error,
+          );
+        }
       }
       state = state.copyWith(
         isUploading: false,
@@ -269,12 +275,19 @@ class PortfolioController extends StateNotifier<PortfolioState> {
             MediaEntityType.portfolio,
             item.providerId,
           );
-          final mediaFile = mediaFiles.firstWhere(
+          final matchingMediaFiles = mediaFiles.where(
             (m) => m.url == item.imageUrl,
           );
+          if (matchingMediaFiles.isEmpty) continue;
+          final mediaFile = matchingMediaFiles.first;
           await _mediaRepository.deleteMedia(mediaFile.objectKey);
           await _mediaRepository.deleteMediaFileRecord(mediaFile.objectKey);
-        } catch (_) {}
+        } catch (error) {
+          logNonBlockingError(
+            'Portfolio: collection item media cleanup failed',
+            error,
+          );
+        }
       }
 
       await _portfolioRepository.deleteCollection(collectionId);
@@ -324,10 +337,15 @@ class PortfolioController extends StateNotifier<PortfolioState> {
           MediaEntityType.portfolio,
           t.providerId,
         );
-        final mediaFile = mediaFiles.firstWhere((m) => m.url == t.imageUrl);
-        await _mediaRepository.deleteMedia(mediaFile.objectKey);
-        await _mediaRepository.deleteMediaFileRecord(mediaFile.objectKey);
-      } catch (_) {}
+        final matchingMediaFiles = mediaFiles.where((m) => m.url == t.imageUrl);
+        if (matchingMediaFiles.isNotEmpty) {
+          final mediaFile = matchingMediaFiles.first;
+          await _mediaRepository.deleteMedia(mediaFile.objectKey);
+          await _mediaRepository.deleteMediaFileRecord(mediaFile.objectKey);
+        }
+      } catch (error) {
+        logNonBlockingError('Portfolio: image media cleanup failed', error);
+      }
 
       await _portfolioRepository.deleteItem(itemId);
 

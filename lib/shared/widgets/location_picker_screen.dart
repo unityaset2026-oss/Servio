@@ -183,7 +183,16 @@ class _LocationPickerScreenState
           _district = p.subAdministrativeArea;
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('LocationPicker: reverse geocode failed: $e');
+      if (mounted) {
+        setState(() {
+          _addressText = 'Adres alınamadı';
+          _city = null;
+          _district = null;
+        });
+      }
+    }
   }
 
   void _onMapTap(LatLng pos) {

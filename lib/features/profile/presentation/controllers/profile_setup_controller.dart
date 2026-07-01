@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/hive_cache_store.dart';
+import '../../../../core/utils/non_blocking_error_logger.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
@@ -225,7 +226,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
             try {
               await _mediaRepository.deleteMedia(uploadedObjectKey);
               await _mediaRepository.deleteMediaFileRecord(uploadedObjectKey);
-            } catch (_) {}
+            } catch (error) {
+              logNonBlockingError(
+                'ProfileSetup: provider document cleanup failed',
+                error,
+              );
+            }
           }
           state = state.copyWith(isUploadingDocument: false, failure: failure);
         },
@@ -235,7 +241,12 @@ class ProfileSetupController extends StateNotifier<ProfileSetupState> {
         try {
           await _mediaRepository.deleteMedia(uploadedObjectKey);
           await _mediaRepository.deleteMediaFileRecord(uploadedObjectKey);
-        } catch (_) {}
+        } catch (error) {
+          logNonBlockingError(
+            'ProfileSetup: provider document rollback cleanup failed',
+            error,
+          );
+        }
       }
       state = state.copyWith(
         isUploadingDocument: false,

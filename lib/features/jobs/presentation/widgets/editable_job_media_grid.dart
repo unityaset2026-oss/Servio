@@ -49,7 +49,7 @@ class EditableJobMediaGrid extends StatelessWidget {
                 onRemove: () => onRemoveImage(image.id),
               );
             }
-            return _AddImageTile(onTap: _pickImages);
+            return _AddImageTile(onTap: () => _pickImages(context));
           },
         ),
         if (remaining > 0) ...[
@@ -66,7 +66,7 @@ class EditableJobMediaGrid extends StatelessWidget {
     );
   }
 
-  Future<void> _pickImages() async {
+  Future<void> _pickImages(BuildContext context) async {
     final picker = ImagePicker();
     try {
       final List<XFile> pickedFiles = await picker.pickMultiImage(
@@ -87,7 +87,11 @@ class EditableJobMediaGrid extends StatelessWidget {
         onAddImages(newPaths);
       }
     } catch (e) {
-      // Handle error
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Fotoğraf seçilirken hata oluştu.')),
+        );
+      }
     }
   }
 }

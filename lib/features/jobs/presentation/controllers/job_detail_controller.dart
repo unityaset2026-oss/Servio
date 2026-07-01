@@ -8,6 +8,7 @@ import '../../../../core/cache/hive_cache_store.dart';
 import '../../../../core/config/r2_config.dart';
 import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/state/async_controller_state.dart';
+import '../../../../core/utils/non_blocking_error_logger.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
@@ -125,21 +126,18 @@ class JobDetailController extends StateNotifier<JobDetailState> {
         state.job.id,
       );
 
-      final images =
-          state.job.imageUrls.map((url) {
-            MediaFile? mediaFile;
-            try {
-              mediaFile = mediaFiles.firstWhere((m) => m.url == url);
-            } catch (_) {
-              mediaFile = null;
-            }
-            return EditableJobImage(
-              id: mediaFile?.id ?? url,
-              sourceType: EditableJobImageSource.remote,
-              url: url,
-              objectKey: mediaFile?.objectKey ?? _tryExtractObjectKey(url),
-            );
-          }).toList();
+      final images = state.job.imageUrls.map((url) {
+        final mediaFile = mediaFiles.cast<MediaFile?>().firstWhere(
+          (m) => m!.url == url,
+          orElse: () => null,
+        );
+        return EditableJobImage(
+          id: mediaFile?.id ?? url,
+          sourceType: EditableJobImageSource.remote,
+          url: url,
+          objectKey: mediaFile?.objectKey ?? _tryExtractObjectKey(url),
+        );
+      }).toList();
 
       state = state.copyWith(images: images, isMediaLoading: false);
     } catch (e) {
@@ -149,7 +147,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
 
   String? _tryExtractObjectKey(String url) {
     if (_publicBaseUrl.isEmpty) return null;
-    
+
     if (url.startsWith(_publicBaseUrl)) {
       var key = url.substring(_publicBaseUrl.length);
       if (key.startsWith('/')) {
@@ -170,14 +168,13 @@ class JobDetailController extends StateNotifier<JobDetailState> {
   }
 
   void addLocalImages(List<String> paths) {
-    final newImages =
-        paths.map((path) {
-          return EditableJobImage(
-            id: DateTime.now().microsecondsSinceEpoch.toString() + path,
-            sourceType: EditableJobImageSource.local,
-            localPath: path,
-          );
-        }).toList();
+    final newImages = paths.map((path) {
+      return EditableJobImage(
+        id: DateTime.now().microsecondsSinceEpoch.toString() + path,
+        sourceType: EditableJobImageSource.local,
+        localPath: path,
+      );
+    }).toList();
 
     final totalCount =
         state.images.where((img) => !img.isMarkedForDeletion).length +
@@ -197,18 +194,19 @@ class JobDetailController extends StateNotifier<JobDetailState> {
   }
 
   void markImageForRemoval(String imageId) {
-    final updatedImages =
-        state.images.map((img) {
-          if (img.id == imageId) {
-            return img.copyWith(isMarkedForDeletion: !img.isMarkedForDeletion);
-          }
-          return img;
-        }).toList();
+    final updatedImages = state.images.map((img) {
+      if (img.id == imageId) {
+        return img.copyWith(isMarkedForDeletion: !img.isMarkedForDeletion);
+      }
+      return img;
+    }).toList();
     state = state.copyWith(images: updatedImages);
   }
 
   void removeImage(String imageId) {
-    final updatedImages = state.images.where((img) => img.id != imageId).toList();
+    final updatedImages = state.images
+        .where((img) => img.id != imageId)
+        .toList();
     state = state.copyWith(images: updatedImages);
   }
 
@@ -218,19 +216,17 @@ class JobDetailController extends StateNotifier<JobDetailState> {
 
     try {
       // 1. Identify images to keep and new images to upload
-      final keptRemoteImages =
-          state.images
-              .where(
-                (img) =>
-                    img.sourceType == EditableJobImageSource.remote &&
-                    !img.isMarkedForDeletion,
-              )
-              .toList();
+      final keptRemoteImages = state.images
+          .where(
+            (img) =>
+                img.sourceType == EditableJobImageSource.remote &&
+                !img.isMarkedForDeletion,
+          )
+          .toList();
 
-      final localImagesToUpload =
-          state.images
-              .where((img) => img.sourceType == EditableJobImageSource.local)
-              .toList();
+      final localImagesToUpload = state.images
+          .where((img) => img.sourceType == EditableJobImageSource.local)
+          .toList();
 
       // 2. Upload new images
       final newImageUrls = <String>[];
@@ -259,28 +255,28 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       // 4. Update Job
       final updated = await _jobRepository.updateJob(state.job.id, {
         'title': title.trim(),
-        'description':
-            description?.trim().isEmpty ?? true ? null : description!.trim(),
+        'description': description?.trim().isEmpty ?? true
+            ? null
+            : description!.trim(),
         'image_urls': finalImageUrls,
       });
 
       // 5. Cleanup deleted remote images
-      final imagesToDelete =
-          state.images
-              .where(
-                (img) =>
-                    img.sourceType == EditableJobImageSource.remote &&
-                    img.isMarkedForDeletion &&
-                    img.objectKey != null,
-              )
-              .toList();
+      final imagesToDelete = state.images
+          .where(
+            (img) =>
+                img.sourceType == EditableJobImageSource.remote &&
+                img.isMarkedForDeletion &&
+                img.objectKey != null,
+          )
+          .toList();
 
       for (final img in imagesToDelete) {
         try {
           await _mediaRepository.deleteMedia(img.objectKey!);
           await _mediaRepository.deleteMediaFileRecord(img.objectKey!);
-        } catch (e) {
-          // Log cleanup error but don't fail the save
+        } catch (error) {
+          logNonBlockingError('JobDetail: deleted image cleanup failed', error);
         }
       }
 
@@ -293,7 +289,12 @@ class JobDetailController extends StateNotifier<JobDetailState> {
         try {
           await _mediaRepository.deleteMedia(key);
           await _mediaRepository.deleteMediaFileRecord(key);
-        } catch (_) {}
+        } catch (error) {
+          logNonBlockingError(
+            'JobDetail: uploaded image rollback cleanup failed',
+            error,
+          );
+        }
       }
 
       state = state.copyWith(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/cache/cache_policy.dart';
@@ -102,13 +103,17 @@ final publicProviderProfileProvider =
       try {
         final result = await profileRepo.getCurrentProfile(profile.profileId);
         userProfile = result.when(success: (d) => d, failure: (_) => null);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('PublicProviderProfile: failed to load user profile: $e');
+      }
 
       String? categoryName;
       try {
         final catResult = await profileRepo.getCategoryName(profile.categoryId);
         categoryName = catResult.when(success: (d) => d, failure: (_) => null);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('PublicProviderProfile: failed to load category: $e');
+      }
 
       List<PortfolioCollection> collections = [];
       List<PortfolioItem> portfolioItems = [];
@@ -121,12 +126,16 @@ final publicProviderProfileProvider =
           providerId,
         );
         portfolioItems = itemResult.when(success: (d) => d, failure: (_) => []);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('PublicProviderProfile: failed to load portfolio: $e');
+      }
 
       List<Review> reviews = [];
       try {
         reviews = await reviewRepo.getProviderReviews(providerId);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('PublicProviderProfile: failed to load reviews: $e');
+      }
 
       return PublicProviderProfileState(
         profile: profile,

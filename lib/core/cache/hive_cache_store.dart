@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hive/hive.dart';
 
+import '../utils/non_blocking_error_logger.dart';
 import 'cache_entry.dart';
 import 'cache_policy.dart';
 
@@ -20,8 +21,9 @@ class HiveCacheStore {
     try {
       if (Hive.isBoxOpen(boxName)) return Hive.box(boxName);
       return await Hive.openBox<String>(boxName);
-    } catch (_) {
+    } catch (error) {
       _initFailed = true;
+      logNonBlockingError('HiveCacheStore: open box failed', error);
       return null;
     }
   }
@@ -48,7 +50,8 @@ class HiveCacheStore {
         fetchedAt: fetchedAt,
         version: version,
       );
-    } catch (_) {
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: read failed for $key', error);
       return null;
     }
   }
@@ -68,7 +71,9 @@ class HiveCacheStore {
         'v': version,
       });
       await box.put(key, envelope);
-    } catch (_) {}
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: write failed for $key', error);
+    }
   }
 
   static Future<CacheEntry<List<T>>?> readList<T>({
@@ -92,7 +97,8 @@ class HiveCacheStore {
           .toList();
 
       return CacheEntry(data: data, fetchedAt: fetchedAt, version: version);
-    } catch (_) {
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: read list failed for $key', error);
       return null;
     }
   }
@@ -113,7 +119,9 @@ class HiveCacheStore {
         'v': version,
       });
       await box.put(key, envelope);
-    } catch (_) {}
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: write list failed for $key', error);
+    }
   }
 
   static Future<void> clear(String key) async {
@@ -121,7 +129,9 @@ class HiveCacheStore {
       final box = await _box;
       if (box == null) return;
       await box.delete(key);
-    } catch (_) {}
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: clear failed for $key', error);
+    }
   }
 
   static Future<void> clearByPrefix(String prefix) async {
@@ -130,7 +140,12 @@ class HiveCacheStore {
       if (box == null) return;
       final keysToDelete = box.keys.where((k) => k.startsWith(prefix)).toList();
       await box.deleteAll(keysToDelete);
-    } catch (_) {}
+    } catch (error) {
+      logNonBlockingError(
+        'HiveCacheStore: clear by prefix failed for $prefix',
+        error,
+      );
+    }
   }
 
   static Future<void> clearAll() async {
@@ -138,7 +153,9 @@ class HiveCacheStore {
       final box = await _box;
       if (box == null) return;
       await box.clear();
-    } catch (_) {}
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: clear all failed', error);
+    }
   }
 
   static Future<void> cleanExpired() async {
@@ -159,7 +176,11 @@ class HiveCacheStore {
           if (ttl != null && age > ttl.inMilliseconds) {
             keysToDelete.add(key);
           }
-        } catch (_) {
+        } catch (error) {
+          logNonBlockingError(
+            'HiveCacheStore: invalid cached envelope for $key',
+            error,
+          );
           keysToDelete.add(key);
         }
       }
@@ -167,7 +188,9 @@ class HiveCacheStore {
       if (keysToDelete.isNotEmpty) {
         await box.deleteAll(keysToDelete);
       }
-    } catch (_) {}
+    } catch (error) {
+      logNonBlockingError('HiveCacheStore: clean expired failed', error);
+    }
   }
 
   static Duration? _ttlForPrefix(String key) {

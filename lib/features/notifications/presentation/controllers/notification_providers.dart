@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/cache/cache_entry.dart';
@@ -134,8 +135,8 @@ class NotificationController extends StateNotifier<NotificationState> {
         }).toList(),
       );
       await HiveCacheStore.clearByPrefix(CachePolicy.prefixNotifications);
-    } catch (_) {
-      // Non-blocking failure — state update is optimistic
+    } catch (e) {
+      debugPrint('Notifications: markAsRead failed for $notificationId: $e');
     }
   }
 
@@ -148,8 +149,8 @@ class NotificationController extends StateNotifier<NotificationState> {
       await HiveCacheStore.clear(
         '${CachePolicy.prefixNotifications}:$profileId',
       );
-    } catch (_) {
-      // Non-blocking failure
+    } catch (e) {
+      debugPrint('Notifications: markAllAsRead failed for $profileId: $e');
     }
   }
 }
