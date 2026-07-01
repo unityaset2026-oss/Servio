@@ -19,8 +19,11 @@ class MockConversationBootstrapController
     extends StateNotifier<AsyncValue<Conversation?>>
     with Mock
     implements ConversationBootstrapController {
-  MockConversationBootstrapController()
-    : super(const AsyncValue.data(null));
+  MockConversationBootstrapController() : super(const AsyncValue.data(null));
+
+  void emit(AsyncValue<Conversation?> value) {
+    state = value;
+  }
 }
 
 void main() {
@@ -47,9 +50,7 @@ void main() {
 
   Widget wrap(Widget widget, {UserRole role = UserRole.customer}) {
     final router = GoRouter(
-      routes: [
-        GoRoute(path: '/', builder: (_, _) => widget),
-      ],
+      routes: [GoRoute(path: '/', builder: (_, _) => widget)],
     );
 
     return ProviderScope(
@@ -66,9 +67,7 @@ void main() {
   }
 
   group('OfferDetailActionsSection', () {
-    testWidgets('shows Müşteriye Mesaj At when provider role', (
-      tester,
-    ) async {
+    testWidgets('shows Müşteriye Mesaj At when provider role', (tester) async {
       await tester.pumpWidget(
         wrap(
           Scaffold(body: OfferDetailActionsSection(offer: testOffer)),
@@ -126,7 +125,12 @@ void main() {
           jobId: any(named: 'jobId'),
           providerId: any(named: 'providerId'),
         ),
-      ).thenAnswer((_) => completer.future);
+      ).thenAnswer((_) {
+        mockConvoCtrl.emit(const AsyncValue.loading());
+        return completer.future.whenComplete(
+          () => mockConvoCtrl.emit(const AsyncValue.data(null)),
+        );
+      });
 
       await tester.pumpWidget(
         wrap(
@@ -169,9 +173,7 @@ void main() {
       expect(find.text('Mesajlaşma başlatılamadı.'), findsOneWidget);
     });
 
-    testWidgets('navigates to chat detail on successful open', (
-      tester,
-    ) async {
+    testWidgets('navigates to chat detail on successful open', (tester) async {
       final conversation = Conversation(
         id: 'conv-success',
         jobId: 'job-1',
