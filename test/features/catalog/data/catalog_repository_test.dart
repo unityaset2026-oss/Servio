@@ -25,12 +25,37 @@ void main() {
     'created_at': '2026-06-10T12:00:00Z',
   };
 
+  final tProviderMap = {
+    'id': 'provider-1',
+    'profile_id': 'profile-1',
+    'title': 'Elektrik Ustası',
+    'description': 'Acil elektrik işleri',
+    'avg_rating': 4.8,
+    'total_reviews': 12,
+    'total_jobs': 34,
+    'is_available': true,
+    'profile': {
+      'full_name': 'Ali Usta',
+      'phone': '5321234567',
+      'avatar_url': null,
+      'city': 'Istanbul',
+      'district': 'Kadikoy',
+    },
+    'categories': {'name': 'Elektrik'},
+    'is_boosted': true,
+    'boost_end': '2026-07-02T12:00:00Z',
+  };
+
   group('getCategories', () {
     test('calls select with active filter and ordering', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tCategoryMap], state);
-      when(() => mockSupabase.from('categories')).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('categories'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getCategories();
 
@@ -46,12 +71,53 @@ void main() {
     test('when onlyActive is false, does not add active filter', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tCategoryMap], state);
-      when(() => mockSupabase.from('categories')).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('categories'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.getCategories(onlyActive: false);
 
       expect(state.eqFilters, isEmpty);
+    });
+  });
+
+  group('searchProviders', () {
+    test('uses ranked providers RPC with filters and pagination', () async {
+      when(
+        () => mockSupabase.rpc(
+          'search_providers_ranked',
+          params: any(named: 'params'),
+        ),
+      ).thenAnswer((_) => FakeRpcBuilder([tProviderMap]));
+
+      final result = await repository.searchProviders(
+        query: 'elektrik',
+        categoryId: 'cat-1',
+        city: 'Istanbul',
+        district: 'Kadikoy',
+        minRating: 4,
+      );
+
+      final captured =
+          verify(
+                () => mockSupabase.rpc(
+                  'search_providers_ranked',
+                  params: captureAny(named: 'params'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(captured['p_query'], 'elektrik');
+      expect(captured['p_category_id'], 'cat-1');
+      expect(captured['p_city'], 'Istanbul');
+      expect(captured['p_district'], 'Kadikoy');
+      expect(captured['p_min_rating'], 4);
+      expect(captured['p_limit'], 20);
+      expect(captured['p_offset'], 0);
+      expect(result.single.id, 'provider-1');
+      expect(result.single.isBoosted, isTrue);
     });
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:servio/core/data/page_request.dart';
 import 'package:servio/features/catalog/data/catalog_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../helpers/supabase_mocks.dart';
 
 final tSearchResultMap = {
@@ -19,9 +20,7 @@ final tSearchResultMap = {
     'city': 'İstanbul',
     'district': 'Kadıköy',
   },
-  'categories': {
-    'name': 'Elektrik',
-  },
+  'categories': {'name': 'Elektrik'},
 };
 
 void main() {
@@ -33,29 +32,44 @@ void main() {
     mockSupabase = MockSupabaseClient();
     mockSupabaseQueryBuilder = MockSupabaseQueryBuilder();
     repository = CatalogRepository(mockSupabase);
+    when(
+      () => mockSupabase.rpc(
+        'search_providers_ranked',
+        params: any(named: 'params'),
+      ),
+    ).thenThrow(
+      const PostgrestException(message: 'Function not found', code: 'PGRST202'),
+    );
   });
 
   group('searchProviders', () {
     test('applies text query filter using or', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(query: 'elektrik');
 
-      expect(state.orFilter, 'title.ilike.%elektrik%,description.ilike.%elektrik%');
+      expect(
+        state.orFilter,
+        'title.ilike.%elektrik%,description.ilike.%elektrik%',
+      );
     });
 
     test('applies category filter', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(categoryId: 'cat-1');
 
@@ -65,10 +79,12 @@ void main() {
     test('applies city and district filters', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(city: 'İstanbul', district: 'Kadıköy');
 
@@ -79,10 +95,12 @@ void main() {
     test('applies minRating filter', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(minRating: 4.0);
 
@@ -93,10 +111,12 @@ void main() {
     test('sorts by rating descending by default', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders();
 
@@ -107,10 +127,12 @@ void main() {
     test('sorts by total_reviews when sortBy is reviews', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(sortBy: 'reviews');
 
@@ -120,10 +142,12 @@ void main() {
     test('sorts by total_jobs when sortBy is jobs', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(sortBy: 'jobs');
 
@@ -133,10 +157,12 @@ void main() {
     test('applies pagination', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(
         page: const PageRequest(page: 1, pageSize: 10),
@@ -149,10 +175,12 @@ void main() {
     test('maps nested profiles and categories correctly', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.searchProviders();
 
@@ -173,10 +201,12 @@ void main() {
     test('returns empty list when no results', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.searchProviders();
 
@@ -186,10 +216,12 @@ void main() {
     test('ignores empty query string', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
-      when(() => mockSupabase.from('provider_profiles'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       await repository.searchProviders(query: '  ');
 

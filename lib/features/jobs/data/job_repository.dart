@@ -83,6 +83,7 @@ class JobRepository {
   }
 
   Future<List<Job>> getAvailableJobs({
+    String? providerId,
     required String categoryId,
     String? city,
     List<String>? districts,
@@ -94,6 +95,23 @@ class JobRepository {
     return SupabaseErrorMapper.guard(
       'JobRepository.getAvailableJobs',
       () async {
+        if (providerId != null) {
+          try {
+            return await _getRankedAvailableJobs(
+              providerId: providerId,
+              categoryId: categoryId,
+              city: city,
+              districts: districts,
+              urgentOnly: urgentOnly,
+              budgetMin: budgetMin,
+              budgetMax: budgetMax,
+              page: page,
+            );
+          } on PostgrestException catch (error) {
+            if (error.code != 'PGRST202') rethrow;
+          }
+        }
+
         var query = _supabase
             .from('jobs')
             .select(_jobColumns)
@@ -135,6 +153,16 @@ class JobRepository {
     return SupabaseErrorMapper.guard(
       'JobRepository.getNearbyAvailableJobs',
       () async {
+        try {
+          return await _getRankedAvailableJobs(
+            providerId: providerId,
+            categoryId: categoryId,
+            page: PageRequest(pageSize: limit),
+          );
+        } on PostgrestException catch (error) {
+          if (error.code != 'PGRST202') rethrow;
+        }
+
         dynamic response;
         try {
           response = await _supabase.rpc(
@@ -172,6 +200,34 @@ class JobRepository {
     );
   }
 
+  Future<List<Job>> _getRankedAvailableJobs({
+    required String providerId,
+    required String categoryId,
+    String? city,
+    List<String>? districts,
+    bool urgentOnly = false,
+    double? budgetMin,
+    double? budgetMax,
+    PageRequest page = const PageRequest(),
+  }) async {
+    final response = await _supabase.rpc(
+      'get_ranked_available_jobs',
+      params: <String, dynamic>{
+        'p_provider_id': providerId,
+        'p_category_id': categoryId,
+        'p_city': city,
+        'p_districts': districts,
+        'p_urgent_only': urgentOnly,
+        'p_budget_min': budgetMin,
+        'p_budget_max': budgetMax,
+        'p_limit': page.effectivePageSize,
+        'p_offset': page.from,
+      },
+    );
+
+    return _decodeJobRows(response).map(Job.fromJson).toList();
+  }
+
   Future<List<Job>> _getNearbyAvailableJobsFallback({
     required String providerId,
     required String categoryId,
@@ -206,6 +262,21 @@ class JobRepository {
         .limit(limit.clamp(1, 50));
 
     return response.map(Job.fromJson).toList();
+  }
+
+  List<Map<String, dynamic>> _decodeJobRows(dynamic response) {
+    if (response == null) return const [];
+
+    final List<dynamic> list;
+    if (response is String) {
+      list = json.decode(response) as List<dynamic>;
+    } else if (response is List) {
+      list = response;
+    } else {
+      return const [];
+    }
+
+    return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
   Future<Job> updateJob(String jobId, Map<String, dynamic> updates) async {

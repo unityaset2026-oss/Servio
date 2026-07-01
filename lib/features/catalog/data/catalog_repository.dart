@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
@@ -57,75 +59,143 @@ class CatalogRepository {
     return SupabaseErrorMapper.guard(
       'CatalogRepository.searchProviders',
       () async {
-        const selectClause =
-            'id, profile_id, title, description, avg_rating, total_reviews, '
-            'total_jobs, is_available, '
-            'profile:profiles!provider_profiles_profile_id_fkey!inner('
-            'full_name, phone, avatar_url, city, district), '
-            'categories!inner(name)';
-
-        // Build filter chain (stays as PostgrestFilterBuilder)
-        var filtered = _supabase.from('provider_profiles').select(selectClause);
-
-        if (query != null && query.trim().isNotEmpty) {
-          final q = query.trim();
-          filtered = filtered.or('title.ilike.%$q%,description.ilike.%$q%');
+        try {
+          return await _searchProvidersRanked(
+            query: query,
+            categoryId: categoryId,
+            city: city,
+            district: district,
+            minRating: minRating,
+            sortBy: sortBy,
+            page: page,
+          );
+        } on PostgrestException catch (error) {
+          if (error.code != 'PGRST202') rethrow;
+          return _searchProvidersFallback(
+            query: query,
+            categoryId: categoryId,
+            city: city,
+            district: district,
+            minRating: minRating,
+            sortBy: sortBy,
+            page: page,
+          );
         }
-
-        if (categoryId != null) {
-          filtered = filtered.eq('category_id', categoryId);
-        }
-
-        if (city != null && city.trim().isNotEmpty) {
-          filtered = filtered.eq('profile.city', city.trim());
-        }
-
-        if (district != null && district.trim().isNotEmpty) {
-          filtered = filtered.eq('profile.district', district.trim());
-        }
-
-        if (minRating != null) {
-          filtered = filtered.gte('avg_rating', minRating);
-        }
-
-        filtered = filtered.eq('verification_status', 'approved');
-
-        // Apply ordering and pagination
-        final sortColumn = _sortColumn(sortBy);
-        final ascending =
-            sortBy == 'rating' || sortBy == 'reviews' || sortBy == 'jobs';
-        final data = await filtered
-            .order(sortColumn, ascending: !ascending)
-            .range(page.from, page.to);
-        final portfolioCovers = await _tryGetPortfolioCoverUrls(
-          data.map((row) => row['id'] as String),
-        );
-        final activePromotions = await _tryGetActivePromotions(
-          data.map((row) => row['id'] as String),
-        );
-
-        final results = data
-            .map(
-              (row) => _mapSearchResult(
-                row,
-                portfolioImageUrl: portfolioCovers[row['id'] as String],
-                activePromotion: activePromotions[row['id'] as String],
-              ),
-            )
-            .toList();
-
-        // Promotion is a limited boost: availability stays ahead of paid order.
-        results.sort((a, b) {
-          final availability = _compareBoolDesc(a.isAvailable, b.isAvailable);
-          if (availability != 0) return availability;
-          if (a.isBoosted && !b.isBoosted) return -1;
-          if (!a.isBoosted && b.isBoosted) return 1;
-          return 0;
-        });
-
-        return results;
       },
     );
+  }
+
+  Future<List<ProviderSearchResult>> _searchProvidersRanked({
+    String? query,
+    String? categoryId,
+    String? city,
+    String? district,
+    double? minRating,
+    String sortBy = 'rating',
+    PageRequest page = const PageRequest(),
+  }) async {
+    final response = await _supabase.rpc(
+      'search_providers_ranked',
+      params: {
+        'p_query': query,
+        'p_category_id': categoryId,
+        'p_city': city,
+        'p_district': district,
+        'p_min_rating': minRating,
+        'p_sort_by': sortBy,
+        'p_limit': page.effectivePageSize,
+        'p_offset': page.from,
+      },
+    );
+
+    final rows = _decodeRows(response);
+    final portfolioCovers = await _tryGetPortfolioCoverUrls(
+      rows.map((row) => row['id'] as String),
+    );
+
+    return rows
+        .map(
+          (row) => _mapSearchResult(
+            row,
+            portfolioImageUrl: portfolioCovers[row['id'] as String],
+          ),
+        )
+        .toList();
+  }
+
+  Future<List<ProviderSearchResult>> _searchProvidersFallback({
+    String? query,
+    String? categoryId,
+    String? city,
+    String? district,
+    double? minRating,
+    String sortBy = 'rating',
+    PageRequest page = const PageRequest(),
+  }) async {
+    const selectClause =
+        'id, profile_id, title, description, avg_rating, total_reviews, '
+        'total_jobs, is_available, '
+        'profile:profiles!provider_profiles_profile_id_fkey!inner('
+        'full_name, phone, avatar_url, city, district), '
+        'categories!inner(name)';
+
+    var filtered = _supabase.from('provider_profiles').select(selectClause);
+
+    if (query != null && query.trim().isNotEmpty) {
+      final q = query.trim();
+      filtered = filtered.or('title.ilike.%$q%,description.ilike.%$q%');
+    }
+
+    if (categoryId != null) {
+      filtered = filtered.eq('category_id', categoryId);
+    }
+
+    if (city != null && city.trim().isNotEmpty) {
+      filtered = filtered.eq('profile.city', city.trim());
+    }
+
+    if (district != null && district.trim().isNotEmpty) {
+      filtered = filtered.eq('profile.district', district.trim());
+    }
+
+    if (minRating != null) {
+      filtered = filtered.gte('avg_rating', minRating);
+    }
+
+    filtered = filtered.eq('verification_status', 'approved');
+
+    final sortColumn = _sortColumn(sortBy);
+    final ascending =
+        sortBy == 'rating' || sortBy == 'reviews' || sortBy == 'jobs';
+    final data = await filtered
+        .order(sortColumn, ascending: !ascending)
+        .range(page.from, page.to);
+    final portfolioCovers = await _tryGetPortfolioCoverUrls(
+      data.map((row) => row['id'] as String),
+    );
+    final activePromotions = await _tryGetActivePromotions(
+      data.map((row) => row['id'] as String),
+    );
+
+    final results = data
+        .map(
+          (row) => _mapSearchResult(
+            row,
+            portfolioImageUrl: portfolioCovers[row['id'] as String],
+            activePromotion: activePromotions[row['id'] as String],
+          ),
+        )
+        .toList();
+
+    results.sort((a, b) {
+      final availability = _compareBoolDesc(a.isAvailable, b.isAvailable);
+      if (availability != 0) return availability;
+      if (a.isBoosted && !b.isBoosted) return -1;
+      if (!a.isBoosted && b.isBoosted) return 1;
+      return 0;
+    });
+
+    return results;
   }
 
   String _sortColumn(String sortBy) {
@@ -222,9 +292,10 @@ class CatalogRepository {
   }) {
     final profiles = row['profile'] as Map<String, dynamic>?;
     final categories = row['categories'] as Map<String, dynamic>?;
-    final isBoosted = activePromotion != null;
-    final boostEnd = activePromotion != null
-        ? DateTime.tryParse(activePromotion['end_time'] as String? ?? '')
+    final isBoosted = activePromotion != null || row['is_boosted'] == true;
+    final boostEndValue = activePromotion?['end_time'] ?? row['boost_end'];
+    final boostEnd = boostEndValue is String
+        ? DateTime.tryParse(boostEndValue)
         : null;
     return ProviderSearchResult(
       id: row['id'] as String,
@@ -245,5 +316,12 @@ class CatalogRepository {
       isBoosted: isBoosted,
       boostEnd: boostEnd,
     );
+  }
+
+  List<Map<String, dynamic>> _decodeRows(dynamic response) {
+    if (response == null) return const [];
+    final data = response is String ? jsonDecode(response) : response;
+    if (data is! List) return const [];
+    return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 }

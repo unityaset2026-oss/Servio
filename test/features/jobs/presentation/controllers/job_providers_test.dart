@@ -15,7 +15,9 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const PageRequest());
     registerFallbackValue(JobStatus.pending);
-    registerFallbackValue(Job(id: '', customerId: '', categoryId: '', title: ''));
+    registerFallbackValue(
+      Job(id: '', customerId: '', categoryId: '', title: ''),
+    );
   });
 
   setUp(() {
@@ -27,8 +29,9 @@ void main() {
 
   group('JobController', () {
     test('loadCustomerJobs populates data on success', () async {
-      when(() => mockRepository.getCustomerJobs(any(), page: any(named: 'page')))
-          .thenAnswer((_) async => [job]);
+      when(
+        () => mockRepository.getCustomerJobs(any(), page: any(named: 'page')),
+      ).thenAnswer((_) async => [job]);
 
       await controller.loadCustomerJobs('user-1');
 
@@ -37,8 +40,9 @@ void main() {
     });
 
     test('loadCustomerJobs sets error on failure', () async {
-      when(() => mockRepository.getCustomerJobs(any(), page: any(named: 'page')))
-          .thenThrow(Exception('Fail'));
+      when(
+        () => mockRepository.getCustomerJobs(any(), page: any(named: 'page')),
+      ).thenThrow(Exception('Fail'));
 
       await controller.loadCustomerJobs('user-1');
 
@@ -47,20 +51,26 @@ void main() {
     });
 
     test('loadAvailableJobs filters correctly', () async {
-      when(() => mockRepository.getAvailableJobs(
-            categoryId: any(named: 'categoryId'),
-            city: any(named: 'city'),
-            page: any(named: 'page'),
-          )).thenAnswer((_) async => [job]);
+      when(
+        () => mockRepository.getAvailableJobs(
+          providerId: any(named: 'providerId'),
+          categoryId: any(named: 'categoryId'),
+          city: any(named: 'city'),
+          page: any(named: 'page'),
+        ),
+      ).thenAnswer((_) async => [job]);
 
       await controller.loadAvailableJobs(categoryId: 'cat-1', city: 'Istanbul');
 
       expect(controller.state.data, [job]);
-      verify(() => mockRepository.getAvailableJobs(
-            categoryId: 'cat-1',
-            city: 'Istanbul',
-            page: any(named: 'page'),
-          )).called(1);
+      verify(
+        () => mockRepository.getAvailableJobs(
+          providerId: null,
+          categoryId: 'cat-1',
+          city: 'Istanbul',
+          page: any(named: 'page'),
+        ),
+      ).called(1);
     });
 
     test('createJob inserts and appends to list', () async {
@@ -78,9 +88,10 @@ void main() {
       final updatedJob = job.copyWith(status: JobStatus.accepted);
       // ignore: invalid_use_of_protected_member
       controller.state = controller.state.copyWith(data: [job]);
-      
-      when(() => mockRepository.updateJobStatus(any(), any()))
-          .thenAnswer((_) async => updatedJob);
+
+      when(
+        () => mockRepository.updateJobStatus(any(), any()),
+      ).thenAnswer((_) async => updatedJob);
 
       await controller.updateJobStatus('j-1', JobStatus.accepted);
 

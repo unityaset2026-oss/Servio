@@ -34,6 +34,7 @@ void main() {
     test('loadAvailableJobs success', () async {
       when(
         () => mockRepository.getAvailableJobs(
+          providerId: any(named: 'providerId'),
           categoryId: any(named: 'categoryId'),
           city: any(named: 'city'),
           districts: any(named: 'districts'),
@@ -48,6 +49,7 @@ void main() {
       expect(controller.state.isLoading, isFalse);
       verify(
         () => mockRepository.getAvailableJobs(
+          providerId: null,
           categoryId: 'cat-1',
           city: null,
           districts: null,
@@ -59,6 +61,7 @@ void main() {
     test('loadAvailableJobs failure', () async {
       when(
         () => mockRepository.getAvailableJobs(
+          providerId: any(named: 'providerId'),
           categoryId: any(named: 'categoryId'),
           city: any(named: 'city'),
           districts: any(named: 'districts'),
@@ -78,6 +81,7 @@ void main() {
     test('refresh calls loadAvailableJobs', () async {
       when(
         () => mockRepository.getAvailableJobs(
+          providerId: any(named: 'providerId'),
           categoryId: any(named: 'categoryId'),
           city: any(named: 'city'),
           districts: any(named: 'districts'),
@@ -89,7 +93,10 @@ void main() {
       await controller.refresh(categoryId: 'cat-1');
 
       verify(
-        () => mockRepository.getAvailableJobs(categoryId: 'cat-1'),
+        () => mockRepository.getAvailableJobs(
+          providerId: null,
+          categoryId: 'cat-1',
+        ),
       ).called(1);
     });
   });

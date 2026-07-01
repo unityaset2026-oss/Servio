@@ -31,6 +31,7 @@ void main() {
     'budget_min': null,
     'budget_max': null,
     'is_urgent': false,
+    'campaign_id': null,
     'created_at': '2026-06-10T12:00:00Z',
     'updated_at': '2026-06-10T12:00:00Z',
   };
@@ -39,8 +40,12 @@ void main() {
     test('calls select with correct filters and ordering', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tJobMap], state);
-      when(() => mockSupabase.from('jobs')).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('jobs'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getCustomerJobs('cust-1');
 
@@ -52,6 +57,36 @@ void main() {
       expect(result.length, 1);
       expect(result.first.id, 'job-1');
       expect(result.first.title, 'Test Job');
+    });
+  });
+
+  group('getNearbyAvailableJobs', () {
+    test('uses ranked available jobs RPC before legacy fallback', () async {
+      when(
+        () => mockSupabase.rpc(
+          'get_ranked_available_jobs',
+          params: any(named: 'params'),
+        ),
+      ).thenAnswer((_) => FakeRpcBuilder([tJobMap]));
+
+      final result = await repository.getNearbyAvailableJobs(
+        providerId: 'provider-1',
+        categoryId: 'cat-1',
+      );
+
+      final captured =
+          verify(
+                () => mockSupabase.rpc(
+                  'get_ranked_available_jobs',
+                  params: captureAny(named: 'params'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(captured['p_provider_id'], 'provider-1');
+      expect(captured['p_category_id'], 'cat-1');
+      expect(captured['p_limit'], 20);
+      expect(captured['p_offset'], 0);
+      expect(result.single.id, 'job-1');
     });
   });
 }

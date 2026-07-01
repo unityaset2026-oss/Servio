@@ -15,6 +15,7 @@ class ProviderAvailableJobsController
   final JobRepository _jobRepository;
 
   Future<void> loadAvailableJobs({
+    String? providerId,
     required String categoryId,
     String? city,
     List<String>? districts,
@@ -24,6 +25,7 @@ class ProviderAvailableJobsController
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final jobs = await _jobRepository.getAvailableJobs(
+        providerId: providerId,
         categoryId: categoryId,
         city: city,
         districts: districts,
@@ -40,12 +42,14 @@ class ProviderAvailableJobsController
   }
 
   Future<void> refresh({
+    String? providerId,
     required String categoryId,
     String? city,
     List<String>? districts,
     bool urgentOnly = false,
   }) {
     return loadAvailableJobs(
+      providerId: providerId,
       categoryId: categoryId,
       city: city,
       districts: districts,

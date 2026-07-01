@@ -57,6 +57,7 @@ class JobController extends StateNotifier<AsyncControllerState<List<Job>>> {
   }
 
   Future<void> loadAvailableJobs({
+    String? providerId,
     required String categoryId,
     String? city,
     PageRequest page = const PageRequest(),
@@ -64,6 +65,7 @@ class JobController extends StateNotifier<AsyncControllerState<List<Job>>> {
     final cityPart = city ?? 'all';
     return _load(
       () => _repository.getAvailableJobs(
+        providerId: providerId,
         categoryId: categoryId,
         city: city,
         page: page,
