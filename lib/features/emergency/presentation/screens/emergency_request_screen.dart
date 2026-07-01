@@ -6,19 +6,21 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../shared/domain/location_result.dart';
 import '../../../../shared/services/current_location_service.dart';
-import '../../../../shared/widgets/location_picker_tile.dart';
-import '../../../../shared/widgets/static_map_preview.dart';
-import '../../../catalog/domain/category.dart';
-import '../../../catalog/presentation/controllers/catalog_providers.dart';
-import '../../../catalog/presentation/controllers/customer_home_provider.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../jobs/presentation/controllers/job_providers.dart';
+import '../../../catalog/presentation/controllers/customer_home_provider.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../controllers/emergency_request_controller.dart';
+import '../widgets/emergency_header.dart';
+import '../widgets/emergency_category_picker.dart';
+import '../widgets/emergency_location_picker.dart';
+import '../widgets/emergency_radius_selector.dart';
+import '../widgets/emergency_error_banner.dart';
+import '../widgets/emergency_voice_recorder.dart';
+import '../widgets/emergency_transcript_box.dart';
+import '../widgets/emergency_warning_list.dart';
 
 class EmergencyRequestScreen extends ConsumerStatefulWidget {
   const EmergencyRequestScreen({super.key});
@@ -46,10 +48,8 @@ class _EmergencyRequestScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final state = ref.watch(emergencyRequestControllerProvider);
 
-    // On success, invalidate related providers so Taleplerim reflects the new job.
     ref.listen<EmergencyRequestState>(emergencyRequestControllerProvider, (
       previous,
       next,
@@ -77,7 +77,6 @@ class _EmergencyRequestScreenState
       }
     });
 
-    // Populate text controllers when voice analysis fills form.
     ref.listen<EmergencyRequestState>(emergencyRequestControllerProvider, (
       previous,
       next,
@@ -122,16 +121,13 @@ class _EmergencyRequestScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ---- Header ----
-            _EmergencyHeader(theme: theme),
+            const EmergencyHeader(),
             const SizedBox(height: AppSpacing.lg),
 
-            // ---- Voice Recorder ----
-            const _VoiceRecorder(),
+            const EmergencyVoiceRecorder(),
             const SizedBox(height: AppSpacing.md),
 
-            // ---- Category ----
-            _CategoryPicker(
+            EmergencyCategoryPicker(
               selectedId: state.selectedCategoryId,
               selectedName: state.selectedCategoryName,
               needsConfirmation: state.categoryNeedsConfirmation,
@@ -143,7 +139,6 @@ class _EmergencyRequestScreenState
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // ---- Title ----
             TextFormField(
               controller: _titleController,
               decoration: const InputDecoration(
@@ -160,7 +155,6 @@ class _EmergencyRequestScreenState
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // ---- Description ----
             TextFormField(
               controller: _descController,
               decoration: const InputDecoration(
@@ -178,7 +172,6 @@ class _EmergencyRequestScreenState
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // ---- Budget ----
             TextFormField(
               controller: _budgetController,
               decoration: const InputDecoration(
@@ -197,12 +190,10 @@ class _EmergencyRequestScreenState
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // ---- Location ----
-            const _EmergencyLocationPicker(),
+            const EmergencyLocationPicker(),
             const SizedBox(height: AppSpacing.md),
 
-            // ---- Radius ----
-            _RadiusSlider(
+            EmergencyRadiusSlider(
               value: _radiusKm,
               onChanged: (v) {
                 setState(() => _radiusKm = v);
@@ -213,32 +204,27 @@ class _EmergencyRequestScreenState
             ),
             const SizedBox(height: AppSpacing.xl),
 
-            // ---- Transcript ----
             if (state.voiceTranscript != null &&
                 state.voiceTranscript!.isNotEmpty) ...[
-              _TranscriptBox(transcript: state.voiceTranscript!),
+              EmergencyTranscriptBox(transcript: state.voiceTranscript!),
               const SizedBox(height: AppSpacing.md),
             ],
 
-            // ---- Warnings ----
             if (state.voiceWarnings.isNotEmpty) ...[
-              _WarningList(warnings: state.voiceWarnings),
+              EmergencyWarningList(warnings: state.voiceWarnings),
               const SizedBox(height: AppSpacing.md),
             ],
 
-            // ---- Voice Error ----
             if (state.voiceErrorMessage != null) ...[
-              _ErrorBanner(message: state.voiceErrorMessage!),
+              EmergencyErrorBanner(message: state.voiceErrorMessage!),
               const SizedBox(height: AppSpacing.md),
             ],
 
-            // ---- Error ----
             if (state.errorMessage != null) ...[
-              _ErrorBanner(message: state.errorMessage!),
+              EmergencyErrorBanner(message: state.errorMessage!),
               const SizedBox(height: AppSpacing.md),
             ],
 
-            // ---- Submit ----
             FilledButton.icon(
               onPressed: state.canSubmit
                   ? () => ref
@@ -306,551 +292,5 @@ class _EmergencyRequestScreenState
         'Konum alınamadı. Haritadan manuel seçim yapabilirsiniz.',
       );
     }
-  }
-}
-
-class _EmergencyHeader extends StatelessWidget {
-  const _EmergencyHeader({required this.theme});
-
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.secondary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.bolt_rounded, color: AppColors.secondary, size: 32),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              'Acil servis çağrısı en yakın ustalara anında iletilir. '
-              'Lütfen doğru konum seçtiğinizden emin olun.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryPicker extends ConsumerWidget {
-  const _CategoryPicker({
-    required this.selectedId,
-    required this.selectedName,
-    required this.onSelected,
-    this.needsConfirmation = false,
-  });
-
-  final String? selectedId;
-  final String? selectedName;
-  final void Function(String id, String name) onSelected;
-  final bool needsConfirmation;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final categoriesAsync = ref.watch(activeCategoriesProvider);
-
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.category_rounded, color: AppColors.secondary),
-      title: Text(
-        selectedName ?? 'Kategori Seçin',
-        style: theme.textTheme.bodyLarge?.copyWith(
-          color: selectedName != null ? AppColors.text : AppColors.textMuted,
-        ),
-      ),
-      subtitle: Text(
-        needsConfirmation
-            ? 'Kategori net algılanamadı, lütfen kontrol edin.'
-            : 'Hangi alanda acil yardıma ihtiyacınız var?',
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: needsConfirmation ? AppColors.warning : AppColors.textMuted,
-        ),
-      ),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(
-          color: needsConfirmation ? AppColors.warning : AppColors.border,
-        ),
-      ),
-      onTap: () async {
-        final categories = categoriesAsync.valueOrNull;
-        if (categories == null || categories.isEmpty) {
-          return;
-        }
-        final result = await showDialog<({String id, String name})>(
-          context: context,
-          builder: (_) => _CategoryDialog(categories: categories),
-        );
-        if (result != null) {
-          onSelected(result.id, result.name);
-        }
-      },
-    );
-  }
-}
-
-class _CategoryDialog extends StatelessWidget {
-  const _CategoryDialog({required this.categories});
-
-  final List<Category> categories;
-
-  IconData _iconForCategory(String name, String slug) {
-    final lower = '$name$slug'.toLowerCase();
-    if (lower.contains('tesisat') || lower.contains('plumbing')) {
-      return Icons.plumbing_rounded;
-    }
-    if (lower.contains('elektrik') || lower.contains('electrical')) {
-      return Icons.bolt_rounded;
-    }
-    if (lower.contains('boya') || lower.contains('paint')) {
-      return Icons.format_paint_rounded;
-    }
-    if (lower.contains('temizlik') || lower.contains('clean')) {
-      return Icons.cleaning_services_rounded;
-    }
-    if (lower.contains('mobilya') || lower.contains('furniture')) {
-      return Icons.chair_rounded;
-    }
-    if (lower.contains('kilit') ||
-        lower.contains('çilingir') ||
-        lower.contains('locksmith')) {
-      return Icons.vpn_key_rounded;
-    }
-    return Icons.handyman_rounded;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Kategori Seç'),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: categories.length,
-          itemBuilder: (context, index) {
-            final cat = categories[index];
-            return ListTile(
-              leading: Icon(
-                _iconForCategory(cat.name, cat.slug),
-                color: AppColors.secondary,
-              ),
-              title: Text(cat.name),
-              onTap: () {
-                Navigator.of(context).pop((id: cat.id, name: cat.name));
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _EmergencyLocationPicker extends ConsumerWidget {
-  const _EmergencyLocationPicker();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(emergencyRequestControllerProvider);
-
-    final selected = (state.latitude != null && state.longitude != null)
-        ? LocationResult(
-            latitude: state.latitude!,
-            longitude: state.longitude!,
-            city: state.city,
-            district: state.district,
-            address: state.address,
-          )
-        : null;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LocationPickerTile(
-          selected: selected,
-          required: true,
-          pickerRoute: RoutePaths.emergencyLocationPicker,
-          onSelected: (result) {
-            ref
-                .read(emergencyRequestControllerProvider.notifier)
-                .setLocation(
-                  latitude: result.latitude,
-                  longitude: result.longitude,
-                  city: result.city,
-                  district: result.district,
-                  address: result.address,
-                );
-          },
-        ),
-        if (state.locatingCurrentLocation) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                'GPS konumu alınıyor...',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-        ],
-        if (state.locationErrorMessage != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            state.locationErrorMessage!,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.error),
-          ),
-        ],
-        if (selected != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: StaticMapPreview(
-              latitude: selected.latitude,
-              longitude: selected.longitude,
-              height: 140,
-              city: selected.city,
-              district: selected.district,
-              address: selected.address,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _RadiusSlider extends StatelessWidget {
-  const _RadiusSlider({required this.value, required this.onChanged});
-
-  final double value;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Usta Arama Mesafesi: ${value.toStringAsFixed(1)} km',
-          style: theme.textTheme.bodyMedium,
-        ),
-        Slider(
-          value: value,
-          min: 1,
-          max: 20,
-          divisions: 19,
-          activeColor: AppColors.secondary,
-          label: '${value.toStringAsFixed(0)} km',
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: AppColors.error,
-            size: 20,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VoiceRecorder extends ConsumerStatefulWidget {
-  const _VoiceRecorder();
-
-  @override
-  ConsumerState<_VoiceRecorder> createState() => _VoiceRecorderState();
-}
-
-class _VoiceRecorderState extends ConsumerState<_VoiceRecorder> {
-  Timer? _timer;
-  int _elapsedSeconds = 0;
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _elapsedSeconds = 0;
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() => _elapsedSeconds++);
-    });
-  }
-
-  void _stopTimer() {
-    _timer?.cancel();
-    _timer = null;
-  }
-
-  String _formatDuration(int seconds) {
-    final m = seconds ~/ 60;
-    final s = seconds % 60;
-    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final state = ref.watch(emergencyRequestControllerProvider);
-    final controller = ref.read(emergencyRequestControllerProvider.notifier);
-
-    if (state.recording && _timer == null) {
-      _startTimer();
-    } else if (!state.recording && _timer != null) {
-      _stopTimer();
-    }
-
-    if (state.analyzingVoice) {
-      return Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.infoBg,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.infoBorder),
-        ),
-        child: const Row(
-          children: [
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                'Talep analiz ediliyor...',
-                style: TextStyle(color: AppColors.textSecondary),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (state.recording) {
-      return Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.error.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: const BoxDecoration(
-                    color: AppColors.error,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  _formatDuration(_elapsedSeconds),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  'Kayıt yapılıyor...',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => controller.cancelVoiceRecording(),
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                    label: const Text('İptal'),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => controller.stopAndAnalyzeVoice(),
-                    icon: const Icon(Icons.stop_rounded, size: 18),
-                    label: const Text('Durdur'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.error,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    return OutlinedButton.icon(
-      onPressed: state.submitting ? null : () => controller.beginRecording(),
-      icon: const Icon(Icons.mic_rounded),
-      label: const Text('Sesli Talep Oluştur'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.secondary,
-        side: const BorderSide(color: AppColors.secondary),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-      ),
-    );
-  }
-}
-
-class _TranscriptBox extends StatelessWidget {
-  const _TranscriptBox({required this.transcript});
-
-  final String transcript;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.infoBg,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.infoBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(
-                Icons.translate_rounded,
-                size: 16,
-                color: AppColors.textSecondary,
-              ),
-              SizedBox(width: AppSpacing.xxs),
-              Text(
-                'Sesli ifade:',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            transcript,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WarningList extends StatelessWidget {
-  const _WarningList({required this.warnings});
-
-  final List<String> warnings;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final warning in warnings)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    size: 16,
-                    color: AppColors.warning,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      warning,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: AppColors.warning),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }

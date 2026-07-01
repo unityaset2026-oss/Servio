@@ -4,156 +4,13 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 
-import '../../../jobs/domain/job.dart';
 import '../../data/emergency_repository.dart';
 import 'emergency_providers.dart';
+import 'emergency_request_state.dart';
+import 'emergency_voice_analysis_mapper.dart';
 
-/// State for the emergency request form.
-class EmergencyRequestState {
-  const EmergencyRequestState({
-    this.selectedCategoryId,
-    this.selectedCategoryName,
-    this.title = '',
-    this.description = '',
-    this.latitude,
-    this.longitude,
-    this.emergencyRadiusKm = 5.0,
-    this.city,
-    this.district,
-    this.address,
-    this.locatingCurrentLocation = false,
-    this.locationErrorMessage,
-    this.submitting = false,
-    this.errorMessage,
-    this.createdJob,
-    this.budgetMin,
-    this.budgetMax,
-    this.recording = false,
-    this.recordingStartTime,
-    this.analyzingVoice = false,
-    this.voiceTranscript,
-    this.voiceWarnings = const <String>[],
-    this.voiceErrorMessage,
-    this.categoryNeedsConfirmation = false,
-  });
-
-  final String? selectedCategoryId;
-  final String? selectedCategoryName;
-  final String title;
-  final String description;
-  final double? latitude;
-  final double? longitude;
-  final double emergencyRadiusKm;
-  final String? city;
-  final String? district;
-  final String? address;
-  final bool locatingCurrentLocation;
-  final String? locationErrorMessage;
-  final bool submitting;
-  final String? errorMessage;
-  final Job? createdJob;
-  final double? budgetMin;
-  final double? budgetMax;
-  final bool recording;
-  final DateTime? recordingStartTime;
-  final bool analyzingVoice;
-  final String? voiceTranscript;
-  final List<String> voiceWarnings;
-  final String? voiceErrorMessage;
-  final bool categoryNeedsConfirmation;
-
-  bool get canSubmit =>
-      selectedCategoryId != null &&
-      title.trim().isNotEmpty &&
-      latitude != null &&
-      longitude != null &&
-      _budgetValid &&
-      !categoryNeedsConfirmation &&
-      !submitting &&
-      !locatingCurrentLocation &&
-      !recording &&
-      !analyzingVoice;
-
-  bool get _budgetValid {
-    if (budgetMin != null && budgetMin! <= 0) return false;
-    if (budgetMax != null && budgetMax! <= 0) return false;
-    return budgetMin != null || budgetMax != null;
-  }
-
-  EmergencyRequestState copyWith({
-    String? selectedCategoryId,
-    String? selectedCategoryName,
-    String? title,
-    String? description,
-    double? latitude,
-    double? longitude,
-    double? emergencyRadiusKm,
-    String? city,
-    String? district,
-    String? address,
-    bool? locatingCurrentLocation,
-    String? locationErrorMessage,
-    bool? submitting,
-    String? errorMessage,
-    Job? createdJob,
-    double? budgetMin,
-    double? budgetMax,
-    bool? recording,
-    DateTime? recordingStartTime,
-    bool? analyzingVoice,
-    String? voiceTranscript,
-    List<String>? voiceWarnings,
-    String? voiceErrorMessage,
-    bool? categoryNeedsConfirmation,
-    bool clearError = false,
-    bool clearLocationError = false,
-    bool clearBudget = false,
-    bool clearCategory = false,
-    bool clearVoiceData = false,
-  }) {
-    return EmergencyRequestState(
-      selectedCategoryId: clearCategory
-          ? null
-          : (selectedCategoryId ?? this.selectedCategoryId),
-      selectedCategoryName: clearCategory
-          ? null
-          : (selectedCategoryName ?? this.selectedCategoryName),
-      title: title ?? this.title,
-      description: description ?? this.description,
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
-      emergencyRadiusKm: emergencyRadiusKm ?? this.emergencyRadiusKm,
-      city: city ?? this.city,
-      district: district ?? this.district,
-      address: address ?? this.address,
-      locatingCurrentLocation:
-          locatingCurrentLocation ?? this.locatingCurrentLocation,
-      locationErrorMessage: clearLocationError
-          ? null
-          : (locationErrorMessage ?? this.locationErrorMessage),
-      submitting: submitting ?? this.submitting,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      createdJob: createdJob ?? this.createdJob,
-      budgetMin: clearBudget ? null : (budgetMin ?? this.budgetMin),
-      budgetMax: clearBudget ? null : (budgetMax ?? this.budgetMax),
-      recording: recording ?? this.recording,
-      recordingStartTime: recordingStartTime ?? this.recordingStartTime,
-      analyzingVoice: analyzingVoice ?? this.analyzingVoice,
-      voiceTranscript: clearVoiceData
-          ? null
-          : (voiceTranscript ?? this.voiceTranscript),
-      voiceWarnings: clearVoiceData
-          ? const <String>[]
-          : (voiceWarnings ?? this.voiceWarnings),
-      voiceErrorMessage: clearVoiceData
-          ? null
-          : (voiceErrorMessage ?? this.voiceErrorMessage),
-      categoryNeedsConfirmation: clearVoiceData
-          ? false
-          : (categoryNeedsConfirmation ?? this.categoryNeedsConfirmation),
-    );
-  }
-}
+export 'emergency_request_state.dart';
+export 'emergency_voice_analysis_mapper.dart';
 
 class EmergencyRequestController extends StateNotifier<EmergencyRequestState> {
   EmergencyRequestController(this._repository)
@@ -349,7 +206,6 @@ class EmergencyRequestController extends StateNotifier<EmergencyRequestState> {
     bool needsCategoryConfirmation = false,
     List<String> warnings = const <String>[],
   }) {
-    // When AI is uncertain, drop stale values to force manual confirmation.
     final clearCat = needsCategoryConfirmation && categoryId == null;
     final clearBud = needsBudget && budgetMin == null && budgetMax == null;
 
@@ -362,57 +218,12 @@ class EmergencyRequestController extends StateNotifier<EmergencyRequestState> {
       selectedCategoryId: categoryId,
       selectedCategoryName: categoryName,
       title: title,
-      description: _cleanVoiceDescription(description, transcript),
+      description: VoiceDescriptionCleaner.clean(description, transcript),
       budgetMin: budgetMin,
       budgetMax: budgetMax,
       clearCategory: clearCat,
       clearBudget: clearBud,
     );
-  }
-
-  String _cleanVoiceDescription(String description, String transcript) {
-    final hasReporterLanguage = _hasReporterLanguage(description);
-    final cleaned = description
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .replaceFirst(
-          RegExp(r'^(kullanıcı|müşteri|kişi)\s*,?\s+', caseSensitive: false),
-          '',
-        )
-        .replaceFirst(
-          RegExp(
-            r'\s+(belirtiyor|ifade ediyor|söylüyor|aktarıyor)\.?$',
-            caseSensitive: false,
-          ),
-          '.',
-        )
-        .trim();
-
-    if (!hasReporterLanguage && !_hasReporterLanguage(cleaned)) {
-      return cleaned;
-    }
-
-    return _cleanTranscriptFallback(transcript);
-  }
-
-  bool _hasReporterLanguage(String value) {
-    return RegExp(
-      r'\b(kullanıcı|müşteri|kişi|belirtiyor|ifade ediyor|söylüyor|aktarıyor)\b',
-      caseSensitive: false,
-    ).hasMatch(value);
-  }
-
-  String _cleanTranscriptFallback(String transcript) {
-    return transcript
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .replaceAllMapped(
-          RegExp(r'\b(aracım|arabam)\b', caseSensitive: false),
-          (_) => 'Araç',
-        )
-        .replaceAllMapped(
-          RegExp(r'\bistiyorum\b', caseSensitive: false),
-          (_) => 'gerekiyor',
-        )
-        .trim();
   }
 
   void setVoiceError(String message) {
