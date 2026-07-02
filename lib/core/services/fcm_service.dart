@@ -29,6 +29,11 @@ class FcmService {
     _onForegroundMessage = onForegroundMessage;
     try {
       final messaging = FirebaseMessaging.instance;
+      await messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
       final settings = await messaging.getNotificationSettings();
       if (_isPushAllowed(settings.authorizationStatus)) {
         final token = await _getTokenWithRetry(messaging);
@@ -95,11 +100,14 @@ class FcmService {
             await Future<void>.delayed(const Duration(seconds: 2));
             continue;
           }
+          debugPrint(
+            'FCM: APNs token obtained ${apnsToken.substring(0, 12)}...',
+          );
         }
 
         final token = await messaging.getToken();
         if (token != null && token.isNotEmpty) {
-          debugPrint('FCM: Token obtained');
+          debugPrint('FCM: Token obtained ${token.substring(0, 12)}...');
           return token;
         }
       } catch (e) {

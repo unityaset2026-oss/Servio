@@ -189,6 +189,11 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
               requestSoundPermission: false,
               requestBadgePermission: false,
               requestAlertPermission: false,
+              defaultPresentAlert: true,
+              defaultPresentBadge: true,
+              defaultPresentSound: true,
+              defaultPresentBanner: true,
+              defaultPresentList: true,
             ),
           ),
         );
@@ -208,32 +213,44 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
         },
         onNotificationTap: (data) => _handleNavigation(data, router),
         onForegroundMessage: (message) {
-          final notif = message.notification;
-          if (notif == null) return;
-          final id = DateTime.now().microsecondsSinceEpoch % 100000;
-          try {
-            _foregroundNotificationPlugin.show(
-              id,
-              notif.title,
-              notif.body,
-              const NotificationDetails(
-                android: AndroidNotificationDetails(
-                  'servio_general',
-                  'Servio',
-                  channelDescription: 'On plan bildirimleri',
-                  importance: Importance.high,
-                  priority: Priority.high,
-                ),
-                iOS: DarwinNotificationDetails(),
-              ),
-            );
-          } catch (e) {
-            debugPrint('Foreground notification show failed: $e');
-          }
+          unawaited(_showForegroundNotification(message));
         },
       );
     } catch (e) {
       debugPrint('FCM Initializer: $e');
+    }
+  }
+
+  Future<void> _showForegroundNotification(RemoteMessage message) async {
+    final notif = message.notification;
+    if (notif == null) return;
+
+    final id = DateTime.now().microsecondsSinceEpoch % 100000;
+    try {
+      await _foregroundNotificationPlugin.show(
+        id,
+        notif.title,
+        notif.body,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'servio_general',
+            'Servio',
+            channelDescription: 'On plan bildirimleri',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+            presentBanner: true,
+            presentList: true,
+          ),
+        ),
+      );
+      debugPrint('Foreground notification shown');
+    } catch (e) {
+      debugPrint('Foreground notification show failed: $e');
     }
   }
 

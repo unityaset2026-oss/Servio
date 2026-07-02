@@ -20,6 +20,7 @@ class NotificationRepository {
       () async {
         final json = Map<String, dynamic>.from(token.toJson());
         json.remove('id'); // Let DB generate UUID on insert
+        json.removeWhere((_, value) => value == null);
         await _supabase
             .from('notification_tokens')
             .upsert(json, onConflict: 'profile_id, fcm_token');
