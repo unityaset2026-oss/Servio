@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { PaginatedResult } from "./jobs";
-import type { RefundItem } from "@/features/refunds/mock-data";
+import type { RefundItem } from "@/types/admin-domain";
 
 const PAGE_SIZE = 20;
 
@@ -53,13 +53,14 @@ export type RefundAggregates = {
 
 export const getRefundAggregates = cache(async (): Promise<RefundAggregates> => {
   const adminClient = await getSupabaseAdminClient();
-  if (!adminClient) return { totalCount: 0, pendingCount: 0, totalAmount: 0, approvedAmount: 0 };
+  if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
   const { data, error } = await adminClient
     .from("refund_requests")
     .select("amount, status");
 
-  if (error || !data) return { totalCount: 0, pendingCount: 0, totalAmount: 0, approvedAmount: 0 };
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Iade aggregate verisi alinamadi.");
 
   const rows = data as Array<{ amount: number; status: string }>;
   return {

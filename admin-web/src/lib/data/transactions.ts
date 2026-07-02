@@ -1,16 +1,20 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { PaginatedResult } from "./jobs";
-import type { TransactionItem } from "@/features/transactions/mock-data";
+import type { TransactionItem } from "@/types/admin-domain";
 
 const PAGE_SIZE = 20;
 
 function mapStatus(status: string): TransactionItem["status"] {
   switch (status) {
-    case "success": return "successful";
+    case "paid":
+    case "transferred":
+      return "successful";
     case "pending": return "pending";
     case "failed": return "failed";
-    case "refunded": return "refunded";
+    case "refunded":
+    case "partially_refunded":
+      return "refunded";
     default: return "pending";
   }
 }
@@ -39,20 +43,23 @@ export type TransactionAggregates = {
 
 export const getTransactionAggregates = cache(async (): Promise<TransactionAggregates> => {
   const adminClient = await getSupabaseAdminClient();
-  if (!adminClient) return { totalRevenue: 0, totalCommission: 0, pendingCount: 0, successfulCount: 0 };
+  if (!adminClient) throw new Error("Supabase baglantisi kurulamadi.");
 
   const { data, error } = await adminClient
     .from("transactions")
     .select("amount, commission_amount, payment_status");
 
-  if (error || !data) return { totalRevenue: 0, totalCommission: 0, pendingCount: 0, successfulCount: 0 };
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Transaction aggregate verisi alinamadi.");
 
   const rows = data as Array<{ amount: number; commission_amount: number; payment_status: string }>;
   return {
     totalRevenue: rows.reduce((sum, t) => sum + Number(t.amount), 0),
     totalCommission: rows.reduce((sum, t) => sum + Number(t.commission_amount), 0),
     pendingCount: rows.filter((t) => t.payment_status === "pending").length,
-    successfulCount: rows.filter((t) => t.payment_status === "paid").length,
+    successfulCount: rows.filter((t) =>
+      t.payment_status === "paid" || t.payment_status === "transferred",
+    ).length,
   };
 });
 
