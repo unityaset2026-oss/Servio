@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/jobs/data/job_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../helpers/supabase_mocks.dart';
 
 void main() {
@@ -58,6 +61,47 @@ void main() {
       expect(result.first.id, 'job-1');
       expect(result.first.title, 'Test Job');
     });
+
+    test(
+      'falls back to base columns when optional job columns are missing',
+      () async {
+        final firstState = BuilderState();
+        final fallbackState = BuilderState();
+        var selectCallCount = 0;
+
+        when(
+          () => mockSupabase.from('jobs'),
+        ).thenAnswer((_) => mockSupabaseQueryBuilder);
+        when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((
+          invocation,
+        ) {
+          selectCallCount += 1;
+          final selectedColumns =
+              invocation.positionalArguments.single as String;
+          if (selectCallCount == 1) {
+            firstState.selectedColumns = selectedColumns;
+            return ThrowingPostgrestBuilder(
+              firstState,
+              const PostgrestException(
+                message:
+                    "Could not find the 'campaign_id' column of 'jobs' in the schema cache",
+                code: 'PGRST204',
+              ),
+            );
+          }
+          fallbackState.selectedColumns = selectedColumns;
+          return FakePostgrestBuilder([tJobMap], fallbackState);
+        });
+
+        final result = await repository.getCustomerJobs('cust-1');
+
+        expect(result.single.id, 'job-1');
+        expect(selectCallCount, 2);
+        expect(firstState.selectedColumns, contains('campaign_id'));
+        expect(fallbackState.selectedColumns, isNot(contains('campaign_id')));
+        expect(fallbackState.eqFilters['customer_id'], 'cust-1');
+      },
+    );
   });
 
   group('getNearbyAvailableJobs', () {
@@ -129,4 +173,19 @@ void main() {
       expect(result.single.id, 'job-1');
     });
   });
+}
+
+class ThrowingPostgrestBuilder extends FakePostgrestBuilder {
+  ThrowingPostgrestBuilder(BuilderState state, this._error)
+    : super(const [], state);
+
+  final PostgrestException _error;
+
+  @override
+  Future<U> then<U>(
+    FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {
+    Function? onError,
+  }) {
+    throw _error;
+  }
 }
