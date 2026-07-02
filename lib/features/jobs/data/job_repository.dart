@@ -55,7 +55,7 @@ class JobRepository {
     return SupabaseErrorMapper.guard('JobRepository.getCustomerJobs', () async {
       final response = await _selectCustomerJobs(
         customerId,
-        columns: _jobColumns,
+        columns: _baseJobColumns,
         page: page,
       );
       return response.map(Job.fromJson).toList();
