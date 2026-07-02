@@ -46,13 +46,19 @@ void main() {
       when(
         () => mockSupabase.from('jobs'),
       ).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(
-        () => mockSupabaseQueryBuilder.select(any()),
-      ).thenAnswer((_) => fakeBuilder);
+      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((
+        invocation,
+      ) {
+        state.selectedColumns = invocation.positionalArguments.single as String;
+        return fakeBuilder;
+      });
 
       final result = await repository.getCustomerJobs('cust-1');
 
       verify(() => mockSupabase.from('jobs')).called(1);
+      expect(state.selectedColumns, isNot(contains('campaign_id')));
+      expect(state.selectedColumns, isNot(contains('emergency_radius_km')));
+      expect(state.selectedColumns, isNot(contains('live_location_enabled')));
       expect(state.eqFilters['customer_id'], 'cust-1');
       expect(state.orderBy, 'created_at');
       expect(state.orderAscending, isFalse);
@@ -62,6 +68,9 @@ void main() {
       expect(result.first.title, 'Test Job');
     });
 
+  });
+
+  group('getJob', () {
     test(
       'falls back to base columns when optional job columns are missing',
       () async {
@@ -93,13 +102,13 @@ void main() {
           return FakePostgrestBuilder([tJobMap], fallbackState);
         });
 
-        final result = await repository.getCustomerJobs('cust-1');
+        final result = await repository.getJob('job-1');
 
-        expect(result.single.id, 'job-1');
+        expect(result!.id, 'job-1');
         expect(selectCallCount, 2);
         expect(firstState.selectedColumns, contains('campaign_id'));
         expect(fallbackState.selectedColumns, isNot(contains('campaign_id')));
-        expect(fallbackState.eqFilters['customer_id'], 'cust-1');
+        expect(fallbackState.eqFilters['id'], 'job-1');
       },
     );
   });
@@ -184,6 +193,26 @@ class ThrowingPostgrestBuilder extends FakePostgrestBuilder {
   @override
   Future<U> then<U>(
     FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {
+    Function? onError,
+  }) {
+    throw _error;
+  }
+
+  @override
+  PostgrestTransformBuilder<Map<String, dynamic>?> maybeSingle() {
+    return ThrowingMaybeSingleResultBuilder(_error);
+  }
+}
+
+class ThrowingMaybeSingleResultBuilder extends Fake
+    implements PostgrestTransformBuilder<Map<String, dynamic>?> {
+  ThrowingMaybeSingleResultBuilder(this._error);
+
+  final PostgrestException _error;
+
+  @override
+  Future<U> then<U>(
+    FutureOr<U> Function(Map<String, dynamic>?) onValue, {
     Function? onError,
   }) {
     throw _error;

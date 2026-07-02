@@ -288,6 +288,7 @@ serve(async (req: Request) => {
       conversation_id: conversationId,
       message_id: messageId,
     });
+    const failedSends: Array<{ token: string; status: number; error: string }> = [];
 
     for (const token of tokens) {
       try {
@@ -306,14 +307,23 @@ serve(async (req: Request) => {
               },
               data: fcmData,
               android: {
+                priority: 'HIGH',
                 notification: {
                   channel_id: 'servio_messages',
                   sound: 'default',
                 },
               },
               apns: {
+                headers: {
+                  'apns-priority': '10',
+                  'apns-push-type': 'alert',
+                },
                 payload: {
                   aps: {
+                    alert: {
+                      title: notificationTitle,
+                      body: notificationBody,
+                    },
                     sound: 'default',
                   },
                 },
@@ -325,17 +335,39 @@ serve(async (req: Request) => {
           sentCount++;
         } else {
           const errorBody = await fcmResponse.text();
+          if (errorBody.includes('"errorCode": "UNREGISTERED"')) {
+            await serviceClient
+              .from('notification_tokens')
+              .delete()
+              .eq('fcm_token', token.fcm_token);
+          }
+          failedSends.push({
+            token: `${token.fcm_token.substring(0, 8)}...`,
+            status: fcmResponse.status,
+            error: errorBody,
+          });
           console.warn(
             `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status} ${errorBody}`,
           );
         }
       } catch (e) {
+        failedSends.push({
+          token: `${token.fcm_token.substring(0, 8)}...`,
+          status: 0,
+          error: (e as Error).message,
+        });
         console.warn(`FCM v1 send error: ${(e as Error).message}`);
       }
     }
 
     return new Response(
-      JSON.stringify({ success: true, push_sent: sentCount > 0, tokens_sent: sentCount }),
+      JSON.stringify({
+        success: true,
+        push_sent: sentCount > 0,
+        tokens_sent: sentCount,
+        tokens_failed: failedSends.length,
+        failures: failedSends.slice(0, 5),
+      }),
       { headers: { 'Content-Type': 'application/json' } },
     );
   } catch (error) {

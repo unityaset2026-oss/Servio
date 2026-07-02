@@ -123,6 +123,19 @@ function stringifyFcmData(
   return result;
 }
 
+function getJwtRole(authHeader: string): string | null {
+  const token = authHeader.replace(/^Bearer\s+/i, '');
+  const parts = token.split('.');
+  if (parts.length < 2) return null;
+
+  try {
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload.role === 'string' ? payload.role : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 serve(async (req: Request) => {
   try {
     // ---- Auth check ----
@@ -136,6 +149,9 @@ serve(async (req: Request) => {
 
     const payload: NotificationRequest = await req.json();
     const eventType = payload.data?.type;
+    const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
 
     // Admin/server-side events (provider_approved etc.) use service_role key
     // and are forwarded directly without user auth checks.
@@ -148,16 +164,13 @@ serve(async (req: Request) => {
     let callerId: string | null = null;
 
     if (isAdminEvent) {
-      if (authHeader !== `Bearer ${supabaseServiceKey}`) {
+      if (getJwtRole(authHeader) !== 'service_role') {
         return new Response(
           JSON.stringify({ error: 'Invalid admin authentication' }),
           { status: 401, headers: { 'Content-Type': 'application/json' } },
         );
       }
     } else {
-      const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
-        global: { headers: { Authorization: authHeader } },
-      });
       const { data: { user } } = await userSupabase.auth.getUser();
       if (!user) {
         return new Response(
@@ -497,6 +510,7 @@ serve(async (req: Request) => {
 
     const v1Url = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
     const fcmData = stringifyFcmData(payload.data);
+    const failedSends: Array<{ token: string; status: number; error: string }> = [];
     for (const token of tokens) {
       try {
         const fcmResponse = await fetch(v1Url, {
@@ -514,14 +528,23 @@ serve(async (req: Request) => {
               },
               data: fcmData,
               android: {
+                priority: 'HIGH',
                 notification: {
                   channel_id: 'servio_general',
                   sound: 'default',
                 },
               },
               apns: {
+                headers: {
+                  'apns-priority': '10',
+                  'apns-push-type': 'alert',
+                },
                 payload: {
                   aps: {
+                    alert: {
+                      title: payload.title,
+                      body: payload.body,
+                    },
                     sound: 'default',
                   },
                 },
@@ -533,17 +556,39 @@ serve(async (req: Request) => {
           sentCount++;
         } else {
           const errorBody = await fcmResponse.text();
+          if (errorBody.includes('"errorCode": "UNREGISTERED"')) {
+            await serviceClient
+              .from('notification_tokens')
+              .delete()
+              .eq('fcm_token', token.fcm_token);
+          }
+          failedSends.push({
+            token: `${token.fcm_token.substring(0, 8)}...`,
+            status: fcmResponse.status,
+            error: errorBody,
+          });
           console.warn(
             `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status} ${errorBody}`,
           );
         }
       } catch (e) {
+        failedSends.push({
+          token: `${token.fcm_token.substring(0, 8)}...`,
+          status: 0,
+          error: (e as Error).message,
+        });
         console.warn(`FCM v1 send error: ${(e as Error).message}`);
       }
     }
 
     return new Response(
-      JSON.stringify({ success: true, push_sent: sentCount > 0, tokens_sent: sentCount }),
+      JSON.stringify({
+        success: true,
+        push_sent: sentCount > 0,
+        tokens_sent: sentCount,
+        tokens_failed: failedSends.length,
+        failures: failedSends.slice(0, 5),
+      }),
       { headers: { 'Content-Type': 'application/json' } },
     );
   } catch (error) {

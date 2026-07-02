@@ -191,6 +191,7 @@ serve(async (req: Request) => {
       job_id: appointment.job_id,
     });
     let sentCount = 0;
+    const failedSends: Array<{ token: string; status: number; error: string }> = [];
     for (const token of tokens) {
       try {
         const fcmResponse = await fetch(v1Url, {
@@ -208,14 +209,23 @@ serve(async (req: Request) => {
               },
               data: fcmData,
               android: {
+                priority: 'HIGH',
                 notification: {
                   channel_id: 'servio_general',
                   sound: 'default',
                 },
               },
               apns: {
+                headers: {
+                  'apns-priority': '10',
+                  'apns-push-type': 'alert',
+                },
                 payload: {
                   aps: {
+                    alert: {
+                      title: 'Hizmet Veren Yolda',
+                      body: `${providerName}, "${job?.title ?? 'randevunuz'}" için yola çıktı.`,
+                    },
                     sound: 'default',
                   },
                 },
@@ -227,11 +237,27 @@ serve(async (req: Request) => {
           sentCount++;
         } else {
           const errorBody = await fcmResponse.text();
+          if (errorBody.includes('"errorCode": "UNREGISTERED"')) {
+            await supabase
+              .from('notification_tokens')
+              .delete()
+              .eq('fcm_token', token.fcm_token);
+          }
+          failedSends.push({
+            token: `${token.fcm_token.substring(0, 8)}...`,
+            status: fcmResponse.status,
+            error: errorBody,
+          });
           console.warn(
             `FCM v1 send failed for token ${token.fcm_token.substring(0, 8)}...: ${fcmResponse.status} ${errorBody}`,
           );
         }
       } catch (e) {
+        failedSends.push({
+          token: `${token.fcm_token.substring(0, 8)}...`,
+          status: 0,
+          error: (e as Error).message,
+        });
         console.warn(`FCM v1 send error: ${(e as Error).message}`);
       }
     }
@@ -241,6 +267,8 @@ serve(async (req: Request) => {
         success: true,
         customer_notified: sentCount > 0,
         tokens_sent: sentCount,
+        tokens_failed: failedSends.length,
+        failures: failedSends.slice(0, 5),
       }),
       { headers: { 'Content-Type': 'application/json' } },
     );
