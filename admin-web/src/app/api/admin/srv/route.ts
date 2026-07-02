@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardAdminApi } from "@/lib/auth/admin-access";
+import { parsePaginationParams } from "@/lib/api/pagination";
 import { getSrvTransactions } from "@/lib/data/srv";
 
 export async function GET(request: NextRequest) {
@@ -8,7 +9,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = request.nextUrl;
-    const page = Number(url.searchParams.get("page")) || 1;
+    const pagination = parsePaginationParams(url.searchParams);
+    if (pagination instanceof NextResponse) return pagination;
+
     const status = url.searchParams.get("status") || undefined;
     const type = url.searchParams.get("type") || undefined;
 
@@ -16,7 +19,11 @@ export async function GET(request: NextRequest) {
     if (status) filters.status = status;
     if (type) filters.type = type;
 
-    const result = await getSrvTransactions(page, undefined, filters);
+    const result = await getSrvTransactions(
+      pagination.page,
+      pagination.pageSize,
+      filters,
+    );
     return NextResponse.json(result);
   } catch (error) {
     return NextResponse.json(
