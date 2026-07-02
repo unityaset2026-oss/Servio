@@ -105,6 +105,16 @@ function SrvIcon() {
   );
 }
 
+function AuditIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M5 2h8a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7 6h4M7 9h4M7 12h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M2 6h2M2 12h2M14 6h2M14 12h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 type AdminShellProps = {
   children: React.ReactNode;
   profile: AdminProfile | null;
@@ -136,6 +146,7 @@ export function AdminShell({
       { href: "/admin/reviews", label: "Yorumlar", icon: <ReviewsIcon /> },
       { href: "/admin/transactions", label: "Finans", icon: <FinansIcon /> },
       { href: "/admin/srv", label: "SRV", icon: <SrvIcon /> },
+      { href: "/admin/audit", label: "Audit Log", icon: <AuditIcon /> },
     ],
     [],
   );
