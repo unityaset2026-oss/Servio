@@ -1,6 +1,6 @@
 # Servio Admin Web
 
-Servio için ayrı deploy edilecek admin dashboard scaffold'ı.
+Servio için ayrı deploy edilen Next.js admin dashboard uygulaması.
 
 ## Komutlar
 
@@ -29,9 +29,14 @@ NEXT_PUBLIC_APP_ENV=local
 - `/admin/providers/[id]` detail ekranı
 - Supabase SSR tabanlı auth iskeleti
 
+## Dokümantasyon
+
+- [Admin Panel Action Plan](docs/admin-panel-action-plan.md) — production öncesi kritik riskler, öncelikler ve kabul kriterleri
+- [Analysis Action Plan](docs/analysis-action-plan.md) — eski analiz ve teknik borç notları
+- [Phase 3 Plan](docs/phase-3-plan.md) — önceki faz kapsam ve görevleri
+
 ## Sonraki Adımlar
 
-1. Admin kullanıcı için gerçek Supabase girişini aç
-2. `profiles.role = 'admin'` kontrolünü seed veya panel üzerinden doğrula
-3. Provider review query/mutation katmanını gerçek veriye bağla
-4. Audit log tablosu ve server-side aksiyonları ekle
+1. `docs/admin-panel-action-plan.md` içindeki kalan P1/P2 maddelerini tamamla.
+2. Her faz sonunda `npm run lint`, `npm run typecheck` ve `npm run build` çalıştır.
+3. Supabase/RPC değişikliği varsa migration ve smoke test adımlarını plana göre doğrula.

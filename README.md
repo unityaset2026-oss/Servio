@@ -52,5 +52,6 @@ konfigürasyonunu seçin. Bu konfigürasyon `.env.local` dosyasını
 | [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions |
 | [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository/API sözleşmeleri |
 | [docs/09-iyzico-payment.md](docs/09-iyzico-payment.md) | İyzico ödeme entegrasyonu |
+| [admin-web/docs/admin-panel-action-plan.md](admin-web/docs/admin-panel-action-plan.md) | Admin panel production hazırlık planı |
 | [docs/manual-test-mvp.md](docs/manual-test-mvp.md) | MVP manuel uçtan uca test planı |
 | [docs/manual-test-maps.md](docs/manual-test-maps.md) | Harita ve canlı konum manuel testleri |
