@@ -8,7 +8,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
-import { type UserItem, type UserRole, userStatusTone, userStatusLabel } from "@/features/users/mock-data";
+import { type UserItem, type UserRole, userStatusTone, userStatusLabel } from "@/types/admin-domain";
 import { setUserStatus } from "@/actions/user-actions";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { useRouter } from "next/navigation";
@@ -71,6 +71,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
   const [search, setSearch] = useState("");
   const [processing, setProcessing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [adminNote, setAdminNote] = useState("");
 
   const filtered = useMemo(() => {
     if (!search.trim()) return users;
@@ -95,13 +96,14 @@ export function UserTable({ users, total, page }: UserTableProps) {
     if (!selected) return;
     setProcessing(true);
     setActionError(null);
-    const result = await setUserStatus(selected.id, isActive);
+    const result = await setUserStatus(selected.id, isActive, adminNote);
     if (!result.success) {
       setActionError(result.error);
       toast(result.error, "error");
     } else {
       toast(isActive ? "Kullanici aktif edildi." : "Kullanici askiya alindi.", "success");
       setSelected(null);
+      setAdminNote("");
     }
     setProcessing(false);
   }
@@ -167,7 +169,11 @@ export function UserTable({ users, total, page }: UserTableProps) {
           columns={columns}
           rows={filtered}
           getRowKey={(row) => row.id}
-          onRowClick={(row) => setSelected(row)}
+          onRowClick={(row) => {
+            setSelected(row);
+            setActionError(null);
+            setAdminNote("");
+          }}
           emptyMessage="Aramanizla eslesen kullanici bulunamadi."
         />
         <Pagination
@@ -182,6 +188,7 @@ export function UserTable({ users, total, page }: UserTableProps) {
         onClose={() => {
           setSelected(null);
           setActionError(null);
+          setAdminNote("");
         }}
         title="Kullanici Detayi"
         footer={
@@ -191,6 +198,18 @@ export function UserTable({ users, total, page }: UserTableProps) {
                 {actionError}
               </div>
             )}
+            <div className="mb-3">
+              <label className="text-xs font-medium text-[var(--color-ink)]">
+                Admin Notu
+              </label>
+              <textarea
+                className="mt-2 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-3 py-2 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-copy)]"
+                rows={3}
+                placeholder="Durum degisikligi gerekcesini yazin..."
+                value={adminNote}
+                onChange={(e) => setAdminNote(e.target.value)}
+              />
+            </div>
             <div className="flex gap-3">
               <button
                 className="flex-1 rounded-full bg-[var(--color-success)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"

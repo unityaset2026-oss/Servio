@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { type JobItem, type JobStatus, jobStatusTone, jobStatusLabel } from "@/features/jobs/mock-data";
+import { type JobItem, type JobStatus, jobStatusTone, jobStatusLabel } from "@/types/admin-domain";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { useRouter } from "next/navigation";
 import { completeJob, cancelJob } from "@/actions/job-actions";
@@ -58,6 +58,7 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
   const [statusFilter, setStatusFilter] = useState<JobStatus | "all">("all");
   const [processing, setProcessing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [adminNote, setAdminNote] = useState("");
 
   const canComplete = selected && (selected.status === "in_progress" || selected.status === "pending");
   const canCancel = selected && (selected.status === "pending" || selected.status === "in_progress");
@@ -66,10 +67,11 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
     if (!selected) return;
     setProcessing(true);
     setActionError(null);
-    const result = await completeJob(selected.id);
+    const result = await completeJob(selected.id, adminNote);
     if (result.success) {
       toast("Is tamamlandi olarak isaretlendi.", "success");
       setSelected(null);
+      setAdminNote("");
     } else {
       setActionError(result.error);
       toast(result.error, "error");
@@ -81,10 +83,11 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
     if (!selected) return;
     setProcessing(true);
     setActionError(null);
-    const result = await cancelJob(selected.id);
+    const result = await cancelJob(selected.id, adminNote);
     if (result.success) {
       toast("Is iptal edildi.", "success");
       setSelected(null);
+      setAdminNote("");
     } else {
       setActionError(result.error);
       toast(result.error, "error");
@@ -153,7 +156,16 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
             <h3 className="text-xl font-semibold tracking-tight">Is Listesi</h3>
             <p className="mt-1 text-sm text-[var(--color-copy)]">Secim yapmak icin satira tiklayin.</p>
           </div>
-          <DataTable columns={columns} rows={filteredJobs} getRowKey={(row) => row.id} onRowClick={(row) => setSelected(row)} />
+          <DataTable
+            columns={columns}
+            rows={filteredJobs}
+            getRowKey={(row) => row.id}
+            onRowClick={(row) => {
+              setSelected(row);
+              setActionError(null);
+              setAdminNote("");
+            }}
+          />
           <Pagination
             currentPage={page}
             totalPages={totalPages}
@@ -213,6 +225,18 @@ export function JobTable({ jobs, total, page }: JobTableProps) {
                       {actionError}
                     </div>
                   )}
+                  <div className="mb-3">
+                    <label className="text-xs font-medium text-[var(--color-ink)]">
+                      Admin Notu
+                    </label>
+                    <textarea
+                      className="mt-2 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-3 py-2 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-copy)]"
+                      rows={3}
+                      placeholder="Durum degisikligi gerekcesini yazin..."
+                      value={adminNote}
+                      onChange={(e) => setAdminNote(e.target.value)}
+                    />
+                  </div>
                   <div className="flex gap-3 pt-2">
                     {canComplete && (
                       <button

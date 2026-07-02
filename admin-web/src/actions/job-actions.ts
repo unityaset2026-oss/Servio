@@ -3,11 +3,28 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { verifyAdminAccess } from "@/lib/auth/admin-access";
+import { recordAdminAuditLog } from "@/lib/data/admin-audit";
 import type { ActionResult } from "@/types/admin";
 
-export async function completeJob(id: string): Promise<ActionResult> {
+type AdminRpcClient = {
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ error: { message: string } | null }>;
+};
+
+async function setAdminJobStatus(
+  id: string,
+  status: "completed" | "cancelled",
+  adminNote: string,
+): Promise<ActionResult> {
   if (!await verifyAdminAccess()) {
     return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
+  }
+
+  const trimmedNote = adminNote.trim();
+  if (!trimmedNote) {
+    return { success: false, error: "Admin notu zorunludur." };
   }
 
   const adminClient = await getSupabaseAdminClient();
@@ -16,41 +33,40 @@ export async function completeJob(id: string): Promise<ActionResult> {
     return { success: false, error: "Veritabani baglantisi kurulamadi." };
   }
 
-  const { error } = await adminClient
-    .from("jobs")
-    .update({ status: "completed" })
-    .eq("id", id);
+  const rpcClient = adminClient as unknown as AdminRpcClient;
+  const { error } = await rpcClient.rpc("admin_set_job_status", {
+    p_job_id: id,
+    p_status: status,
+    p_admin_note: trimmedNote,
+  });
 
   if (error) {
     return { success: false, error: error.message };
   }
 
+  const auditWarning = await recordAdminAuditLog({
+    action: status === "completed" ? "job_completed" : "job_cancelled",
+    targetType: "job",
+    targetId: id,
+    note: trimmedNote,
+    afterState: { status },
+  });
+
   revalidatePath("/admin/jobs");
 
-  return { success: true };
+  return { success: true, ...(auditWarning ? { warning: auditWarning } : {}) };
 }
 
-export async function cancelJob(id: string): Promise<ActionResult> {
-  if (!await verifyAdminAccess()) {
-    return { success: false, error: "Bu islem icin admin yetkisi gereklidir." };
-  }
+export async function completeJob(
+  id: string,
+  adminNote: string,
+): Promise<ActionResult> {
+  return setAdminJobStatus(id, "completed", adminNote);
+}
 
-  const adminClient = await getSupabaseAdminClient();
-
-  if (!adminClient) {
-    return { success: false, error: "Veritabani baglantisi kurulamadi." };
-  }
-
-  const { error } = await adminClient
-    .from("jobs")
-    .update({ status: "cancelled" })
-    .eq("id", id);
-
-  if (error) {
-    return { success: false, error: error.message };
-  }
-
-  revalidatePath("/admin/jobs");
-
-  return { success: true };
+export async function cancelJob(
+  id: string,
+  adminNote: string,
+): Promise<ActionResult> {
+  return setAdminJobStatus(id, "cancelled", adminNote);
 }
