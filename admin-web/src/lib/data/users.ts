@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { UserItem } from "@/features/users/mock-data";
+import type { UserItem } from "@/types/admin-domain";
 import type { PaginatedResult } from "./jobs";
 
 const PAGE_SIZE = 20;

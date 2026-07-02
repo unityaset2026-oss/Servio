@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { JobItem, JobTimelineEntry } from "@/features/jobs/mock-data";
+import type { JobItem, JobTimelineEntry } from "@/types/admin-domain";
 
 export type PaginatedResult<T> = { data: T[]; total: number };
 

@@ -11,7 +11,7 @@ import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
 import { Pagination } from "@/components/ui/pagination";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { type TransactionItem, txnStatusTone, txnStatusLabel } from "@/features/transactions/mock-data";
+import { type TransactionItem, txnStatusTone, txnStatusLabel } from "@/types/admin-domain";
 import { type TransactionAggregates } from "@/lib/data/transactions";
 import { formatCurrency } from "@/lib/utils/format";
 
