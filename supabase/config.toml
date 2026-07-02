@@ -32,3 +32,12 @@ verify_jwt = false
 
 [functions.send-message-notification]
 verify_jwt = false
+
+[functions.send-netgsm-otp]
+verify_jwt = false
+
+# Local Send SMS Auth Hook. Production must be enabled from the Supabase
+# Dashboard with the deployed function URL and matching SEND_SMS_HOOK_SECRETS.
+[auth.hook.send_sms]
+enabled = false
+uri = "http://host.docker.internal:54321/functions/v1/send-netgsm-otp"

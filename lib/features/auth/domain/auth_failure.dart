@@ -37,6 +37,24 @@ class AuthFailure {
         'Bu telefon numarası zaten kullanımda. Giriş yapmayı deneyin veya farklı bir numara girin.',
       );
 
+  const AuthFailure.rateLimited()
+    : this._(
+        AuthFailureType.rateLimited,
+        'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.',
+      );
+
+  const AuthFailure.phoneNotRegistered()
+    : this._(
+        AuthFailureType.phoneNotRegistered,
+        'Bu telefon numarasıyla kayıtlı bir hesap bulunamadı.',
+      );
+
+  const AuthFailure.smsProviderUnavailable()
+    : this._(
+        AuthFailureType.smsProviderUnavailable,
+        'SMS gönderilemedi. Lütfen daha sonra tekrar deneyin.',
+      );
+
   const AuthFailure.notConfigured()
     : this._(
         AuthFailureType.notConfigured,
@@ -54,10 +72,21 @@ class AuthFailure {
 
   static AuthFailure fromAuthException(String message) {
     final normalized = message.toLowerCase();
+    if (normalized.contains('rate') ||
+        normalized.contains('too many') ||
+        normalized.contains('429') ||
+        normalized.contains('after')) {
+      return const AuthFailure.rateLimited();
+    }
     if (normalized.contains('invalid') || normalized.contains('credential')) {
       return const AuthFailure.invalidCredentials();
     }
     if (normalized.contains('expired')) return const AuthFailure.otpExpired();
+    if (normalized.contains('sms') ||
+        normalized.contains('netgsm') ||
+        normalized.contains('provider')) {
+      return const AuthFailure.smsProviderUnavailable();
+    }
     if ((normalized.contains('email') && normalized.contains('exist')) ||
         normalized.contains('already registered') ||
         normalized.contains('already exists') ||
@@ -78,6 +107,9 @@ enum AuthFailureType {
   otpInvalid,
   emailAlreadyExists,
   phoneAlreadyExists,
+  rateLimited,
+  phoneNotRegistered,
+  smsProviderUnavailable,
   notConfigured,
   unknown,
 }

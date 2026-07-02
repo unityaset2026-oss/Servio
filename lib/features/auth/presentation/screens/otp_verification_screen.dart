@@ -8,6 +8,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../controllers/auth_providers.dart';
+import '../navigation/auth_redirector.dart';
 import '../widgets/auth_info_card.dart';
 import '../widgets/auth_loading_button.dart';
 import '../widgets/auth_screen_header.dart';
@@ -120,7 +121,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     if (!mounted) return;
 
     if (success) {
-      context.go(RoutePaths.home);
+      await AuthRedirector.goAfterAuth(context: context, ref: ref);
       return;
     }
     setState(() => _hasError = true);
