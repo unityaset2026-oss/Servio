@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/auth/data/auth_repository.dart';
+import 'package:servio/features/auth/domain/auth_failure.dart';
 import 'package:servio/features/auth/domain/auth_result.dart';
 import 'package:servio/features/auth/domain/auth_session.dart';
 import 'package:servio/features/auth/domain/auth_user.dart';
@@ -56,7 +57,18 @@ void main() {
         password: any(named: 'password'),
         role: any(named: 'role'),
       ),
-    ).thenAnswer((_) async => AuthResult.success(fakeSession));
+    ).thenAnswer(
+      (_) async => const AuthResult.failure(AuthFailure.invalidCredentials()),
+    );
+    when(
+      () => mockAuthRepo.signInWithPhonePassword(
+        phone: any(named: 'phone'),
+        password: any(named: 'password'),
+        role: any(named: 'role'),
+      ),
+    ).thenAnswer(
+      (_) async => const AuthResult.failure(AuthFailure.invalidCredentials()),
+    );
     when(
       () => mockAuthRepo.requestPhoneOtp(
         phone: any(named: 'phone'),
@@ -90,20 +102,18 @@ void main() {
     );
   }
 
-  testWidgets('renders email and password fields', (tester) async {
+  testWidgets('renders identifier and password fields', (tester) async {
     final container = createContainer();
     addTearDown(container.dispose);
     await tester.pumpWidget(buildApp(container));
     await tester.pumpAndSettle();
 
-    expect(find.text('E-posta'), findsWidgets);
+    expect(find.text('Telefon veya e-posta'), findsOneWidget);
     expect(find.text('Şifre'), findsOneWidget);
     expect(find.text('Giriş Yap'), findsWidgets);
   });
 
-  testWidgets('does NOT show Hizmet Alan / Hizmet Veren role tabs', (
-    tester,
-  ) async {
+  testWidgets('does NOT show auth method or role tabs', (tester) async {
     final container = createContainer();
     addTearDown(container.dispose);
     await tester.pumpWidget(buildApp(container));
@@ -111,6 +121,8 @@ void main() {
 
     expect(find.text('Hizmet Alan'), findsNothing);
     expect(find.text('Hizmet Veren'), findsNothing);
+    expect(find.text('Telefon'), findsNothing);
+    expect(find.text('E-posta'), findsNothing);
   });
 
   testWidgets('shows forgot password link and register link', (tester) async {
@@ -123,17 +135,55 @@ void main() {
     expect(find.text('Hesabınız yok mu? Hesap Oluştur'), findsOneWidget);
   });
 
-  testWidgets('can switch to phone login mode', (tester) async {
+  testWidgets('submits phone identifier with password', (tester) async {
     final container = createContainer();
     addTearDown(container.dispose);
     await tester.pumpWidget(buildApp(container));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Telefon'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Telefon veya e-posta'),
+      '5449721371',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Şifre'),
+      'password123',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Giriş Yap'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Telefon'), findsWidgets);
-    expect(find.text('Kod Gönder'), findsOneWidget);
-    expect(find.text('Şifre'), findsNothing);
+    verify(
+      () => mockAuthRepo.signInWithPhonePassword(
+        phone: '5449721371',
+        password: 'password123',
+        role: any(named: 'role'),
+      ),
+    ).called(1);
+  });
+
+  testWidgets('submits email identifier with password', (tester) async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(buildApp(container));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Telefon veya e-posta'),
+      'mehmet@gmail.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Şifre'),
+      'password123',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Giriş Yap'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => mockAuthRepo.signInWithEmail(
+        email: 'mehmet@gmail.com',
+        password: 'password123',
+        role: any(named: 'role'),
+      ),
+    ).called(1);
   });
 }
