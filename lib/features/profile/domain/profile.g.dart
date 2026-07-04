@@ -29,6 +29,7 @@ _$ProfileImpl _$$ProfileImplFromJson(
   longitude: (json['longitude'] as num?)?.toDouble(),
   customerAvgRating: (json['customer_avg_rating'] as num?)?.toDouble() ?? 0,
   customerTotalReviews: (json['customer_total_reviews'] as num?)?.toInt() ?? 0,
+  preferredLanguage: json['preferred_language'] as String? ?? 'tr',
   isActive: json['is_active'] as bool? ?? true,
   isProfileCompleted: json['is_profile_completed'] as bool? ?? false,
   createdAt: json['created_at'] == null
@@ -56,6 +57,7 @@ Map<String, dynamic> _$$ProfileImplToJson(_$ProfileImpl instance) =>
       'longitude': instance.longitude,
       'customer_avg_rating': instance.customerAvgRating,
       'customer_total_reviews': instance.customerTotalReviews,
+      'preferred_language': instance.preferredLanguage,
       'is_active': instance.isActive,
       'is_profile_completed': instance.isProfileCompleted,
       'created_at': instance.createdAt?.toIso8601String(),

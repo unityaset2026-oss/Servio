@@ -24,6 +24,7 @@ class Profile with _$Profile {
     double? longitude,
     @Default(0) double customerAvgRating,
     @Default(0) int customerTotalReviews,
+    @Default('tr') String preferredLanguage,
     @Default(true) bool isActive,
     @Default(false) bool isProfileCompleted,
     DateTime? createdAt,

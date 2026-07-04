@@ -49,37 +49,38 @@ class ProviderProfileTab extends ConsumerWidget {
     return async.when(
       loading: () => const ProfileSkeleton(),
       error: (_, _) => const ProfileError(),
-      data: (s) => s.profile != null
-          ? ProviderBody(
-              profile: s.profile!,
-              pp: s.providerProfile,
-              categoryName: s.categoryName,
-              paymentDetails: s.providerPaymentDetails,
-              documents: s.providerDocuments,
-              portfolioCollections: s.providerPortfolioCollections,
-              portfolioItems: s.providerPortfolioItems,
-              onAvailabilityChanged: s.providerProfile == null
-                  ? null
-                  : (value) async {
-                      final result = await ref
-                          .read(profileRepositoryProvider)
-                          .updateProviderAvailability(
-                            providerProfileId: s.providerProfile!.id,
-                            isAvailable: value,
-                          );
-                      final didUpdate = result.when(
-                        success: (_) => true,
-                        failure: (_) => false,
+      data: (s) {
+        if (s.profile == null) return const ProfileError();
+        return ProviderBody(
+          profile: s.profile!,
+          pp: s.providerProfile,
+          categoryName: s.categoryName,
+          paymentDetails: s.providerPaymentDetails,
+          documents: s.providerDocuments,
+          portfolioCollections: s.providerPortfolioCollections,
+          portfolioItems: s.providerPortfolioItems,
+          onAvailabilityChanged: s.providerProfile == null
+              ? null
+              : (value) async {
+                  final result = await ref
+                      .read(profileRepositoryProvider)
+                      .updateProviderAvailability(
+                        providerProfileId: s.providerProfile!.id,
+                        isAvailable: value,
                       );
-                      if (didUpdate) {
-                        ref.invalidate(profileViewProvider(uid));
-                      }
-                      return didUpdate;
-                    },
-              onLogout: () => profileLogout(context, ref),
-              onDeleteAccount: () => profileDeleteAccount(context, ref),
-            )
-          : const ProfileError(),
+                  final didUpdate = result.when(
+                    success: (_) => true,
+                    failure: (_) => false,
+                  );
+                  if (didUpdate) {
+                    ref.invalidate(profileViewProvider(uid));
+                  }
+                  return didUpdate;
+                },
+          onLogout: () => profileLogout(context, ref),
+          onDeleteAccount: () => profileDeleteAccount(context, ref),
+        );
+      },
     );
   }
 }
