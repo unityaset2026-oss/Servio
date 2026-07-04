@@ -49,15 +49,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       label: 'Acil servis çağrısı ve canlı konum',
       color: AppColors.secondary,
     ),
-    _OnboardingData(
-      title: 'Güvenli ödeme,',
-      titleAccent: ' kontrollü aktarım',
-      description:
-          'Ödemeniz Servio havuzunda tutulur; iş tamamlanınca hizmet verene aktarılır.',
-      icon: Icons.verified_user_rounded,
-      label: 'Escrow ile güvenli ödeme',
-      color: AppColors.primary,
-    ),
   ];
 
   @override
