@@ -15,6 +15,7 @@ import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/campaign.dart';
 import '../controllers/srv_action_controller.dart';
 import '../controllers/srv_providers.dart';
+import '../widgets/campaign_location_selector.dart';
 
 class ProviderCampaignEditScreen extends ConsumerStatefulWidget {
   const ProviderCampaignEditScreen({super.key, required this.campaignId});
@@ -31,13 +32,13 @@ class _ProviderCampaignEditScreenState
   final _formKey = GlobalKey<FormState>();
   final _titleCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
-  final _cityCtrl = TextEditingController();
-  final _districtsCtrl = TextEditingController();
   final _termsCtrl = TextEditingController();
 
   DateTime? _startDate;
   DateTime? _endDate;
   Category? _selectedCategory;
+  String? _selectedCity;
+  final _selectedDistricts = <String>{};
   File? _pickedImage;
   String? _existingImageUrl;
   bool _initialized = false;
@@ -46,8 +47,6 @@ class _ProviderCampaignEditScreenState
   void dispose() {
     _titleCtrl.dispose();
     _descriptionCtrl.dispose();
-    _cityCtrl.dispose();
-    _districtsCtrl.dispose();
     _termsCtrl.dispose();
     super.dispose();
   }
@@ -57,8 +56,10 @@ class _ProviderCampaignEditScreenState
     _initialized = true;
     _titleCtrl.text = campaign.title;
     _descriptionCtrl.text = campaign.description ?? '';
-    _cityCtrl.text = campaign.city ?? '';
-    _districtsCtrl.text = campaign.districts?.join(', ') ?? '';
+    _selectedCity = campaign.city;
+    _selectedDistricts
+      ..clear()
+      ..addAll(campaign.districts ?? const <String>[]);
     _termsCtrl.text = campaign.terms ?? '';
     _startDate = campaign.startDate;
     _endDate = campaign.endDate;
@@ -69,8 +70,8 @@ class _ProviderCampaignEditScreenState
     final initial = isStart
         ? (_startDate ?? DateTime.now().add(const Duration(days: 1)))
         : (_endDate ??
-            _startDate?.add(const Duration(days: 7)) ??
-            DateTime.now().add(const Duration(days: 7)));
+              _startDate?.add(const Duration(days: 7)) ??
+              DateTime.now().add(const Duration(days: 7)));
 
     final picked = await showDatePicker(
       context: context,
@@ -146,10 +147,7 @@ class _ProviderCampaignEditScreenState
     if (_pickedImage == null) return null;
     return ref
         .read(srvPointsActionControllerProvider.notifier)
-        .uploadCampaignImage(
-          entityId: widget.campaignId,
-          file: _pickedImage!,
-        );
+        .uploadCampaignImage(entityId: widget.campaignId, file: _pickedImage!);
   }
 
   Future<void> _submit() async {
@@ -165,12 +163,6 @@ class _ProviderCampaignEditScreenState
       return;
     }
 
-    final districts = _districtsCtrl.text
-        .split(',')
-        .map((d) => d.trim())
-        .where((d) => d.isNotEmpty)
-        .toList();
-
     final imageUrl = await _uploadImage();
 
     final campaign = await ref
@@ -180,8 +172,8 @@ class _ProviderCampaignEditScreenState
           title: _titleCtrl.text.trim(),
           description: _descriptionCtrl.text.trim(),
           categoryId: _selectedCategory?.id,
-          city: _cityCtrl.text.trim(),
-          districts: districts,
+          city: _selectedCity,
+          districts: _selectedDistricts.toList(),
           terms: _termsCtrl.text.trim(),
           startDate: _startDate!,
           endDate: _endDate!,
@@ -271,7 +263,9 @@ class _ProviderCampaignEditScreenState
     BuildContext context,
     AsyncValue<List<Category>> categoriesAsync,
   ) {
-    final isSubmitting = ref.watch(srvPointsActionControllerProvider).isSubmitting;
+    final isSubmitting = ref
+        .watch(srvPointsActionControllerProvider)
+        .isSubmitting;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -328,16 +322,18 @@ class _ProviderCampaignEditScreenState
                           top: AppSpacing.xs,
                           right: AppSpacing.xs,
                           child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _pickedImage = null),
+                            onTap: () => setState(() => _pickedImage = null),
                             child: Container(
                               padding: const EdgeInsets.all(4),
                               decoration: const BoxDecoration(
                                 color: Colors.black54,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.close,
-                                  size: 18, color: Colors.white),
+                              child: const Icon(
+                                Icons.close,
+                                size: 18,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -358,24 +354,34 @@ class _ProviderCampaignEditScreenState
                           errorBuilder: (_, _, _) => Container(
                             height: 160,
                             color: AppColors.surfaceVariant,
-                            child: const Icon(Icons.campaign_outlined,
-                                color: AppColors.textMuted, size: 40),
+                            child: const Icon(
+                              Icons.campaign_outlined,
+                              color: AppColors.textMuted,
+                              size: 40,
+                            ),
                           ),
                         ),
                         Positioned(
                           top: AppSpacing.xs,
                           right: AppSpacing.xs,
                           child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.black54,
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.pill),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
                             ),
-                            child: const Text('Mevcut Görsel',
-                                style: TextStyle(
-                                    color: Colors.white, fontSize: 11)),
+                            child: const Text(
+                              'Mevcut Görsel',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -386,8 +392,9 @@ class _ProviderCampaignEditScreenState
                 TextFormField(
                   controller: _titleCtrl,
                   decoration: _inputDecoration('Kampanya Başlığı'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Baslik zorunludur' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Başlık zorunludur'
+                      : null,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -423,10 +430,7 @@ class _ProviderCampaignEditScreenState
                     initialValue: _selectedCategory,
                     decoration: _inputDecoration('Kategori'),
                     items: categories.map((c) {
-                      return DropdownMenuItem(
-                        value: c,
-                        child: Text(c.name),
-                      );
+                      return DropdownMenuItem(value: c, child: Text(c.name));
                     }).toList(),
                     onChanged: (v) {
                       setState(() => _selectedCategory = v);
@@ -440,19 +444,19 @@ class _ProviderCampaignEditScreenState
                   error: (_, _) => const SizedBox.shrink(),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _cityCtrl,
-                  decoration: _inputDecoration('Şehir'),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _districtsCtrl,
-                  decoration: _inputDecoration(
-                    'Hizmet Bölgeleri',
-                    helperText: 'Virgülle ayirarak girin',
-                  ),
-                  textInputAction: TextInputAction.next,
+                CampaignLocationSelector(
+                  selectedCity: _selectedCity,
+                  selectedDistricts: _selectedDistricts,
+                  onCityChanged: (city) {
+                    setState(() => _selectedCity = city);
+                  },
+                  onDistrictsChanged: (districts) {
+                    setState(() {
+                      _selectedDistricts
+                        ..clear()
+                        ..addAll(districts);
+                    });
+                  },
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
@@ -478,8 +482,7 @@ class _ProviderCampaignEditScreenState
           decoration: BoxDecoration(
             color: AppColors.background.withValues(alpha: 0.96),
             border: Border(
-              top: BorderSide(
-                  color: AppColors.border.withValues(alpha: 0.7)),
+              top: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
             ),
           ),
           child: SizedBox(
@@ -532,8 +535,7 @@ class _ProviderCampaignEditScreenState
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        borderSide:
-            BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
+        borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -579,16 +581,16 @@ class _DatePickerButton extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Row(
               children: [
-                const Icon(Icons.calendar_today_outlined,
-                    size: 16, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
@@ -597,8 +599,9 @@ class _DatePickerButton extends StatelessWidget {
                         : 'Seçilmedi',
                     style: TextStyle(
                       fontSize: 15,
-                      fontWeight:
-                          date != null ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: date != null
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: date != null
                           ? AppColors.text
                           : AppColors.textMuted,
