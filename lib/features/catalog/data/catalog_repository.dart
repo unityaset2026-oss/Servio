@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/data/page_request.dart';
@@ -71,6 +72,10 @@ class CatalogRepository {
           );
         } on PostgrestException catch (error) {
           if (error.code != 'PGRST202') rethrow;
+          debugPrint(
+            'CatalogRepository: RPC search failed (${error.code}), '
+            'falling back to direct query',
+          );
           return _searchProvidersFallback(
             query: query,
             categoryId: categoryId,
@@ -135,7 +140,7 @@ class CatalogRepository {
     const selectClause =
         'id, profile_id, title, description, avg_rating, total_reviews, '
         'total_jobs, is_available, '
-        'profile:profiles!provider_profiles_profile_id_fkey!inner('
+        'profile:profiles!inner('
         'full_name, phone, avatar_url, city, district), '
         'categories!inner(name)';
 
