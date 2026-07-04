@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/auth_providers.dart';
@@ -65,7 +66,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   ServioLogo(fontSize: screenHeight < 700 ? 58 : 70),
                   const Spacer(flex: 1),
                   Text(
-                    'Hizmet ihtiyaçlarınız için güvenli pazaryeri',
+                    context.l10n.splashSubtitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: AppColors.surface.withValues(alpha: 0.82),
@@ -78,7 +79,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     child: ElevatedButton(
                       onPressed: _initComplete ? _start : null,
                       child: _initComplete
-                          ? const Text('Başla')
+                          ? Text(context.l10n.start)
                           : const SizedBox(
                               width: 20,
                               height: 20,

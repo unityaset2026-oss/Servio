@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
+
 class LegalLinks extends StatelessWidget {
   const LegalLinks({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final linkStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
       color: Theme.of(context).colorScheme.secondary,
       decoration: TextDecoration.underline,
@@ -13,19 +16,19 @@ class LegalLinks extends StatelessWidget {
 
     return Wrap(
       children: [
-        Text('Devam ederek ', style: baseStyle),
+        Text(l10n.continueByAcceptingPrefix, style: baseStyle),
         _LegalLink(
-          text: 'KVKK Aydınlatma Metni',
-          message: 'KVKK metni yakında eklenecek',
+          text: l10n.kvkkClarificationText,
+          message: l10n.kvkkComingSoon,
           style: linkStyle,
         ),
-        Text(' ve ', style: baseStyle),
+        Text(l10n.andText, style: baseStyle),
         _LegalLink(
-          text: 'Kullanıcı Sözleşmesi',
-          message: 'Sözleşme yakında eklenecek',
+          text: l10n.userAgreement,
+          message: l10n.agreementComingSoon,
           style: linkStyle,
         ),
-        Text('\'ni kabul etmiş olursunuz.', style: baseStyle),
+        Text(l10n.continueByAcceptingSuffix, style: baseStyle),
       ],
     );
   }

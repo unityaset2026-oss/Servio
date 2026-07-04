@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
@@ -104,6 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     final authState = ref.watch(authControllerProvider);
+    final l10n = context.l10n;
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -113,15 +115,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AuthScreenHeader(
-              title: 'Giriş Yap',
-              subtitle:
-                  'Talep oluşturmak ve tekliflerinizi takip etmek için hesabınıza erişin.',
-            ),
+            AuthScreenHeader(title: l10n.login, subtitle: l10n.loginSubtitle),
             const SizedBox(height: AppSpacing.xl),
             AuthTextField(
-              label: 'Telefon veya e-posta',
-              hintText: '5XX XXX XX XX veya ornek@servio.com',
+              label: l10n.phoneOrEmail,
+              hintText: l10n.phoneOrEmailHint,
               prefixIcon: Icons.person_rounded,
               keyboardType: TextInputType.emailAddress,
               controller: _identifierController,
@@ -133,8 +131,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
-              label: 'Şifre',
-              hintText: 'Şifrenizi girin',
+              label: l10n.password,
+              hintText: l10n.passwordHint,
               prefixIcon: Icons.lock_rounded,
               obscureText: _obscurePassword,
               controller: _passwordController,
@@ -158,12 +156,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => context.go(RoutePaths.forgotPassword),
-                child: const Text('Şifremi Unuttum'),
+                child: Text(l10n.forgotPassword),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthLoadingButton(
-              label: 'Giriş Yap',
+              label: l10n.login,
               isLoading: authState.isLoading,
               onPressed: _handleSubmit,
             ),
@@ -175,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Center(
               child: TextButton(
                 onPressed: () => context.go(RoutePaths.register),
-                child: const Text('Hesabınız yok mu? Hesap Oluştur'),
+                child: Text(l10n.noAccountCreate),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,15 +24,11 @@ class LoginHintCard extends StatelessWidget {
           ),
         ],
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.handshake_rounded, color: AppColors.secondary),
-          SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              'Hesabınıza giriş yaparak taleplerinizi ve tekliflerinizi yönetebilirsiniz.',
-            ),
-          ),
+          const Icon(Icons.handshake_rounded, color: AppColors.secondary),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(context.l10n.loginHint)),
         ],
       ),
     );

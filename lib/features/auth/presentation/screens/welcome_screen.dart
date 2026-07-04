@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../widgets/auth_hero_art.dart';
 import '../widgets/auth_shell.dart';
@@ -13,6 +14,7 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AuthShell(
       showBackButton: false,
       child: Column(
@@ -20,13 +22,13 @@ class WelcomeScreen extends StatelessWidget {
         children: [
           const ServioLogo(fontSize: 46),
           const SizedBox(height: AppSpacing.xl),
-          const AuthHeroArt(
+          AuthHeroArt(
             icon: Icons.handshake_rounded,
-            label: 'Doğru hizmet veren, güvenli ödeme, hızlı çözüm',
+            label: l10n.welcomeHeroLabel,
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(
-            'Servio\'ya Hoş Geldiniz',
+            l10n.welcomeTitle,
             style: Theme.of(
               context,
             ).textTheme.headlineMedium?.copyWith(letterSpacing: -0.5),
@@ -34,7 +36,7 @@ class WelcomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Bireysel, kurumsal ve acil teknik servis ihtiyaçlarınız için güvenli pazaryeri.',
+            l10n.welcomeSubtitle,
             style: Theme.of(context).textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
@@ -43,7 +45,7 @@ class WelcomeScreen extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => context.go(RoutePaths.login),
-              child: const Text('Giriş Yap'),
+              child: Text(l10n.login),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -51,7 +53,7 @@ class WelcomeScreen extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton(
               onPressed: () => context.go(RoutePaths.register),
-              child: const Text('Hesap Oluştur'),
+              child: Text(l10n.createAccount),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

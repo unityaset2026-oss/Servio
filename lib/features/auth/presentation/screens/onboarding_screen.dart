@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,36 +22,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pageController = PageController();
   var _currentPage = 0;
 
-  static const _pages = [
-    _OnboardingData(
-      title: 'Hizmet almak artık',
-      titleAccent: ' daha kolay',
-      description:
-          'Ev, araç, elektronik ve endüstriyel servis ihtiyaçlarınız için doğru hizmet verene hızlıca ulaşın.',
-      icon: Icons.grid_view_rounded,
-      label: 'Kategorini seç, talebini oluştur',
-      color: AppColors.primary,
-    ),
-    _OnboardingData(
-      title: 'Yakındaki hizmet verenlerden',
-      titleAccent: ' teklif alın',
-      description:
-          'Konumunuza ve ihtiyacınıza uygun doğrulanmış hizmet verenlerden teklifleri karşılaştırın.',
-      icon: Icons.map_rounded,
-      label: 'Yakındaki doğrulanmış hizmet verenler',
-      color: AppColors.tertiary,
-    ),
-    _OnboardingData(
-      title: 'Acil durumlarda',
-      titleAccent: ' hızlı çağrı',
-      description:
-          'Yol yardım, çekici veya acil teknik müdahale için uygun hizmet verenlere anında bildirim gönderin.',
-      icon: Icons.emergency_share_rounded,
-      label: 'Acil servis çağrısı ve canlı konum',
-      color: AppColors.secondary,
-    ),
-  ];
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -59,7 +30,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLastPage = _currentPage == _pages.length - 1;
+    final l10n = context.l10n;
+    final pages = [
+      _OnboardingData(
+        title: l10n.onboardingTitle1,
+        titleAccent: l10n.onboardingTitleAccent1,
+        description: l10n.onboardingDescription1,
+        icon: Icons.grid_view_rounded,
+        label: l10n.onboardingLabel1,
+        color: AppColors.primary,
+      ),
+      _OnboardingData(
+        title: l10n.onboardingTitle2,
+        titleAccent: l10n.onboardingTitleAccent2,
+        description: l10n.onboardingDescription2,
+        icon: Icons.map_rounded,
+        label: l10n.onboardingLabel2,
+        color: AppColors.tertiary,
+      ),
+      _OnboardingData(
+        title: l10n.onboardingTitle3,
+        titleAccent: l10n.onboardingTitleAccent3,
+        description: l10n.onboardingDescription3,
+        icon: Icons.emergency_share_rounded,
+        label: l10n.onboardingLabel3,
+        color: AppColors.secondary,
+      ),
+    ];
+    final isLastPage = _currentPage == pages.length - 1;
 
     final availableHeight =
         MediaQuery.sizeOf(context).height -
@@ -77,7 +75,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _completeOnboarding,
-                child: const Text('Atla'),
+                child: Text(l10n.skip),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -85,16 +83,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: PageView.builder(
                 controller: _pageController,
                 onPageChanged: (index) => setState(() => _currentPage = index),
-                itemCount: _pages.length,
+                itemCount: pages.length,
                 itemBuilder: (context, index) {
-                  return _OnboardingPage(data: _pages[index], index: index);
+                  return _OnboardingPage(data: pages[index], index: index);
                 },
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
             _ProgressIndicator(
               currentPage: _currentPage,
-              pageCount: _pages.length,
+              pageCount: pages.length,
               activeColor: AppColors.secondary,
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -115,7 +113,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      isLastPage ? 'Başlayalım' : 'İleri',
+                      isLastPage ? l10n.letsStart : l10n.next,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

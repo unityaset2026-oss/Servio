@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -31,7 +32,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     super.initState();
     ref.read(authControllerProvider.notifier).resetPasswordResetSent();
   }
- 
+
   @override
   void dispose() {
     _emailFocus.dispose();
@@ -66,6 +67,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final l10n = context.l10n;
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -75,14 +77,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AuthScreenHeader(
-              title: 'Şifremi Unuttum',
-              subtitle:
-                  'E-posta adresinizi girin, şifre sıfırlama bağlantısını gönderelim.',
+            AuthScreenHeader(
+              title: l10n.forgotPassword,
+              subtitle: l10n.forgotPasswordSubtitle,
             ),
             const SizedBox(height: AppSpacing.xl),
             AuthTextField(
-              label: 'E-posta',
+              label: l10n.email,
               hintText: 'ornek@servio.com',
               prefixIcon: Icons.mail_rounded,
               keyboardType: TextInputType.emailAddress,
@@ -101,7 +102,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             AuthLoadingButton(
-              label: 'Sıfırlama Bağlantısı Gönder',
+              label: l10n.sendResetLink,
               isLoading: authState.isLoading,
               onPressed: _handleSubmit,
             ),
@@ -113,7 +114,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             Center(
               child: TextButton(
                 onPressed: () => context.go(RoutePaths.login),
-                child: const Text('Giriş ekranına dön'),
+                child: Text(l10n.backToLogin),
               ),
             ),
           ],
@@ -148,7 +149,7 @@ class _SuccessPreview extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Bağlantı gönderildiğinde gelen kutunuzu ve spam klasörünüzü kontrol edin.',
+              context.l10n.resetLinkSentInfo,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),

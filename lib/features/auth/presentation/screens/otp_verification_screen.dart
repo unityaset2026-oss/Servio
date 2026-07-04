@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../controllers/auth_providers.dart';
@@ -164,6 +165,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final l10n = context.l10n;
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -172,9 +174,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AuthScreenHeader(
-            title: 'Telefonunu Doğrula',
-            subtitle:
-                '+90 $_displayPhoneNumber numarasına gönderilen 6 haneli kodu girin.',
+            title: l10n.verifyPhoneTitle,
+            subtitle: l10n.verifyPhoneSubtitle(_displayPhoneNumber),
           ),
           const SizedBox(height: AppSpacing.xl),
           OtpCodeFields(
@@ -188,8 +189,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
           Center(
             child: Text(
               _canResend
-                  ? 'Yeni kod isteyebilirsiniz'
-                  : 'Kodu tekrar gönder: $_formattedTime',
+                  ? l10n.requestNewCodeAvailable
+                  : l10n.resendCodeWithTime(_formattedTime),
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
@@ -200,20 +201,15 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   ? _handleResend
                   : null,
               child: Text(
-                authState.isResendingOtp
-                    ? 'Kod gönderiliyor...'
-                    : 'Kodu Tekrar Gönder',
+                authState.isResendingOtp ? l10n.sendingCode : l10n.resendCode,
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const AuthInfoCard(
-            message:
-                'Kod hatalıysa süre dolduktan sonra yeni kod isteyebilirsiniz.',
-          ),
+          AuthInfoCard(message: l10n.otpInfo),
           const SizedBox(height: AppSpacing.xl),
           AuthLoadingButton(
-            label: 'Doğrula',
+            label: l10n.verify,
             isLoading: authState.isLoading,
             onPressed: _canVerify ? _handleVerify : null,
           ),
@@ -221,7 +217,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
           Center(
             child: TextButton(
               onPressed: () => context.go(RoutePaths.login),
-              child: const Text('Telefon numarasını değiştir'),
+              child: Text(l10n.changePhoneNumber),
             ),
           ),
         ],
