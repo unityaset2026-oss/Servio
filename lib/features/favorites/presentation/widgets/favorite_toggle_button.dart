@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
@@ -76,7 +77,7 @@ class _FavoriteToggleButtonState extends ConsumerState<FavoriteToggleButton> {
             )
             .toggle();
       },
-      tooltip: toggleState ? 'Favorilerden Çıkar' : 'Favorilere Ekle',
+      tooltip: toggleState ? context.l10n.removeFromFavorites : context.l10n.addToFavorites,
     );
   }
 }

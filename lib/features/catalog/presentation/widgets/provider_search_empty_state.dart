@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
@@ -23,7 +24,7 @@ class ProviderSearchEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              hasFilters ? 'Filtrelere uygun sonuç bulunamadı' : 'Sonuç bulunamadı',
+              hasFilters ? context.l10n.noResultsForFilters : context.l10n.noResultsFoundCatalog,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -31,8 +32,8 @@ class ProviderSearchEmptyState extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               hasFilters
-                  ? 'Filtreleri değiştirmeyi deneyin.'
-                  : 'Aramanızla ilgili hizmet veren bulunamadı.',
+                  ? context.l10n.tryChangingFilters
+                  : context.l10n.noProviderFoundForSearch,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.textMuted,
               ),

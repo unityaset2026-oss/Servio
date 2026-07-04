@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/domain/location_result.dart';
@@ -136,7 +137,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('İş bilgisi bulunamadı.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.jobInfoNotFound)));
     }
   }
 
@@ -145,7 +146,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     if (jobId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Teklif bilgisi bulunamadı.')),
+          SnackBar(content: Text(context.l10n.offerInfoNotFound)),
         );
       }
       return;
@@ -164,7 +165,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     if (summary == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Teklif bilgisi bulunamadı.')),
+          SnackBar(content: Text(context.l10n.offerInfoNotFound)),
         );
       }
       return;
@@ -185,7 +186,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     } else if (mounted) {
       final error = ref.read(chatActionControllerProvider).error;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error ?? 'Teklif bilgisi bulunamadı.')),
+        SnackBar(content: Text(error ?? context.l10n.offerInfoNotFound)),
       );
     }
   }
@@ -225,7 +226,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Konum bilgisi bulunamadı.')),
+        SnackBar(content: Text(context.l10n.locationInfoNotFound)),
       );
     }
   }
@@ -235,7 +236,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     if (jobId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Henüz randevu oluşturulmadı.')),
+          SnackBar(content: Text(context.l10n.appointmentNotCreated)),
         );
       }
       return;
@@ -255,8 +256,8 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         SnackBar(
           content: Text(
             isProvider
-                ? 'Randevu müşteri onayı sonrası görünür.'
-                : 'Henüz randevu oluşturulmadı.',
+                ? context.l10n.appointmentAfterApproval
+                : context.l10n.appointmentNotCreated,
           ),
         ),
       );

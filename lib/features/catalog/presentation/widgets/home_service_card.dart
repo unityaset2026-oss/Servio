@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -89,15 +90,15 @@ class HomeServiceCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.auto_awesome_rounded,
+                          const Icon(Icons.auto_awesome_rounded,
                               size: 10, color: Colors.white),
-                          SizedBox(width: 3),
+                          const SizedBox(width: 3),
                           Text(
-                            'Öne Çıkan',
-                            style: TextStyle(
+                            context.l10n.featuredLabel,
+                            style: const TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,

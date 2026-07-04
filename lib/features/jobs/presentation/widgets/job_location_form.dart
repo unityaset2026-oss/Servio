@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -66,8 +67,7 @@ class JobLocationForm extends ConsumerWidget {
         ] else ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Harita üzerinde iğneyi sürükleyerek tam konumu '
-            'belirleyebilirsiniz.',
+            context.l10n.dragMapToSetLocation,
             style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary.withValues(alpha: 0.8),

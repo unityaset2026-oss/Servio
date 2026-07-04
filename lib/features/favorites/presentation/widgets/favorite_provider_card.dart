@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,10 +39,10 @@ class FavoriteProviderCard extends ConsumerWidget {
               height: 60,
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             ),
-            error: (_, _) => const Text('Yüklenemedi'),
+            error: (_, _) => Text(context.l10n.loadingFailed),
             data: (profile) {
               if (profile == null) {
-                return const Text('Hizmet veren bulunamadı.');
+                return Text(context.l10n.providerNotFoundShort);
               }
               return Row(
                 children: [

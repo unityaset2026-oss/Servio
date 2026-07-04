@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/catalog_providers.dart';
 
@@ -73,7 +74,7 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
               ),
             ),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Tümü')),
+              DropdownMenuItem<String?>(value: null, child: Text(context.l10n.allFilter)),
               ...categories.map(
                 (cat) => DropdownMenuItem(
                   value: cat.id,
@@ -86,12 +87,12 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // City
-          Text('Şehir', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.cityFilter, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           TextFormField(
             initialValue: _city,
-            decoration: const InputDecoration(
-              hintText: 'Örn: İstanbul',
+            decoration: InputDecoration(
+              hintText: context.l10n.cityExample,
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
@@ -104,12 +105,12 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // District
-          Text('İlçe', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.districtFilter, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           TextFormField(
             initialValue: _district,
-            decoration: const InputDecoration(
-              hintText: 'Örn: Kadıköy',
+            decoration: InputDecoration(
+              hintText: context.l10n.districtExample,
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
@@ -129,14 +130,14 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
             min: 0,
             max: 5,
             divisions: 5,
-            label: _minRating != null ? '${_minRating!.toInt()}+' : 'Tümü',
+            label: _minRating != null ? '${_minRating!.toInt()}+' : context.l10n.allFilter,
             onChanged: (value) =>
                 setState(() => _minRating = value == 0 ? null : value),
           ),
           const SizedBox(height: AppSpacing.md),
 
           // Sort
-          Text('Sıralama', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.sortBy, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _sortBy,
@@ -147,10 +148,10 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
                 vertical: AppSpacing.sm,
               ),
             ),
-            items: const [
-              DropdownMenuItem(value: 'rating', child: Text('Puana göre')),
-              DropdownMenuItem(value: 'reviews', child: Text('Yorum sayısına göre')),
-              DropdownMenuItem(value: 'jobs', child: Text('İş sayısına göre')),
+            items: [
+              DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortByRating)),
+              DropdownMenuItem(value: 'reviews', child: Text(context.l10n.sortByReviews)),
+              DropdownMenuItem(value: 'jobs', child: Text(context.l10n.sortByJobs)),
             ],
             onChanged: (value) {
               if (value != null) setState(() => _sortBy = value);

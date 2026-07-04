@@ -110,7 +110,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Teklif bilgisi bulunamadı.',
+        error: 'Offer information not found.',
       );
       return null;
     }
@@ -127,7 +127,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Randevu bilgisi bulunamadı.',
+        error: 'Appointment information not found.',
       );
       return null;
     }
@@ -150,7 +150,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Sohbet bilgisi yüklenemedi.',
+        error: 'Chat information could not be loaded.',
       );
       return null;
     }
@@ -224,7 +224,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Sohbet başlatılamadı.',
+        error: 'Chat could not be started.',
       );
       return null;
     }
@@ -250,7 +250,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isUploading: false,
-        error: 'Görsel gönderilemedi: $e',
+        error: 'Image could not be sent: $e',
       );
       return null;
     }

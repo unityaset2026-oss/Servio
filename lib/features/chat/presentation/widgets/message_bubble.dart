@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -55,14 +56,14 @@ class MessageBubble extends StatelessWidget {
                     ),
                   );
                 },
-                errorBuilder: (context, error, stackTrace) => const Center(
+                errorBuilder: (context, error, stackTrace) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.broken_image, size: 48, color: Colors.white54),
-                      SizedBox(height: AppSpacing.sm),
+                      const Icon(Icons.broken_image, size: 48, color: Colors.white54),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Görsel yüklenemedi',
+                        context.l10n.imageLoadFailed,
                         style: TextStyle(color: Colors.white54),
                       ),
                     ],
@@ -101,7 +102,7 @@ class MessageBubble extends StatelessWidget {
             if (onEdit != null)
               ListTile(
                 leading: const Icon(Icons.edit_rounded),
-                title: const Text('Düzenle'),
+                title: Text(context.l10n.editMessage),
                 onTap: () {
                   Navigator.of(context).pop();
                   onEdit?.call();
@@ -133,12 +134,12 @@ class MessageBubble extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Mesajı Sil'),
-        content: const Text('Bu mesaj silinecek. Bu işlem geri alınamaz.'),
+        title: Text(context.l10n.deleteMessage),
+        content: Text(context.l10n.deleteMessageConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () {
@@ -269,7 +270,7 @@ class MessageBubble extends StatelessWidget {
                 children: [
                   if (message.editedAt != null)
                     Text(
-                      'düzenlendi ',
+                      context.l10n.editedSuffix,
                       style: TextStyle(
                         color: (isMe ? Colors.white70 : AppColors.textMuted)
                             .withValues(alpha: 0.5),
@@ -361,7 +362,7 @@ class _LocationMessageCard extends StatelessWidget {
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Konum açılamadı.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.locationUnavailable)));
     }
   }
 
@@ -414,7 +415,7 @@ class _LocationMessageCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Konum paylaşıldı',
+                    context.l10n.locationShared,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -441,7 +442,7 @@ class _LocationMessageCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Haritada aç',
+                          context.l10n.openInMap,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: foreground,

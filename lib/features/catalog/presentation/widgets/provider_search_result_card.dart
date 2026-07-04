@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -57,7 +58,7 @@ class ProviderSearchResultCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      result.fullName ?? 'İsimsiz',
+                      result.fullName ?? context.l10n.unnamedProvider,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -82,9 +83,9 @@ class ProviderSearchResultCard extends StatelessWidget {
                               color: AppColors.warning,
                             ),
                             const SizedBox(width: 3),
-                            const Text(
-                              'Öne Çıkan',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.featuredLabel,
+                              style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.warning,
