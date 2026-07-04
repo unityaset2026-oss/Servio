@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardAdminApi } from "@/lib/auth/admin-access";
 import { parsePaginationParams } from "@/lib/api/pagination";
+import { adminApiErrorResponse } from "@/lib/api/error-response";
 import { getOffers } from "@/lib/data/offers";
 
 export async function GET(request: NextRequest) {
@@ -14,6 +15,6 @@ export async function GET(request: NextRequest) {
     const offers = await getOffers(pagination.page, pagination.pageSize);
     return NextResponse.json(offers);
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return adminApiErrorResponse(error);
   }
 }

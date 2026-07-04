@@ -24,6 +24,10 @@ export function AppProviders({ children }: AppProvidersProps) {
   );
 
   useEffect(() => {
+    if (process.env.NODE_ENV === "production") {
+      return;
+    }
+
     if (!("serviceWorker" in navigator)) {
       return;
     }
@@ -47,7 +51,9 @@ export function AppProviders({ children }: AppProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         {children}
-        <ReactQueryDevtools initialIsOpen={false} />
+        {process.env.NODE_ENV !== "production" ? (
+          <ReactQueryDevtools initialIsOpen={false} />
+        ) : null}
       </ToastProvider>
     </QueryClientProvider>
   );
