@@ -190,6 +190,23 @@ function mapPromotionRow(p: Record<string, unknown>): SrvPromotionItem {
 
 const PAGE_SIZE = 20;
 
+const emptyStats: SrvStats = {
+  totalPoints: 0,
+  totalTransactions: 0,
+  suspiciousCount: 0,
+  activeCampaigns: 0,
+};
+
+function isPermissionDenied(error: DbError): boolean {
+  return error?.message.toLowerCase().includes("permission denied") ?? false;
+}
+
+function handleReadError(error: DbError): boolean {
+  if (!error) return false;
+  if (isPermissionDenied(error)) return true;
+  throw new Error(error.message);
+}
+
 // ---- Paginated queries ----
 
 export const getSrvTransactions = cache(
@@ -227,7 +244,7 @@ export const getSrvTransactions = cache(
 
     const { data, count, error } = await query;
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -256,7 +273,7 @@ export const getSrvWallets = cache(
       .order("updated_at", { ascending: false })
       .range(from, to);
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -292,7 +309,7 @@ export const getSrvCampaigns = cache(
 
     const { data, count, error } = await query;
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -328,7 +345,7 @@ export const getSrvPromotions = cache(
 
     const { data, count, error } = await query;
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -365,7 +382,7 @@ export const getSuspiciousTransactions = cache(
       .order("created_at", { ascending: false })
       .range(from, to);
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -400,6 +417,19 @@ export const getSrvStats = cache(async (): Promise<SrvStats> => {
       .select("id", { count: "exact", head: true })
       .eq("status", "active"),
   ]);
+
+  if (
+    isPermissionDenied(walletRes.error) ||
+    isPermissionDenied(txCountRes.error) ||
+    isPermissionDenied(suspiciousRes.error) ||
+    isPermissionDenied(campaignRes.error)
+  ) {
+    return emptyStats;
+  }
+
+  for (const result of [walletRes, txCountRes, suspiciousRes, campaignRes]) {
+    if (result.error) throw new Error(result.error.message);
+  }
 
   const totalPoints =
     ((walletRes.data as Array<{ total_points: number }>) ?? []).reduce(
