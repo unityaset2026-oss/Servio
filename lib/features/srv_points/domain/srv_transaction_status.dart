@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+
 enum SrvTransactionStatus {
   approved,
   pending,
@@ -17,13 +19,13 @@ extension SrvTransactionStatusX on SrvTransactionStatus {
     };
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      SrvTransactionStatus.approved => 'Onaylandi',
-      SrvTransactionStatus.pending => 'Bekliyor',
-      SrvTransactionStatus.underReview => 'Incelemede',
-      SrvTransactionStatus.cancelled => 'Iptal Edildi',
-      SrvTransactionStatus.refunded => 'Iade Edildi',
+      SrvTransactionStatus.approved => l10n.txnApproved,
+      SrvTransactionStatus.pending => l10n.txnPending,
+      SrvTransactionStatus.underReview => l10n.txnUnderReview,
+      SrvTransactionStatus.cancelled => l10n.txnCancelled,
+      SrvTransactionStatus.refunded => l10n.txnRefunded,
     };
   }
 }
