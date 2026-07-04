@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -19,7 +20,8 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
     final state = ref.watch(profileSetupControllerProvider);
     final status =
         state.providerVerificationStatus ?? ProviderVerificationStatus.pending;
-    final viewData = _StatusViewData.fromStatus(status);
+    final l10n = context.l10n;
+    final viewData = _StatusViewData.fromStatus(status, context);
 
     return ProfileSetupShell(
       showBackButton: false,
@@ -48,12 +50,12 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           if (status == ProviderVerificationStatus.approved)
             _PrimaryActionButton(
-              label: 'Hizmet Vermeye Başla',
+              label: l10n.startProvidingService,
               onPressed: () => context.go(RoutePaths.providerHome),
             )
           else if (status == ProviderVerificationStatus.needsRevision)
             _PrimaryActionButton(
-              label: 'Başvuruyu Güncelle',
+              label: l10n.updateApplication,
               onPressed: () => context.go(RoutePaths.providerProfileSetup),
             )
           else if (status == ProviderVerificationStatus.rejected)
@@ -61,13 +63,13 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _PrimaryActionButton(
-                  label: 'Destekle İletişime Geç',
+                  label: l10n.contactSupport,
                   onPressed: () => context.go(RoutePaths.home),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextButton(
                   onPressed: () => _refreshStatus(context, ref),
-                  child: const Text('Durumu Yenile'),
+                  child: Text(l10n.refreshStatus),
                 ),
               ],
             )
@@ -76,13 +78,13 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _PrimaryActionButton(
-                  label: 'Ana Sayfaya Dön',
+                  label: l10n.backToHome,
                   onPressed: () => context.go(RoutePaths.providerHome),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextButton(
                   onPressed: () => _refreshStatus(context, ref),
-                  child: const Text('Durumu Yenile'),
+                  child: Text(l10n.refreshStatus),
                 ),
               ],
             ),
@@ -115,8 +117,8 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Başvuru durumunuz güncel. İnceleme devam ediyor.'),
+      SnackBar(
+        content: Text(context.l10n.applicationStatusCurrent),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -216,7 +218,7 @@ class _StatusCard extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          'Admin Notu',
+                          context.l10n.adminNote,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -337,43 +339,43 @@ class _StatusViewData {
   final IconData badgeIcon;
   final Color color;
 
-  factory _StatusViewData.fromStatus(ProviderVerificationStatus status) {
+  factory _StatusViewData.fromStatus(
+    ProviderVerificationStatus status,
+    BuildContext context,
+  ) {
+    final l10n = context.l10n;
     return switch (status) {
-      ProviderVerificationStatus.pending => const _StatusViewData(
-        title: 'Başvurunuz İncelemede',
-        description:
-            'Bilgileriniz ve evraklarınız admin ekibimiz tarafından inceleniyor. Onay tamamlanmadan teklif verme, acil çağrı kabulü ve public profil görünürlüğü kapalı kalır.',
-        badge: 'Ortalama değerlendirme süresi: 24-48 saat',
+      ProviderVerificationStatus.pending => _StatusViewData(
+        title: l10n.applicationPendingTitle,
+        description: l10n.applicationPendingDescription,
+        badge: l10n.applicationPendingBadge,
         icon: Icons.schedule_rounded,
         cardIcon: Icons.verified_user_rounded,
         badgeIcon: Icons.schedule_rounded,
         color: AppColors.secondary,
       ),
-      ProviderVerificationStatus.approved => const _StatusViewData(
-        title: 'Başvurunuz Onaylandı',
-        description:
-            'Hizmet veren hesabınız aktif. Artık uygun talepleri görebilir, teklif verebilir ve hizmet vermeye başlayabilirsiniz.',
-        badge: 'Hesabınız aktif',
+      ProviderVerificationStatus.approved => _StatusViewData(
+        title: l10n.applicationApprovedTitle,
+        description: l10n.applicationApprovedDescription,
+        badge: l10n.applicationApprovedBadge,
         icon: Icons.check_rounded,
         cardIcon: Icons.verified_rounded,
         badgeIcon: Icons.check_circle_rounded,
         color: AppColors.success,
       ),
-      ProviderVerificationStatus.needsRevision => const _StatusViewData(
-        title: 'Revizyon Gerekli',
-        description:
-            'Başvurunuzda güncellenmesi gereken bilgiler var. Admin notunu kontrol edip bilgilerinizi düzenleyerek tekrar incelemeye gönderebilirsiniz.',
-        badge: 'Güncelleme bekleniyor',
+      ProviderVerificationStatus.needsRevision => _StatusViewData(
+        title: l10n.applicationNeedsRevisionTitle,
+        description: l10n.applicationNeedsRevisionDescription,
+        badge: l10n.applicationNeedsRevisionBadge,
         icon: Icons.edit_note_rounded,
         cardIcon: Icons.info_outline_rounded,
         badgeIcon: Icons.edit_rounded,
         color: AppColors.warning,
       ),
-      ProviderVerificationStatus.rejected => const _StatusViewData(
-        title: 'Başvuru Reddedildi',
-        description:
-            'Başvurunuz onaylanmadı. Yeniden başvuru şu anda mümkün değil.\nAşağıdaki admin notunu inceleyip destek ekibimizle iletişime geçin.',
-        badge: 'Hizmet veren işlevleri kapalı',
+      ProviderVerificationStatus.rejected => _StatusViewData(
+        title: l10n.applicationRejectedTitle,
+        description: l10n.applicationRejectedDescription,
+        badge: l10n.applicationRejectedBadge,
         icon: Icons.close_rounded,
         cardIcon: Icons.report_gmailerrorred_rounded,
         badgeIcon: Icons.block_rounded,

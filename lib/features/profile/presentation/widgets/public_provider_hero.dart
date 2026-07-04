@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -26,6 +27,7 @@ class PublicProviderHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final top = MediaQuery.of(context).padding.top;
     final compact = MediaQuery.of(context).size.width < 360;
     final avatarSize = compact ? 80.0 : 96.0;
@@ -128,11 +130,11 @@ class PublicProviderHero extends StatelessWidget {
                 runSpacing: AppSpacing.xs,
                 children: [
                   if (verificationStatus == ProviderVerificationStatus.approved)
-                    _Pill.green('Doğrulanmış Usta'),
+                    _Pill.green(l10n.verifiedProvider),
                   if (isAvailable)
-                    _Pill.green('Taleplere Açık')
+                    _Pill.green(l10n.openForRequests)
                   else
-                    _Pill.muted('Kapalı'),
+                    _Pill.muted(l10n.closed),
                 ],
               ),
             ],

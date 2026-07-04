@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../auth/presentation/widgets/auth_text_field.dart';
 import '../../../auth/presentation/widgets/phone_formatter.dart';
@@ -28,30 +29,32 @@ class CustomerSetupPersonalInfoStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return CustomerSetupSectionCard(
       icon: Icons.person_rounded,
-      title: 'Kişisel Bilgiler',
+      title: l10n.personalInfo,
       children: [
         const SizedBox(height: AppSpacing.md),
         AuthTextField(
-          label: 'Ad Soyad',
+          label: l10n.fullName,
           controller: nameCtrl,
           focusNode: nameFocus,
-          hintText: 'Adınız Soyadınız',
+          hintText: l10n.fullNameHint,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           validator: Validators.compose([
             Validators.required,
-            Validators.minLength(3, 'Ad soyad'),
+            Validators.minLength(3, l10n.fullNameValidationLabel),
           ]),
           onSubmitted: (_) => phoneFocus.requestFocus(),
         ),
         const SizedBox(height: AppSpacing.md),
         AuthTextField(
-          label: 'Telefon',
+          label: l10n.phone,
           controller: phoneCtrl,
           focusNode: phoneFocus,
-          hintText: '5XX XXX XX XX',
+          hintText: l10n.phoneHint,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
           inputFormatters: [PhoneFormatter()],
@@ -63,10 +66,10 @@ class CustomerSetupPersonalInfoStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         AuthTextField(
-          label: 'E-posta',
+          label: l10n.email,
           controller: emailCtrl,
           focusNode: emailFocus,
-          hintText: 'ornek@email.com',
+          hintText: l10n.emailHint,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           onSubmitted: (_) => nextFocus.requestFocus(),

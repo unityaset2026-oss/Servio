@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
+import '../localization/l10n_extensions.dart';
 import 'route_guards.dart';
 import 'app_shell.dart';
 import '../../features/auth/domain/user_role.dart';
@@ -81,8 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RoutePaths.appointmentsList,
                 name: 'appointments-list',
-                builder: (context, state) =>
-                    const AppointmentsListScreen(),
+                builder: (context, state) => const AppointmentsListScreen(),
               ),
             ],
           ),
@@ -143,8 +143,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RoutePaths.providerAppointments,
                 name: 'provider-appointments',
-                builder: (context, state) =>
-                    const AppointmentsListScreen(),
+                builder: (context, state) => const AppointmentsListScreen(),
               ),
             ],
           ),
@@ -210,7 +209,8 @@ String? _redirect(Ref ref, GoRouterState state) {
 
     final profileState = ref.read(profileSetupControllerProvider);
 
-    if (RouteGuards.isGuestOnly(location) || location == RoutePaths.onboarding) {
+    if (RouteGuards.isGuestOnly(location) ||
+        location == RoutePaths.onboarding) {
       if (profileState.isStatusLoading) {
         return null;
       }
@@ -259,7 +259,6 @@ String? _redirect(Ref ref, GoRouterState state) {
         RouteGuards.isProviderOnly(location)) {
       return RoutePaths.home;
     }
-
   } else {
     // Unauthenticated
     if (access != RouteAccess.public) {
@@ -394,19 +393,19 @@ class _RouteErrorScreen extends StatelessWidget {
             children: [
               const Icon(Icons.route_outlined, size: 40),
               const SizedBox(height: 16),
-              const Text(
-                'Sayfa açılamadı',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              Text(
+                context.l10n.pageCouldNotOpen,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Güvenli başlangıç ekranına dönebilirsiniz.',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.returnToSafeStart, textAlign: TextAlign.center),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => _recover(context),
-                child: const Text('Devam Et'),
+                child: Text(context.l10n.continueAction),
               ),
             ],
           ),

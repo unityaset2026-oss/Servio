@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -29,6 +30,7 @@ class PublicProviderInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final wide = MediaQuery.of(context).size.width >= 380;
     final hPad = wide ? AppSpacing.lg : AppSpacing.md;
 
@@ -46,27 +48,27 @@ class PublicProviderInfo extends StatelessWidget {
             if (categoryName != null) ...[
               _InfoRow(
                 icon: Icons.category_rounded,
-                label: 'Kategori',
+                label: l10n.category,
                 value: categoryName!,
               ),
               const SizedBox(height: AppSpacing.md),
             ],
             if (phone != null && phone!.trim().isNotEmpty) ...[
-              PhoneCallTile(phone: phone, label: 'Usta telefonu'),
+              PhoneCallTile(phone: phone, label: l10n.providerPhone),
               const SizedBox(height: AppSpacing.md),
             ],
             _InfoRow(
               icon: Icons.work_history_rounded,
-              label: 'Deneyim',
+              label: l10n.experience,
               value: experienceYears > 0
-                  ? '$experienceYears yıl'
-                  : 'Yeni başlıyor',
+                  ? l10n.experienceYearsValue(experienceYears)
+                  : l10n.newProvider,
             ),
             if (city != null && district != null) ...[
               const SizedBox(height: AppSpacing.md),
               _InfoRow(
                 icon: Icons.location_on_rounded,
-                label: 'Bölge',
+                label: l10n.region,
                 value: '$district, $city',
               ),
             ],
@@ -74,17 +76,17 @@ class PublicProviderInfo extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               _InfoRow(
                 icon: Icons.map_rounded,
-                label: 'Hizmet Bölgeleri',
+                label: l10n.serviceRegions,
                 value: workingDistricts.join(', '),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
             _InfoRow(
               icon: Icons.emergency_rounded,
-              label: 'Acil Servis',
+              label: l10n.emergencyService,
               value: emergencyService
-                  ? 'Açık (${emergencyRadiusKm.toStringAsFixed(0)} km)'
-                  : 'Kapalı',
+                  ? l10n.openWithKm(emergencyRadiusKm.toStringAsFixed(0))
+                  : l10n.closed,
             ),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/router/app_shell.dart';
 import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -18,6 +19,7 @@ import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
+import 'profile_language_selector.dart';
 
 class CustomerBody extends ConsumerWidget {
   const CustomerBody({
@@ -35,16 +37,27 @@ class CustomerBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final initials = getInitials(profile.fullName);
+    final l10n = context.l10n;
 
     return ProfileShell(
       hero: CustomerHero(initials: initials, avatarUrl: profile.avatarUrl),
       onEntered: () => requestNotificationPermissionForCurrentUser(ref),
       children: [
         StatsRow(
-          items: const [
-            (Icons.receipt_long_rounded, '0', 'Talepler', AppColors.primary),
-            (Icons.check_circle_rounded, '0', 'Tamamlanan', AppColors.tertiary),
-            (Icons.pending_actions_rounded, '0', 'Aktif', AppColors.warning),
+          items: [
+            (Icons.receipt_long_rounded, '0', l10n.requests, AppColors.primary),
+            (
+              Icons.check_circle_rounded,
+              '0',
+              l10n.completed,
+              AppColors.tertiary,
+            ),
+            (
+              Icons.pending_actions_rounded,
+              '0',
+              l10n.active,
+              AppColors.warning,
+            ),
           ],
           values: [
             '${stats.totalJobs}',
@@ -55,14 +68,14 @@ class CustomerBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.star_rounded,
-          title: 'Değerlendirme',
+          title: l10n.review,
           children: [
             MenuRow(
-              title: 'Müşteri puanı',
+              title: l10n.customerRating,
               trailing: Text(
                 stats.totalReviews > 0
-                    ? '${stats.avgRating.toStringAsFixed(1)} (${stats.totalReviews} yorum)'
-                    : 'Henüz yok',
+                    ? '${stats.avgRating.toStringAsFixed(1)} (${l10n.reviewCount(stats.totalReviews)})'
+                    : l10n.noneYet,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -81,28 +94,28 @@ class CustomerBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.person_rounded,
-          title: 'Hesabım',
+          title: l10n.myAccount,
           children: [
             MenuRow(
-              title: 'Taleplerim',
+              title: l10n.myRequests,
               trailing: stats.activeJobs > 0
-                  ? ProfileBadge.orange('${stats.activeJobs} Aktif')
+                  ? ProfileBadge.orange('${stats.activeJobs} ${l10n.active}')
                   : null,
               onTap: () => NavigationShellProvider.of(context)?.goToTab(2),
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Ödemelerim',
-              onTap: () => openPlaceholder(context, 'Ödemelerim'),
+              title: l10n.myPayments,
+              onTap: () => openPlaceholder(context, l10n.myPayments),
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Favorilerim',
-              onTap: () => openPlaceholder(context, 'Favorilerim'),
+              title: l10n.myFavorites,
+              onTap: () => openPlaceholder(context, l10n.myFavorites),
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'SRV Cüzdanım',
+              title: l10n.srvWallet,
               trailing: const Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
@@ -115,21 +128,23 @@ class CustomerBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         ProfileSection(
           icon: Icons.settings_rounded,
-          title: 'Uygulama',
+          title: context.l10n.appSettings,
           children: [
+            ProfileLanguageSelector(profile: profile),
+            const ProfileDivider(),
             MenuRow(
-              title: 'Bildirim Ayarları',
-              onTap: () => openPlaceholder(context, 'Bildirim Ayarları'),
+              title: l10n.notificationSettings,
+              onTap: () => openPlaceholder(context, l10n.notificationSettings),
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Sözleşmeler',
-              onTap: () => openPlaceholder(context, 'Sözleşmeler'),
+              title: l10n.agreements,
+              onTap: () => openPlaceholder(context, l10n.agreements),
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Yardım & Destek',
-              onTap: () => openPlaceholder(context, 'Yardım & Destek'),
+              title: l10n.helpAndSupport,
+              onTap: () => openPlaceholder(context, l10n.helpAndSupport),
             ),
           ],
         ),
@@ -360,7 +375,7 @@ class _SrvWalletSection extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SRV Cüzdanım',
+                          context.l10n.srvWallet,
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,

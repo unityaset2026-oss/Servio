@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/constants/route_paths.dart';
+import '../../core/localization/l10n_extensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../domain/location_view_extra.dart';
@@ -72,22 +73,23 @@ class StaticMapPreview extends StatelessWidget {
             right: 8,
             bottom: 8,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: AppColors.surface.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.fullscreen_rounded, size: 14, color: AppColors.secondary),
-                  SizedBox(width: 4),
+                  const Icon(
+                    Icons.fullscreen_rounded,
+                    size: 14,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 4),
                   Text(
-                    'Haritada Gör',
-                    style: TextStyle(
+                    context.l10n.showOnMap,
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: AppColors.secondary,
@@ -130,9 +132,7 @@ class StaticMapPreview extends StatelessWidget {
         color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      child: const Center(
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
+      child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
     );
   }
 
@@ -150,8 +150,8 @@ class StaticMapPreview extends StatelessWidget {
           const Icon(Icons.map_outlined, size: 32, color: AppColors.textMuted),
           const SizedBox(height: 8),
           Text(
-            'Haritada Görüntüle',
-            style: TextStyle(
+            context.l10n.viewOnMap,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: AppColors.secondary,

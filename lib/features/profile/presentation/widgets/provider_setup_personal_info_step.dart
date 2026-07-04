@@ -7,6 +7,7 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/formatters/numeric_input_formatters.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -88,8 +89,9 @@ class _ProviderSetupPersonalInfoStepState
       _phoneCtrl.text = draft.phone ?? '';
       _titleCtrl.text = draft.title;
       _avatarUrl = draft.avatarUrl;
-      _experienceCtrl.text =
-          draft.experienceYears > 0 ? draft.experienceYears.toString() : '';
+      _experienceCtrl.text = draft.experienceYears > 0
+          ? draft.experienceYears.toString()
+          : '';
       _descCtrl.text = draft.description ?? '';
       return;
     }
@@ -115,7 +117,10 @@ class _ProviderSetupPersonalInfoStepState
     }
 
     final controller = ref.read(profileSetupControllerProvider.notifier);
-    controller.acceptConsents(kvkk: _acceptedKvkk, agreement: _acceptedAgreement);
+    controller.acceptConsents(
+      kvkk: _acceptedKvkk,
+      agreement: _acceptedAgreement,
+    );
     final setupState = ref.read(profileSetupControllerProvider);
     final currentDraft = setupState.providerDraft;
     final customerDraft = setupState.customerDraft;
@@ -124,37 +129,41 @@ class _ProviderSetupPersonalInfoStepState
     if (session == null) return;
     final userId = session.user.id;
 
-    final draft = (currentDraft ??
-            ProviderProfileDraft(
+    final draft =
+        (currentDraft ??
+                ProviderProfileDraft(
+                  userId: userId,
+                  fullName: '',
+                  phone: '',
+                  title: '',
+                  city: '',
+                  district: '',
+                  email: customerDraft?.email ?? session.user.email ?? '',
+                  avatarUrl: _avatarUrl,
+                ))
+            .copyWith(
               userId: userId,
-              fullName: '',
-              phone: '',
-              title: '',
-              city: '',
-              district: '',
-      email: customerDraft?.email ?? session.user.email ?? '',
-      avatarUrl: _avatarUrl,
-    ))
-        .copyWith(
-      userId: userId,
-      fullName: _nameCtrl.text.isNotEmpty
-          ? _nameCtrl.text.trim()
-          : currentDraft?.fullName,
-      phone: _phoneCtrl.text.isNotEmpty
-          ? normalizeTurkishMobileNumber(_phoneCtrl.text)
-          : currentDraft?.phone,
-      email: currentDraft?.email ?? customerDraft?.email ?? session.user.email,
-      avatarUrl: _avatarUrl,
-      title: _titleCtrl.text.isNotEmpty
-          ? _titleCtrl.text.trim()
-          : currentDraft?.title,
-      experienceYears: _experienceCtrl.text.isNotEmpty
-          ? int.tryParse(_experienceCtrl.text.trim()) ?? 0
-          : currentDraft?.experienceYears,
-      description: _descCtrl.text.trim().isNotEmpty
-          ? _descCtrl.text.trim()
-          : currentDraft?.description,
-    );
+              fullName: _nameCtrl.text.isNotEmpty
+                  ? _nameCtrl.text.trim()
+                  : currentDraft?.fullName,
+              phone: _phoneCtrl.text.isNotEmpty
+                  ? normalizeTurkishMobileNumber(_phoneCtrl.text)
+                  : currentDraft?.phone,
+              email:
+                  currentDraft?.email ??
+                  customerDraft?.email ??
+                  session.user.email,
+              avatarUrl: _avatarUrl,
+              title: _titleCtrl.text.isNotEmpty
+                  ? _titleCtrl.text.trim()
+                  : currentDraft?.title,
+              experienceYears: _experienceCtrl.text.isNotEmpty
+                  ? int.tryParse(_experienceCtrl.text.trim()) ?? 0
+                  : currentDraft?.experienceYears,
+              description: _descCtrl.text.trim().isNotEmpty
+                  ? _descCtrl.text.trim()
+                  : currentDraft?.description,
+            );
 
     controller.updateProviderDraft(draft);
     await controller.nextStep();
@@ -178,7 +187,8 @@ class _ProviderSetupPersonalInfoStepState
     final fileName = p.basename(image.path);
     final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
 
-    final url = await ref.read(profileSetupControllerProvider.notifier)
+    final url = await ref
+        .read(profileSetupControllerProvider.notifier)
         .uploadSetupAvatar(
           entityId: userId,
           file: file,
@@ -191,9 +201,9 @@ class _ProviderSetupPersonalInfoStepState
     } else if (mounted) {
       final failure = ref.read(profileSetupControllerProvider).failure;
       if (failure != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(failure.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(failure.message)));
       }
     }
   }
@@ -213,6 +223,7 @@ class _ProviderSetupPersonalInfoStepState
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
     final isUploadingAvatar = setupState.isUploadingAvatar;
+    final l10n = context.l10n;
 
     return Form(
       key: _formKey,
@@ -220,18 +231,17 @@ class _ProviderSetupPersonalInfoStepState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: AppSpacing.md),
-          const ProfileStepHeader(
+          ProfileStepHeader(
             currentStep: 1,
             totalSteps: 4,
-            title: 'Temel Bilgiler',
-            subtitle:
-                'Müşterilerinize güven vermek için profilinizi eksiksiz doldurun.',
+            title: l10n.basicInfo,
+            subtitle: l10n.providerBasicInfoSubtitle,
             titleSize: 28,
           ),
           const SizedBox(height: AppSpacing.lg),
           ProviderSetupSectionCard(
             icon: Icons.camera_alt_outlined,
-            title: 'Profil Fotoğrafı',
+            title: l10n.profilePhoto,
             children: [
               const SizedBox(height: AppSpacing.md),
               Row(
@@ -263,9 +273,9 @@ class _ProviderSetupPersonalInfoStepState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Net, aydınlık ve profesyonel bir fotoğraf yükleyin.',
-                          style: TextStyle(
+                        Text(
+                          l10n.profilePhotoHelp,
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w400,
                             color: AppColors.textSecondary,
@@ -274,12 +284,13 @@ class _ProviderSetupPersonalInfoStepState
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          'Maksimum 5MB (JPG, PNG)',
+                          l10n.maxPhotoSize,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
                             color: AppColors.textSecondary.withValues(
-                                alpha: 0.7),
+                              alpha: 0.7,
+                            ),
                           ),
                         ),
                       ],
@@ -298,8 +309,11 @@ class _ProviderSetupPersonalInfoStepState
                       )
                     : const Icon(Icons.add_photo_alternate_outlined, size: 18),
                 label: Text(
-                  _avatarUrl != null ? 'Fotoğrafı Değiştir' : 'Fotoğraf Yükle',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  _avatarUrl != null ? l10n.changePhoto : l10n.uploadPhoto,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
@@ -318,28 +332,28 @@ class _ProviderSetupPersonalInfoStepState
           const SizedBox(height: AppSpacing.lg),
           ProviderSetupSectionCard(
             icon: Icons.badge_outlined,
-            title: 'Kimlik Bilgileri',
+            title: l10n.identityInfo,
             children: [
               const SizedBox(height: AppSpacing.md),
               AuthTextField(
-                label: 'Ad Soyad veya Firma Adı',
+                label: l10n.fullNameOrCompany,
                 controller: _nameCtrl,
                 focusNode: _nameFocus,
-                hintText: 'Örn: Ahmet Yılmaz veya ABC Tesisat',
+                hintText: l10n.fullNameOrCompanyHint,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 validator: Validators.compose([
                   Validators.required,
-                  Validators.minLength(3, 'Ad soyad'),
+                  Validators.minLength(3, l10n.fullNameValidationLabel),
                 ]),
                 onSubmitted: (_) => _phoneFocus.requestFocus(),
               ),
               const SizedBox(height: AppSpacing.md),
               AuthTextField(
-                label: 'Telefon',
+                label: l10n.phone,
                 controller: _phoneCtrl,
                 focusNode: _phoneFocus,
-                hintText: '5XX XXX XX XX',
+                hintText: l10n.phoneHint,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
                 inputFormatters: [PhoneFormatter()],
@@ -351,48 +365,52 @@ class _ProviderSetupPersonalInfoStepState
               ),
               const SizedBox(height: AppSpacing.md),
               AuthTextField(
-                label: 'Unvan',
+                label: l10n.professionalTitle,
                 controller: _titleCtrl,
                 focusNode: _titleFocus,
-                hintText: 'Örn: Kombi Ustası, Çekici',
+                hintText: l10n.professionalTitleHint,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 validator: Validators.compose([
                   Validators.required,
-                  Validators.minLength(3, 'Unvan'),
+                  Validators.minLength(
+                    3,
+                    l10n.professionalTitleValidationLabel,
+                  ),
                 ]),
                 onSubmitted: (_) => _experienceFocus.requestFocus(),
               ),
               const SizedBox(height: AppSpacing.md),
               AuthTextField(
-                label: 'Tecrübe (Yıl)',
+                label: l10n.experienceYears,
                 controller: _experienceCtrl,
                 focusNode: _experienceFocus,
-                hintText: 'Örn: 5',
+                hintText: l10n.experienceYearsHint,
                 keyboardType: TextInputType.number,
-                inputFormatters: [NumericInputFormatters.digitsOnly(maxLength: 2)],
+                inputFormatters: [
+                  NumericInputFormatters.digitsOnly(maxLength: 2),
+                ],
                 textInputAction: TextInputAction.next,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) return null;
                   final parsed = int.tryParse(value.trim());
-                  if (parsed == null) return 'Tecrübe yılı tam sayı olmalıdır';
-                  if (parsed < 0) return 'Tecrübe yılı negatif olamaz';
+                  if (parsed == null) return l10n.experienceYearsIntegerError;
+                  if (parsed < 0) return l10n.experienceYearsNegativeError;
                   return null;
                 },
                 onSubmitted: (_) => _descFocus.requestFocus(),
               ),
               const SizedBox(height: AppSpacing.md),
               AuthTextField(
-                label: 'Kısa Tanıtım / Açıklama',
+                label: l10n.shortDescription,
                 controller: _descCtrl,
                 focusNode: _descFocus,
-                hintText:
-                    'Kendinizden, uzmanlık alanlarınızdan ve sunduğunuz hizmetlerden kısaca bahsedin.',
+                hintText: l10n.shortDescriptionHint,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
                 validator: (value) {
                   if (value != null && value.trim().length > 500) {
-                    return 'Açıklama en fazla 500 karakter olabilir';
+                    return l10n.descriptionMaxLengthError;
                   }
                   return null;
                 },
@@ -418,19 +436,21 @@ class _ProviderSetupPersonalInfoStepState
           const SizedBox(height: AppSpacing.lg),
           ConsentTile(
             value: _acceptedKvkk,
-            text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
+            text: l10n.kvkkConsent,
             isRequired: true,
             onChanged: (v) => setState(() => _acceptedKvkk = v),
           ),
           ConsentTile(
             value: _acceptedAgreement,
-            text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
+            text: l10n.userAgreementConsent,
             isRequired: true,
             onChanged: (v) => setState(() => _acceptedAgreement = v),
           ),
           const SizedBox(height: AppSpacing.xl),
           ProviderSetupNextButton(
-              label: 'Devam Et', onPressed: _canContinue ? _onNext : null),
+            label: l10n.continueAction,
+            onPressed: _canContinue ? _onNext : null,
+          ),
           const SizedBox(height: AppSpacing.lg),
         ],
       ),

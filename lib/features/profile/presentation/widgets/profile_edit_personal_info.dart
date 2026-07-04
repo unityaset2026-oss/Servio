@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
@@ -28,7 +29,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileEditSectionCard(
       icon: Icons.person_rounded,
-      title: 'Kişisel Bilgiler',
+      title: context.l10n.personalInfo,
       children: [
         const SizedBox(height: AppSpacing.md),
         Center(
@@ -48,18 +49,15 @@ class ProfileEditPersonalInfo extends StatelessWidget {
                   child: isUploadingAvatar
                       ? const Center(child: CircularProgressIndicator())
                       : avatarUrl != null
-                          ? AppCachedImage(
-                              imageUrl: avatarUrl,
-                              fit: BoxFit.cover,
-                            )
-                          : Container(
-                              color: AppColors.surfaceVariant,
-                              child: const Icon(
-                                Icons.person_rounded,
-                                size: 50,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
+                      ? AppCachedImage(imageUrl: avatarUrl, fit: BoxFit.cover)
+                      : Container(
+                          color: AppColors.surfaceVariant,
+                          child: const Icon(
+                            Icons.person_rounded,
+                            size: 50,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
                 ),
               ),
               Positioned(
@@ -86,13 +84,13 @@ class ProfileEditPersonalInfo extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AuthTextField(
-          label: 'Ad Soyad',
+          label: context.l10n.fullName,
           controller: nameController,
           textCapitalization: TextCapitalization.words,
         ),
         const SizedBox(height: AppSpacing.md),
         AuthTextField(
-          label: 'Telefon',
+          label: context.l10n.phone,
           controller: phoneController,
           hintText: '5XX XXX XX XX',
           keyboardType: TextInputType.phone,
@@ -100,7 +98,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         AuthTextField(
-          label: 'E-posta',
+          label: context.l10n.email,
           controller: emailController,
           hintText: 'ornek@email.com',
           keyboardType: TextInputType.emailAddress,

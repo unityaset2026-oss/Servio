@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -30,12 +31,13 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
     WidgetRef ref,
     String documentTypeId,
   ) async {
+    final l10n = context.l10n;
     final setupState = ref.read(profileSetupControllerProvider);
     final providerProfileId = setupState.providerProfileId;
-    
+
     if (providerProfileId == null) {
-       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil bilgileri yüklenemedi. Lütfen sayfayı yenileyin.')),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.profileInfoLoadFailedRefresh)),
       );
       return;
     }
@@ -49,28 +51,30 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
 
     if (image == null) return;
 
-    await ref.read(profileSetupControllerProvider.notifier).uploadDocument(
-      providerProfileId: providerProfileId,
-      documentTypeId: documentTypeId,
-      file: File(image.path),
-    );
+    await ref
+        .read(profileSetupControllerProvider.notifier)
+        .uploadDocument(
+          providerProfileId: providerProfileId,
+          documentTypeId: documentTypeId,
+          file: File(image.path),
+        );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final documentTypesAsync = ref.watch(activeProviderDocumentTypesProvider);
     final setupState = ref.watch(profileSetupControllerProvider);
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: AppSpacing.md),
-        const ProfileStepHeader(
+        ProfileStepHeader(
           currentStep: 3,
           totalSteps: 4,
-          title: 'Belge ve Evrak\nYükleme',
-          subtitle:
-              'Profesyonel hesabınızı doğrulamak için gerekli belgeleri yükleyin.',
+          title: l10n.documentsUploadTitle,
+          subtitle: l10n.documentsUploadSubtitle,
         ),
         const SizedBox(height: AppSpacing.md),
         Container(
@@ -91,11 +95,10 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                 size: 18,
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Belgelerinizin aslına uygun ve okunabilir olduğundan emin olun. '
-                  'Onay süreci genellikle 24 saat sürmektedir.',
-                  style: TextStyle(
+                  l10n.documentsReadabilityNotice,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textSecondary,
@@ -110,9 +113,12 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
         documentTypesAsync.when(
           data: (documentTypes) {
             if (documentTypes.isEmpty) {
-              return const Text(
-                'Belge türleri yüklenemedi.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              return Text(
+                l10n.documentTypesLoadFailed,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
               );
             }
             return Column(
@@ -121,10 +127,11 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                 final isUploading = setupState.isUploadingDocument;
 
                 return _buildDocTile(
+                  context: context,
                   icon: _documentIcon(documentType.icon),
                   title: documentType.title,
                   subtitle: documentType.description ?? '',
-                  status: _statusLabel(doc),
+                  status: _statusLabel(context, doc),
                   imageUrl: doc?.fileUrl,
                   isOptional: !documentType.isRequired,
                   isUploading: isUploading,
@@ -134,9 +141,9 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
             );
           },
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => const Text(
-            'Belge türleri yüklenemedi. Daha sonra tekrar deneyin.',
-            style: TextStyle(fontSize: 13, color: AppColors.error),
+          error: (_, _) => Text(
+            l10n.documentTypesLoadFailedRetry,
+            style: const TextStyle(fontSize: 13, color: AppColors.error),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -153,16 +160,19 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Geri',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                child: Text(
+                  l10n.backAction,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: ProviderSetupNextButton(
-                label: 'Devam Et',
+                label: l10n.continueAction,
                 onPressed: () => _onNext(ref),
               ),
             ),
@@ -185,6 +195,7 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
   }
 
   Widget _buildDocTile({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -222,11 +233,8 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : imageUrl != null
-                        ? AppCachedImage(
-                            imageUrl: imageUrl,
-                            fit: BoxFit.cover,
-                          )
-                        : Icon(icon, size: 20, color: AppColors.textSecondary),
+                    ? AppCachedImage(imageUrl: imageUrl, fit: BoxFit.cover)
+                    : Icon(icon, size: 20, color: AppColors.textSecondary),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -256,9 +264,9 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                               color: AppColors.surfaceVariant,
                               borderRadius: BorderRadius.circular(AppRadius.xs),
                             ),
-                            child: const Text(
-                              'İsteğe Bağlı',
-                              style: TextStyle(
+                            child: Text(
+                              context.l10n.optionalLabel,
+                              style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textMuted,
@@ -299,7 +307,7 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: status == 'Onaylı'
+                  color: status == context.l10n.documentApproved
                       ? AppColors.tertiary.withValues(alpha: 0.1)
                       : AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -310,7 +318,7 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: status == 'Onaylı'
+                    color: status == context.l10n.documentApproved
                         ? AppColors.tertiary
                         : AppColors.textMuted,
                   ),
@@ -323,12 +331,13 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
     );
   }
 
-  String _statusLabel(ProviderDocument? document) {
-    if (document == null) return 'Yüklenmedi';
+  String _statusLabel(BuildContext context, ProviderDocument? document) {
+    final l10n = context.l10n;
+    if (document == null) return l10n.documentNotUploaded;
     return switch (document.status) {
-      ProviderDocumentStatus.pending => 'Yüklendi',
-      ProviderDocumentStatus.approved => 'Onaylandı',
-      ProviderDocumentStatus.rejected => 'Reddedildi',
+      ProviderDocumentStatus.pending => l10n.documentUploaded,
+      ProviderDocumentStatus.approved => l10n.documentApproved,
+      ProviderDocumentStatus.rejected => l10n.documentRejected,
     };
   }
 }

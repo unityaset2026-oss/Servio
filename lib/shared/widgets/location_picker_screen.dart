@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../core/localization/l10n_extensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../domain/location_result.dart';
@@ -14,7 +15,7 @@ class LocationPickerScreen extends ConsumerStatefulWidget {
     super.key,
     this.initialLatitude,
     this.initialLongitude,
-    this.title = 'Konumunu Seç',
+    this.title,
     this.readOnly = false,
     this.initialCity,
     this.initialDistrict,
@@ -23,7 +24,7 @@ class LocationPickerScreen extends ConsumerStatefulWidget {
 
   final double? initialLatitude;
   final double? initialLongitude;
-  final String title;
+  final String? title;
   final bool readOnly;
   final String? initialCity;
   final String? initialDistrict;
@@ -34,8 +35,7 @@ class LocationPickerScreen extends ConsumerStatefulWidget {
       _LocationPickerScreenState();
 }
 
-class _LocationPickerScreenState
-    extends ConsumerState<LocationPickerScreen> {
+class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   Position? _currentPosition;
   bool _loading = true;
   String? _errorMessage;
@@ -101,8 +101,7 @@ class _LocationPickerScreenState
         if (!mounted) return;
         setState(() {
           _loading = false;
-          _errorMessage =
-              'Konum servisi kapalı. Lütfen cihaz ayarlarından açınız.';
+          _errorMessage = context.l10n.locationServiceDisabled;
         });
         return;
       }
@@ -114,8 +113,7 @@ class _LocationPickerScreenState
           if (!mounted) return;
           setState(() {
             _loading = false;
-            _errorMessage =
-                'Konum izni reddedildi. Lütfen ayarlardan izin veriniz.';
+            _errorMessage = context.l10n.locationPermissionDenied;
           });
           return;
         }
@@ -125,8 +123,7 @@ class _LocationPickerScreenState
         if (!mounted) return;
         setState(() {
           _loading = false;
-          _errorMessage =
-              'Konum izni kalıcı olarak reddedilmiş. Ayarlardan açabilirsiniz.';
+          _errorMessage = context.l10n.locationPermissionPermanentlyDenied;
         });
         return;
       }
@@ -154,7 +151,7 @@ class _LocationPickerScreenState
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _errorMessage = 'Konum alınamadı: $e';
+        _errorMessage = context.l10n.locationCouldNotBeRetrieved('$e');
       });
     }
   }
@@ -187,7 +184,7 @@ class _LocationPickerScreenState
       debugPrint('LocationPicker: reverse geocode failed: $e');
       if (mounted) {
         setState(() {
-          _addressText = 'Adres alınamadı';
+          _addressText = context.l10n.addressCouldNotBeRetrieved;
           _city = null;
           _district = null;
         });
@@ -260,19 +257,16 @@ class _LocationPickerScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Değişiklikleri kaydetmediniz'),
-        content: const Text(
-          'Konumu değiştirdiniz. Kaydetmeden çıkmak istediğinize '
-          'emin misiniz?',
-        ),
+        title: Text(context.l10n.unsavedChangesTitle),
+        content: Text(context.l10n.unsavedLocationChangesDescription),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Çık'),
+            child: Text(context.l10n.exitAction),
           ),
         ],
       ),
@@ -283,6 +277,7 @@ class _LocationPickerScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return PopScope(
       canPop: !_hasChanges,
@@ -296,7 +291,11 @@ class _LocationPickerScreenState
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(widget.readOnly ? 'Konum' : widget.title),
+          title: Text(
+            widget.readOnly
+                ? l10n.location
+                : widget.title ?? l10n.chooseYourLocation,
+          ),
           actions: widget.readOnly
               ? null
               : [
@@ -305,7 +304,7 @@ class _LocationPickerScreenState
                         ? _confirmLocation
                         : null,
                     icon: const Icon(Icons.check_rounded),
-                    label: const Text('Onayla'),
+                    label: Text(l10n.confirm),
                   ),
                 ],
         ),
@@ -392,12 +391,13 @@ class _LocationPickerScreenState
             FilledButton.icon(
               onPressed: _determinePosition,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Tekrar Dene'),
+              label: Text(context.l10n.tryAgain),
             ),
             const SizedBox(height: AppSpacing.md),
             OutlinedButton.icon(
               onPressed: () {
-                final pos = _selectedLatLng ??
+                final pos =
+                    _selectedLatLng ??
                     LatLng(
                       _currentPosition?.latitude ?? 41.0082,
                       _currentPosition?.longitude ?? 28.9784,
@@ -412,7 +412,7 @@ class _LocationPickerScreenState
                 context.pop(result);
               },
               icon: const Icon(Icons.edit_location_alt_rounded),
-              label: const Text('Manuel Seçime Devam Et'),
+              label: Text(context.l10n.continueManualSelection),
             ),
           ],
         ),
@@ -472,8 +472,7 @@ class _LocationPickerScreenState
             if (!widget.readOnly) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Haritaya dokunarak veya iğneyi sürükleyerek '
-                'konumu değiştirebilirsiniz.',
+                context.l10n.locationDragHint,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppColors.textMuted,
@@ -483,13 +482,13 @@ class _LocationPickerScreenState
               FilledButton.icon(
                 onPressed: _confirmLocation,
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('Bu Konumu Kullan'),
+                label: Text(context.l10n.useThisLocation),
               ),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: _determinePosition,
                 icon: const Icon(Icons.my_location_rounded),
-                label: const Text('GPS Konumuna Dön'),
+                label: Text(context.l10n.returnToGpsLocation),
               ),
             ],
           ],

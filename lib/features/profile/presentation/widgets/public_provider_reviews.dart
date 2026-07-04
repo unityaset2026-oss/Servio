@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -13,6 +14,7 @@ class PublicProviderReviews extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final wide = MediaQuery.of(context).size.width >= 380;
     final hPad = wide ? AppSpacing.lg : AppSpacing.md;
 
@@ -38,7 +40,7 @@ class PublicProviderReviews extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                'Yorumlar (${reviews.length})',
+                l10n.commentsWithCount(reviews.length),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -49,12 +51,12 @@ class PublicProviderReviews extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           if (reviews.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               child: Center(
                 child: Text(
-                  'Henüz yorum yapılmamış.',
-                  style: TextStyle(color: AppColors.textMuted),
+                  l10n.noReviewsYet,
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
               ),
             )
@@ -76,7 +78,7 @@ class PublicProviderReviews extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final review = reviews[index];
                   return ReviewListItem(
-                    reviewerName: 'Kullanıcı',
+                    reviewerName: l10n.user,
                     rating: review.rating,
                     comment: review.comment,
                     createdAt: review.createdAt,

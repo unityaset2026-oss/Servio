@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import '../../../auth/presentation/controllers/auth_providers.dart';
 import 'placeholder_page.dart';
 
 Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -63,9 +65,9 @@ Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // ── Title ──
-                const Text(
-                  'Çıkış yapmak üzeresiniz',
-                  style: TextStyle(
+                Text(
+                  l10n.logoutTitle,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
@@ -74,10 +76,10 @@ Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 // ── Subtitle ──
-                const Text(
-                  'Hesabınızdan çıktığınızda bildirimleriniz ve aktif teklifleriniz etkilenmez. Tekrar giriş yaparak hesabınıza dönebilirsiniz.',
+                Text(
+                  l10n.logoutDescription,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                     height: 1.45,
@@ -98,14 +100,14 @@ Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.logout_rounded, size: 20),
-                        SizedBox(width: AppSpacing.sm),
+                        const Icon(Icons.logout_rounded, size: 20),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'Çıkış Yap',
-                          style: TextStyle(
+                          l10n.logout,
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -128,9 +130,9 @@ Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                     ),
-                    child: const Text(
-                      'Vazgeç',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.cancel,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -158,9 +160,7 @@ Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
   } else {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text(
-          'Çıkış yapılırken bir hata oluştu. Tekrar deneyin.',
-        ),
+        content: Text(l10n.logoutFailed),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         backgroundColor: AppColors.error,
@@ -170,6 +170,7 @@ Future<void> profileLogout(BuildContext context, WidgetRef ref) async {
 }
 
 Future<void> profileDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -220,20 +221,20 @@ Future<void> profileDeleteAccount(BuildContext context, WidgetRef ref) async {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const Text(
-                  'Hesabınızı silmek üzeresiniz',
+                Text(
+                  l10n.deleteAccountTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                const Text(
-                  'Bu işlem hesabınızı kapatır ve kişisel profil, bildirim, belge ve ödeme bilgilerinizi siler veya anonimleştirir. İşlem geri alınamaz.',
+                Text(
+                  l10n.deleteAccountDescription,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                     height: 1.45,
@@ -253,14 +254,14 @@ Future<void> profileDeleteAccount(BuildContext context, WidgetRef ref) async {
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.delete_forever_rounded, size: 20),
-                        SizedBox(width: AppSpacing.sm),
+                        const Icon(Icons.delete_forever_rounded, size: 20),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'Hesabımı Kalıcı Olarak Sil',
-                          style: TextStyle(
+                          l10n.deleteAccountPermanent,
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -282,9 +283,9 @@ Future<void> profileDeleteAccount(BuildContext context, WidgetRef ref) async {
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                     ),
-                    child: const Text(
-                      'Vazgeç',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.cancel,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -314,9 +315,7 @@ Future<void> profileDeleteAccount(BuildContext context, WidgetRef ref) async {
   } else {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text(
-          'Hesap silinirken bir hata oluştu. Tekrar deneyin.',
-        ),
+        content: Text(l10n.deleteAccountFailed),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         backgroundColor: AppColors.error,
@@ -371,8 +370,8 @@ String joinLines(List<String?> lines) {
   return lines.where(isNotBlank).map((line) => line!.trim()).join('\n');
 }
 
-String maskIban(String? iban) {
-  if (!isNotBlank(iban)) return 'IBAN belirtilmemiş';
+String maskIban(String? iban, {required String emptyLabel}) {
+  if (!isNotBlank(iban)) return emptyLabel;
 
   final normalized = iban!.replaceAll(' ', '');
   if (normalized.length <= 8) return normalized;

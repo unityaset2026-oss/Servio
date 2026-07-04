@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,6 +24,7 @@ class ProfileStepHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = currentStep / totalSteps;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +42,7 @@ class ProfileStepHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  'Adım $currentStep / $totalSteps',
+                  l10n.stepCounter(currentStep, totalSteps),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
