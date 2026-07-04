@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../../shared/widgets/phone_call_tile.dart';
 import '../../../jobs/domain/job.dart';
@@ -51,8 +52,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
             targetType: ReviewTargetType.customer,
           )),
         );
-        return _buildProfileSection(
-          title: 'Müşteri',
+        return _buildProfileSection(context,
+          title: context.l10n.customer,
           icon: Icons.account_circle_outlined,
           profile: customerView.valueOrNull?.profile ?? customerProfile,
           phone: offer.status == OfferStatus.accepted
@@ -71,12 +72,12 @@ class OfferDetailProfileSection extends ConsumerWidget {
         if (jobAsync.isLoading || (postAcceptanceState?.isLoading ?? false)) {
           return const OfferDetailSectionLoading();
         }
-        return const JobDetailSection(
+        return JobDetailSection(
           icon: Icons.person_off_rounded,
-          title: 'Müşteri',
+          title: context.l10n.customer,
           children: [
             Text(
-              'Müşteri bilgisi henüz yüklenmedi.',
+              context.l10n.customerInfoNotLoaded,
               style: TextStyle(color: AppColors.textMuted, fontSize: 14),
             ),
           ],
@@ -85,8 +86,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
 
       final customerProfileAsync = ref.watch(profileViewProvider(customerId));
       return customerProfileAsync.when(
-        data: (view) => _buildProfileSection(
-          title: 'Müşteri',
+        data: (view) => _buildProfileSection(context,
+          title: context.l10n.customer,
           icon: Icons.account_circle_outlined,
           profile: view.profile,
           phone: offer.status == OfferStatus.accepted
@@ -103,7 +104,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
         loading: () => const OfferDetailSectionLoading(),
         error: (err, _) => JobDetailSection(
           icon: Icons.error_outline_rounded,
-          title: 'Müşteri',
+          title: context.l10n.customer,
           children: [
             Text(
               'Profil yüklenemedi: $err',
@@ -126,7 +127,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
                     RoutePaths.providerPublicProfile,
                     extra: providerProfile.id,
                   ),
-                  child: _buildProfileSection(
+                  child: _buildProfileSection(context,
                     title: 'Hizmet Veren',
                     icon: Icons.person_outline_rounded,
                     profile: view.profile,
@@ -145,7 +146,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
     }
   }
 
-  Widget _buildProfileSection({
+  Widget _buildProfileSection(
+    BuildContext context, {
     required String title,
     required IconData icon,
     required Profile? profile,
@@ -158,9 +160,9 @@ class OfferDetailProfileSection extends ConsumerWidget {
       return JobDetailSection(
         icon: icon,
         title: title,
-        children: const [
+        children: [
           Text(
-            'Profil bilgisi bulunamadı.',
+            context.l10n.profileInfoNotFound,
             style: TextStyle(
               color: AppColors.textMuted,
               fontSize: 14,
@@ -258,7 +260,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
             phone: phone,
             label: providerProfile != null
                 ? 'Usta telefonu'
-                : 'Müşteri telefonu',
+                : context.l10n.customerPhone,
           ),
         ],
         if (customerReviews != null) ...[
@@ -267,8 +269,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
             data: (reviews) {
               final visible = reviews.take(3).toList();
               if (visible.isEmpty) {
-                return const Text(
-                  'Bu müşteri için henüz yorum yok.',
+                return Text(
+                  context.l10n.noCustomerReviews,
                   style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                 );
               }
@@ -291,8 +293,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
               padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: LinearProgressIndicator(minHeight: 2),
             ),
-            error: (_, _) => const Text(
-              'Müşteri yorumları yüklenemedi.',
+            error: (_, _) => Text(
+              context.l10n.customerReviewsFailed,
               style: TextStyle(fontSize: 13, color: AppColors.error),
             ),
           ),

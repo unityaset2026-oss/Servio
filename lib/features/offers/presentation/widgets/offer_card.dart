@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -142,9 +143,9 @@ class OfferCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Teklif Tutarı',
-                                style: TextStyle(
+                              Text(
+                                context.l10n.offerAmount,
+                                style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textMuted,
                                   fontWeight: FontWeight.w500,
@@ -164,7 +165,7 @@ class OfferCard extends StatelessWidget {
                         ),
                         if (offer.estimatedDuration != null)
                           _DetailItem(
-                            label: 'Tahmini Süre',
+                            label: context.l10n.estimatedDuration,
                             value: offer.estimatedDuration!,
                             icon: Icons.timer_outlined,
                           ),
@@ -318,9 +319,9 @@ class _OfferActions extends StatelessWidget {
                 ),
                 child: isRejecting && isProcessing
                     ? const _ButtonLoading()
-                    : const Text(
-                        'Reddet',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                    : Text(
+                        context.l10n.rejectButton,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
               ),
             ),
@@ -339,9 +340,9 @@ class _OfferActions extends StatelessWidget {
                 ),
                 child: isAccepting && isProcessing
                     ? const _ButtonLoading(color: Colors.white)
-                    : const Text(
-                        'Kabul Et',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                    : Text(
+                        context.l10n.acceptButton,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
               ),
             ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -71,7 +72,7 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
         JobDetailInfoRow(
           'Durum',
           Text(
-            formatAppointmentStatus(appointment.status),
+            formatAppointmentStatus(appointment.status, context.l10n),
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,

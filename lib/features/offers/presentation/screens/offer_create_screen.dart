@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -34,6 +35,14 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
   final _descriptionCtrl = TextEditingController();
   OfferDurationUnit _durationUnit = OfferDurationUnit.day;
 
+  String get _durationUnitLabel {
+    return switch (_durationUnit) {
+      OfferDurationUnit.day => context.l10n.dayUnit,
+      OfferDurationUnit.week => context.l10n.weekUnit,
+      OfferDurationUnit.month => context.l10n.monthUnit,
+    };
+  }
+
   @override
   void dispose() {
     _priceCtrl.dispose();
@@ -54,7 +63,7 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
     if (widget.job.status != JobStatus.pending &&
         widget.job.status != JobStatus.offered) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bu talep teklif almaya kapalı.')),
+        SnackBar(content: Text(context.l10n.offerClosedForOffers)),
       );
       return;
     }
@@ -68,10 +77,8 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
     if (providerProfile?.verificationStatus !=
         ProviderVerificationStatus.approved) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Teklif verebilmek için başvurunuzun onaylanması gerekiyor.',
-          ),
+        SnackBar(
+          content: Text(context.l10n.offerNeedApplication),
         ),
       );
       return;
@@ -79,8 +86,8 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
 
     if (providerProfile?.categoryId != widget.job.categoryId) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bu talep hizmet kategorinizle eşleşmiyor.'),
+        SnackBar(
+          content: Text(context.l10n.offerCategoryMismatch),
         ),
       );
       return;
@@ -90,7 +97,7 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
 
     if (providerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hizmet veren bilgisi bulunamadı.')),
+        SnackBar(content: Text(context.l10n.offerProviderInfoNotFound)),
       );
       return;
     }
@@ -106,15 +113,15 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
           description: _descriptionCtrl.text,
           estimatedDuration: durationAmount.isEmpty
               ? null
-              : '$durationAmount ${_durationUnit.label}',
+              : '$durationAmount $_durationUnitLabel',
         );
 
     if (success != null && mounted) {
       ref.invalidate(providerOfferForJobProvider(widget.job.id));
       ref.invalidate(offerControllerProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Teklifiniz başarıyla gönderildi.'),
+        SnackBar(
+          content: Text(context.l10n.offerSentSuccessfully),
           behavior: SnackBarBehavior.floating,
         ),
       );

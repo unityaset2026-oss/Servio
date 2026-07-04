@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/review.dart';
 import '../controllers/review_providers.dart';
@@ -57,7 +58,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
 
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Değerlendirmeniz için teşekkürler!')),
+        SnackBar(content: Text(context.l10n.reviewThanks)),
       );
       if (mounted) Navigator.of(context).pop(true);
     } else if (!success && mounted) {
@@ -65,7 +66,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            errorState.failure?.message ?? 'Değerlendirme gönderilemedi.',
+            errorState.failure?.message ?? context.l10n.reviewSubmitFailed,
           ),
         ),
       );
@@ -80,12 +81,12 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
-          '${widget.revieweeName} için değerlendirmeniz',
+          context.l10n.reviewFor(widget.revieweeName),
           style: Theme.of(context).textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('Puanınız', style: Theme.of(context).textTheme.bodyMedium),
+        Text(context.l10n.yourRating, style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.sm),
         RatingStars(
           rating: _rating,
@@ -98,7 +99,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
-              _ratingLabel(_rating),
+              _ratingLabel(_rating, context),
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: Colors.amber.shade700),
@@ -109,9 +110,9 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           controller: _commentController,
           maxLines: 4,
           maxLength: 500,
-          decoration: const InputDecoration(
-            hintText: 'Deneyiminizi kısaca anlatın (opsiyonel)',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            hintText: context.l10n.describeExperience,
+            border: const OutlineInputBorder(),
           ),
         ),
         if (state.failure != null)
@@ -136,25 +137,25 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Değerlendir'),
+                : Text(context.l10n.submitReview),
           ),
         ),
       ],
     );
   }
 
-  String _ratingLabel(int rating) {
+  String _ratingLabel(int rating, BuildContext context) {
     switch (rating) {
       case 1:
-        return 'Kötü';
+        return context.l10n.ratingPoor;
       case 2:
-        return 'İdare Eder';
+        return context.l10n.ratingFair;
       case 3:
-        return 'Ortalama';
+        return context.l10n.ratingAverage;
       case 4:
-        return 'İyi';
+        return context.l10n.ratingGood;
       case 5:
-        return 'Harika';
+        return context.l10n.ratingExcellent;
       default:
         return '';
     }
