@@ -214,7 +214,9 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
+            borderSide: BorderSide(
+              color: AppColors.border.withValues(alpha: 0.8),
+            ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -429,7 +431,17 @@ class _ConversationTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ConversationAvatar(summary: summary),
+                GestureDetector(
+                  onTap: () {
+                    if (!isProvider && summary.providerId.isNotEmpty) {
+                      context.push(
+                        RoutePaths.providerPublicProfile,
+                        extra: summary.providerId,
+                      );
+                    }
+                  },
+                  child: _ConversationAvatar(summary: summary),
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
@@ -455,9 +467,7 @@ class _ConversationTile extends StatelessWidget {
                           if (summary.lastMessageAt != null) ...[
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              _formatConversationTime(
-                                summary.lastMessageAt!,
-                              ),
+                              _formatConversationTime(summary.lastMessageAt!),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: hasUnread

@@ -108,10 +108,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       final error = ref.read(chatActionControllerProvider).error;
       if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error),
-            backgroundColor: AppColors.error,
-          ),
+          SnackBar(content: Text(error), backgroundColor: AppColors.error),
         );
       }
     }
@@ -181,10 +178,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
     final offer = await ref
         .read(chatActionControllerProvider.notifier)
-        .fetchOfferForDetail(
-          summary: summary,
-          providerId: currentUserId ?? '',
-        );
+        .fetchOfferForDetail(summary: summary, providerId: currentUserId ?? '');
 
     if (offer != null && mounted) {
       context.push(RoutePaths.offerDetail, extra: offer);
@@ -298,11 +292,13 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
     final summaryProvider = widget.summary;
     ConversationSummary? effectiveSummary = summaryProvider;
     if (effectiveSummary == null && currentUserId != null) {
-      final summaryAsync = ref.watch(conversationSummaryProvider((
-        conversationId: widget.conversationId,
-        role: isProvider ? 'provider' : 'customer',
-        profileId: currentUserId,
-      )));
+      final summaryAsync = ref.watch(
+        conversationSummaryProvider((
+          conversationId: widget.conversationId,
+          role: isProvider ? 'provider' : 'customer',
+          profileId: currentUserId,
+        )),
+      );
       effectiveSummary = summaryAsync.valueOrNull;
     }
 
@@ -312,17 +308,14 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         titleSpacing: 0,
         title: ChatAppBar(
           summary: effectiveSummary,
-          onTap: isProvider
+          onTap: isProvider || effectiveSummary == null
               ? null
-              : () async {
-                  if (effectiveSummary == null) return;
-                  final providerProfileId = await ref
-                      .read(chatActionControllerProvider.notifier)
-                      .resolveProviderProfileId(effectiveSummary.providerId);
-                  if (providerProfileId != null && context.mounted) {
+              : () {
+                  final summary = effectiveSummary;
+                  if (summary != null && summary.providerId.isNotEmpty) {
                     context.push(
                       RoutePaths.providerPublicProfile,
-                      extra: providerProfileId,
+                      extra: summary.providerId,
                     );
                   }
                 },

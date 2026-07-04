@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -115,7 +117,17 @@ class OfferCard extends StatelessWidget {
                   ),
                   if (offer.providerInfo != null) ...[
                     const SizedBox(height: AppSpacing.md),
-                    _ProviderInfoRow(info: offer.providerInfo!),
+                    GestureDetector(
+                      onTap: () {
+                        if (offer.providerInfo!.providerId.isNotEmpty) {
+                          context.push(
+                            RoutePaths.providerPublicProfile,
+                            extra: offer.providerInfo!.providerId,
+                          );
+                        }
+                      },
+                      child: _ProviderInfoRow(info: offer.providerInfo!),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.md),
                   Container(
