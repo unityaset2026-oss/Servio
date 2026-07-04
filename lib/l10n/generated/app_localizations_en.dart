@@ -634,7 +634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get portfolioEmptyDescription =>
-      'Showcase your work with images\nto build trust with customers.';
+      'Organize your work into collections.\nAdd multiple images to each collection,\nreorder them by dragging.';
 
   @override
   String get createPortfolio => 'Create Portfolio';
@@ -1157,4 +1157,1328 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createCampaignAttractCustomers =>
       'Create a campaign to attract customers';
+
+  @override
+  String get operationFailed =>
+      'The operation could not be completed. Please try again.';
+
+  @override
+  String get recordNotFound => 'Record not found.';
+
+  @override
+  String get permissionDenied => 'You do not have permission for this action.';
+
+  @override
+  String get dataValidationFailed =>
+      'The submitted information could not be verified.';
+
+  @override
+  String get databaseError => 'Database operation could not be completed.';
+
+  @override
+  String get fileTooLarge => 'File size cannot exceed 10 MB';
+
+  @override
+  String get analyzingRequest => 'Analyzing request...';
+
+  @override
+  String get recordingInProgress => 'Recording...';
+
+  @override
+  String get voiceRequest => 'Create Voice Request';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get gpsFetching => 'Fetching GPS location...';
+
+  @override
+  String get selectCategory => 'Select Category';
+
+  @override
+  String get categoryUnclear => 'Category not clearly detected, please check.';
+
+  @override
+  String get emergencyHelpArea => 'In which area do you need emergency help?';
+
+  @override
+  String get selectCategoryTitle => 'Select Category';
+
+  @override
+  String get emergencyHeaderInfo =>
+      'Emergency service requests are instantly forwarded to the nearest providers. Please make sure you have selected the correct location.';
+
+  @override
+  String get sessionNotFound => 'Session not found.';
+
+  @override
+  String get sessionExpired => 'Your session has expired. Please log in again.';
+
+  @override
+  String get recordingTooLong =>
+      'The recording is too long. Please keep it shorter.';
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Please wait a moment.';
+
+  @override
+  String get voiceAnalysisFailed =>
+      'Request could not be analyzed. Please fill in manually.';
+
+  @override
+  String get offerAmount => 'Offer Amount';
+
+  @override
+  String get enterValidAmount => 'Please enter a valid amount.';
+
+  @override
+  String get jobScopeHint => 'Scope of work, included services and notes...';
+
+  @override
+  String get estimatedDuration => 'Estimated Duration';
+
+  @override
+  String get enterValidDuration => 'Please enter a valid duration.';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get dayUnit => 'day';
+
+  @override
+  String get weekUnit => 'week';
+
+  @override
+  String get monthUnit => 'month';
+
+  @override
+  String get acceptOffer => 'Accept';
+
+  @override
+  String get appointmentScheduled => 'Scheduled';
+
+  @override
+  String get appointmentEnRoute => 'En Route';
+
+  @override
+  String get appointmentInProgress => 'In Progress';
+
+  @override
+  String get appointmentCompleted => 'Completed';
+
+  @override
+  String get appointmentCancelled => 'Cancelled';
+
+  @override
+  String get paymentPending => 'Pending';
+
+  @override
+  String get paymentPaid => 'Paid';
+
+  @override
+  String get paymentTransferred => 'Transferred';
+
+  @override
+  String get paymentRefunded => 'Refunded';
+
+  @override
+  String get paymentPartiallyRefunded => 'Partially Refunded';
+
+  @override
+  String get paymentFailed => 'Failed';
+
+  @override
+  String get paymentInfo => 'Payment Info';
+
+  @override
+  String get noPaymentYet => 'No payment has been made yet.';
+
+  @override
+  String get paidAmount => 'Amount Paid';
+
+  @override
+  String get paymentStatus => 'Payment Status';
+
+  @override
+  String get reviewThanks => 'Thank you for your review!';
+
+  @override
+  String get reviewSubmitFailed => 'Review could not be submitted.';
+
+  @override
+  String reviewFor(Object name) {
+    return 'Your review for $name';
+  }
+
+  @override
+  String get yourRating => 'Your Rating';
+
+  @override
+  String get describeExperience =>
+      'Briefly describe your experience (optional)';
+
+  @override
+  String get submitReview => 'Submit Review';
+
+  @override
+  String get ratingPoor => 'Poor';
+
+  @override
+  String get ratingFair => 'Fair';
+
+  @override
+  String get ratingAverage => 'Average';
+
+  @override
+  String get ratingGood => 'Good';
+
+  @override
+  String get ratingExcellent => 'Excellent';
+
+  @override
+  String get anonymousUser => 'Anonymous User';
+
+  @override
+  String get alreadyReviewed => 'You have already reviewed this job.';
+
+  @override
+  String get reviewProvider => 'Review the provider';
+
+  @override
+  String get reviewCustomer => 'Review the customer';
+
+  @override
+  String get couldNotCheck => 'Could not check.';
+
+  @override
+  String get deleteCollection => 'Delete Collection';
+
+  @override
+  String deleteCollectionConfirmation(Object title) {
+    return '\"$title\" collection and all its images will be permanently deleted. Do you want to continue?';
+  }
+
+  @override
+  String get deleteImage => 'Delete Image';
+
+  @override
+  String get deleteImageConfirmation =>
+      'This image will be permanently deleted.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get portfolioTitle => 'Portfolio';
+
+  @override
+  String collectionCountSummary(Object collections, Object images) {
+    return '$collections collections · $images images';
+  }
+
+  @override
+  String get newCollectionButton => 'New Collection';
+
+  @override
+  String get editCollectionTitle => 'Edit Collection';
+
+  @override
+  String get newCollectionTitle => 'New Collection';
+
+  @override
+  String get editCollectionHint => 'Update the title and description';
+
+  @override
+  String get newCollectionHint => 'Give your work a title';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get titleExample => 'e.g. Living room renovation';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get optionalShortDescription => 'Optional short description';
+
+  @override
+  String get titleRequired => 'Title is required';
+
+  @override
+  String get updateButton => 'Update';
+
+  @override
+  String get createCollectionButton => 'Create Collection';
+
+  @override
+  String imageCounter(Object count) {
+    return '$count images';
+  }
+
+  @override
+  String imageNumber(Object number) {
+    return 'Image $number';
+  }
+
+  @override
+  String orderFormat(Object current, Object total) {
+    return 'Order: $current/$total';
+  }
+
+  @override
+  String get uploading => 'Uploading...';
+
+  @override
+  String get addImageButton => 'Add Image';
+
+  @override
+  String get creatingYourPortfolio => 'Create Your Portfolio';
+
+  @override
+  String get createFirstCollection => 'Create First Collection';
+
+  @override
+  String get markAllAsRead => 'Mark all as read';
+
+  @override
+  String get notificationsLoadFailed => 'Notifications could not be loaded';
+
+  @override
+  String get noNotificationsYet => 'You have no notifications yet.';
+
+  @override
+  String get urgentLabel => 'URGENT';
+
+  @override
+  String get featuredLabel => 'Featured';
+
+  @override
+  String get promotionActive => 'Active';
+
+  @override
+  String get promotionExpired => 'Expired';
+
+  @override
+  String get promotionCancelled => 'Cancelled';
+
+  @override
+  String get promotionUnderReview => 'Under Review';
+
+  @override
+  String get txnApproved => 'Approved';
+
+  @override
+  String get txnPending => 'Pending';
+
+  @override
+  String get txnUnderReview => 'Under Review';
+
+  @override
+  String get txnCancelled => 'Cancelled';
+
+  @override
+  String get txnRefunded => 'Refunded';
+
+  @override
+  String get txnTypeServiceReward => 'Service Reward';
+
+  @override
+  String get txnTypeSatisfactionBonus => 'Satisfaction Bonus';
+
+  @override
+  String get txnTypeDissatisfactionPenalty => 'Dissatisfaction Penalty';
+
+  @override
+  String get txnTypeDiscountHold => 'Discount Transfer Pending';
+
+  @override
+  String get txnTypeDiscountRelease => 'Discount Transfer Released';
+
+  @override
+  String get txnTypeDiscountRefund => 'Discount Transfer Refund';
+
+  @override
+  String get txnTypeAdSpend => 'Ad Spend';
+
+  @override
+  String get txnTypeCampaignBoost => 'Campaign Boost';
+
+  @override
+  String get txnTypeRefund => 'Refund';
+
+  @override
+  String get txnTypeAdminAdjustment => 'Admin Adjustment';
+
+  @override
+  String get campaigns => 'Campaigns';
+
+  @override
+  String get featuredCampaigns => 'Featured Campaigns';
+
+  @override
+  String get allCampaigns => 'All Campaigns';
+
+  @override
+  String get campaignNotFound => 'Campaign not found';
+
+  @override
+  String get noActiveCampaign => 'No active campaigns at the moment.';
+
+  @override
+  String get campaignDates => 'Campaign Dates';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get serviceRegionsLabel => 'Service Regions';
+
+  @override
+  String get createRequestWithCampaign => 'Create request with this campaign';
+
+  @override
+  String get campaignImage => 'Campaign Image';
+
+  @override
+  String get campaignConditions => 'Campaign Conditions';
+
+  @override
+  String get serviceProviderLabel => 'Service Provider';
+
+  @override
+  String get goToProfile => 'Go to Profile';
+
+  @override
+  String get allLabel => 'All';
+
+  @override
+  String discountPercent(Object rate) {
+    return '%$rate Discount';
+  }
+
+  @override
+  String get createCampaign => 'Create Campaign';
+
+  @override
+  String get editCampaign => 'Edit Campaign';
+
+  @override
+  String get addImage => 'Add Image';
+
+  @override
+  String get changeImage => 'Change Image';
+
+  @override
+  String get currentImage => 'Current Image';
+
+  @override
+  String get campaignTitle => 'Campaign Title';
+
+  @override
+  String get discountRate => 'Discount Rate';
+
+  @override
+  String get startDate => 'Start Date';
+
+  @override
+  String get endDate => 'End Date';
+
+  @override
+  String get publishCampaign => 'Publish Campaign';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get noneSelected => 'Not Selected';
+
+  @override
+  String get selectDates => 'Please select start and end dates.';
+
+  @override
+  String get campaignCreated => 'Your campaign has been created successfully.';
+
+  @override
+  String get campaignCreatedImageError =>
+      'Campaign created, but the image could not be uploaded';
+
+  @override
+  String get campaignUpdated => 'Campaign updated.';
+
+  @override
+  String get campaignPaused => 'Campaign paused.';
+
+  @override
+  String get campaignBoosted => 'Campaign boosted.';
+
+  @override
+  String get noCampaignsYet => 'No campaigns yet';
+
+  @override
+  String get createCampaignHint =>
+      'Create campaigns with your SRV points to attract customers.';
+
+  @override
+  String get editButton => 'Edit';
+
+  @override
+  String get pauseButton => 'Pause';
+
+  @override
+  String get boostButton => 'Boost';
+
+  @override
+  String get howManyDaysBoost => 'How many days would you like to boost?';
+
+  @override
+  String get days => 'days';
+
+  @override
+  String get profilePromotion => 'Profile Promotion';
+
+  @override
+  String get startPromotion => 'Start Promotion';
+
+  @override
+  String get promotionStarted => 'Promotion Started!';
+
+  @override
+  String get profileCurrentlyPromoted => 'Your profile is currently promoted.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get srvBalance => 'Your SRV Balance';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get srvRate => '20 SRV = 1 day profile promotion';
+
+  @override
+  String get promotionBenefit1 => 'Rank higher on the category page';
+
+  @override
+  String get promotionBenefit2 => 'Stand out in city-based listings';
+
+  @override
+  String get promotionBenefit3 => 'Display a promoted badge on your profile';
+
+  @override
+  String get advantages => 'Benefits';
+
+  @override
+  String get activePromotion => 'Active Promotion';
+
+  @override
+  String get promotionPackage => 'Package';
+
+  @override
+  String get promotionAmount => 'Amount';
+
+  @override
+  String get irreversibleAction => 'This action cannot be undone.';
+
+  @override
+  String get promotionHistory => 'Promotion History';
+
+  @override
+  String get historyEmpty => 'No previous promotions found.';
+
+  @override
+  String get noPromotionYet => 'No promotions yet';
+
+  @override
+  String get promotionHint =>
+      'Promote your profile with SRV points and reach more customers.';
+
+  @override
+  String hoursLeft(Object hours) {
+    return '$hours hours left';
+  }
+
+  @override
+  String daysHoursLeft(Object days, Object hours) {
+    return '$days days $hours hours left';
+  }
+
+  @override
+  String get noIncomingDiscounts => 'No incoming SRV discount requests yet.';
+
+  @override
+  String customerLabel(Object name) {
+    return 'Customer: $name';
+  }
+
+  @override
+  String requestLabel(Object title) {
+    return 'Request: $title';
+  }
+
+  @override
+  String srvDiscountAmount(Object points, Object rate) {
+    return '$points SRV = %$rate discount';
+  }
+
+  @override
+  String get waitingAcceptance => 'Will be transferred upon service completion';
+
+  @override
+  String get refundedStatus => 'Refunded';
+
+  @override
+  String get acceptButton => 'Accept';
+
+  @override
+  String get rejectButton => 'Reject';
+
+  @override
+  String get serviceCompletion => 'Service Confirmation';
+
+  @override
+  String get confirming => 'Confirming...';
+
+  @override
+  String get jobSummary => 'Job Summary';
+
+  @override
+  String get serviceCompletedMessage =>
+      'Service has been completed. Please indicate your satisfaction level.';
+
+  @override
+  String get serviceConfirmed => 'Service Confirmed';
+
+  @override
+  String congratulationsPoints(Object earned) {
+    return 'Congratulations! You earned $earned SRV Points.';
+  }
+
+  @override
+  String totalSrvBalance(Object total) {
+    return 'Total SRV Balance: $total';
+  }
+
+  @override
+  String get serviceEarnSrv =>
+      'When you confirm the service, you earn 10 SRV Points.';
+
+  @override
+  String get satisfied => 'Satisfied';
+
+  @override
+  String get satisfiedDesc => 'I am satisfied with the service.';
+
+  @override
+  String get providerEarnSrv => 'Provider earns +5 SRV';
+
+  @override
+  String get neutral => 'Neutral / Undecided';
+
+  @override
+  String get neutralDesc => 'The service was average.';
+
+  @override
+  String get providerNoSrv => 'Provider earns 0 SRV';
+
+  @override
+  String get dissatisfied => 'Dissatisfied';
+
+  @override
+  String get dissatisfiedDesc => 'I am not satisfied with the service.';
+
+  @override
+  String get providerLoseSrv => 'Provider loses -5 SRV';
+
+  @override
+  String get reportIssue => 'Report an Issue';
+
+  @override
+  String get reportIssueDesc =>
+      'Contact our support team to report your issue. The issue you report will be reviewed and you will be contacted.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get issueReported => 'Report sent to the support team.';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get discountRequest => 'SRV Discount';
+
+  @override
+  String get discountRequestSent =>
+      'Your discount request has been sent successfully.';
+
+  @override
+  String get requestDiscount => 'Request Discount';
+
+  @override
+  String discountRequiredInfo(Object balance) {
+    return '40 SRV required for a discount request. Your current balance: $balance SRV.';
+  }
+
+  @override
+  String get offerDetail => 'Offer Detail';
+
+  @override
+  String get sendSrvGetDiscount => 'Send 40 SRV, get 10% discount';
+
+  @override
+  String get selectedOfferDiscount => '10% discount on the selected offer';
+
+  @override
+  String get srvHoldInfo =>
+      'Your 40 SRV Points will be held and transferred to the provider upon service completion if they accept.';
+
+  @override
+  String get loyaltyStatus => 'My Loyalty Status';
+
+  @override
+  String get loyaltyLoadFailed => 'Loyalty information could not be loaded.';
+
+  @override
+  String get noLoyaltyRecord => 'No loyalty record found yet.';
+
+  @override
+  String get loyaltyDescription =>
+      'When you receive 6 services from the same provider, you earn a 10% discount on your next service.';
+
+  @override
+  String get noActiveLoyalty => 'No active loyalty record.';
+
+  @override
+  String get loyaltyDetail => 'Loyalty Details';
+
+  @override
+  String get loyaltyProgram => 'Loyalty Program';
+
+  @override
+  String get loyaltyProgress => 'Loyalty Progress';
+
+  @override
+  String completedServices(Object completed, Object target) {
+    return 'Completed services: $completed/$target';
+  }
+
+  @override
+  String get rewardUnlocked => 'Reward Unlocked!';
+
+  @override
+  String get rewardDescription =>
+      'Unlocked benefit: 10% discount on the 6th service';
+
+  @override
+  String get rewardValid => 'Valid for your next service request.';
+
+  @override
+  String get rewardLocked => 'Reward Still Locked';
+
+  @override
+  String rewardLockedDesc(Object target) {
+    return 'Complete $target services to earn a 10% discount.';
+  }
+
+  @override
+  String remainingServices(Object remaining) {
+    return 'Remaining: $remaining services';
+  }
+
+  @override
+  String get howLoyaltyWorks => 'How the Loyalty Program Works';
+
+  @override
+  String get loyaltyStep1 =>
+      'Continue getting services from the same provider.';
+
+  @override
+  String get loyaltyStep2 => 'After 5 completed services, earn a 10% discount.';
+
+  @override
+  String get loyaltyStep3 => 'Use your discount on your next offer.';
+
+  @override
+  String get loyaltyStep4 =>
+      'The cycle restarts — loyalty rewards are ongoing.';
+
+  @override
+  String get loyaltyDiscountInfo =>
+      'Your loyalty discount automatically appears on offers from this provider. You can apply it via the \"Use Loyalty Discount\" option in the offer details.';
+
+  @override
+  String get transactionHistory => 'SRV Point History';
+
+  @override
+  String get transactionHistoryFailed =>
+      'Transaction history could not be loaded.';
+
+  @override
+  String get noTransactionsYet => 'No SRV transactions yet.';
+
+  @override
+  String get walletLoadFailed => 'Wallet information could not be loaded.';
+
+  @override
+  String get noWalletMsg =>
+      'You do not have an SRV wallet yet. Your wallet becomes active as your services are completed and approved.';
+
+  @override
+  String get noWalletShortMsg => 'No SRV wallet yet.';
+
+  @override
+  String get availableSrv => 'Available SRV Points';
+
+  @override
+  String get spent => 'Spent';
+
+  @override
+  String get frozen => 'Frozen';
+
+  @override
+  String get sentSpent => 'Sent / Spent';
+
+  @override
+  String get pointsHistory => 'Point History';
+
+  @override
+  String get loyaltyStatusNav => 'My Loyalty';
+
+  @override
+  String get mySrvWallet => 'My SRV Wallet';
+
+  @override
+  String get goToOffers => 'Go to My Offers';
+
+  @override
+  String get promotionStartFailed => 'Promotion could not be started';
+
+  @override
+  String get requestSendFailed => 'Request could not be sent';
+
+  @override
+  String get loyaltyDiscountFailed => 'Loyalty discount could not be applied';
+
+  @override
+  String get campaignCreateFailed => 'Campaign could not be created';
+
+  @override
+  String get campaignUpdateFailed => 'Campaign could not be updated';
+
+  @override
+  String get campaignPauseFailed => 'Campaign could not be paused';
+
+  @override
+  String get campaignBoostFailed => 'Campaign could not be boosted';
+
+  @override
+  String get imageUploadFailed => 'Image could not be uploaded';
+
+  @override
+  String get srvWalletNav => 'SRV Wallet';
+
+  @override
+  String get srvTransactionsNav => 'SRV Point History';
+
+  @override
+  String get selectCategoryPrompt => 'Select category';
+
+  @override
+  String get fileTypeRestriction => 'Only JPEG, PNG and WEBP are accepted.';
+
+  @override
+  String offerNumber(Object id) {
+    return 'Offer No: $id';
+  }
+
+  @override
+  String jobNumber(Object id) {
+    return 'Job No: $id';
+  }
+
+  @override
+  String get providerEarnSrvBonus => 'Provider earns +5 SRV';
+
+  @override
+  String get messageFromOtpError => 'Recording could not be stopped';
+
+  @override
+  String get messageFromLocationUpdateError => 'Location could not be updated';
+
+  @override
+  String get messageFromLiveLocationError => 'Live location error';
+
+  @override
+  String get recordingStartFailed => 'Recording could not be started';
+
+  @override
+  String get recordingStopFailed => 'Recording could not be stopped';
+
+  @override
+  String get recordingFetchFailed =>
+      'Recording could not be retrieved. Please try again.';
+
+  @override
+  String get microphoneRequired =>
+      'Voice request cannot be created without microphone permission.';
+
+  @override
+  String get emergencyCallFailed => 'Emergency call could not be created';
+
+  @override
+  String validationRequired(Object label) {
+    return '$label is required';
+  }
+
+  @override
+  String validationMinLength(Object label, Object min) {
+    return '$label must be at least $min characters';
+  }
+
+  @override
+  String validationMaxLength(Object label, Object max) {
+    return '$label can be at most $max characters';
+  }
+
+  @override
+  String get validationPhone =>
+      'Please enter a valid phone number (5xxxxxxxxx)';
+
+  @override
+  String get validationEmail => 'Please enter a valid email address';
+
+  @override
+  String get validationPasswordRequired => 'Password is required';
+
+  @override
+  String get validationPasswordMinLength =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get validationPasswordLetter =>
+      'Password must contain at least one letter';
+
+  @override
+  String get validationPasswordDigit =>
+      'Password must contain at least one digit';
+
+  @override
+  String get validationTcknLength => 'Turkish ID Number must be 11 digits';
+
+  @override
+  String get validationTcknInvalid => 'Please enter a valid Turkish ID Number';
+
+  @override
+  String get validationIbanFormat =>
+      'Please enter a valid IBAN (must start with TR, 26 characters)';
+
+  @override
+  String get validationIbanInvalid => 'Please enter a valid IBAN';
+
+  @override
+  String get validationTaxNumberLength => 'Tax number must be 10 digits';
+
+  @override
+  String get validationTaxNumberInvalid => 'Please enter a valid tax number';
+
+  @override
+  String validationNumber(Object label) {
+    return '$label must be a valid number';
+  }
+
+  @override
+  String validationPositive(Object label) {
+    return '$label must be greater than zero';
+  }
+
+  @override
+  String validationMin(Object label, Object min) {
+    return '$label must be at least $min';
+  }
+
+  @override
+  String validationMax(Object label, Object max) {
+    return '$label can be at most $max';
+  }
+
+  @override
+  String validationInteger(Object label) {
+    return '$label must be an integer';
+  }
+
+  @override
+  String get validationRatingNumber => 'Rating must be a valid number';
+
+  @override
+  String get validationRatingRange => 'Rating must be between 1 and 5';
+
+  @override
+  String validationFutureDate(Object label) {
+    return '$label must be a future date';
+  }
+
+  @override
+  String get validationBudgetRange =>
+      'Minimum budget cannot be greater than maximum budget';
+
+  @override
+  String daysLeftShort(Object days, Object hours) {
+    return '$days days $hours hours left';
+  }
+
+  @override
+  String hoursLeftShort(Object hours) {
+    return '$hours hours left';
+  }
+
+  @override
+  String get campaignRemovedOrExpired =>
+      'This campaign may have been removed or expired.';
+
+  @override
+  String get promotionHistoryTitle => 'Past Promotions';
+
+  @override
+  String get noPromotionHistory => 'No past promotions found.';
+
+  @override
+  String get noTransactionsFound => 'No SRV transactions yet.';
+
+  @override
+  String get noLoyaltyRecordFound => 'No loyalty record found yet.';
+
+  @override
+  String get promotionError => 'An error occurred';
+
+  @override
+  String get balanceLoadFailed => 'Balance could not be loaded';
+
+  @override
+  String get discountRequestSuccess =>
+      'Your discount request was sent successfully.';
+
+  @override
+  String get loyaltyInfoLoadFailed =>
+      'Loyalty information could not be loaded.';
+
+  @override
+  String get waitingLabel => 'Pending';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get sendImage => 'Send image';
+
+  @override
+  String get writeMessage => 'Write a message...';
+
+  @override
+  String get imageLoadFailed => 'Image could not be loaded';
+
+  @override
+  String get editMessage => 'Edit';
+
+  @override
+  String get deleteMessage => 'Delete Message';
+
+  @override
+  String get deleteMessageConfirm =>
+      'This message will be deleted. This action cannot be undone.';
+
+  @override
+  String get editedSuffix => 'edited ';
+
+  @override
+  String get locationUnavailable => 'Location is unavailable.';
+
+  @override
+  String get locationShared => 'Location shared';
+
+  @override
+  String get openInMap => 'Open in map';
+
+  @override
+  String get noMessagesYet => 'No messages yet.';
+
+  @override
+  String get sendFirstMessage =>
+      'Send the first message to clarify the details.';
+
+  @override
+  String get conversationEmptyProvider =>
+      'You can chat with customers from your accepted jobs here.';
+
+  @override
+  String get conversationEmptyCustomer =>
+      'Conversations appear here after an offer is accepted.';
+
+  @override
+  String get noConversationsYet => 'No conversations yet.';
+
+  @override
+  String get removeConversation => 'This chat will be removed from your list.';
+
+  @override
+  String get searchMessageOrPerson => 'Search messages or people...';
+
+  @override
+  String get noResultsFound => 'No results found.';
+
+  @override
+  String get unknownUser => 'Unknown User';
+
+  @override
+  String get messageFromChat => 'Could not start chat.';
+
+  @override
+  String get appointmentNotCreated => 'No appointment created yet.';
+
+  @override
+  String get appointmentAfterApproval =>
+      'Appointment will appear after customer approval.';
+
+  @override
+  String get jobInfoNotFound => 'Job information not found.';
+
+  @override
+  String get offerInfoNotFound => 'Offer information not found.';
+
+  @override
+  String get locationInfoNotFound => 'Location information not found.';
+
+  @override
+  String get chatLoadFailed => 'Chat information could not be loaded.';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get customerPhone => 'Customer phone';
+
+  @override
+  String get noCustomerReviews => 'No reviews for this customer yet.';
+
+  @override
+  String get customerReviewsFailed => 'Customer reviews could not be loaded.';
+
+  @override
+  String get profileInfoNotFound => 'Profile information not found.';
+
+  @override
+  String get customerInfoNotLoaded => 'Customer information not loaded yet.';
+
+  @override
+  String get messageProvider => 'Message Provider';
+
+  @override
+  String get messageCustomer => 'Message Customer';
+
+  @override
+  String get messaging => 'Messaging';
+
+  @override
+  String get opening => 'Opening...';
+
+  @override
+  String get messagingFailed => 'Messaging could not be started.';
+
+  @override
+  String get srvDiscountTitle => 'SRV Point Discount';
+
+  @override
+  String get srvDiscountDescription =>
+      'You can request a 10% discount on this service with 40 SRV points.';
+
+  @override
+  String get srvDiscountUnavailable =>
+      'A discount cannot be requested for this offer at this time.';
+
+  @override
+  String srvDiscountNotEnough(Object balance) {
+    return '40 SRV points required for a discount request. Your balance: $balance SRV';
+  }
+
+  @override
+  String get srvDiscountRequestButton => 'Request Discount with SRV';
+
+  @override
+  String get discountTransferRelease =>
+      'Will be transferred upon service completion';
+
+  @override
+  String get discountTransferRefund => 'Refunded';
+
+  @override
+  String get offerClosedForOffers => 'This job is closed for offers.';
+
+  @override
+  String get offerNeedApplication =>
+      'Your application must be approved before you can send offers.';
+
+  @override
+  String get offerCategoryMismatch =>
+      'This job does not match your service category.';
+
+  @override
+  String get offerProviderInfoNotFound => 'Provider information not found.';
+
+  @override
+  String get offerSentSuccessfully => 'Your offer has been sent successfully.';
+
+  @override
+  String get providerInfoNotFound => 'Provider information not found.';
+
+  @override
+  String get allFilter => 'All';
+
+  @override
+  String get cityFilter => 'City';
+
+  @override
+  String get cityExample => 'e.g. Istanbul';
+
+  @override
+  String get districtFilter => 'District';
+
+  @override
+  String get districtExample => 'e.g. Kadikoy';
+
+  @override
+  String get sortBy => 'Sort By';
+
+  @override
+  String get sortByRating => 'By rating';
+
+  @override
+  String get sortByReviews => 'By review count';
+
+  @override
+  String get sortByJobs => 'By job count';
+
+  @override
+  String get noResultsForFilters => 'No results matching the filters';
+
+  @override
+  String get noResultsFoundCatalog => 'No results found';
+
+  @override
+  String get tryChangingFilters => 'Try changing the filters.';
+
+  @override
+  String get noProviderFoundForSearch => 'No providers found for your search.';
+
+  @override
+  String get unnamedProvider => 'Unnamed';
+
+  @override
+  String get removeFromFavorites => 'Remove from Favorites';
+
+  @override
+  String get addToFavorites => 'Add to Favorites';
+
+  @override
+  String get loadingFailed => 'Failed to load';
+
+  @override
+  String get providerNotFoundShort => 'Provider not found.';
+
+  @override
+  String get myFavoriteProviders => 'My Favorite Providers';
+
+  @override
+  String get featureOnlyForCustomers => 'This feature is only for customers.';
+
+  @override
+  String get noFavoriteProviders => 'No favorite providers yet.';
+
+  @override
+  String get dragMapToSetLocation =>
+      'Drag the pin on the map to set the exact location.';
+
+  @override
+  String get noCategoriesYet => 'No categories yet.';
+
+  @override
+  String get categoriesLoadFailedShort => 'Categories could not be loaded.';
+
+  @override
+  String get selectCategoryToContinue => 'Select a category to continue.';
+
+  @override
+  String get jobDetailsTitle => 'Job Details';
+
+  @override
+  String get titleField => 'Title';
+
+  @override
+  String get titleExampleJob => 'e.g. AC installation needed';
+
+  @override
+  String get descriptionField => 'Description';
+
+  @override
+  String get descriptionHintJob => 'Describe your issue or need in detail...';
+
+  @override
+  String get emergencyCallTitle => 'Emergency Call';
+
+  @override
+  String get needEmergencyService => 'I need emergency service';
+
+  @override
+  String get emergencyRequestNote =>
+      'Emergency requests are prioritized and get faster responses.';
+
+  @override
+  String get nearbyProviders => 'Nearby';
+
+  @override
+  String get viewAllTitle => 'View All';
+
+  @override
+  String get needEmergencyServiceTitle => 'Need emergency service?';
+
+  @override
+  String get callNearestProvider => 'Call the nearest provider instantly.';
+
+  @override
+  String get noProvidersNearby => 'No providers found nearby.';
+
+  @override
+  String get discoverCampaigns => 'Discover active campaigns, grab a discount';
+
+  @override
+  String get authInvalidCredentials =>
+      'Incorrect email or password. Please check your information.';
+
+  @override
+  String get authNetworkError =>
+      'Connection error. Please check your internet connection and try again.';
+
+  @override
+  String get authOtpExpired =>
+      'Verification code has expired. Request a new code and try again.';
+
+  @override
+  String get authOtpInvalid =>
+      'Verification code is incorrect. Check the code and try again.';
+
+  @override
+  String get authEmailInUse =>
+      'An account already exists with this email. You can log in or reset your password.';
+
+  @override
+  String get authPhoneInUse =>
+      'This phone number is already in use. Try logging in or enter a different number.';
 }

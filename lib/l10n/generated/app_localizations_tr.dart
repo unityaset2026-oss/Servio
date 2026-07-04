@@ -631,7 +631,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get portfolioEmptyDescription =>
-      'Yaptığınız işleri görsellerle sergileyerek\nmüşterilerinize güven verin.';
+      'Çalışmalarınızı koleksiyonlar halinde düzenleyin.\nHer koleksiyona birden fazla görsel ekleyebilir,\nsürükleyerek sıralayabilirsiniz.';
 
   @override
   String get createPortfolio => 'Portfolyo Oluştur';
@@ -1155,4 +1155,1323 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get createCampaignAttractCustomers =>
       'Kampanya oluşturun, müşteri çekin';
+
+  @override
+  String get operationFailed => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get recordNotFound => 'Kayıt bulunamadı.';
+
+  @override
+  String get permissionDenied => 'Bu işlem için yetkiniz yok.';
+
+  @override
+  String get dataValidationFailed => 'Gönderilen bilgiler doğrulanamadı.';
+
+  @override
+  String get databaseError => 'Veritabanı işlemi tamamlanamadı.';
+
+  @override
+  String get fileTooLarge => 'Dosya boyutu 10 MB\'dan büyük olamaz';
+
+  @override
+  String get analyzingRequest => 'Talep analiz ediliyor...';
+
+  @override
+  String get recordingInProgress => 'Kayıt yapılıyor...';
+
+  @override
+  String get voiceRequest => 'Sesli Talep Oluştur';
+
+  @override
+  String get stop => 'Durdur';
+
+  @override
+  String get gpsFetching => 'GPS konumu alınıyor...';
+
+  @override
+  String get selectCategory => 'Kategori Seçin';
+
+  @override
+  String get categoryUnclear =>
+      'Kategori net algılanamadı, lütfen kontrol edin.';
+
+  @override
+  String get emergencyHelpArea => 'Hangi alanda acil yardıma ihtiyacınız var?';
+
+  @override
+  String get selectCategoryTitle => 'Kategori Seç';
+
+  @override
+  String get emergencyHeaderInfo =>
+      'Acil servis çağrısı en yakın ustalara anında iletilir. Lütfen doğru konum seçtiğinizden emin olun.';
+
+  @override
+  String get sessionNotFound => 'Oturum bulunamadı.';
+
+  @override
+  String get sessionExpired =>
+      'Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.';
+
+  @override
+  String get recordingTooLong =>
+      'Ses kaydı çok uzun. Lütfen daha kısa anlatın.';
+
+  @override
+  String get tooManyAttempts =>
+      'Çok fazla deneme yaptınız. Lütfen biraz bekleyin.';
+
+  @override
+  String get voiceAnalysisFailed =>
+      'Talep analiz edilemedi. Lütfen manuel doldurun.';
+
+  @override
+  String get offerAmount => 'Teklif Tutarı';
+
+  @override
+  String get enterValidAmount => 'Lütfen geçerli bir tutar giriniz.';
+
+  @override
+  String get jobScopeHint => 'İş kapsamı, dahil olan hizmetler ve notlar...';
+
+  @override
+  String get estimatedDuration => 'Tahmini Süre';
+
+  @override
+  String get enterValidDuration => 'Geçerli bir süre girin.';
+
+  @override
+  String get unit => 'Birim';
+
+  @override
+  String get dayUnit => 'gün';
+
+  @override
+  String get weekUnit => 'hafta';
+
+  @override
+  String get monthUnit => 'ay';
+
+  @override
+  String get acceptOffer => 'Kabul Et';
+
+  @override
+  String get appointmentScheduled => 'Planlandı';
+
+  @override
+  String get appointmentEnRoute => 'Yolda';
+
+  @override
+  String get appointmentInProgress => 'Devam Ediyor';
+
+  @override
+  String get appointmentCompleted => 'Tamamlandı';
+
+  @override
+  String get appointmentCancelled => 'İptal Edildi';
+
+  @override
+  String get paymentPending => 'Beklemede';
+
+  @override
+  String get paymentPaid => 'Ödendi';
+
+  @override
+  String get paymentTransferred => 'Aktarıldı';
+
+  @override
+  String get paymentRefunded => 'İade Edildi';
+
+  @override
+  String get paymentPartiallyRefunded => 'Kısmen İade Edildi';
+
+  @override
+  String get paymentFailed => 'Başarısız';
+
+  @override
+  String get paymentInfo => 'Ödeme Bilgisi';
+
+  @override
+  String get noPaymentYet => 'Henüz ödeme yapılmadı.';
+
+  @override
+  String get paidAmount => 'Ödenen Tutar';
+
+  @override
+  String get paymentStatus => 'Ödeme Durumu';
+
+  @override
+  String get reviewThanks => 'Değerlendirmeniz için teşekkürler!';
+
+  @override
+  String get reviewSubmitFailed => 'Değerlendirme gönderilemedi.';
+
+  @override
+  String reviewFor(Object name) {
+    return '$name için değerlendirmeniz';
+  }
+
+  @override
+  String get yourRating => 'Puanınız';
+
+  @override
+  String get describeExperience => 'Deneyiminizi kısaca anlatın (opsiyonel)';
+
+  @override
+  String get submitReview => 'Değerlendir';
+
+  @override
+  String get ratingPoor => 'Kötü';
+
+  @override
+  String get ratingFair => 'İdare Eder';
+
+  @override
+  String get ratingAverage => 'Ortalama';
+
+  @override
+  String get ratingGood => 'İyi';
+
+  @override
+  String get ratingExcellent => 'Harika';
+
+  @override
+  String get anonymousUser => 'İsimsiz Kullanıcı';
+
+  @override
+  String get alreadyReviewed => 'Bu iş için zaten değerlendirme yaptınız.';
+
+  @override
+  String get reviewProvider => 'Hizmet vereni değerlendir';
+
+  @override
+  String get reviewCustomer => 'Müşteriyi değerlendir';
+
+  @override
+  String get couldNotCheck => 'Kontrol edilemedi.';
+
+  @override
+  String get deleteCollection => 'Koleksiyonu Sil';
+
+  @override
+  String deleteCollectionConfirmation(Object title) {
+    return '\"$title\" koleksiyonu ve içindeki tüm görseller kalıcı olarak silinecek. Devam etmek istiyor musunuz?';
+  }
+
+  @override
+  String get deleteImage => 'Görseli Sil';
+
+  @override
+  String get deleteImageConfirmation => 'Bu görsel kalıcı olarak silinecek.';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get portfolioTitle => 'Portfolyo';
+
+  @override
+  String collectionCountSummary(Object collections, Object images) {
+    return '$collections koleksiyon · $images görsel';
+  }
+
+  @override
+  String get newCollectionButton => 'Yeni Koleksiyon';
+
+  @override
+  String get editCollectionTitle => 'Koleksiyonu Düzenle';
+
+  @override
+  String get newCollectionTitle => 'Yeni Koleksiyon';
+
+  @override
+  String get editCollectionHint => 'Başlık ve açıklamayı güncelleyin';
+
+  @override
+  String get newCollectionHint => 'Çalışmanıza bir başlık verin';
+
+  @override
+  String get title => 'Başlık';
+
+  @override
+  String get titleExample => 'örn. Salon tadilatı';
+
+  @override
+  String get descriptionLabel => 'Açıklama';
+
+  @override
+  String get optionalShortDescription => 'İsteğe bağlı kısa açıklama';
+
+  @override
+  String get titleRequired => 'Başlık zorunludur';
+
+  @override
+  String get updateButton => 'Güncelle';
+
+  @override
+  String get createCollectionButton => 'Koleksiyon Oluştur';
+
+  @override
+  String imageCounter(Object count) {
+    return '$count görsel';
+  }
+
+  @override
+  String imageNumber(Object number) {
+    return 'Görsel $number';
+  }
+
+  @override
+  String orderFormat(Object current, Object total) {
+    return 'Sıra: $current/$total';
+  }
+
+  @override
+  String get uploading => 'Yükleniyor...';
+
+  @override
+  String get addImageButton => 'Görsel Ekle';
+
+  @override
+  String get creatingYourPortfolio => 'Portfolyonuzu oluşturun';
+
+  @override
+  String get createFirstCollection => 'İlk Koleksiyonu Oluştur';
+
+  @override
+  String get markAllAsRead => 'Tümünü okundu yap';
+
+  @override
+  String get notificationsLoadFailed => 'Bildirimler yüklenemedi';
+
+  @override
+  String get noNotificationsYet => 'Henüz bildiriminiz yok.';
+
+  @override
+  String get urgentLabel => 'ACİL';
+
+  @override
+  String get featuredLabel => 'Öne Çıkan';
+
+  @override
+  String get promotionActive => 'Aktif';
+
+  @override
+  String get promotionExpired => 'Süresi Doldu';
+
+  @override
+  String get promotionCancelled => 'İptal Edildi';
+
+  @override
+  String get promotionUnderReview => 'İncelemede';
+
+  @override
+  String get txnApproved => 'Onaylandı';
+
+  @override
+  String get txnPending => 'Bekliyor';
+
+  @override
+  String get txnUnderReview => 'İncelemede';
+
+  @override
+  String get txnCancelled => 'İptal Edildi';
+
+  @override
+  String get txnRefunded => 'İade Edildi';
+
+  @override
+  String get txnTypeServiceReward => 'Hizmet Ödülü';
+
+  @override
+  String get txnTypeSatisfactionBonus => 'Memnuniyet Bonusu';
+
+  @override
+  String get txnTypeDissatisfactionPenalty => 'Memnuniyetsizlik Cezası';
+
+  @override
+  String get txnTypeDiscountHold => 'İndirim Transfer Beklemede';
+
+  @override
+  String get txnTypeDiscountRelease => 'İndirim Transfer Aktarıldı';
+
+  @override
+  String get txnTypeDiscountRefund => 'İndirim Transfer İade';
+
+  @override
+  String get txnTypeAdSpend => 'Reklam Harcaması';
+
+  @override
+  String get txnTypeCampaignBoost => 'Kampanya Öne Çıkarma';
+
+  @override
+  String get txnTypeRefund => 'İade';
+
+  @override
+  String get txnTypeAdminAdjustment => 'Admin Düzenlemesi';
+
+  @override
+  String get campaigns => 'Kampanyalar';
+
+  @override
+  String get featuredCampaigns => 'Öne Çıkan Kampanyalar';
+
+  @override
+  String get allCampaigns => 'Tüm Kampanyalar';
+
+  @override
+  String get campaignNotFound => 'Kampanya bulunamadı';
+
+  @override
+  String get noActiveCampaign => 'Şu anda aktif kampanya bulunmuyor.';
+
+  @override
+  String get campaignDates => 'Kampanya Tarihleri';
+
+  @override
+  String get cityLabel => 'Şehir';
+
+  @override
+  String get serviceRegionsLabel => 'Hizmet Bölgeleri';
+
+  @override
+  String get createRequestWithCampaign => 'Bu kampanyayla talep oluştur';
+
+  @override
+  String get campaignImage => 'Kampanya Görseli';
+
+  @override
+  String get campaignConditions => 'Kampanya Şartları';
+
+  @override
+  String get serviceProviderLabel => 'Hizmet Veren';
+
+  @override
+  String get goToProfile => 'Profile Git';
+
+  @override
+  String get allLabel => 'Tümü';
+
+  @override
+  String discountPercent(Object rate) {
+    return '%$rate İndirim';
+  }
+
+  @override
+  String get createCampaign => 'Kampanya Oluştur';
+
+  @override
+  String get editCampaign => 'Kampanya Düzenle';
+
+  @override
+  String get addImage => 'Görsel ekle';
+
+  @override
+  String get changeImage => 'Görsel değiştir';
+
+  @override
+  String get currentImage => 'Mevcut Görsel';
+
+  @override
+  String get campaignTitle => 'Kampanya Başlığı';
+
+  @override
+  String get discountRate => 'İndirim Oranı';
+
+  @override
+  String get startDate => 'Başlangıç Tarihi';
+
+  @override
+  String get endDate => 'Bitiş Tarihi';
+
+  @override
+  String get publishCampaign => 'Kampanyayı Yayınla';
+
+  @override
+  String get saveButton => 'Kaydet';
+
+  @override
+  String get noneSelected => 'Seçilmedi';
+
+  @override
+  String get selectDates => 'Lütfen başlangıç ve bitiş tarihlerini seçin.';
+
+  @override
+  String get campaignCreated => 'Kampanyanız başarıyla oluşturuldu.';
+
+  @override
+  String get campaignCreatedImageError =>
+      'Kampanya oluşturuldu, görsel yüklenemedi';
+
+  @override
+  String get campaignUpdated => 'Kampanya güncellendi.';
+
+  @override
+  String get campaignPaused => 'Kampanya duraklatıldı.';
+
+  @override
+  String get campaignBoosted => 'Kampanya öne çıkarıldı.';
+
+  @override
+  String get noCampaignsYet => 'Henüz kampanyanız yok';
+
+  @override
+  String get createCampaignHint =>
+      'SRV puanlarınızla kampanya oluşturun, müşteri çekin.';
+
+  @override
+  String get editButton => 'Düzenle';
+
+  @override
+  String get pauseButton => 'Duraklat';
+
+  @override
+  String get boostButton => 'Öne Çıkar';
+
+  @override
+  String get howManyDaysBoost => 'Kaç gün öne çıkarmak istersiniz?';
+
+  @override
+  String get days => 'gün';
+
+  @override
+  String get profilePromotion => 'Profil Öne Çıkarma';
+
+  @override
+  String get startPromotion => 'Öne Çıkmayı Başlat';
+
+  @override
+  String get promotionStarted => 'Öne Çıkarma Başlatıldı!';
+
+  @override
+  String get profileCurrentlyPromoted =>
+      'Profiliniz şu anda öne çıkarılmış durumda.';
+
+  @override
+  String get ok => 'Tamam';
+
+  @override
+  String get srvBalance => 'SRV Bakiyeniz';
+
+  @override
+  String get available => 'Mevcut';
+
+  @override
+  String get srvRate => '20 SRV = 1 günlük profil öne çıkarma';
+
+  @override
+  String get promotionBenefit1 => 'Kategori sayfasında üst sıralarda görünün';
+
+  @override
+  String get promotionBenefit2 => 'Şehir bazlı listede öne çıkın';
+
+  @override
+  String get promotionBenefit3 => 'Profilinizde öne çıkan rozeti görünsün';
+
+  @override
+  String get advantages => 'Avantajlar';
+
+  @override
+  String get activePromotion => 'Aktif Öne Çıkarma';
+
+  @override
+  String get promotionPackage => 'Paket';
+
+  @override
+  String get promotionAmount => 'Tutar';
+
+  @override
+  String get irreversibleAction => 'Bu işlem geri alınamaz.';
+
+  @override
+  String get promotionHistory => 'Geçmiş Öne Çıkmalar';
+
+  @override
+  String get historyEmpty => 'Geçmiş öne çıkarma bulunmuyor.';
+
+  @override
+  String get noPromotionYet => 'Henüz öne çıkarma yok';
+
+  @override
+  String get promotionHint =>
+      'SRV puanlarınızla profilinizi öne çıkarın, daha fazla müşteriye ulaşın.';
+
+  @override
+  String hoursLeft(Object hours) {
+    return '$hours saat kaldı';
+  }
+
+  @override
+  String daysHoursLeft(Object days, Object hours) {
+    return '$days gün $hours saat kaldı';
+  }
+
+  @override
+  String get noIncomingDiscounts =>
+      'Henüz gelen bir SRV indirim talebi bulunmuyor.';
+
+  @override
+  String customerLabel(Object name) {
+    return 'Müşteri: $name';
+  }
+
+  @override
+  String requestLabel(Object title) {
+    return 'Talep: $title';
+  }
+
+  @override
+  String srvDiscountAmount(Object points, Object rate) {
+    return '$points SRV = %$rate indirim';
+  }
+
+  @override
+  String get waitingAcceptance => 'Hizmet tamamlanınca aktarılacak';
+
+  @override
+  String get refundedStatus => 'İade edildi';
+
+  @override
+  String get acceptButton => 'Kabul Et';
+
+  @override
+  String get rejectButton => 'Reddet';
+
+  @override
+  String get serviceCompletion => 'Hizmet Onayı';
+
+  @override
+  String get confirming => 'Onaylanıyor...';
+
+  @override
+  String get jobSummary => 'İş Özeti';
+
+  @override
+  String get serviceCompletedMessage =>
+      'Hizmet tamamlandı. Lütfen memnuniyet durumunuzu belirtin.';
+
+  @override
+  String get serviceConfirmed => 'Hizmet Onaylandı';
+
+  @override
+  String congratulationsPoints(Object earned) {
+    return 'Tebrikler! $earned SRV Puan kazandınız.';
+  }
+
+  @override
+  String totalSrvBalance(Object total) {
+    return 'Toplam SRV Bakiyeniz: $total';
+  }
+
+  @override
+  String get serviceEarnSrv =>
+      'Hizmeti doğruladığınızda 10 SRV Puan kazanırsınız.';
+
+  @override
+  String get satisfied => 'Memnun kaldım';
+
+  @override
+  String get satisfiedDesc => 'Hizmetten memnun kaldım.';
+
+  @override
+  String get providerEarnSrv => 'Hizmet veren +5 SRV kazanır';
+
+  @override
+  String get neutral => 'Orta / Kararsızım';
+
+  @override
+  String get neutralDesc => 'Hizmet orta seviyedeydi.';
+
+  @override
+  String get providerNoSrv => 'Hizmet veren 0 SRV kazanır';
+
+  @override
+  String get dissatisfied => 'Memnun kalmadım';
+
+  @override
+  String get dissatisfiedDesc => 'Hizmetten memnun kalmadım.';
+
+  @override
+  String get providerLoseSrv => 'Hizmet veren -5 SRV kaybeder';
+
+  @override
+  String get reportIssue => 'Sorun Bildir';
+
+  @override
+  String get reportIssueDesc =>
+      'Yaşadığınız sorunu destek ekibimize bildirmek için iletişime geçebilirsiniz. Bildirdiğiniz sorun incelenecek ve size dönüş yapılacaktır.';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get issueReported => 'Destek ekibine bildirim gönderildi.';
+
+  @override
+  String get report => 'Bildir';
+
+  @override
+  String get discountRequest => 'SRV ile İndirim';
+
+  @override
+  String get discountRequestSent => 'İndirim talebiniz başarıyla gönderildi.';
+
+  @override
+  String get requestDiscount => 'İndirim Talep Et';
+
+  @override
+  String discountRequiredInfo(Object balance) {
+    return 'İndirim talebi için 40 SRV gerekir. Mevcut bakiyeniz: $balance SRV.';
+  }
+
+  @override
+  String get offerDetail => 'Teklif Detayı';
+
+  @override
+  String get sendSrvGetDiscount => '40 SRV gönder, %10 indirim kazan';
+
+  @override
+  String get selectedOfferDiscount => 'Seçili teklif için %10 indirim';
+
+  @override
+  String get srvHoldInfo =>
+      '40 SRV Puanınız beklemeye alınır, hizmet veren kabul ederse hizmet tamamlandığında aktarılır.';
+
+  @override
+  String get loyaltyStatus => 'Sadakat Durumum';
+
+  @override
+  String get loyaltyLoadFailed => 'Sadakat bilgisi yüklenemedi.';
+
+  @override
+  String get noLoyaltyRecord => 'Henüz bir sadakat kaydınız bulunmuyor.';
+
+  @override
+  String get loyaltyDescription =>
+      'Aynı hizmet verenden 6 hizmet aldığınızda bir sonraki hizmetinizde %10 indirim kazanırsınız.';
+
+  @override
+  String get noActiveLoyalty => 'Aktif sadakat kaydınız bulunmuyor.';
+
+  @override
+  String get loyaltyDetail => 'Sadakat Detayı';
+
+  @override
+  String get loyaltyProgram => 'Sadakat Programı';
+
+  @override
+  String get loyaltyProgress => 'Sadakat İlerlemesi';
+
+  @override
+  String completedServices(Object completed, Object target) {
+    return 'Tamamlanan hizmet: $completed/$target';
+  }
+
+  @override
+  String get rewardUnlocked => 'Ödül Kazandınız!';
+
+  @override
+  String get rewardDescription => 'Kazandığınız hak: 6. hizmette %10 indirim';
+
+  @override
+  String get rewardValid => 'Bir sonraki hizmet talebinizde geçerlidir.';
+
+  @override
+  String get rewardLocked => 'Ödül Henüz Kilitli';
+
+  @override
+  String rewardLockedDesc(Object target) {
+    return '$target hizmet tamamladığınızda %10 indirim hakkı kazanacaksınız.';
+  }
+
+  @override
+  String remainingServices(Object remaining) {
+    return 'Kalan: $remaining hizmet';
+  }
+
+  @override
+  String get howLoyaltyWorks => 'Sadakat Programı Nasıl Çalışır?';
+
+  @override
+  String get loyaltyStep1 => 'Aynı hizmet verenden hizmet almaya devam edin.';
+
+  @override
+  String get loyaltyStep2 =>
+      '5 hizmet tamamlandığında %10 indirim hakkı kazanın.';
+
+  @override
+  String get loyaltyStep3 => 'Hakkınızı bir sonraki teklifte kullanın.';
+
+  @override
+  String get loyaltyStep4 =>
+      'Döngü yeniden başlar, sadakat ödülleri süreklidir.';
+
+  @override
+  String get loyaltyDiscountInfo =>
+      'Sadakat indiriminiz, bu hizmet verenden aldiginiz tekliflerde otomatik olarak gorunur. Teklif detayinda \"Sadakat Indirimini Kullan\" secenegi ile uygulayabilirsiniz.';
+
+  @override
+  String get transactionHistory => 'SRV Puan Geçmişi';
+
+  @override
+  String get transactionHistoryFailed => 'İşlem geçmişi yüklenemedi.';
+
+  @override
+  String get noTransactionsYet => 'Henüz bir SRV işleminiz bulunmuyor.';
+
+  @override
+  String get walletLoadFailed => 'Cüzdan bilgisi yüklenemedi.';
+
+  @override
+  String get noWalletMsg =>
+      'Henüz bir SRV cüzdanınız bulunmuyor. Hizmetleriniz tamamlanıp onaylandıkça cüzdanınız aktifleşir.';
+
+  @override
+  String get noWalletShortMsg => 'Henüz bir SRV cüzdanınız bulunmuyor.';
+
+  @override
+  String get availableSrv => 'Kullanılabilir SRV Puan';
+
+  @override
+  String get spent => 'Harcanan';
+
+  @override
+  String get frozen => 'Dondurulan';
+
+  @override
+  String get sentSpent => 'Gönderilen / Harcanan';
+
+  @override
+  String get pointsHistory => 'Puan Geçmişi';
+
+  @override
+  String get loyaltyStatusNav => 'Sadakat Durumum';
+
+  @override
+  String get mySrvWallet => 'SRV Cüzdanım';
+
+  @override
+  String get goToOffers => 'Tekliflerime Git';
+
+  @override
+  String get promotionStartFailed => 'Öne çıkarma başlatılamadı';
+
+  @override
+  String get requestSendFailed => 'Talep gönderilemedi';
+
+  @override
+  String get loyaltyDiscountFailed => 'Sadakat indirimi uygulanamadı';
+
+  @override
+  String get campaignCreateFailed => 'Kampanya oluşturulamadı';
+
+  @override
+  String get campaignUpdateFailed => 'Kampanya güncellenemedi';
+
+  @override
+  String get campaignPauseFailed => 'Kampanya duraklatılamadı';
+
+  @override
+  String get campaignBoostFailed => 'Kampanya öne çıkarılamadı';
+
+  @override
+  String get imageUploadFailed => 'Görsel yüklenemedi';
+
+  @override
+  String get srvWalletNav => 'SRV Cüzdanım';
+
+  @override
+  String get srvTransactionsNav => 'SRV Puan Geçmişi';
+
+  @override
+  String get selectCategoryPrompt => 'Kategori seçin';
+
+  @override
+  String get fileTypeRestriction => 'Sadece JPEG, PNG ve WEBP kabul edilir.';
+
+  @override
+  String offerNumber(Object id) {
+    return 'Teklif No: $id';
+  }
+
+  @override
+  String jobNumber(Object id) {
+    return 'İş No: $id';
+  }
+
+  @override
+  String get providerEarnSrvBonus => 'Hizmet veren +5 SRV kazanır';
+
+  @override
+  String get messageFromOtpError => 'Ses kaydı durdurulamadı';
+
+  @override
+  String get messageFromLocationUpdateError => 'Konum güncellenemedi';
+
+  @override
+  String get messageFromLiveLocationError => 'Canlı konum hatası';
+
+  @override
+  String get recordingStartFailed => 'Ses kaydı başlatılamadı';
+
+  @override
+  String get recordingStopFailed => 'Ses kaydı durdurulamadı';
+
+  @override
+  String get recordingFetchFailed =>
+      'Ses kaydı alınamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get microphoneRequired =>
+      'Mikrofon izni olmadan sesli talep oluşturulamaz.';
+
+  @override
+  String get emergencyCallFailed => 'Acil çağrı oluşturulamadı';
+
+  @override
+  String validationRequired(Object label) {
+    return '$label zorunludur';
+  }
+
+  @override
+  String validationMinLength(Object label, Object min) {
+    return '$label en az $min karakter olmalıdır';
+  }
+
+  @override
+  String validationMaxLength(Object label, Object max) {
+    return '$label en fazla $max karakter olabilir';
+  }
+
+  @override
+  String get validationPhone =>
+      'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)';
+
+  @override
+  String get validationEmail => 'Geçerli bir e-posta adresi giriniz';
+
+  @override
+  String get validationPasswordRequired => 'Şifre zorunludur';
+
+  @override
+  String get validationPasswordMinLength => 'Şifre en az 8 karakter olmalıdır';
+
+  @override
+  String get validationPasswordLetter => 'Şifre en az bir harf içermelidir';
+
+  @override
+  String get validationPasswordDigit => 'Şifre en az bir rakam içermelidir';
+
+  @override
+  String get validationTcknLength => 'TC Kimlik Numarası 11 haneli olmalıdır';
+
+  @override
+  String get validationTcknInvalid => 'Geçerli bir TC Kimlik Numarası giriniz';
+
+  @override
+  String get validationIbanFormat =>
+      'Geçerli bir IBAN giriniz (TR ile başlamalı, 26 haneli)';
+
+  @override
+  String get validationIbanInvalid => 'Geçerli bir IBAN giriniz';
+
+  @override
+  String get validationTaxNumberLength => 'Vergi numarası 10 haneli olmalıdır';
+
+  @override
+  String get validationTaxNumberInvalid => 'Geçerli bir vergi numarası giriniz';
+
+  @override
+  String validationNumber(Object label) {
+    return '$label geçerli bir sayı olmalıdır';
+  }
+
+  @override
+  String validationPositive(Object label) {
+    return '$label sıfırdan büyük olmalıdır';
+  }
+
+  @override
+  String validationMin(Object label, Object min) {
+    return '$label en az $min olmalıdır';
+  }
+
+  @override
+  String validationMax(Object label, Object max) {
+    return '$label en fazla $max olabilir';
+  }
+
+  @override
+  String validationInteger(Object label) {
+    return '$label tam sayı olmalıdır';
+  }
+
+  @override
+  String get validationRatingNumber => 'Puan geçerli bir sayı olmalıdır';
+
+  @override
+  String get validationRatingRange => 'Puan 1 ile 5 arasında olmalıdır';
+
+  @override
+  String validationFutureDate(Object label) {
+    return '$label bugünden sonraki bir tarih olmalıdır';
+  }
+
+  @override
+  String get validationBudgetRange =>
+      'Minimum bütçe maksimum bütçeden büyük olamaz';
+
+  @override
+  String daysLeftShort(Object days, Object hours) {
+    return '$days gün $hours saat kaldı';
+  }
+
+  @override
+  String hoursLeftShort(Object hours) {
+    return '$hours saat kaldı';
+  }
+
+  @override
+  String get campaignRemovedOrExpired =>
+      'Bu kampanya kaldırılmış veya süresi dolmuş olabilir.';
+
+  @override
+  String get promotionHistoryTitle => 'Geçmiş Öne Çıkmalar';
+
+  @override
+  String get noPromotionHistory => 'Geçmiş öne çıkarma bulunmuyor.';
+
+  @override
+  String get noTransactionsFound => 'Henüz bir SRV işleminiz bulunmuyor.';
+
+  @override
+  String get noLoyaltyRecordFound => 'Henüz bir sadakat kaydınız bulunmuyor.';
+
+  @override
+  String get promotionError => 'Bir hata oluştu';
+
+  @override
+  String get balanceLoadFailed => 'Bakiye yüklenemedi';
+
+  @override
+  String get discountRequestSuccess =>
+      'İndirim talebiniz başarıyla gönderildi.';
+
+  @override
+  String get loyaltyInfoLoadFailed => 'Sadakat bilgisi yüklenemedi.';
+
+  @override
+  String get waitingLabel => 'Beklemede';
+
+  @override
+  String get today => 'Bugün';
+
+  @override
+  String get yesterday => 'Dün';
+
+  @override
+  String get sendImage => 'Görsel ekle';
+
+  @override
+  String get writeMessage => 'Mesaj yazın...';
+
+  @override
+  String get imageLoadFailed => 'Görsel yüklenemedi';
+
+  @override
+  String get editMessage => 'Düzenle';
+
+  @override
+  String get deleteMessage => 'Mesajı Sil';
+
+  @override
+  String get deleteMessageConfirm =>
+      'Bu mesaj silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get editedSuffix => 'düzenlendi ';
+
+  @override
+  String get locationUnavailable => 'Konum açılamadı.';
+
+  @override
+  String get locationShared => 'Konum paylaşıldı';
+
+  @override
+  String get openInMap => 'Haritada aç';
+
+  @override
+  String get noMessagesYet => 'Henüz mesaj yok.';
+
+  @override
+  String get sendFirstMessage => 'İlk mesajı göndererek detayları netleştirin.';
+
+  @override
+  String get conversationEmptyProvider =>
+      'Kabul edilen işlerinizde müşterilerle buradan yazışabilirsiniz.';
+
+  @override
+  String get conversationEmptyCustomer =>
+      'Teklif kabul edildiğinde sohbetler burada görünür.';
+
+  @override
+  String get noConversationsYet => 'Henüz mesajlaşmanız bulunmuyor.';
+
+  @override
+  String get removeConversation =>
+      'Bu sohbet mesajlar listenizden kaldırılacak.';
+
+  @override
+  String get searchMessageOrPerson => 'Mesaj veya kişi ara...';
+
+  @override
+  String get noResultsFound => 'Sonuç bulunamadı.';
+
+  @override
+  String get unknownUser => 'Bilinmeyen Kullanıcı';
+
+  @override
+  String get messageFromChat => 'Sohbet başlatılamadı.';
+
+  @override
+  String get appointmentNotCreated => 'Henüz randevu oluşturulmadı.';
+
+  @override
+  String get appointmentAfterApproval =>
+      'Randevu müşteri onayı sonrası görünür.';
+
+  @override
+  String get jobInfoNotFound => 'İş bilgisi bulunamadı.';
+
+  @override
+  String get offerInfoNotFound => 'Teklif bilgisi bulunamadı.';
+
+  @override
+  String get locationInfoNotFound => 'Konum bilgisi bulunamadı.';
+
+  @override
+  String get chatLoadFailed => 'Sohbet bilgisi yüklenemedi.';
+
+  @override
+  String get customer => 'Müşteri';
+
+  @override
+  String get customerPhone => 'Müşteri telefonu';
+
+  @override
+  String get noCustomerReviews => 'Bu müşteri için henüz yorum yok.';
+
+  @override
+  String get customerReviewsFailed => 'Müşteri yorumları yüklenemedi.';
+
+  @override
+  String get profileInfoNotFound => 'Profil bilgisi bulunamadı.';
+
+  @override
+  String get customerInfoNotLoaded => 'Müşteri bilgisi henüz yüklenmedi.';
+
+  @override
+  String get messageProvider => 'Ustaya Mesaj At';
+
+  @override
+  String get messageCustomer => 'Müşteriye Mesaj At';
+
+  @override
+  String get messaging => 'Mesajlaşma';
+
+  @override
+  String get opening => 'Açılıyor...';
+
+  @override
+  String get messagingFailed => 'Mesajlaşma başlatılamadı.';
+
+  @override
+  String get srvDiscountTitle => 'SRV Puan ile İndirim';
+
+  @override
+  String get srvDiscountDescription =>
+      '40 SRV puanınızla bu hizmetten %10 indirim talep edebilirsiniz.';
+
+  @override
+  String get srvDiscountUnavailable =>
+      'Bu teklif için indirim talebi şu anda yapılamaz.';
+
+  @override
+  String srvDiscountNotEnough(Object balance) {
+    return 'İndirim talebi için 40 SRV puan gerekiyor. Bakiyeniz: $balance SRV';
+  }
+
+  @override
+  String get srvDiscountRequestButton => 'SRV ile İndirim Talep Et';
+
+  @override
+  String get discountTransferRelease => 'Hizmet tamamlanınca aktarılacak';
+
+  @override
+  String get discountTransferRefund => 'İade edildi';
+
+  @override
+  String get offerClosedForOffers => 'Bu talep teklif almaya kapalı.';
+
+  @override
+  String get offerNeedApplication =>
+      'Teklif verebilmek için başvurunuzun onaylanması gerekiyor.';
+
+  @override
+  String get offerCategoryMismatch =>
+      'Bu talep hizmet kategorinizle eşleşmiyor.';
+
+  @override
+  String get offerProviderInfoNotFound => 'Hizmet veren bilgisi bulunamadı.';
+
+  @override
+  String get offerSentSuccessfully => 'Teklifiniz başarıyla gönderildi.';
+
+  @override
+  String get providerInfoNotFound => 'Hizmet veren bilgisi bulunamadı.';
+
+  @override
+  String get allFilter => 'Tümü';
+
+  @override
+  String get cityFilter => 'Şehir';
+
+  @override
+  String get cityExample => 'Örn: İstanbul';
+
+  @override
+  String get districtFilter => 'İlçe';
+
+  @override
+  String get districtExample => 'Örn: Kadıköy';
+
+  @override
+  String get sortBy => 'Sıralama';
+
+  @override
+  String get sortByRating => 'Puana göre';
+
+  @override
+  String get sortByReviews => 'Yorum sayısına göre';
+
+  @override
+  String get sortByJobs => 'İş sayısına göre';
+
+  @override
+  String get noResultsForFilters => 'Filtrelere uygun sonuç bulunamadı';
+
+  @override
+  String get noResultsFoundCatalog => 'Sonuç bulunamadı';
+
+  @override
+  String get tryChangingFilters => 'Filtreleri değiştirmeyi deneyin.';
+
+  @override
+  String get noProviderFoundForSearch =>
+      'Aramanızla ilgili hizmet veren bulunamadı.';
+
+  @override
+  String get unnamedProvider => 'İsimsiz';
+
+  @override
+  String get removeFromFavorites => 'Favorilerden Çıkar';
+
+  @override
+  String get addToFavorites => 'Favorilere Ekle';
+
+  @override
+  String get loadingFailed => 'Yüklenemedi';
+
+  @override
+  String get providerNotFoundShort => 'Hizmet veren bulunamadı.';
+
+  @override
+  String get myFavoriteProviders => 'Favori Ustalarım';
+
+  @override
+  String get featureOnlyForCustomers => 'Bu özellik sadece müşteriler içindir.';
+
+  @override
+  String get noFavoriteProviders => 'Henüz favori ustanız yok.';
+
+  @override
+  String get dragMapToSetLocation =>
+      'Harita üzerinde iğneyi sürükleyerek tam konumu seçin.';
+
+  @override
+  String get noCategoriesYet => 'Henüz kategori bulunmuyor.';
+
+  @override
+  String get categoriesLoadFailedShort => 'Kategoriler yüklenemedi.';
+
+  @override
+  String get selectCategoryToContinue => 'Devam etmek için bir kategori seçin.';
+
+  @override
+  String get jobDetailsTitle => 'İş Detayları';
+
+  @override
+  String get titleField => 'Başlık';
+
+  @override
+  String get titleExampleJob => 'Örn: Klima montajı yapılacak';
+
+  @override
+  String get descriptionField => 'Açıklama';
+
+  @override
+  String get descriptionHintJob =>
+      'Sorununuzu veya ihtiyacınızı detaylıca açıklayın...';
+
+  @override
+  String get emergencyCallTitle => 'Acil Çağrı';
+
+  @override
+  String get needEmergencyService => 'Acil servise ihtiyacım var';
+
+  @override
+  String get emergencyRequestNote =>
+      'Acil talepler öne çıkarılır ve daha hızlı yanıt alırsınız.';
+
+  @override
+  String get nearbyProviders => 'Yakınındakiler';
+
+  @override
+  String get viewAllTitle => 'Tümünü Gör';
+
+  @override
+  String get needEmergencyServiceTitle => 'Acil servise mi ihtiyacın var?';
+
+  @override
+  String get callNearestProvider => 'Anında en yakın ustayı çağır.';
+
+  @override
+  String get noProvidersNearby => 'Yakınınızda hizmet veren bulunmuyor.';
+
+  @override
+  String get discoverCampaigns => 'Aktif kampanyaları keşfet, indirim yakala';
+
+  @override
+  String get authInvalidCredentials =>
+      'E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.';
+
+  @override
+  String get authNetworkError =>
+      'Bağlantı sorunu oluştu. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get authOtpExpired =>
+      'Doğrulama kodunun süresi doldu. Yeni bir kod isteyip tekrar deneyin.';
+
+  @override
+  String get authOtpInvalid =>
+      'Doğrulama kodu hatalı. Kodu kontrol edip tekrar deneyin.';
+
+  @override
+  String get authEmailInUse =>
+      'Bu e-posta adresiyle kayıtlı bir hesap bulunuyor. Giriş yapabilir veya şifrenizi sıfırlayabilirsiniz.';
+
+  @override
+  String get authPhoneInUse =>
+      'Bu telefon numarası zaten kullanımda. Giriş yapmayı deneyin veya farklı bir numara girin.';
 }

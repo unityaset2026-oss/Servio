@@ -1247,7 +1247,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioEmptyDescription.
   ///
   /// In tr, this message translates to:
-  /// **'Yaptığınız işleri görsellerle sergileyerek\nmüşterilerinize güven verin.'**
+  /// **'Çalışmalarınızı koleksiyonlar halinde düzenleyin.\nHer koleksiyona birden fazla görsel ekleyebilir,\nsürükleyerek sıralayabilirsiniz.'**
   String get portfolioEmptyDescription;
 
   /// No description provided for @createPortfolio.
@@ -2209,6 +2209,2424 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kampanya oluşturun, müşteri çekin'**
   String get createCampaignAttractCustomers;
+
+  /// No description provided for @operationFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem tamamlanamadı. Lütfen tekrar deneyin.'**
+  String get operationFailed;
+
+  /// No description provided for @recordNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunamadı.'**
+  String get recordNotFound;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yetkiniz yok.'**
+  String get permissionDenied;
+
+  /// No description provided for @dataValidationFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilen bilgiler doğrulanamadı.'**
+  String get dataValidationFailed;
+
+  /// No description provided for @databaseError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veritabanı işlemi tamamlanamadı.'**
+  String get databaseError;
+
+  /// No description provided for @fileTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya boyutu 10 MB\'dan büyük olamaz'**
+  String get fileTooLarge;
+
+  /// No description provided for @analyzingRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep analiz ediliyor...'**
+  String get analyzingRequest;
+
+  /// No description provided for @recordingInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yapılıyor...'**
+  String get recordingInProgress;
+
+  /// No description provided for @voiceRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli Talep Oluştur'**
+  String get voiceRequest;
+
+  /// No description provided for @stop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get stop;
+
+  /// No description provided for @gpsFetching.
+  ///
+  /// In tr, this message translates to:
+  /// **'GPS konumu alınıyor...'**
+  String get gpsFetching;
+
+  /// No description provided for @selectCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori Seçin'**
+  String get selectCategory;
+
+  /// No description provided for @categoryUnclear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori net algılanamadı, lütfen kontrol edin.'**
+  String get categoryUnclear;
+
+  /// No description provided for @emergencyHelpArea.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi alanda acil yardıma ihtiyacınız var?'**
+  String get emergencyHelpArea;
+
+  /// No description provided for @selectCategoryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori Seç'**
+  String get selectCategoryTitle;
+
+  /// No description provided for @emergencyHeaderInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Acil servis çağrısı en yakın ustalara anında iletilir. Lütfen doğru konum seçtiğinizden emin olun.'**
+  String get emergencyHeaderInfo;
+
+  /// No description provided for @sessionNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum bulunamadı.'**
+  String get sessionNotFound;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.'**
+  String get sessionExpired;
+
+  /// No description provided for @recordingTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kaydı çok uzun. Lütfen daha kısa anlatın.'**
+  String get recordingTooLong;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla deneme yaptınız. Lütfen biraz bekleyin.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @voiceAnalysisFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep analiz edilemedi. Lütfen manuel doldurun.'**
+  String get voiceAnalysisFailed;
+
+  /// No description provided for @offerAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif Tutarı'**
+  String get offerAmount;
+
+  /// No description provided for @enterValidAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen geçerli bir tutar giriniz.'**
+  String get enterValidAmount;
+
+  /// No description provided for @jobScopeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş kapsamı, dahil olan hizmetler ve notlar...'**
+  String get jobScopeHint;
+
+  /// No description provided for @estimatedDuration.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmini Süre'**
+  String get estimatedDuration;
+
+  /// No description provided for @enterValidDuration.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir süre girin.'**
+  String get enterValidDuration;
+
+  /// No description provided for @unit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim'**
+  String get unit;
+
+  /// No description provided for @dayUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'gün'**
+  String get dayUnit;
+
+  /// No description provided for @weekUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'hafta'**
+  String get weekUnit;
+
+  /// No description provided for @monthUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'ay'**
+  String get monthUnit;
+
+  /// No description provided for @acceptOffer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul Et'**
+  String get acceptOffer;
+
+  /// No description provided for @appointmentScheduled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlandı'**
+  String get appointmentScheduled;
+
+  /// No description provided for @appointmentEnRoute.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yolda'**
+  String get appointmentEnRoute;
+
+  /// No description provided for @appointmentInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam Ediyor'**
+  String get appointmentInProgress;
+
+  /// No description provided for @appointmentCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get appointmentCompleted;
+
+  /// No description provided for @appointmentCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal Edildi'**
+  String get appointmentCancelled;
+
+  /// No description provided for @paymentPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklemede'**
+  String get paymentPending;
+
+  /// No description provided for @paymentPaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödendi'**
+  String get paymentPaid;
+
+  /// No description provided for @paymentTransferred.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarıldı'**
+  String get paymentTransferred;
+
+  /// No description provided for @paymentRefunded.
+  ///
+  /// In tr, this message translates to:
+  /// **'İade Edildi'**
+  String get paymentRefunded;
+
+  /// No description provided for @paymentPartiallyRefunded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısmen İade Edildi'**
+  String get paymentPartiallyRefunded;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarısız'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeme Bilgisi'**
+  String get paymentInfo;
+
+  /// No description provided for @noPaymentYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ödeme yapılmadı.'**
+  String get noPaymentYet;
+
+  /// No description provided for @paidAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödenen Tutar'**
+  String get paidAmount;
+
+  /// No description provided for @paymentStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödeme Durumu'**
+  String get paymentStatus;
+
+  /// No description provided for @reviewThanks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değerlendirmeniz için teşekkürler!'**
+  String get reviewThanks;
+
+  /// No description provided for @reviewSubmitFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değerlendirme gönderilemedi.'**
+  String get reviewSubmitFailed;
+
+  /// No description provided for @reviewFor.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için değerlendirmeniz'**
+  String reviewFor(Object name);
+
+  /// No description provided for @yourRating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puanınız'**
+  String get yourRating;
+
+  /// No description provided for @describeExperience.
+  ///
+  /// In tr, this message translates to:
+  /// **'Deneyiminizi kısaca anlatın (opsiyonel)'**
+  String get describeExperience;
+
+  /// No description provided for @submitReview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değerlendir'**
+  String get submitReview;
+
+  /// No description provided for @ratingPoor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü'**
+  String get ratingPoor;
+
+  /// No description provided for @ratingFair.
+  ///
+  /// In tr, this message translates to:
+  /// **'İdare Eder'**
+  String get ratingFair;
+
+  /// No description provided for @ratingAverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama'**
+  String get ratingAverage;
+
+  /// No description provided for @ratingGood.
+  ///
+  /// In tr, this message translates to:
+  /// **'İyi'**
+  String get ratingGood;
+
+  /// No description provided for @ratingExcellent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harika'**
+  String get ratingExcellent;
+
+  /// No description provided for @anonymousUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimsiz Kullanıcı'**
+  String get anonymousUser;
+
+  /// No description provided for @alreadyReviewed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu iş için zaten değerlendirme yaptınız.'**
+  String get alreadyReviewed;
+
+  /// No description provided for @reviewProvider.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet vereni değerlendir'**
+  String get reviewProvider;
+
+  /// No description provided for @reviewCustomer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteriyi değerlendir'**
+  String get reviewCustomer;
+
+  /// No description provided for @couldNotCheck.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol edilemedi.'**
+  String get couldNotCheck;
+
+  /// No description provided for @deleteCollection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyonu Sil'**
+  String get deleteCollection;
+
+  /// No description provided for @deleteCollectionConfirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{title}\" koleksiyonu ve içindeki tüm görseller kalıcı olarak silinecek. Devam etmek istiyor musunuz?'**
+  String deleteCollectionConfirmation(Object title);
+
+  /// No description provided for @deleteImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görseli Sil'**
+  String get deleteImage;
+
+  /// No description provided for @deleteImageConfirmation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel kalıcı olarak silinecek.'**
+  String get deleteImageConfirmation;
+
+  /// No description provided for @delete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @portfolioTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portfolyo'**
+  String get portfolioTitle;
+
+  /// No description provided for @collectionCountSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{collections} koleksiyon · {images} görsel'**
+  String collectionCountSummary(Object collections, Object images);
+
+  /// No description provided for @newCollectionButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Koleksiyon'**
+  String get newCollectionButton;
+
+  /// No description provided for @editCollectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyonu Düzenle'**
+  String get editCollectionTitle;
+
+  /// No description provided for @newCollectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Koleksiyon'**
+  String get newCollectionTitle;
+
+  /// No description provided for @editCollectionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık ve açıklamayı güncelleyin'**
+  String get editCollectionHint;
+
+  /// No description provided for @newCollectionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışmanıza bir başlık verin'**
+  String get newCollectionHint;
+
+  /// No description provided for @title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get title;
+
+  /// No description provided for @titleExample.
+  ///
+  /// In tr, this message translates to:
+  /// **'örn. Salon tadilatı'**
+  String get titleExample;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama'**
+  String get descriptionLabel;
+
+  /// No description provided for @optionalShortDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsteğe bağlı kısa açıklama'**
+  String get optionalShortDescription;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık zorunludur'**
+  String get titleRequired;
+
+  /// No description provided for @updateButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelle'**
+  String get updateButton;
+
+  /// No description provided for @createCollectionButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koleksiyon Oluştur'**
+  String get createCollectionButton;
+
+  /// No description provided for @imageCounter.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görsel'**
+  String imageCounter(Object count);
+
+  /// No description provided for @imageNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel {number}'**
+  String imageNumber(Object number);
+
+  /// No description provided for @orderFormat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra: {current}/{total}'**
+  String orderFormat(Object current, Object total);
+
+  /// No description provided for @uploading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor...'**
+  String get uploading;
+
+  /// No description provided for @addImageButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel Ekle'**
+  String get addImageButton;
+
+  /// No description provided for @creatingYourPortfolio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portfolyonuzu oluşturun'**
+  String get creatingYourPortfolio;
+
+  /// No description provided for @createFirstCollection.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk Koleksiyonu Oluştur'**
+  String get createFirstCollection;
+
+  /// No description provided for @markAllAsRead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü okundu yap'**
+  String get markAllAsRead;
+
+  /// No description provided for @notificationsLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler yüklenemedi'**
+  String get notificationsLoadFailed;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bildiriminiz yok.'**
+  String get noNotificationsYet;
+
+  /// No description provided for @urgentLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'ACİL'**
+  String get urgentLabel;
+
+  /// No description provided for @featuredLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öne Çıkan'**
+  String get featuredLabel;
+
+  /// No description provided for @promotionActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get promotionActive;
+
+  /// No description provided for @promotionExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süresi Doldu'**
+  String get promotionExpired;
+
+  /// No description provided for @promotionCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal Edildi'**
+  String get promotionCancelled;
+
+  /// No description provided for @promotionUnderReview.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncelemede'**
+  String get promotionUnderReview;
+
+  /// No description provided for @txnApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylandı'**
+  String get txnApproved;
+
+  /// No description provided for @txnPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get txnPending;
+
+  /// No description provided for @txnUnderReview.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncelemede'**
+  String get txnUnderReview;
+
+  /// No description provided for @txnCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal Edildi'**
+  String get txnCancelled;
+
+  /// No description provided for @txnRefunded.
+  ///
+  /// In tr, this message translates to:
+  /// **'İade Edildi'**
+  String get txnRefunded;
+
+  /// No description provided for @txnTypeServiceReward.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet Ödülü'**
+  String get txnTypeServiceReward;
+
+  /// No description provided for @txnTypeSatisfactionBonus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Memnuniyet Bonusu'**
+  String get txnTypeSatisfactionBonus;
+
+  /// No description provided for @txnTypeDissatisfactionPenalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Memnuniyetsizlik Cezası'**
+  String get txnTypeDissatisfactionPenalty;
+
+  /// No description provided for @txnTypeDiscountHold.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim Transfer Beklemede'**
+  String get txnTypeDiscountHold;
+
+  /// No description provided for @txnTypeDiscountRelease.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim Transfer Aktarıldı'**
+  String get txnTypeDiscountRelease;
+
+  /// No description provided for @txnTypeDiscountRefund.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim Transfer İade'**
+  String get txnTypeDiscountRefund;
+
+  /// No description provided for @txnTypeAdSpend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reklam Harcaması'**
+  String get txnTypeAdSpend;
+
+  /// No description provided for @txnTypeCampaignBoost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Öne Çıkarma'**
+  String get txnTypeCampaignBoost;
+
+  /// No description provided for @txnTypeRefund.
+  ///
+  /// In tr, this message translates to:
+  /// **'İade'**
+  String get txnTypeRefund;
+
+  /// No description provided for @txnTypeAdminAdjustment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin Düzenlemesi'**
+  String get txnTypeAdminAdjustment;
+
+  /// No description provided for @campaigns.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanyalar'**
+  String get campaigns;
+
+  /// No description provided for @featuredCampaigns.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öne Çıkan Kampanyalar'**
+  String get featuredCampaigns;
+
+  /// No description provided for @allCampaigns.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Kampanyalar'**
+  String get allCampaigns;
+
+  /// No description provided for @campaignNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya bulunamadı'**
+  String get campaignNotFound;
+
+  /// No description provided for @noActiveCampaign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anda aktif kampanya bulunmuyor.'**
+  String get noActiveCampaign;
+
+  /// No description provided for @campaignDates.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Tarihleri'**
+  String get campaignDates;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir'**
+  String get cityLabel;
+
+  /// No description provided for @serviceRegionsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet Bölgeleri'**
+  String get serviceRegionsLabel;
+
+  /// No description provided for @createRequestWithCampaign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kampanyayla talep oluştur'**
+  String get createRequestWithCampaign;
+
+  /// No description provided for @campaignImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Görseli'**
+  String get campaignImage;
+
+  /// No description provided for @campaignConditions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Şartları'**
+  String get campaignConditions;
+
+  /// No description provided for @serviceProviderLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet Veren'**
+  String get serviceProviderLabel;
+
+  /// No description provided for @goToProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profile Git'**
+  String get goToProfile;
+
+  /// No description provided for @allLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get allLabel;
+
+  /// No description provided for @discountPercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{rate} İndirim'**
+  String discountPercent(Object rate);
+
+  /// No description provided for @createCampaign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Oluştur'**
+  String get createCampaign;
+
+  /// No description provided for @editCampaign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Düzenle'**
+  String get editCampaign;
+
+  /// No description provided for @addImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel ekle'**
+  String get addImage;
+
+  /// No description provided for @changeImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel değiştir'**
+  String get changeImage;
+
+  /// No description provided for @currentImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut Görsel'**
+  String get currentImage;
+
+  /// No description provided for @campaignTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya Başlığı'**
+  String get campaignTitle;
+
+  /// No description provided for @discountRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim Oranı'**
+  String get discountRate;
+
+  /// No description provided for @startDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç Tarihi'**
+  String get startDate;
+
+  /// No description provided for @endDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş Tarihi'**
+  String get endDate;
+
+  /// No description provided for @publishCampaign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanyayı Yayınla'**
+  String get publishCampaign;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get saveButton;
+
+  /// No description provided for @noneSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilmedi'**
+  String get noneSelected;
+
+  /// No description provided for @selectDates.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lütfen başlangıç ve bitiş tarihlerini seçin.'**
+  String get selectDates;
+
+  /// No description provided for @campaignCreated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanyanız başarıyla oluşturuldu.'**
+  String get campaignCreated;
+
+  /// No description provided for @campaignCreatedImageError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya oluşturuldu, görsel yüklenemedi'**
+  String get campaignCreatedImageError;
+
+  /// No description provided for @campaignUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya güncellendi.'**
+  String get campaignUpdated;
+
+  /// No description provided for @campaignPaused.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya duraklatıldı.'**
+  String get campaignPaused;
+
+  /// No description provided for @campaignBoosted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya öne çıkarıldı.'**
+  String get campaignBoosted;
+
+  /// No description provided for @noCampaignsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kampanyanız yok'**
+  String get noCampaignsYet;
+
+  /// No description provided for @createCampaignHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV puanlarınızla kampanya oluşturun, müşteri çekin.'**
+  String get createCampaignHint;
+
+  /// No description provided for @editButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get editButton;
+
+  /// No description provided for @pauseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklat'**
+  String get pauseButton;
+
+  /// No description provided for @boostButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öne Çıkar'**
+  String get boostButton;
+
+  /// No description provided for @howManyDaysBoost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaç gün öne çıkarmak istersiniz?'**
+  String get howManyDaysBoost;
+
+  /// No description provided for @days.
+  ///
+  /// In tr, this message translates to:
+  /// **'gün'**
+  String get days;
+
+  /// No description provided for @profilePromotion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil Öne Çıkarma'**
+  String get profilePromotion;
+
+  /// No description provided for @startPromotion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öne Çıkmayı Başlat'**
+  String get startPromotion;
+
+  /// No description provided for @promotionStarted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öne Çıkarma Başlatıldı!'**
+  String get promotionStarted;
+
+  /// No description provided for @profileCurrentlyPromoted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profiliniz şu anda öne çıkarılmış durumda.'**
+  String get profileCurrentlyPromoted;
+
+  /// No description provided for @ok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get ok;
+
+  /// No description provided for @srvBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV Bakiyeniz'**
+  String get srvBalance;
+
+  /// No description provided for @available.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut'**
+  String get available;
+
+  /// No description provided for @srvRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'20 SRV = 1 günlük profil öne çıkarma'**
+  String get srvRate;
+
+  /// No description provided for @promotionBenefit1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori sayfasında üst sıralarda görünün'**
+  String get promotionBenefit1;
+
+  /// No description provided for @promotionBenefit2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir bazlı listede öne çıkın'**
+  String get promotionBenefit2;
+
+  /// No description provided for @promotionBenefit3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilinizde öne çıkan rozeti görünsün'**
+  String get promotionBenefit3;
+
+  /// No description provided for @advantages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avantajlar'**
+  String get advantages;
+
+  /// No description provided for @activePromotion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Öne Çıkarma'**
+  String get activePromotion;
+
+  /// No description provided for @promotionPackage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paket'**
+  String get promotionPackage;
+
+  /// No description provided for @promotionAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar'**
+  String get promotionAmount;
+
+  /// No description provided for @irreversibleAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz.'**
+  String get irreversibleAction;
+
+  /// No description provided for @promotionHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş Öne Çıkmalar'**
+  String get promotionHistory;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş öne çıkarma bulunmuyor.'**
+  String get historyEmpty;
+
+  /// No description provided for @noPromotionYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz öne çıkarma yok'**
+  String get noPromotionYet;
+
+  /// No description provided for @promotionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV puanlarınızla profilinizi öne çıkarın, daha fazla müşteriye ulaşın.'**
+  String get promotionHint;
+
+  /// No description provided for @hoursLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} saat kaldı'**
+  String hoursLeft(Object hours);
+
+  /// No description provided for @daysHoursLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün {hours} saat kaldı'**
+  String daysHoursLeft(Object days, Object hours);
+
+  /// No description provided for @noIncomingDiscounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz gelen bir SRV indirim talebi bulunmuyor.'**
+  String get noIncomingDiscounts;
+
+  /// No description provided for @customerLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteri: {name}'**
+  String customerLabel(Object name);
+
+  /// No description provided for @requestLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep: {title}'**
+  String requestLabel(Object title);
+
+  /// No description provided for @srvDiscountAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{points} SRV = %{rate} indirim'**
+  String srvDiscountAmount(Object points, Object rate);
+
+  /// No description provided for @waitingAcceptance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet tamamlanınca aktarılacak'**
+  String get waitingAcceptance;
+
+  /// No description provided for @refundedStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'İade edildi'**
+  String get refundedStatus;
+
+  /// No description provided for @acceptButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul Et'**
+  String get acceptButton;
+
+  /// No description provided for @rejectButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get rejectButton;
+
+  /// No description provided for @serviceCompletion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet Onayı'**
+  String get serviceCompletion;
+
+  /// No description provided for @confirming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylanıyor...'**
+  String get confirming;
+
+  /// No description provided for @jobSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş Özeti'**
+  String get jobSummary;
+
+  /// No description provided for @serviceCompletedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet tamamlandı. Lütfen memnuniyet durumunuzu belirtin.'**
+  String get serviceCompletedMessage;
+
+  /// No description provided for @serviceConfirmed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet Onaylandı'**
+  String get serviceConfirmed;
+
+  /// No description provided for @congratulationsPoints.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tebrikler! {earned} SRV Puan kazandınız.'**
+  String congratulationsPoints(Object earned);
+
+  /// No description provided for @totalSrvBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam SRV Bakiyeniz: {total}'**
+  String totalSrvBalance(Object total);
+
+  /// No description provided for @serviceEarnSrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmeti doğruladığınızda 10 SRV Puan kazanırsınız.'**
+  String get serviceEarnSrv;
+
+  /// No description provided for @satisfied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Memnun kaldım'**
+  String get satisfied;
+
+  /// No description provided for @satisfiedDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmetten memnun kaldım.'**
+  String get satisfiedDesc;
+
+  /// No description provided for @providerEarnSrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren +5 SRV kazanır'**
+  String get providerEarnSrv;
+
+  /// No description provided for @neutral.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta / Kararsızım'**
+  String get neutral;
+
+  /// No description provided for @neutralDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet orta seviyedeydi.'**
+  String get neutralDesc;
+
+  /// No description provided for @providerNoSrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren 0 SRV kazanır'**
+  String get providerNoSrv;
+
+  /// No description provided for @dissatisfied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Memnun kalmadım'**
+  String get dissatisfied;
+
+  /// No description provided for @dissatisfiedDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmetten memnun kalmadım.'**
+  String get dissatisfiedDesc;
+
+  /// No description provided for @providerLoseSrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren -5 SRV kaybeder'**
+  String get providerLoseSrv;
+
+  /// No description provided for @reportIssue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorun Bildir'**
+  String get reportIssue;
+
+  /// No description provided for @reportIssueDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşadığınız sorunu destek ekibimize bildirmek için iletişime geçebilirsiniz. Bildirdiğiniz sorun incelenecek ve size dönüş yapılacaktır.'**
+  String get reportIssueDesc;
+
+  /// No description provided for @close.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
+
+  /// No description provided for @issueReported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Destek ekibine bildirim gönderildi.'**
+  String get issueReported;
+
+  /// No description provided for @report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildir'**
+  String get report;
+
+  /// No description provided for @discountRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV ile İndirim'**
+  String get discountRequest;
+
+  /// No description provided for @discountRequestSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim talebiniz başarıyla gönderildi.'**
+  String get discountRequestSent;
+
+  /// No description provided for @requestDiscount.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim Talep Et'**
+  String get requestDiscount;
+
+  /// No description provided for @discountRequiredInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim talebi için 40 SRV gerekir. Mevcut bakiyeniz: {balance} SRV.'**
+  String discountRequiredInfo(Object balance);
+
+  /// No description provided for @offerDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif Detayı'**
+  String get offerDetail;
+
+  /// No description provided for @sendSrvGetDiscount.
+  ///
+  /// In tr, this message translates to:
+  /// **'40 SRV gönder, %10 indirim kazan'**
+  String get sendSrvGetDiscount;
+
+  /// No description provided for @selectedOfferDiscount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili teklif için %10 indirim'**
+  String get selectedOfferDiscount;
+
+  /// No description provided for @srvHoldInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'40 SRV Puanınız beklemeye alınır, hizmet veren kabul ederse hizmet tamamlandığında aktarılır.'**
+  String get srvHoldInfo;
+
+  /// No description provided for @loyaltyStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat Durumum'**
+  String get loyaltyStatus;
+
+  /// No description provided for @loyaltyLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat bilgisi yüklenemedi.'**
+  String get loyaltyLoadFailed;
+
+  /// No description provided for @noLoyaltyRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir sadakat kaydınız bulunmuyor.'**
+  String get noLoyaltyRecord;
+
+  /// No description provided for @loyaltyDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı hizmet verenden 6 hizmet aldığınızda bir sonraki hizmetinizde %10 indirim kazanırsınız.'**
+  String get loyaltyDescription;
+
+  /// No description provided for @noActiveLoyalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif sadakat kaydınız bulunmuyor.'**
+  String get noActiveLoyalty;
+
+  /// No description provided for @loyaltyDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat Detayı'**
+  String get loyaltyDetail;
+
+  /// No description provided for @loyaltyProgram.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat Programı'**
+  String get loyaltyProgram;
+
+  /// No description provided for @loyaltyProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat İlerlemesi'**
+  String get loyaltyProgress;
+
+  /// No description provided for @completedServices.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlanan hizmet: {completed}/{target}'**
+  String completedServices(Object completed, Object target);
+
+  /// No description provided for @rewardUnlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödül Kazandınız!'**
+  String get rewardUnlocked;
+
+  /// No description provided for @rewardDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazandığınız hak: 6. hizmette %10 indirim'**
+  String get rewardDescription;
+
+  /// No description provided for @rewardValid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir sonraki hizmet talebinizde geçerlidir.'**
+  String get rewardValid;
+
+  /// No description provided for @rewardLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödül Henüz Kilitli'**
+  String get rewardLocked;
+
+  /// No description provided for @rewardLockedDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'{target} hizmet tamamladığınızda %10 indirim hakkı kazanacaksınız.'**
+  String rewardLockedDesc(Object target);
+
+  /// No description provided for @remainingServices.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan: {remaining} hizmet'**
+  String remainingServices(Object remaining);
+
+  /// No description provided for @howLoyaltyWorks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat Programı Nasıl Çalışır?'**
+  String get howLoyaltyWorks;
+
+  /// No description provided for @loyaltyStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı hizmet verenden hizmet almaya devam edin.'**
+  String get loyaltyStep1;
+
+  /// No description provided for @loyaltyStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 hizmet tamamlandığında %10 indirim hakkı kazanın.'**
+  String get loyaltyStep2;
+
+  /// No description provided for @loyaltyStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkınızı bir sonraki teklifte kullanın.'**
+  String get loyaltyStep3;
+
+  /// No description provided for @loyaltyStep4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Döngü yeniden başlar, sadakat ödülleri süreklidir.'**
+  String get loyaltyStep4;
+
+  /// No description provided for @loyaltyDiscountInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat indiriminiz, bu hizmet verenden aldiginiz tekliflerde otomatik olarak gorunur. Teklif detayinda \"Sadakat Indirimini Kullan\" secenegi ile uygulayabilirsiniz.'**
+  String get loyaltyDiscountInfo;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV Puan Geçmişi'**
+  String get transactionHistory;
+
+  /// No description provided for @transactionHistoryFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem geçmişi yüklenemedi.'**
+  String get transactionHistoryFailed;
+
+  /// No description provided for @noTransactionsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir SRV işleminiz bulunmuyor.'**
+  String get noTransactionsYet;
+
+  /// No description provided for @walletLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cüzdan bilgisi yüklenemedi.'**
+  String get walletLoadFailed;
+
+  /// No description provided for @noWalletMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir SRV cüzdanınız bulunmuyor. Hizmetleriniz tamamlanıp onaylandıkça cüzdanınız aktifleşir.'**
+  String get noWalletMsg;
+
+  /// No description provided for @noWalletShortMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir SRV cüzdanınız bulunmuyor.'**
+  String get noWalletShortMsg;
+
+  /// No description provided for @availableSrv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılabilir SRV Puan'**
+  String get availableSrv;
+
+  /// No description provided for @spent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harcanan'**
+  String get spent;
+
+  /// No description provided for @frozen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dondurulan'**
+  String get frozen;
+
+  /// No description provided for @sentSpent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilen / Harcanan'**
+  String get sentSpent;
+
+  /// No description provided for @pointsHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan Geçmişi'**
+  String get pointsHistory;
+
+  /// No description provided for @loyaltyStatusNav.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat Durumum'**
+  String get loyaltyStatusNav;
+
+  /// No description provided for @mySrvWallet.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV Cüzdanım'**
+  String get mySrvWallet;
+
+  /// No description provided for @goToOffers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekliflerime Git'**
+  String get goToOffers;
+
+  /// No description provided for @promotionStartFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öne çıkarma başlatılamadı'**
+  String get promotionStartFailed;
+
+  /// No description provided for @requestSendFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep gönderilemedi'**
+  String get requestSendFailed;
+
+  /// No description provided for @loyaltyDiscountFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat indirimi uygulanamadı'**
+  String get loyaltyDiscountFailed;
+
+  /// No description provided for @campaignCreateFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya oluşturulamadı'**
+  String get campaignCreateFailed;
+
+  /// No description provided for @campaignUpdateFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya güncellenemedi'**
+  String get campaignUpdateFailed;
+
+  /// No description provided for @campaignPauseFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya duraklatılamadı'**
+  String get campaignPauseFailed;
+
+  /// No description provided for @campaignBoostFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya öne çıkarılamadı'**
+  String get campaignBoostFailed;
+
+  /// No description provided for @imageUploadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yüklenemedi'**
+  String get imageUploadFailed;
+
+  /// No description provided for @srvWalletNav.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV Cüzdanım'**
+  String get srvWalletNav;
+
+  /// No description provided for @srvTransactionsNav.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV Puan Geçmişi'**
+  String get srvTransactionsNav;
+
+  /// No description provided for @selectCategoryPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori seçin'**
+  String get selectCategoryPrompt;
+
+  /// No description provided for @fileTypeRestriction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece JPEG, PNG ve WEBP kabul edilir.'**
+  String get fileTypeRestriction;
+
+  /// No description provided for @offerNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif No: {id}'**
+  String offerNumber(Object id);
+
+  /// No description provided for @jobNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş No: {id}'**
+  String jobNumber(Object id);
+
+  /// No description provided for @providerEarnSrvBonus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren +5 SRV kazanır'**
+  String get providerEarnSrvBonus;
+
+  /// No description provided for @messageFromOtpError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kaydı durdurulamadı'**
+  String get messageFromOtpError;
+
+  /// No description provided for @messageFromLocationUpdateError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum güncellenemedi'**
+  String get messageFromLocationUpdateError;
+
+  /// No description provided for @messageFromLiveLocationError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı konum hatası'**
+  String get messageFromLiveLocationError;
+
+  /// No description provided for @recordingStartFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kaydı başlatılamadı'**
+  String get recordingStartFailed;
+
+  /// No description provided for @recordingStopFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kaydı durdurulamadı'**
+  String get recordingStopFailed;
+
+  /// No description provided for @recordingFetchFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kaydı alınamadı. Lütfen tekrar deneyin.'**
+  String get recordingFetchFailed;
+
+  /// No description provided for @microphoneRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofon izni olmadan sesli talep oluşturulamaz.'**
+  String get microphoneRequired;
+
+  /// No description provided for @emergencyCallFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Acil çağrı oluşturulamadı'**
+  String get emergencyCallFailed;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} zorunludur'**
+  String validationRequired(Object label);
+
+  /// No description provided for @validationMinLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} en az {min} karakter olmalıdır'**
+  String validationMinLength(Object label, Object min);
+
+  /// No description provided for @validationMaxLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} en fazla {max} karakter olabilir'**
+  String validationMaxLength(Object label, Object max);
+
+  /// No description provided for @validationPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)'**
+  String get validationPhone;
+
+  /// No description provided for @validationEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi giriniz'**
+  String get validationEmail;
+
+  /// No description provided for @validationPasswordRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre zorunludur'**
+  String get validationPasswordRequired;
+
+  /// No description provided for @validationPasswordMinLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre en az 8 karakter olmalıdır'**
+  String get validationPasswordMinLength;
+
+  /// No description provided for @validationPasswordLetter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre en az bir harf içermelidir'**
+  String get validationPasswordLetter;
+
+  /// No description provided for @validationPasswordDigit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre en az bir rakam içermelidir'**
+  String get validationPasswordDigit;
+
+  /// No description provided for @validationTcknLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'TC Kimlik Numarası 11 haneli olmalıdır'**
+  String get validationTcknLength;
+
+  /// No description provided for @validationTcknInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir TC Kimlik Numarası giriniz'**
+  String get validationTcknInvalid;
+
+  /// No description provided for @validationIbanFormat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir IBAN giriniz (TR ile başlamalı, 26 haneli)'**
+  String get validationIbanFormat;
+
+  /// No description provided for @validationIbanInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir IBAN giriniz'**
+  String get validationIbanInvalid;
+
+  /// No description provided for @validationTaxNumberLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vergi numarası 10 haneli olmalıdır'**
+  String get validationTaxNumberLength;
+
+  /// No description provided for @validationTaxNumberInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir vergi numarası giriniz'**
+  String get validationTaxNumberInvalid;
+
+  /// No description provided for @validationNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} geçerli bir sayı olmalıdır'**
+  String validationNumber(Object label);
+
+  /// No description provided for @validationPositive.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} sıfırdan büyük olmalıdır'**
+  String validationPositive(Object label);
+
+  /// No description provided for @validationMin.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} en az {min} olmalıdır'**
+  String validationMin(Object label, Object min);
+
+  /// No description provided for @validationMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} en fazla {max} olabilir'**
+  String validationMax(Object label, Object max);
+
+  /// No description provided for @validationInteger.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} tam sayı olmalıdır'**
+  String validationInteger(Object label);
+
+  /// No description provided for @validationRatingNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan geçerli bir sayı olmalıdır'**
+  String get validationRatingNumber;
+
+  /// No description provided for @validationRatingRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan 1 ile 5 arasında olmalıdır'**
+  String get validationRatingRange;
+
+  /// No description provided for @validationFutureDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} bugünden sonraki bir tarih olmalıdır'**
+  String validationFutureDate(Object label);
+
+  /// No description provided for @validationBudgetRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Minimum bütçe maksimum bütçeden büyük olamaz'**
+  String get validationBudgetRange;
+
+  /// No description provided for @daysLeftShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün {hours} saat kaldı'**
+  String daysLeftShort(Object days, Object hours);
+
+  /// No description provided for @hoursLeftShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} saat kaldı'**
+  String hoursLeftShort(Object hours);
+
+  /// No description provided for @campaignRemovedOrExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kampanya kaldırılmış veya süresi dolmuş olabilir.'**
+  String get campaignRemovedOrExpired;
+
+  /// No description provided for @promotionHistoryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş Öne Çıkmalar'**
+  String get promotionHistoryTitle;
+
+  /// No description provided for @noPromotionHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş öne çıkarma bulunmuyor.'**
+  String get noPromotionHistory;
+
+  /// No description provided for @noTransactionsFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir SRV işleminiz bulunmuyor.'**
+  String get noTransactionsFound;
+
+  /// No description provided for @noLoyaltyRecordFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bir sadakat kaydınız bulunmuyor.'**
+  String get noLoyaltyRecordFound;
+
+  /// No description provided for @promotionError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir hata oluştu'**
+  String get promotionError;
+
+  /// No description provided for @balanceLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bakiye yüklenemedi'**
+  String get balanceLoadFailed;
+
+  /// No description provided for @discountRequestSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim talebiniz başarıyla gönderildi.'**
+  String get discountRequestSuccess;
+
+  /// No description provided for @loyaltyInfoLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadakat bilgisi yüklenemedi.'**
+  String get loyaltyInfoLoadFailed;
+
+  /// No description provided for @waitingLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklemede'**
+  String get waitingLabel;
+
+  /// No description provided for @today.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dün'**
+  String get yesterday;
+
+  /// No description provided for @sendImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel ekle'**
+  String get sendImage;
+
+  /// No description provided for @writeMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yazın...'**
+  String get writeMessage;
+
+  /// No description provided for @imageLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yüklenemedi'**
+  String get imageLoadFailed;
+
+  /// No description provided for @editMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get editMessage;
+
+  /// No description provided for @deleteMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı Sil'**
+  String get deleteMessage;
+
+  /// No description provided for @deleteMessageConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mesaj silinecek. Bu işlem geri alınamaz.'**
+  String get deleteMessageConfirm;
+
+  /// No description provided for @editedSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'düzenlendi '**
+  String get editedSuffix;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum açılamadı.'**
+  String get locationUnavailable;
+
+  /// No description provided for @locationShared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum paylaşıldı'**
+  String get locationShared;
+
+  /// No description provided for @openInMap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritada aç'**
+  String get openInMap;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesaj yok.'**
+  String get noMessagesYet;
+
+  /// No description provided for @sendFirstMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk mesajı göndererek detayları netleştirin.'**
+  String get sendFirstMessage;
+
+  /// No description provided for @conversationEmptyProvider.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul edilen işlerinizde müşterilerle buradan yazışabilirsiniz.'**
+  String get conversationEmptyProvider;
+
+  /// No description provided for @conversationEmptyCustomer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif kabul edildiğinde sohbetler burada görünür.'**
+  String get conversationEmptyCustomer;
+
+  /// No description provided for @noConversationsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesajlaşmanız bulunmuyor.'**
+  String get noConversationsYet;
+
+  /// No description provided for @removeConversation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sohbet mesajlar listenizden kaldırılacak.'**
+  String get removeConversation;
+
+  /// No description provided for @searchMessageOrPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj veya kişi ara...'**
+  String get searchMessageOrPerson;
+
+  /// No description provided for @noResultsFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç bulunamadı.'**
+  String get noResultsFound;
+
+  /// No description provided for @unknownUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen Kullanıcı'**
+  String get unknownUser;
+
+  /// No description provided for @messageFromChat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet başlatılamadı.'**
+  String get messageFromChat;
+
+  /// No description provided for @appointmentNotCreated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz randevu oluşturulmadı.'**
+  String get appointmentNotCreated;
+
+  /// No description provided for @appointmentAfterApproval.
+  ///
+  /// In tr, this message translates to:
+  /// **'Randevu müşteri onayı sonrası görünür.'**
+  String get appointmentAfterApproval;
+
+  /// No description provided for @jobInfoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş bilgisi bulunamadı.'**
+  String get jobInfoNotFound;
+
+  /// No description provided for @offerInfoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif bilgisi bulunamadı.'**
+  String get offerInfoNotFound;
+
+  /// No description provided for @locationInfoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum bilgisi bulunamadı.'**
+  String get locationInfoNotFound;
+
+  /// No description provided for @chatLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet bilgisi yüklenemedi.'**
+  String get chatLoadFailed;
+
+  /// No description provided for @customer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteri'**
+  String get customer;
+
+  /// No description provided for @customerPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteri telefonu'**
+  String get customerPhone;
+
+  /// No description provided for @noCustomerReviews.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu müşteri için henüz yorum yok.'**
+  String get noCustomerReviews;
+
+  /// No description provided for @customerReviewsFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteri yorumları yüklenemedi.'**
+  String get customerReviewsFailed;
+
+  /// No description provided for @profileInfoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil bilgisi bulunamadı.'**
+  String get profileInfoNotFound;
+
+  /// No description provided for @customerInfoNotLoaded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteri bilgisi henüz yüklenmedi.'**
+  String get customerInfoNotLoaded;
+
+  /// No description provided for @messageProvider.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ustaya Mesaj At'**
+  String get messageProvider;
+
+  /// No description provided for @messageCustomer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteriye Mesaj At'**
+  String get messageCustomer;
+
+  /// No description provided for @messaging.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlaşma'**
+  String get messaging;
+
+  /// No description provided for @opening.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılıyor...'**
+  String get opening;
+
+  /// No description provided for @messagingFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlaşma başlatılamadı.'**
+  String get messagingFailed;
+
+  /// No description provided for @srvDiscountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV Puan ile İndirim'**
+  String get srvDiscountTitle;
+
+  /// No description provided for @srvDiscountDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'40 SRV puanınızla bu hizmetten %10 indirim talep edebilirsiniz.'**
+  String get srvDiscountDescription;
+
+  /// No description provided for @srvDiscountUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu teklif için indirim talebi şu anda yapılamaz.'**
+  String get srvDiscountUnavailable;
+
+  /// No description provided for @srvDiscountNotEnough.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirim talebi için 40 SRV puan gerekiyor. Bakiyeniz: {balance} SRV'**
+  String srvDiscountNotEnough(Object balance);
+
+  /// No description provided for @srvDiscountRequestButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'SRV ile İndirim Talep Et'**
+  String get srvDiscountRequestButton;
+
+  /// No description provided for @discountTransferRelease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet tamamlanınca aktarılacak'**
+  String get discountTransferRelease;
+
+  /// No description provided for @discountTransferRefund.
+  ///
+  /// In tr, this message translates to:
+  /// **'İade edildi'**
+  String get discountTransferRefund;
+
+  /// No description provided for @offerClosedForOffers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu talep teklif almaya kapalı.'**
+  String get offerClosedForOffers;
+
+  /// No description provided for @offerNeedApplication.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklif verebilmek için başvurunuzun onaylanması gerekiyor.'**
+  String get offerNeedApplication;
+
+  /// No description provided for @offerCategoryMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu talep hizmet kategorinizle eşleşmiyor.'**
+  String get offerCategoryMismatch;
+
+  /// No description provided for @offerProviderInfoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren bilgisi bulunamadı.'**
+  String get offerProviderInfoNotFound;
+
+  /// No description provided for @offerSentSuccessfully.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teklifiniz başarıyla gönderildi.'**
+  String get offerSentSuccessfully;
+
+  /// No description provided for @providerInfoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren bilgisi bulunamadı.'**
+  String get providerInfoNotFound;
+
+  /// No description provided for @allFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get allFilter;
+
+  /// No description provided for @cityFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir'**
+  String get cityFilter;
+
+  /// No description provided for @cityExample.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: İstanbul'**
+  String get cityExample;
+
+  /// No description provided for @districtFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçe'**
+  String get districtFilter;
+
+  /// No description provided for @districtExample.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: Kadıköy'**
+  String get districtExample;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralama'**
+  String get sortBy;
+
+  /// No description provided for @sortByRating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puana göre'**
+  String get sortByRating;
+
+  /// No description provided for @sortByReviews.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum sayısına göre'**
+  String get sortByReviews;
+
+  /// No description provided for @sortByJobs.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş sayısına göre'**
+  String get sortByJobs;
+
+  /// No description provided for @noResultsForFilters.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtrelere uygun sonuç bulunamadı'**
+  String get noResultsForFilters;
+
+  /// No description provided for @noResultsFoundCatalog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç bulunamadı'**
+  String get noResultsFoundCatalog;
+
+  /// No description provided for @tryChangingFilters.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreleri değiştirmeyi deneyin.'**
+  String get tryChangingFilters;
+
+  /// No description provided for @noProviderFoundForSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramanızla ilgili hizmet veren bulunamadı.'**
+  String get noProviderFoundForSearch;
+
+  /// No description provided for @unnamedProvider.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsimsiz'**
+  String get unnamedProvider;
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favorilerden Çıkar'**
+  String get removeFromFavorites;
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favorilere Ekle'**
+  String get addToFavorites;
+
+  /// No description provided for @loadingFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüklenemedi'**
+  String get loadingFailed;
+
+  /// No description provided for @providerNotFoundShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet veren bulunamadı.'**
+  String get providerNotFoundShort;
+
+  /// No description provided for @myFavoriteProviders.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favori Ustalarım'**
+  String get myFavoriteProviders;
+
+  /// No description provided for @featureOnlyForCustomers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu özellik sadece müşteriler içindir.'**
+  String get featureOnlyForCustomers;
+
+  /// No description provided for @noFavoriteProviders.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz favori ustanız yok.'**
+  String get noFavoriteProviders;
+
+  /// No description provided for @dragMapToSetLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita üzerinde iğneyi sürükleyerek tam konumu seçin.'**
+  String get dragMapToSetLocation;
+
+  /// No description provided for @noCategoriesYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kategori bulunmuyor.'**
+  String get noCategoriesYet;
+
+  /// No description provided for @categoriesLoadFailedShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler yüklenemedi.'**
+  String get categoriesLoadFailedShort;
+
+  /// No description provided for @selectCategoryToContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için bir kategori seçin.'**
+  String get selectCategoryToContinue;
+
+  /// No description provided for @jobDetailsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş Detayları'**
+  String get jobDetailsTitle;
+
+  /// No description provided for @titleField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get titleField;
+
+  /// No description provided for @titleExampleJob.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: Klima montajı yapılacak'**
+  String get titleExampleJob;
+
+  /// No description provided for @descriptionField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama'**
+  String get descriptionField;
+
+  /// No description provided for @descriptionHintJob.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorununuzu veya ihtiyacınızı detaylıca açıklayın...'**
+  String get descriptionHintJob;
+
+  /// No description provided for @emergencyCallTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Acil Çağrı'**
+  String get emergencyCallTitle;
+
+  /// No description provided for @needEmergencyService.
+  ///
+  /// In tr, this message translates to:
+  /// **'Acil servise ihtiyacım var'**
+  String get needEmergencyService;
+
+  /// No description provided for @emergencyRequestNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Acil talepler öne çıkarılır ve daha hızlı yanıt alırsınız.'**
+  String get emergencyRequestNote;
+
+  /// No description provided for @nearbyProviders.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınındakiler'**
+  String get nearbyProviders;
+
+  /// No description provided for @viewAllTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü Gör'**
+  String get viewAllTitle;
+
+  /// No description provided for @needEmergencyServiceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Acil servise mi ihtiyacın var?'**
+  String get needEmergencyServiceTitle;
+
+  /// No description provided for @callNearestProvider.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anında en yakın ustayı çağır.'**
+  String get callNearestProvider;
+
+  /// No description provided for @noProvidersNearby.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınınızda hizmet veren bulunmuyor.'**
+  String get noProvidersNearby;
+
+  /// No description provided for @discoverCampaigns.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif kampanyaları keşfet, indirim yakala'**
+  String get discoverCampaigns;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı sorunu oluştu. İnternet bağlantınızı kontrol edip tekrar deneyin.'**
+  String get authNetworkError;
+
+  /// No description provided for @authOtpExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kodunun süresi doldu. Yeni bir kod isteyip tekrar deneyin.'**
+  String get authOtpExpired;
+
+  /// No description provided for @authOtpInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kodu hatalı. Kodu kontrol edip tekrar deneyin.'**
+  String get authOtpInvalid;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta adresiyle kayıtlı bir hesap bulunuyor. Giriş yapabilir veya şifrenizi sıfırlayabilirsiniz.'**
+  String get authEmailInUse;
+
+  /// No description provided for @authPhoneInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefon numarası zaten kullanımda. Giriş yapmayı deneyin veya farklı bir numara girin.'**
+  String get authPhoneInUse;
 }
 
 class _AppLocalizationsDelegate
