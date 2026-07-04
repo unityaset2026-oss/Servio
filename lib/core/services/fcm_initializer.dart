@@ -159,24 +159,24 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
           await androidPlugin.createNotificationChannel(
             const AndroidNotificationChannel(
               'servio_messages',
-              'Servio Mesajları',
-              description: 'Yeni mesaj bildirimleri',
+              'Servio Messages',
+              description: 'New message notifications',
               importance: Importance.high,
             ),
           );
           await androidPlugin.createNotificationChannel(
             const AndroidNotificationChannel(
               'servio_offers',
-              'Servio Teklifleri',
-              description: 'Teklif ve randevu bildirimleri',
+              'Servio Offers',
+              description: 'Offer and appointment notifications',
               importance: Importance.high,
             ),
           );
           await androidPlugin.createNotificationChannel(
             const AndroidNotificationChannel(
               'servio_general',
-              'Servio Genel',
-              description: 'Genel bildirimler',
+              'Servio General',
+              description: 'General notifications',
               importance: Importance.defaultImportance,
             ),
           );
@@ -235,7 +235,7 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
           android: AndroidNotificationDetails(
             'servio_general',
             'Servio',
-            channelDescription: 'On plan bildirimleri',
+            channelDescription: 'Foreground notifications',
             importance: Importance.high,
             priority: Priority.high,
           ),

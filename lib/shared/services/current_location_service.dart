@@ -11,7 +11,7 @@ class CurrentLocationService {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw const CurrentLocationException(
-        'Konum servisi kapalı. Lütfen cihaz ayarlarından açınız.',
+        'Location service is disabled. Please enable it in device settings.',
       );
     }
 
@@ -20,14 +20,14 @@ class CurrentLocationService {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         throw const CurrentLocationException(
-          'Konum izni reddedildi. Lütfen ayarlardan izin veriniz.',
+          'Location permission denied. Please allow it from settings.',
         );
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
       throw const CurrentLocationException(
-        'Konum izni kalıcı olarak reddedilmiş. Ayarlardan açabilirsiniz.',
+        'Location permission permanently denied. You can enable it from settings.',
       );
     }
 
