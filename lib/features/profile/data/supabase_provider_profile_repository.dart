@@ -110,7 +110,7 @@ class SupabaseProviderProfileRepository {
       final response = await _supabase
           .from('portfolio_items')
           .select(
-            'id, provider_id, image_url, title, description, sort_order, created_at',
+            'id, provider_id, image_url, collection_id, title, description, sort_order, created_at',
           )
           .eq('provider_id', providerId)
           .order('sort_order', ascending: true);
@@ -162,7 +162,10 @@ class SupabaseProviderProfileRepository {
           .single();
 
       if (isCompleted) {
-        await _upsertPaymentDetails(draft, providerProfileId: response['id'] as String);
+        await _upsertPaymentDetails(
+          draft,
+          providerProfileId: response['id'] as String,
+        );
       }
 
       return ProviderProfile.fromJson(response);
@@ -233,7 +236,8 @@ class SupabaseProviderProfileRepository {
     return {
       'id': draft.userId,
       'full_name': draft.fullName,
-      if (draft.phone != null) 'phone': normalizeTurkishMobileNumber(draft.phone!),
+      if (draft.phone != null)
+        'phone': normalizeTurkishMobileNumber(draft.phone!),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
       if (draft.avatarUrl != null) 'avatar_url': draft.avatarUrl,
       if (draft.address != null) 'address': draft.address,
@@ -331,9 +335,7 @@ class SupabaseProviderProfileRepository {
       );
       return ProfileResult.success(data);
     } on RepositoryException catch (error) {
-      return ProfileResult.failure(
-        _failureFromException(error),
-      );
+      return ProfileResult.failure(_failureFromException(error));
     }
   }
 
@@ -344,8 +346,9 @@ class SupabaseProviderProfileRepository {
         error.message,
       ),
       RepositoryFailureType.database => ProfileFailure.database(error.message),
-      RepositoryFailureType.permission =>
-        ProfileFailure.database(error.message),
+      RepositoryFailureType.permission => ProfileFailure.database(
+        error.message,
+      ),
       RepositoryFailureType.notFound => ProfileFailure.database(error.message),
       RepositoryFailureType.unknown => const ProfileFailure.unknown(),
     };
