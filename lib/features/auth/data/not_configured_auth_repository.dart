@@ -21,6 +21,15 @@ class NotConfiguredAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthResult<AuthSession>> signInWithPhonePassword({
+    required String phone,
+    required String password,
+    required UserRole role,
+  }) async {
+    return const AuthResult.failure(AuthFailure.notConfigured());
+  }
+
+  @override
   Future<AuthResult<void>> requestPhoneOtp({
     required String phone,
     required UserRole role,

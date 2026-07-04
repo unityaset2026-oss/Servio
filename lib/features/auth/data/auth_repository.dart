@@ -12,6 +12,12 @@ abstract class AuthRepository {
     required UserRole role,
   });
 
+  Future<AuthResult<AuthSession>> signInWithPhonePassword({
+    required String phone,
+    required String password,
+    required UserRole role,
+  });
+
   Future<AuthResult<void>> requestPhoneOtp({
     required String phone,
     required UserRole role,

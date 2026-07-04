@@ -108,6 +108,28 @@ class AuthController extends StateNotifier<AuthControllerState> {
     );
   }
 
+  Future<bool> signInWithPhonePassword({
+    required String phone,
+    required String password,
+  }) async {
+    state = state.copyWith(isSubmitting: true, clearFailure: true);
+    final result = await _repository.signInWithPhonePassword(
+      phone: normalizeTurkishMobileNumber(phone),
+      password: password,
+      role: state.selectedRole,
+    );
+    return result.when(
+      success: (session) {
+        state = state.copyWith(isSubmitting: false, session: session);
+        return true;
+      },
+      failure: (failure) {
+        state = state.copyWith(isSubmitting: false, failure: failure);
+        return false;
+      },
+    );
+  }
+
   Future<bool> requestPhoneOtp({
     required String phone,
     bool isResend = false,
