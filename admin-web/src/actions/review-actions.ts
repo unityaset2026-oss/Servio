@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAdminAccessState } from "@/lib/auth/admin-access";
+import { recordAdminAuditLog } from "@/lib/data/admin-audit";
 import type { ActionResult } from "@/types/admin";
 
 export async function hideReview(
@@ -33,8 +34,16 @@ export async function hideReview(
     return { success: false, error: error.message };
   }
 
+  const auditWarning = await recordAdminAuditLog({
+    action: "review_hidden",
+    targetType: "review",
+    targetId: reviewId,
+    note: moderationNote?.trim() || null,
+    afterState: { hidden: true },
+  });
+
   revalidatePath("/admin/reviews");
-  return { success: true };
+  return { success: true, ...(auditWarning ? { warning: auditWarning } : {}) };
 }
 
 export async function restoreReview(reviewId: string): Promise<ActionResult> {
@@ -62,6 +71,13 @@ export async function restoreReview(reviewId: string): Promise<ActionResult> {
     return { success: false, error: error.message };
   }
 
+  const auditWarning = await recordAdminAuditLog({
+    action: "review_restored",
+    targetType: "review",
+    targetId: reviewId,
+    afterState: { hidden: false },
+  });
+
   revalidatePath("/admin/reviews");
-  return { success: true };
+  return { success: true, ...(auditWarning ? { warning: auditWarning } : {}) };
 }

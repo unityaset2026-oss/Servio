@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { verifyAdminAccess } from "@/lib/auth/admin-access";
+import {
+  combineActionWarnings,
+  recordAdminAuditLog,
+} from "@/lib/data/admin-audit";
 import type { ActionResult } from "@/types/admin";
 
 async function sendProviderStatusNotification(
@@ -105,12 +109,19 @@ export async function approveProvider(id: string): Promise<ActionResult> {
     provider.profile_id as string,
     "approved",
   );
+  const auditWarning = await recordAdminAuditLog({
+    action: "provider_approved",
+    targetType: "provider_profile",
+    targetId: id,
+    afterState: { verification_status: "approved", is_verified: true },
+  });
 
   revalidatePath("/admin/providers");
   revalidatePath(`/admin/providers/${id}`);
   revalidatePath("/admin");
 
-  return { success: true, ...(notificationWarning ? { warning: notificationWarning } : {}) };
+  const warning = combineActionWarnings(notificationWarning, auditWarning);
+  return { success: true, ...(warning ? { warning } : {}) };
 }
 
 export async function rejectProvider(
@@ -127,6 +138,11 @@ export async function rejectProvider(
     return { success: false, error: "Veritabani baglantisi kurulamadi." };
   }
 
+  const trimmedNote = note.trim();
+  if (!trimmedNote) {
+    return { success: false, error: "Red sebebi zorunludur." };
+  }
+
   const { data: provider, error: lookupError } = await adminClient
     .from("provider_profiles")
     .select("profile_id")
@@ -141,7 +157,7 @@ export async function rejectProvider(
     .from("provider_profiles")
     .update({
       verification_status: "rejected",
-      verification_note: note,
+      verification_note: trimmedNote,
     })
     .eq("id", id);
 
@@ -153,14 +169,22 @@ export async function rejectProvider(
     id,
     provider.profile_id as string,
     "rejected",
-    note,
+    trimmedNote,
   );
+  const auditWarning = await recordAdminAuditLog({
+    action: "provider_rejected",
+    targetType: "provider_profile",
+    targetId: id,
+    note: trimmedNote,
+    afterState: { verification_status: "rejected" },
+  });
 
   revalidatePath("/admin/providers");
   revalidatePath(`/admin/providers/${id}`);
   revalidatePath("/admin");
 
-  return { success: true, ...(notificationWarning ? { warning: notificationWarning } : {}) };
+  const warning = combineActionWarnings(notificationWarning, auditWarning);
+  return { success: true, ...(warning ? { warning } : {}) };
 }
 
 export async function requestRevisionProvider(
@@ -177,6 +201,11 @@ export async function requestRevisionProvider(
     return { success: false, error: "Veritabani baglantisi kurulamadi." };
   }
 
+  const trimmedNote = note.trim();
+  if (!trimmedNote) {
+    return { success: false, error: "Revizyon notu zorunludur." };
+  }
+
   const { data: provider, error: lookupError } = await adminClient
     .from("provider_profiles")
     .select("profile_id")
@@ -191,7 +220,7 @@ export async function requestRevisionProvider(
     .from("provider_profiles")
     .update({
       verification_status: "needs_revision",
-      verification_note: note,
+      verification_note: trimmedNote,
     })
     .eq("id", id);
 
@@ -203,12 +232,20 @@ export async function requestRevisionProvider(
     id,
     provider.profile_id as string,
     "needs_revision",
-    note,
+    trimmedNote,
   );
+  const auditWarning = await recordAdminAuditLog({
+    action: "provider_revision_requested",
+    targetType: "provider_profile",
+    targetId: id,
+    note: trimmedNote,
+    afterState: { verification_status: "needs_revision" },
+  });
 
   revalidatePath("/admin/providers");
   revalidatePath(`/admin/providers/${id}`);
   revalidatePath("/admin");
 
-  return { success: true, ...(notificationWarning ? { warning: notificationWarning } : {}) };
+  const warning = combineActionWarnings(notificationWarning, auditWarning);
+  return { success: true, ...(warning ? { warning } : {}) };
 }

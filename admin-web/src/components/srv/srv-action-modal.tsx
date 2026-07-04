@@ -42,27 +42,33 @@ export function SrvActionModal({
   const config = getActionConfig(actionType);
 
   async function handleConfirm() {
+    const trimmedNote = adminNote.trim();
+    if (!trimmedNote) {
+      toast("Admin notu zorunludur.", "error");
+      return;
+    }
+
     setLoading(true);
     try {
       let result: { success: boolean; error?: string };
       switch (actionType) {
         case "approve":
-          result = await approveTransaction(itemId, adminNote || undefined);
+          result = await approveTransaction(itemId, trimmedNote);
           break;
         case "cancel":
-          result = await cancelTransaction(itemId, adminNote || undefined);
+          result = await cancelTransaction(itemId, trimmedNote);
           break;
         case "freeze":
-          result = await freezeWallet(itemId);
+          result = await freezeWallet(itemId, trimmedNote);
           break;
         case "unfreeze":
-          result = await unfreezeWallet(itemId);
+          result = await unfreezeWallet(itemId, trimmedNote);
           break;
         case "remove_campaign":
-          result = await removeCampaignAction(itemId);
+          result = await removeCampaignAction(itemId, trimmedNote);
           break;
         case "cancel_promotion":
-          result = await cancelPromotionAction(itemId);
+          result = await cancelPromotionAction(itemId, trimmedNote);
           break;
       }
 
@@ -79,8 +85,6 @@ export function SrvActionModal({
       setLoading(false);
     }
   }
-
-  const showNote = actionType === "approve" || actionType === "cancel";
 
   return (
     <Modal
@@ -122,20 +126,18 @@ export function SrvActionModal({
           </span>
         </p>
 
-        {showNote && (
-          <div>
-            <label className="text-sm font-medium text-[var(--color-ink)]">
-              Admin Notu
-            </label>
-            <textarea
-              className="mt-2 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-4 py-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-copy)]"
-              rows={3}
-              placeholder="Islemle ilgili not (opsiyonel)..."
-              value={adminNote}
-              onChange={(e) => setAdminNote(e.target.value)}
-            />
-          </div>
-        )}
+        <div>
+          <label className="text-sm font-medium text-[var(--color-ink)]">
+            Admin Notu
+          </label>
+          <textarea
+            className="mt-2 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-panel)] px-4 py-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-copy)]"
+            rows={3}
+            placeholder="Islem gerekcesini yazin..."
+            value={adminNote}
+            onChange={(e) => setAdminNote(e.target.value)}
+          />
+        </div>
       </div>
     </Modal>
   );

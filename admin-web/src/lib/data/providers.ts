@@ -1,11 +1,26 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
+import type { ProviderReviewItem } from "@/types/admin-domain";
 import type { PaginatedResult } from "./jobs";
 
 type DocStats = { completionRate: number; missingDocuments: number };
 
 const PAGE_SIZE = 20;
+
+function getSafeDocumentUrl(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.trim() === "") {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.toString()
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function mapRow(
   prov: Record<string, unknown>,
@@ -183,7 +198,7 @@ export async function getProviderDocuments(
           ? "uploaded"
           : "pending") as ProviderDoc["status"]
         : "missing",
-      fileUrl: (uploaded?.file_url as string) || undefined,
+      fileUrl: getSafeDocumentUrl(uploaded?.file_url),
       uploadedAt: uploaded?.created_at as string | undefined,
     };
   });

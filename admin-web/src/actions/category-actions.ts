@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { verifyAdminAccess } from "@/lib/auth/admin-access";
+import { recordAdminAuditLog } from "@/lib/data/admin-audit";
 import type { ActionResult } from "@/types/admin";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -52,9 +53,11 @@ export async function createCategory(data: {
     sort_order: data.sortOrder ?? 0,
   };
 
-  const { error } = await adminClient
+  const { data: insertedCategory, error } = await adminClient
     .from("categories")
-    .insert(row);
+    .insert(row)
+    .select("id")
+    .single();
 
   if (error) {
     if (error.code === "23505") {
@@ -70,8 +73,16 @@ export async function createCategory(data: {
     return { success: false, error: error.message };
   }
 
+  const auditWarning = await recordAdminAuditLog({
+    action: "category_created",
+    targetType: "category",
+    targetId: insertedCategory?.id ?? null,
+    targetLabel: row.name,
+    afterState: row,
+  });
+
   revalidatePath("/admin/categories");
-  return { success: true };
+  return { success: true, ...(auditWarning ? { warning: auditWarning } : {}) };
 }
 
 export async function updateCategory(
@@ -121,6 +132,14 @@ export async function updateCategory(
     return { success: false, error: error.message };
   }
 
+  const auditWarning = await recordAdminAuditLog({
+    action: "category_updated",
+    targetType: "category",
+    targetId: id,
+    targetLabel: data.name ?? null,
+    afterState: row as Record<string, unknown>,
+  });
+
   revalidatePath("/admin/categories");
-  return { success: true };
+  return { success: true, ...(auditWarning ? { warning: auditWarning } : {}) };
 }

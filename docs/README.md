@@ -56,6 +56,7 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [07-edge-functions.md](./07-edge-functions.md) | Supabase Edge Functions |
 | [08-api-specifications.md](./08-api-specifications.md) | Servis katmanı API spesifikasyonları |
 | [09-iyzico-payment.md](./09-iyzico-payment.md) | İyzico pazaryeri ödeme entegrasyonu |
+| [../admin-web/docs/admin-panel-action-plan.md](../admin-web/docs/admin-panel-action-plan.md) | Admin panel production hazırlık planı |
 | [14-chat-e2e-integration-plan.md](./14-chat-e2e-integration-plan.md) | Chat uçtan uca entegrasyon planı |
 | [20-ai-voice-emergency-request-plan.md](./20-ai-voice-emergency-request-plan.md) | AI ile sesli acil talep oluşturma planı |
 | [21-chat-ui-and-actions-plan.md](./21-chat-ui-and-actions-plan.md) | Mesajlar UI ve sohbet aksiyonları iyileştirme planı |

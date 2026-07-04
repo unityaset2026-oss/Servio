@@ -11,7 +11,7 @@ import { Modal } from "@/components/ui/modal";
 import { SearchInput } from "@/components/ui/search-input";
 import { Pagination } from "@/components/ui/pagination";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { refundReasonLabels, type RefundItem, refundStatusTone, refundStatusLabel } from "@/features/refunds/mock-data";
+import { refundReasonLabels, type RefundItem, refundStatusTone, refundStatusLabel } from "@/types/admin-domain";
 import { type RefundAggregates } from "@/lib/data/refunds";
 import { formatCurrency } from "@/lib/utils/format";
 

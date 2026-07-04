@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardAdminApi } from "@/lib/auth/admin-access";
+import { parsePaginationParams } from "@/lib/api/pagination";
+import { adminApiErrorResponse } from "@/lib/api/error-response";
 import { getSrvCampaigns } from "@/lib/data/srv";
 
 export async function GET(request: NextRequest) {
@@ -8,18 +10,21 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = request.nextUrl;
-    const page = Number(url.searchParams.get("page")) || 1;
+    const pagination = parsePaginationParams(url.searchParams);
+    if (pagination instanceof NextResponse) return pagination;
+
     const status = url.searchParams.get("status") || undefined;
 
     const filters: { status?: string } = {};
     if (status) filters.status = status;
 
-    const result = await getSrvCampaigns(page, undefined, filters);
+    const result = await getSrvCampaigns(
+      pagination.page,
+      pagination.pageSize,
+      filters,
+    );
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json(
-      { error: (error as Error).message },
-      { status: 500 },
-    );
+    return adminApiErrorResponse(error);
   }
 }

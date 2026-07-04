@@ -5,7 +5,7 @@
 create or replace function public.evaluate_srv_transaction_risk(
   p_transaction_id uuid
 )
-returns void
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
@@ -21,7 +21,11 @@ begin
   where id = p_transaction_id;
 
   if not found then
-    return;
+    return jsonb_build_object(
+      'is_suspicious', false,
+      'risk_reasons', '[]'::jsonb,
+      'not_found', true
+    );
   end if;
 
   -- Rule 1: Same customer → same provider, more than 3 discount transfers in 30 days
@@ -90,5 +94,10 @@ begin
         status = 'under_review'
     where id = p_transaction_id;
   end if;
+
+  return jsonb_build_object(
+    'is_suspicious', coalesce(array_length(v_risk_reasons, 1), 0) > 0,
+    'risk_reasons', to_jsonb(v_risk_reasons)
+  );
 end;
 $$;

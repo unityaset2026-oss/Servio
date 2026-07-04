@@ -19,8 +19,8 @@ create index if not exists idx_jobs_campaign_id on public.jobs(campaign_id);
 create or replace function public.admin_adjust_srv_wallet(
   p_profile_id uuid default null,
   p_provider_id uuid default null,
-  p_points_amount int,
-  p_admin_note text
+  p_points_amount int default 0,
+  p_admin_note text default null
 )
 returns jsonb
 language plpgsql

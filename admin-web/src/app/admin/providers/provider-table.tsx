@@ -8,7 +8,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/features/provider-review/mock-data";
+import { type ProviderReviewItem, type ProviderReviewItem as ProviderReviewType } from "@/types/admin-domain";
 import { Pagination } from "@/components/ui/pagination";
 
 function statusTone(status: ProviderReviewType["verificationStatus"]): "approved" | "pending" | "revision" | "danger" {

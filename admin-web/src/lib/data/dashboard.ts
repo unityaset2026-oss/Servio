@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { ProviderReviewItem } from "@/features/provider-review/mock-data";
+import type { ProviderReviewItem } from "@/types/admin-domain";
 import { computeDocStats } from "@/lib/data/providers";
 
 export type JobBreakdown = {

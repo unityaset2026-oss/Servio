@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type ProviderReviewItem } from "@/features/provider-review/mock-data";
+import { type ProviderReviewItem } from "@/types/admin-domain";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 function statusLabel(status: ProviderReviewItem["verificationStatus"]) {

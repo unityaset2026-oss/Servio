@@ -55,14 +55,41 @@ export type SrvStats = {
   activeCampaigns: number;
 };
 
+type DbError = { message: string } | null;
+
+type SrvQueryResult = {
+  data: unknown;
+  count: number | null;
+  error: DbError;
+};
+
+type SrvRpcResult = {
+  data: unknown;
+  error: DbError;
+};
+
+type SrvQueryBuilder = PromiseLike<SrvQueryResult> & {
+  select: (
+    columns: string,
+    options?: { count?: "exact"; head?: boolean },
+  ) => SrvQueryBuilder;
+  order: (column: string, options?: { ascending?: boolean }) => SrvQueryBuilder;
+  range: (from: number, to: number) => SrvQueryBuilder;
+  eq: (column: string, value: unknown) => SrvQueryBuilder;
+  in: (column: string, values: readonly unknown[]) => SrvQueryBuilder;
+};
+
+type SrvDbClient = {
+  from: (table: string) => SrvQueryBuilder;
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<SrvRpcResult>;
+};
+
 // ---- Helpers ----
 
-async function getDb() {
+async function getDb(): Promise<SrvDbClient> {
   const client = await getSupabaseAdminClient();
   if (!client) throw new Error("Supabase baglantisi kurulamadi.");
-  // Cast to any — SRV tables are not yet in the generated Database type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return client as any;
+  return client as unknown as SrvDbClient;
 }
 
 const srvTypeLabels: Record<string, string> = {
@@ -163,6 +190,23 @@ function mapPromotionRow(p: Record<string, unknown>): SrvPromotionItem {
 
 const PAGE_SIZE = 20;
 
+const emptyStats: SrvStats = {
+  totalPoints: 0,
+  totalTransactions: 0,
+  suspiciousCount: 0,
+  activeCampaigns: 0,
+};
+
+function isPermissionDenied(error: DbError): boolean {
+  return error?.message.toLowerCase().includes("permission denied") ?? false;
+}
+
+function handleReadError(error: DbError): boolean {
+  if (!error) return false;
+  if (isPermissionDenied(error)) return true;
+  throw new Error(error.message);
+}
+
 // ---- Paginated queries ----
 
 export const getSrvTransactions = cache(
@@ -200,7 +244,7 @@ export const getSrvTransactions = cache(
 
     const { data, count, error } = await query;
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -229,7 +273,7 @@ export const getSrvWallets = cache(
       .order("updated_at", { ascending: false })
       .range(from, to);
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -265,7 +309,7 @@ export const getSrvCampaigns = cache(
 
     const { data, count, error } = await query;
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -301,7 +345,7 @@ export const getSrvPromotions = cache(
 
     const { data, count, error } = await query;
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -338,7 +382,7 @@ export const getSuspiciousTransactions = cache(
       .order("created_at", { ascending: false })
       .range(from, to);
 
-    if (error) throw new Error(error.message);
+    if (handleReadError(error)) return { data: [], total: 0 };
     if (!data) return { data: [], total: 0 };
 
     return {
@@ -373,6 +417,19 @@ export const getSrvStats = cache(async (): Promise<SrvStats> => {
       .select("id", { count: "exact", head: true })
       .eq("status", "active"),
   ]);
+
+  if (
+    isPermissionDenied(walletRes.error) ||
+    isPermissionDenied(txCountRes.error) ||
+    isPermissionDenied(suspiciousRes.error) ||
+    isPermissionDenied(campaignRes.error)
+  ) {
+    return emptyStats;
+  }
+
+  for (const result of [walletRes, txCountRes, suspiciousRes, campaignRes]) {
+    if (result.error) throw new Error(result.error.message);
+  }
 
   const totalPoints =
     ((walletRes.data as Array<{ total_points: number }>) ?? []).reduce(
@@ -419,34 +476,43 @@ export async function cancelSrvTransaction(
   if (error) throw new Error(error.message);
 }
 
-export async function freezeSrvWallet(walletId: string): Promise<void> {
+export async function freezeSrvWallet(
+  walletId: string,
+  adminNote: string,
+): Promise<void> {
   const db = await getDb();
 
   const { error } = await db.rpc("admin_freeze_srv_wallet", {
     p_wallet_id: walletId,
-    p_admin_note: null,
+    p_admin_note: adminNote,
   });
 
   if (error) throw new Error(error.message);
 }
 
-export async function unfreezeSrvWallet(walletId: string): Promise<void> {
+export async function unfreezeSrvWallet(
+  walletId: string,
+  adminNote: string,
+): Promise<void> {
   const db = await getDb();
 
   const { error } = await db.rpc("admin_unfreeze_srv_wallet", {
     p_wallet_id: walletId,
-    p_admin_note: null,
+    p_admin_note: adminNote,
   });
 
   if (error) throw new Error(error.message);
 }
 
-export async function removeCampaign(campaignId: string): Promise<void> {
+export async function removeCampaign(
+  campaignId: string,
+  adminNote: string,
+): Promise<void> {
   const db = await getDb();
 
   const { error } = await db.rpc("admin_remove_campaign", {
     p_campaign_id: campaignId,
-    p_admin_note: null,
+    p_admin_note: adminNote,
   });
 
   if (error) throw new Error(error.message);
@@ -454,12 +520,13 @@ export async function removeCampaign(campaignId: string): Promise<void> {
 
 export async function cancelProviderPromotion(
   promotionId: string,
+  adminNote: string,
 ): Promise<void> {
   const db = await getDb();
 
   const { error } = await db.rpc("admin_cancel_provider_promotion", {
     p_promotion_id: promotionId,
-    p_admin_note: null,
+    p_admin_note: adminNote,
   });
 
   if (error) throw new Error(error.message);
