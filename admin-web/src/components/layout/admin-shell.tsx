@@ -157,8 +157,16 @@ export function AdminShell({
         <Panel className="flex flex-col justify-between p-6">
           <div className="space-y-8">
             <div>
-              <div className="text-xs font-medium tracking-[0.24em] uppercase text-[var(--color-copy)]">
-                Servio
+              <div className="flex items-center gap-3 mb-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/servio-logo.png"
+                  alt="Servio"
+                  className="h-14 w-14 rounded-xl object-contain bg-white p-0.5"
+                />
+                <div className="text-xs font-medium tracking-[0.24em] uppercase text-[var(--color-copy)]">
+                  Servio
+                </div>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight">
                 Admin Room

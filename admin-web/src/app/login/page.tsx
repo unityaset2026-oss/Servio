@@ -25,10 +25,18 @@ export default async function LoginPage({
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="grid w-full max-w-5xl gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Panel className="overflow-hidden p-8 md:p-10">
-          <div className="max-w-xl">
-            <div className="text-xs font-medium tracking-[0.24em] uppercase text-[var(--color-brand)]">
-              Servio Operations
-            </div>
+            <div className="max-w-xl">
+              <div className="flex items-center gap-3 mb-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/servio-logo.png"
+                  alt="Servio"
+                  className="h-10 w-10 rounded-xl object-contain bg-white p-0.5"
+                />
+                <div className="text-xs font-medium tracking-[0.24em] uppercase text-[var(--color-brand)]">
+                  Servio Operations
+                </div>
+              </div>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight md:text-5xl">
               Admin paneli tek ekranda operasyon temposu icin hazir.
             </h1>

@@ -17,6 +17,22 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Servio Admin",
   description: "Servio operasyon ve onay panosu",
+  icons: {
+    icon: "/servio-logo.png",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "Servio Admin",
+    description: "Servio operasyon ve onay panosu",
+    images: ["/og-image.png"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Servio Admin",
+    description: "Servio operasyon ve onay panosu",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({
