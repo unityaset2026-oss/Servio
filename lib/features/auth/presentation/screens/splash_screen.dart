@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/auth_providers.dart';
 import '../navigation/auth_redirector.dart';
@@ -63,15 +62,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               child: Column(
                 children: [
                   const Spacer(flex: 5),
-                  _SplashMark(screenHeight: screenHeight),
+                  ServioLogo(fontSize: screenHeight < 700 ? 58 : 70),
                   const Spacer(flex: 1),
-                  const ServioLogo(
-                    color: AppColors.surface,
-                    accentColor: AppColors.secondary,
-                    fontSize: 42,
-                    showIoUnderline: true,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'Hizmet ihtiyaçlarınız için güvenli pazaryeri',
                     textAlign: TextAlign.center,
@@ -100,10 +92,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     'v1.0',
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(
-                          color: AppColors.surface.withValues(alpha: 0.62),
-                        ),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: AppColors.surface.withValues(alpha: 0.62),
+                    ),
                   ),
                 ],
               ),
@@ -130,98 +121,5 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     if (!mounted) return;
     context.go(AuthRedirector.getTargetLocation(ref));
-  }
-}
-
-class _SplashMark extends StatefulWidget {
-  const _SplashMark({required this.screenHeight});
-
-  final double screenHeight;
-
-  @override
-  State<_SplashMark> createState() => _SplashMarkState();
-}
-
-class _SplashMarkState extends State<_SplashMark>
-    with SingleTickerProviderStateMixin {
-  late final _animation = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 800),
-  );
-  late final _scale = CurvedAnimation(
-    parent: _animation,
-    curve: Curves.elasticOut,
-  );
-  late final _fade = CurvedAnimation(
-    parent: _animation,
-    curve: Curves.easeOut,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _animation.forward();
-  }
-
-  @override
-  void dispose() {
-    _animation.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final size = (widget.screenHeight * 0.18).clamp(120.0, 180.0);
-    final innerSize = size * 0.53;
-    final iconSize = size * 0.73;
-    final smallIconSize = size * 0.26;
-
-    return FadeTransition(
-      opacity: _fade,
-      child: ScaleTransition(
-        scale: _scale,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(
-              color: AppColors.surface.withValues(alpha: 0.12),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.3),
-                blurRadius: 40,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.location_on_rounded,
-                color: AppColors.secondary.withValues(alpha: 0.18),
-                size: iconSize,
-              ),
-              Container(
-                width: innerSize,
-                height: innerSize,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.handyman_rounded,
-                  color: AppColors.surface,
-                  size: smallIconSize,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

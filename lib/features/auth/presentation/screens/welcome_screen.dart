@@ -18,7 +18,7 @@ class WelcomeScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const ServioLogo(fontSize: 30),
+          const ServioLogo(fontSize: 46),
           const SizedBox(height: AppSpacing.xl),
           const AuthHeroArt(
             icon: Icons.handshake_rounded,

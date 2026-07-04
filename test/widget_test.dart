@@ -14,13 +14,13 @@ void main() {
     expect(find.byType(ServioLogo), findsOneWidget);
   });
 
-  testWidgets('Login screen renders email login controls', (tester) async {
+  testWidgets('Login screen renders identifier login controls', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: LoginScreen())),
     );
 
     expect(find.text('Giriş Yap'), findsWidgets);
-    expect(find.text('E-posta'), findsWidgets);
+    expect(find.text('Telefon veya e-posta'), findsOneWidget);
     expect(find.text('Şifre'), findsOneWidget);
     expect(find.text('Şifremi Unuttum'), findsOneWidget);
     expect(find.text('Google ile devam et'), findsOneWidget);
