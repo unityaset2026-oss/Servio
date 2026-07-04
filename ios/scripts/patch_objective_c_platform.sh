@@ -3,6 +3,11 @@ set -euo pipefail
 
 FRAMEWORK_PATH="${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/objective_c.framework/objective_c"
 
+if [[ "${SDK_NAME:-}" == iphonesimulator* || "${EFFECTIVE_PLATFORM_NAME:-}" == "-iphonesimulator" ]]; then
+  echo "Skipping objective_c.framework platform patch for iOS simulator"
+  exit 0
+fi
+
 if [ ! -f "$FRAMEWORK_PATH" ]; then
   echo "objective_c.framework not found, skipping patch"
   exit 0
