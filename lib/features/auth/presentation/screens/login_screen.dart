@@ -10,12 +10,10 @@ import '../controllers/auth_providers.dart';
 import '../controllers/auth_controller.dart';
 import '../navigation/auth_redirector.dart';
 import '../widgets/auth_loading_button.dart';
-import '../widgets/auth_method_toggle.dart';
 import '../widgets/auth_screen_header.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/login_hint_card.dart';
-import '../widgets/phone_formatter.dart';
 import '../widgets/social_auth_buttons.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -27,24 +25,19 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailFocus = FocusNode();
-  final _phoneFocus = FocusNode();
+  final _identifierFocus = FocusNode();
   final _passwordFocus = FocusNode();
 
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  var _selectedMethodIndex = 1; // AuthMethodToggle order: phone, email.
   var _obscurePassword = true;
 
   @override
   void dispose() {
-    _emailFocus.dispose();
-    _phoneFocus.dispose();
+    _identifierFocus.dispose();
     _passwordFocus.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -52,31 +45,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedMethodIndex == 0) {
-      final phone = normalizeTurkishMobileNumber(_phoneController.text);
+    final identifier = _identifierController.text.trim();
+    final isPhone = _isPhoneIdentifier(identifier);
+    if (isPhone) {
+      final phone = normalizeTurkishMobileNumber(identifier);
       final success = await ref
           .read(authControllerProvider.notifier)
-          .requestPhoneOtp(phone: phone);
+          .signInWithPhonePassword(
+            phone: phone,
+            password: _passwordController.text,
+          );
       if (!mounted) return;
 
       if (success) {
-        context.go(RoutePaths.otp, extra: phone);
+        await AuthRedirector.goAfterAuth(context: context, ref: ref);
       }
       return;
     }
 
     final success = await ref
         .read(authControllerProvider.notifier)
-        .signInWithEmail(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-        );
+        .signInWithEmail(email: identifier, password: _passwordController.text);
     if (!mounted) return;
 
     if (success) {
       await AuthRedirector.goAfterAuth(context: context, ref: ref);
       return;
     }
+  }
+
+  bool _isPhoneIdentifier(String value) {
+    final normalizedPhone = normalizeTurkishMobileNumber(value);
+    return !value.contains('@') && normalizedPhone.length >= 10;
+  }
+
+  String? _identifierValidator(String? value) {
+    final input = value?.trim() ?? '';
+    final requiredError = Validators.required(input);
+    if (requiredError != null) return requiredError;
+
+    if (_isPhoneIdentifier(input)) {
+      return Validators.phone(input);
+    }
+    return Validators.email(input);
   }
 
   @override
@@ -108,82 +119,51 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   'Talep oluşturmak ve tekliflerinizi takip etmek için hesabınıza erişin.',
             ),
             const SizedBox(height: AppSpacing.xl),
-            AuthMethodToggle(
-              selectedIndex: _selectedMethodIndex,
-              onChanged: (index) {
-                setState(() => _selectedMethodIndex = index);
-                ref.read(authControllerProvider.notifier).clearFailure();
-              },
+            AuthTextField(
+              label: 'Telefon veya e-posta',
+              hintText: '5XX XXX XX XX veya ornek@servio.com',
+              prefixIcon: Icons.person_rounded,
+              keyboardType: TextInputType.emailAddress,
+              controller: _identifierController,
+              focusNode: _identifierFocus,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              validator: _identifierValidator,
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
             ),
             const SizedBox(height: AppSpacing.md),
-            if (_selectedMethodIndex == 0) ...[
-              AuthTextField(
-                label: 'Telefon',
-                hintText: '5XX XXX XX XX',
-                prefixIcon: Icons.phone_rounded,
-                keyboardType: TextInputType.phone,
-                controller: _phoneController,
-                focusNode: _phoneFocus,
-                autofocus: true,
-                textInputAction: TextInputAction.done,
-                inputFormatters: [PhoneFormatter()],
-                validator: Validators.compose([
-                  Validators.required,
-                  Validators.phone,
-                ]),
-                onSubmitted: (_) => _handleSubmit(),
-              ),
-            ] else ...[
-              AuthTextField(
-                label: 'E-posta',
-                hintText: 'ornek@servio.com',
-                prefixIcon: Icons.mail_rounded,
-                keyboardType: TextInputType.emailAddress,
-                controller: _emailController,
-                focusNode: _emailFocus,
-                autofocus: true,
-                textInputAction: TextInputAction.next,
-                validator: Validators.compose([
-                  Validators.required,
-                  Validators.email,
-                ]),
-                onSubmitted: (_) => _passwordFocus.requestFocus(),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AuthTextField(
-                label: 'Şifre',
-                hintText: 'Şifrenizi girin',
-                prefixIcon: Icons.lock_rounded,
-                obscureText: _obscurePassword,
-                controller: _passwordController,
-                focusNode: _passwordFocus,
-                textInputAction: TextInputAction.done,
-                validator: Validators.required,
-                onSubmitted: (_) => _handleSubmit(),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_rounded
-                        : Icons.visibility_off_rounded,
-                  ),
-                  onPressed: () {
-                    setState(() => _obscurePassword = !_obscurePassword);
-                  },
+            AuthTextField(
+              label: 'Şifre',
+              hintText: 'Şifrenizi girin',
+              prefixIcon: Icons.lock_rounded,
+              obscureText: _obscurePassword,
+              controller: _passwordController,
+              focusNode: _passwordFocus,
+              textInputAction: TextInputAction.done,
+              validator: Validators.required,
+              onSubmitted: (_) => _handleSubmit(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_rounded,
                 ),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
               ),
-            ],
+            ),
             const SizedBox(height: AppSpacing.xs),
-            if (_selectedMethodIndex == 1)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => context.go(RoutePaths.forgotPassword),
-                  child: const Text('Şifremi Unuttum'),
-                ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.forgotPassword),
+                child: const Text('Şifremi Unuttum'),
               ),
+            ),
             const SizedBox(height: AppSpacing.md),
             AuthLoadingButton(
-              label: _selectedMethodIndex == 0 ? 'Kod Gönder' : 'Giriş Yap',
+              label: 'Giriş Yap',
               isLoading: authState.isLoading,
               onPressed: _handleSubmit,
             ),

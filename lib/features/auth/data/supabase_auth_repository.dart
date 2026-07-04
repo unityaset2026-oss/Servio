@@ -137,6 +137,78 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<AuthResult<AuthSession>> signInWithPhonePassword({
+    required String phone,
+    required String password,
+    required UserRole role,
+  }) async {
+    try {
+      await _clearPersistedOAuthRole();
+      final normalizedPhone = normalizeTurkishMobileNumber(phone);
+      final response = await _signInWithPhonePasswordFallback(
+        normalizedPhone,
+        password,
+      );
+      final session = response.session;
+      if (session == null) {
+        return const AuthResult.failure(AuthFailure.invalidCredentials());
+      }
+      return AuthResult.success(_mapSession(session, role));
+    } on AuthException catch (error) {
+      return AuthResult.failure(AuthFailure.fromAuthException(error.message));
+    } on _PhoneLoginEmailNotFound {
+      return const AuthResult.failure(AuthFailure.phoneNotRegistered());
+    } on PostgrestException catch (error) {
+      debugPrint(
+        'Phone login lookup error: ${error.message}'
+        '${error.details == null ? '' : ' | ${error.details}'}',
+      );
+      return const AuthResult.failure(AuthFailure.phoneNotRegistered());
+    } catch (_) {
+      return const AuthResult.failure(AuthFailure.unknown());
+    }
+  }
+
+  Future<AuthResponse> _signInWithPhonePasswordFallback(
+    String normalizedPhone,
+    String password,
+  ) async {
+    final email = await _loginEmailForPhone(normalizedPhone);
+    if (email != null) {
+      return _supabase.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+    }
+
+    return _supabase.auth.signInWithPassword(
+      phone: '+90$normalizedPhone',
+      password: password,
+    );
+  }
+
+  String _normalizeLookupEmailResponse(Object? response) {
+    if (response is String) return response.trim();
+    if (response is Map) {
+      final email = response['email'];
+      return email is String ? email.trim() : '';
+    }
+    if (response is List && response.isNotEmpty) {
+      return _normalizeLookupEmailResponse(response.first);
+    }
+    return '';
+  }
+
+  Future<String?> _loginEmailForPhone(String normalizedPhone) async {
+    final response = await _supabase.rpc<Object?>(
+      'get_login_email_by_phone',
+      params: {'phone_number': normalizedPhone},
+    );
+    final email = _normalizeLookupEmailResponse(response);
+    return email.isEmpty ? null : email;
+  }
+
   AuthFailure _mapProfilePersistenceFailure(PostgrestException error) {
     return registrationPersistenceFailure(
       message: error.message,
@@ -406,6 +478,10 @@ class SupabaseAuthRepository implements AuthRepository {
           : DateTime.fromMillisecondsSinceEpoch(session.expiresAt! * 1000),
     );
   }
+}
+
+class _PhoneLoginEmailNotFound implements Exception {
+  const _PhoneLoginEmailNotFound();
 }
 
 @visibleForTesting

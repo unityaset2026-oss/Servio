@@ -50,7 +50,7 @@ class AuthTextField extends StatefulWidget {
 }
 
 class AuthTextFieldState extends State<AuthTextField> {
-  late final TextEditingController _controller;
+  late TextEditingController _controller;
 
   TextEditingController get controller => _controller;
 
@@ -74,6 +74,17 @@ class AuthTextFieldState extends State<AuthTextField> {
   @override
   void initState() {
     super.initState();
+    _controller = widget.controller ?? TextEditingController();
+  }
+
+  @override
+  void didUpdateWidget(covariant AuthTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+
+    if (oldWidget.controller == null) {
+      _controller.dispose();
+    }
     _controller = widget.controller ?? TextEditingController();
   }
 
