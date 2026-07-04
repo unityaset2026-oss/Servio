@@ -14,10 +14,7 @@ import '../../domain/job.dart';
 
 /// Bottom action bar shown to providers on pending/offered jobs.
 class JobDetailProviderBar extends ConsumerWidget {
-  const JobDetailProviderBar({
-    super.key,
-    required this.job,
-  });
+  const JobDetailProviderBar({super.key, required this.job});
 
   final Job job;
 
@@ -54,7 +51,8 @@ class JobDetailProviderBar extends ConsumerWidget {
               );
             }
 
-            final isApproved = profileState.providerVerificationStatus ==
+            final isApproved =
+                profileState.providerVerificationStatus ==
                 ProviderVerificationStatus.approved;
 
             return SizedBox(
@@ -72,10 +70,15 @@ class JobDetailProviderBar extends ConsumerWidget {
                           ),
                         );
                       }
-                    : () => context.push(
-                        RoutePaths.offerCreate,
-                        extra: job,
-                      ),
+                    : () async {
+                        final created = await context.push<bool>(
+                          RoutePaths.offerCreate,
+                          extra: job,
+                        );
+                        if (created == true) {
+                          ref.invalidate(providerOfferForJobProvider(job.id));
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
@@ -83,18 +86,13 @@ class JobDetailProviderBar extends ConsumerWidget {
                 ),
                 child: const Text(
                   'Teklif Ver',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             );
           },
-          loading: () => const Center(
-            heightFactor: 1,
-            child: CircularProgressIndicator(),
-          ),
+          loading: () =>
+              const Center(heightFactor: 1, child: CircularProgressIndicator()),
           error: (e, _) => const Text('Teklif durumu yüklenemedi.'),
         ),
       ),

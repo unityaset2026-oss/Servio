@@ -13,12 +13,16 @@ class OfferForm extends StatelessWidget {
     required this.formKey,
     required this.priceController,
     required this.durationController,
+    required this.durationUnit,
+    required this.onDurationUnitChanged,
     required this.descriptionController,
   });
 
   final GlobalKey<FormState> formKey;
   final TextEditingController priceController;
   final TextEditingController durationController;
+  final OfferDurationUnit durationUnit;
+  final ValueChanged<OfferDurationUnit> onDurationUnitChanged;
   final TextEditingController descriptionController;
 
   @override
@@ -32,9 +36,7 @@ class OfferForm extends StatelessWidget {
             label: 'Teklif Tutarı',
             controller: priceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              NumericInputFormatters.moneyAmount(),
-            ],
+            inputFormatters: [NumericInputFormatters.moneyAmount()],
             validator: Validators.compose([
               Validators.required,
               (value) {
@@ -50,13 +52,10 @@ class OfferForm extends StatelessWidget {
             textInputAction: TextInputAction.next,
           ),
           const SizedBox(height: AppSpacing.md),
-          _OfferTextField(
-            label: 'Tahmini Süre',
+          _OfferDurationField(
             controller: durationController,
-            hintText: 'Örn: 2 saat, 1 gün',
-            inputFormatters: [LengthLimitingTextInputFormatter(50)],
-            prefixIcon: Icons.timer_outlined,
-            textInputAction: TextInputAction.next,
+            unit: durationUnit,
+            onUnitChanged: onDurationUnitChanged,
           ),
           const SizedBox(height: AppSpacing.md),
           _OfferTextField(
@@ -71,6 +70,100 @@ class OfferForm extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+enum OfferDurationUnit {
+  day('gün'),
+  week('hafta'),
+  month('ay');
+
+  const OfferDurationUnit(this.label);
+
+  final String label;
+}
+
+class _OfferDurationField extends StatelessWidget {
+  const _OfferDurationField({
+    required this.controller,
+    required this.unit,
+    required this.onUnitChanged,
+  });
+
+  final TextEditingController controller;
+  final OfferDurationUnit unit;
+  final ValueChanged<OfferDurationUnit> onUnitChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _OfferTextField(
+            label: 'Tahmini Süre',
+            controller: controller,
+            hintText: 'Örn: 2',
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            validator: (value) {
+              final trimmed = value?.trim() ?? '';
+              if (trimmed.isEmpty) return null;
+              final amount = int.tryParse(trimmed);
+              if (amount == null || amount <= 0) {
+                return 'Geçerli bir süre girin.';
+              }
+              return null;
+            },
+            prefixIcon: Icons.timer_outlined,
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        SizedBox(
+          width: 124,
+          child: DropdownButtonFormField<OfferDurationUnit>(
+            initialValue: unit,
+            decoration: InputDecoration(
+              labelText: 'Birim',
+              filled: true,
+              fillColor: AppColors.surface,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.md,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderSide: const BorderSide(
+                  color: AppColors.secondary,
+                  width: 1.8,
+                ),
+              ),
+            ),
+            items: OfferDurationUnit.values
+                .map(
+                  (unit) =>
+                      DropdownMenuItem(value: unit, child: Text(unit.label)),
+                )
+                .toList(),
+            onChanged: (value) {
+              if (value != null) onUnitChanged(value);
+            },
+          ),
+        ),
+      ],
     );
   }
 }

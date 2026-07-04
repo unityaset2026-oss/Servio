@@ -32,6 +32,7 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
   final _priceCtrl = TextEditingController();
   final _durationCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
+  OfferDurationUnit _durationUnit = OfferDurationUnit.day;
 
   @override
   void dispose() {
@@ -94,6 +95,8 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
       return;
     }
 
+    final durationAmount = _durationCtrl.text.trim();
+
     final success = await ref
         .read(offerCreateControllerProvider.notifier)
         .submitOffer(
@@ -101,17 +104,21 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
           providerId: providerId,
           price: price,
           description: _descriptionCtrl.text,
-          estimatedDuration: _durationCtrl.text,
+          estimatedDuration: durationAmount.isEmpty
+              ? null
+              : '$durationAmount ${_durationUnit.label}',
         );
 
     if (success != null && mounted) {
+      ref.invalidate(providerOfferForJobProvider(widget.job.id));
+      ref.invalidate(offerControllerProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Teklifiniz başarıyla gönderildi.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
-      context.pop();
+      context.pop(true);
     } else if (mounted) {
       final failure = ref.read(offerCreateControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -126,10 +133,9 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(offerCreateControllerProvider);
-    final existingOffer = ref.watch(
-      providerOfferForJobProvider(widget.job.id),
-    );
-    final hasBlockingOffer = existingOffer.valueOrNull != null &&
+    final existingOffer = ref.watch(providerOfferForJobProvider(widget.job.id));
+    final hasBlockingOffer =
+        existingOffer.valueOrNull != null &&
         existingOffer.valueOrNull!.status != OfferStatus.cancelled;
 
     return Scaffold(
@@ -195,6 +201,10 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
                     formKey: _formKey,
                     priceController: _priceCtrl,
                     durationController: _durationCtrl,
+                    durationUnit: _durationUnit,
+                    onDurationUnitChanged: (unit) {
+                      setState(() => _durationUnit = unit);
+                    },
                     descriptionController: _descriptionCtrl,
                   ),
                 ],
@@ -202,10 +212,7 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
             ),
       bottomNavigationBar: hasBlockingOffer
           ? null
-          : _SubmitBar(
-              isSubmitting: state.isSubmitting,
-              onSubmit: _submit,
-            ),
+          : _SubmitBar(isSubmitting: state.isSubmitting, onSubmit: _submit),
     );
   }
 }
@@ -226,9 +233,11 @@ class _ExistingOfferBlockedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final priceStr =
-        NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0)
-            .format(offer.price);
+    final priceStr = NumberFormat.currency(
+      locale: 'tr_TR',
+      symbol: '₺',
+      decimalDigits: 0,
+    ).format(offer.price);
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -257,7 +266,9 @@ class _ExistingOfferBlockedView extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.7),
+              ),
             ),
             child: Column(
               children: [
@@ -594,12 +605,16 @@ class _CampaignInfoBanner extends ConsumerWidget {
               color: AppColors.secondary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
-                  color: AppColors.secondary.withValues(alpha: 0.2)),
+                color: AppColors.secondary.withValues(alpha: 0.2),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.campaign_rounded,
-                    color: AppColors.secondary, size: 18),
+                const Icon(
+                  Icons.campaign_rounded,
+                  color: AppColors.secondary,
+                  size: 18,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
