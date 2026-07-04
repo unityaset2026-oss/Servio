@@ -36,12 +36,6 @@ class ReviewCreateScreen extends ConsumerWidget {
       )),
     );
 
-    ref.listen<ReviewCreateState>(reviewCreateControllerProvider, (_, next) {
-      if (!next.isSubmitting && next.failure == null && next.hasSubmitted) {
-        context.pop(true);
-      }
-    });
-
     return Scaffold(
       appBar: AppBar(title: Text(_title)),
       body: canReviewAsync.when(

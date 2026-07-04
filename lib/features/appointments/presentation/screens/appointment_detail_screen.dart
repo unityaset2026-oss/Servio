@@ -71,7 +71,8 @@ class _AppointmentDetailScreenState
           content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
         ),
       );
-      if (AppointmentAccessPolicy.isTerminal(status)) {
+      if (AppointmentAccessPolicy.isTerminal(status) &&
+          status != AppointmentStatus.completed) {
         context.pop(true);
       }
     } else if (mounted) {

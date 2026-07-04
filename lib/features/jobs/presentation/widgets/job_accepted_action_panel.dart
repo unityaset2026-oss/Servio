@@ -10,8 +10,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../appointments/domain/appointment_access_policy.dart';
 import '../../../appointments/domain/appointment_status.dart';
 import '../../../auth/domain/user_role.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../chat/presentation/controllers/conversation_bootstrap_controller.dart';
 import '../../../offers/domain/offer.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../reviews/domain/review.dart';
+import '../../../reviews/domain/review_create_args.dart';
 import '../../../profile/presentation/controllers/profile_setup_controller.dart';
 import '../../domain/job.dart';
 import '../controllers/post_acceptance_controller.dart';
@@ -166,8 +170,8 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
-              'İş tamamlandı. Aynı ustayla yeniden çalışmak için '
-              'yeni bir iş oluşturabilirsiniz.',
+              'İş tamamlandı. Deneyiminizi değerlendirerek diğer '
+              'kullanıcılara yardımcı olabilirsiniz.',
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -175,6 +179,8 @@ class JobAcceptedActionPanel extends ConsumerWidget {
               ),
             ),
           ),
+          _buildCustomerReviewButton(context, ref, state),
+          const SizedBox(height: AppSpacing.sm),
           _buildActionButton(
             context,
             'Yeni İş Oluştur',
@@ -250,9 +256,22 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     final hasActiveAppointment =
         state.appointment != null &&
         !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
+    final isJobCompleted =
+        state.appointment?.status == AppointmentStatus.completed;
 
     return Column(
       children: [
+        if (isJobCompleted) ...[
+          const Text(
+            'İş tamamlandı. Müşteriyi değerlendirerek profil güvenilirliğini '
+            'artırabilirsiniz.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _buildProviderReviewButton(context, ref, state),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         _buildActionButton(
           context,
           'Müşteriye Mesaj At',
@@ -283,7 +302,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
               }
             },
           ),
-        ] else
+        ] else if (state.appointment == null)
           Text(
             'Müşteri randevu planlamasını bekliyor. Planlandığında '
             'buradan takip edebilirsiniz.',
@@ -294,6 +313,71 @@ class JobAcceptedActionPanel extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildCustomerReviewButton(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) {
+    final providerProfile = ref.watch(
+      providerProfileByIdProvider(state.acceptedOffer!.providerId),
+    );
+    final provider = providerProfile.valueOrNull;
+
+    return _buildActionButton(
+      context,
+      'Ustayı Değerlendir',
+      Icons.rate_review_outlined,
+      onPressed: provider == null
+          ? () {}
+          : () {
+              context.push(
+                RoutePaths.reviewCreate,
+                extra: ReviewCreateArgs(
+                  jobId: job.id,
+                  reviewerId: job.customerId,
+                  revieweeId: provider.profileId,
+                  targetType: ReviewTargetType.provider,
+                  revieweeName:
+                      state.acceptedOffer!.providerInfo?.fullName ??
+                      provider.title,
+                  providerId: state.acceptedOffer!.providerId,
+                ),
+              );
+            },
+      isPrimary: true,
+    );
+  }
+
+  Widget _buildProviderReviewButton(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) {
+    final reviewerId = ref.watch(authControllerProvider).session?.user.id;
+
+    return _buildActionButton(
+      context,
+      'Müşteriyi Değerlendir',
+      Icons.rate_review_outlined,
+      onPressed: reviewerId == null
+          ? () {}
+          : () {
+              context.push(
+                RoutePaths.reviewCreate,
+                extra: ReviewCreateArgs(
+                  jobId: job.id,
+                  reviewerId: reviewerId,
+                  revieweeId: job.customerId,
+                  targetType: ReviewTargetType.customer,
+                  revieweeName: 'Müşteri',
+                  providerId: state.acceptedOffer!.providerId,
+                ),
+              );
+            },
+      isPrimary: true,
     );
   }
 
