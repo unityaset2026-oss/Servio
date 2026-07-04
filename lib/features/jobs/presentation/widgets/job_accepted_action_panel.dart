@@ -157,9 +157,32 @@ class JobAcceptedActionPanel extends ConsumerWidget {
         state.appointment != null &&
         !AppointmentAccessPolicy.isTerminal(state.appointment!.status);
 
+    final isJobCompleted =
+        state.appointment?.status == AppointmentStatus.completed;
+
     return Column(
       children: [
-        if (!hasActiveAppointment && canSchedule) ...[
+        if (isJobCompleted) ...[
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(
+              'İş tamamlandı. Aynı ustayla yeniden çalışmak için '
+              'yeni bir iş oluşturabilirsiniz.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ),
+          _buildActionButton(
+            context,
+            'Yeni İş Oluştur',
+            Icons.add_circle_outline_rounded,
+            onPressed: () => context.go(RoutePaths.jobCreate),
+            isPrimary: true,
+          ),
+        ] else if (!hasActiveAppointment && canSchedule) ...[
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(

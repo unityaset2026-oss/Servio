@@ -59,6 +59,16 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Değerlendirmeniz için teşekkürler!')),
       );
+      if (mounted) Navigator.of(context).pop(true);
+    } else if (!success && mounted) {
+      final errorState = ref.read(reviewCreateControllerProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            errorState.failure?.message ?? 'Değerlendirme gönderilemedi.',
+          ),
+        ),
+      );
     }
   }
 
