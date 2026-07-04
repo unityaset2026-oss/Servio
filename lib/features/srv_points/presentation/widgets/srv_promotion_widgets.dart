@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -251,7 +252,7 @@ class PromotionHistoryTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
             child: Text(
-              promotion.status.label,
+              promotion.status.label(context.l10n),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,

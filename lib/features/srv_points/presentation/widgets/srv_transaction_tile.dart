@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/srv_transaction.dart';
@@ -33,7 +34,7 @@ class SrvTransactionTile extends StatelessWidget {
     return ListTile(
       leading: SrvTransactionTypeIcon(type: transaction.transactionType),
       title: Text(
-        transaction.transactionType.label,
+        transaction.transactionType.label(context.l10n),
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       subtitle: Column(

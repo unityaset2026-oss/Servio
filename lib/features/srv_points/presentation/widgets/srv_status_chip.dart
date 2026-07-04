@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../domain/srv_transaction_status.dart';
@@ -20,7 +21,7 @@ class SrvTransactionStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
       child: Text(
-        status.label,
+        status.label(context.l10n),
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
