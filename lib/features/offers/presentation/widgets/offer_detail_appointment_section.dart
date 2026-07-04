@@ -7,9 +7,15 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../appointments/domain/appointment_status.dart';
+import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../jobs/presentation/controllers/post_acceptance_controller.dart';
 import '../../../jobs/presentation/widgets/job_detail_info_row.dart';
 import '../../../jobs/presentation/widgets/job_detail_section.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../reviews/domain/review.dart';
+import '../../../reviews/domain/review_create_args.dart';
+import '../../../reviews/presentation/controllers/review_providers.dart';
 import '../../domain/offer.dart';
 import 'offer_detail_helpers.dart';
 
@@ -18,10 +24,12 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
     super.key,
     required this.state,
     required this.offer,
+    required this.isUserProvider,
   });
 
   final PostAcceptanceState state;
   final Offer offer;
+  final bool isUserProvider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,6 +85,10 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
             Text(appointment.address!, style: const TextStyle(fontSize: 14)),
           ),
         const SizedBox(height: AppSpacing.md),
+        if (appointment.status == AppointmentStatus.completed) ...[
+          _buildReviewAction(context, ref),
+          const SizedBox(height: AppSpacing.md),
+        ],
         SizedBox(
           width: double.infinity,
           height: 48,
@@ -89,8 +101,10 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
               if (context.mounted) {
                 await ref
                     .read(
-                      postAcceptanceControllerProvider((offer.jobId, offer))
-                          .notifier,
+                      postAcceptanceControllerProvider((
+                        offer.jobId,
+                        offer,
+                      )).notifier,
                     )
                     .refresh();
               }
@@ -111,6 +125,152 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildReviewAction(BuildContext context, WidgetRef ref) {
+    final appointment = state.appointment;
+    final reviewerId = ref.watch(authControllerProvider).session?.user.id;
+
+    if (appointment == null || reviewerId == null) {
+      return const SizedBox.shrink();
+    }
+
+    final targetType = isUserProvider
+        ? ReviewTargetType.customer
+        : ReviewTargetType.provider;
+    final canReviewAsync = ref.watch(
+      canReviewProvider((
+        jobId: appointment.jobId,
+        userId: reviewerId,
+        targetType: targetType,
+      )),
+    );
+    final providerProfileAsync = isUserProvider
+        ? null
+        : ref.watch(providerProfileByIdProvider(appointment.providerId));
+
+    final providerProfile = providerProfileAsync?.valueOrNull;
+    final revieweeId = isUserProvider
+        ? appointment.customerId
+        : providerProfile?.profileId;
+    final revieweeName = isUserProvider
+        ? offer.customerProfile?.fullName ?? 'Müşteri'
+        : offer.providerInfo?.title ?? providerProfile?.title ?? 'Hizmet Veren';
+    final isLoading =
+        canReviewAsync.isLoading || (providerProfileAsync?.isLoading ?? false);
+    final canReview =
+        canReviewAsync.valueOrNull == true && revieweeId != null && !isLoading;
+    final alreadyReviewed = canReviewAsync.hasValue && !canReviewAsync.isLoading
+        ? canReviewAsync.valueOrNull != true
+        : false;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.tertiary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                alreadyReviewed
+                    ? Icons.check_circle_rounded
+                    : Icons.rate_review_outlined,
+                size: 20,
+                color: AppColors.tertiary,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  alreadyReviewed
+                      ? 'Değerlendirme tamamlandı'
+                      : 'İşi değerlendirin',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            alreadyReviewed
+                ? 'Bu iş için değerlendirmenizi zaten yaptınız.'
+                : isUserProvider
+                ? 'Müşteriyi değerlendirerek profil güvenilirliğine katkı sağlayın.'
+                : 'Hizmet vereni değerlendirerek diğer kullanıcılara yardımcı olun.',
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (!alreadyReviewed) ...[
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: canReview
+                    ? () async {
+                        final reviewed = await context.push<bool>(
+                          RoutePaths.reviewCreate,
+                          extra: ReviewCreateArgs(
+                            jobId: appointment.jobId,
+                            reviewerId: reviewerId,
+                            revieweeId: revieweeId,
+                            targetType: targetType,
+                            revieweeName: revieweeName,
+                            providerId: appointment.providerId,
+                          ),
+                        );
+                        if (reviewed == true) {
+                          ref.invalidate(
+                            canReviewProvider((
+                              jobId: appointment.jobId,
+                              userId: reviewerId,
+                              targetType: targetType,
+                            )),
+                          );
+                        }
+                      }
+                    : null,
+                icon: isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.star_rate_rounded, size: 18),
+                label: Text(
+                  isUserProvider
+                      ? 'Müşteriyi Değerlendir'
+                      : 'Hizmet Vereni Değerlendir',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.tertiary,
+                  disabledForegroundColor: AppColors.textMuted,
+                  side: const BorderSide(color: AppColors.tertiary),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

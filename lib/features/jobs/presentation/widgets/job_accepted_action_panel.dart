@@ -181,6 +181,8 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           ),
           _buildCustomerReviewButton(context, ref, state),
           const SizedBox(height: AppSpacing.sm),
+          _buildAppointmentDetailButton(context, ref, state),
+          const SizedBox(height: AppSpacing.sm),
           _buildActionButton(
             context,
             'Yeni İş Oluştur',
@@ -271,6 +273,8 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           _buildProviderReviewButton(context, ref, state),
           const SizedBox(height: AppSpacing.sm),
+          _buildAppointmentDetailButton(context, ref, state),
+          const SizedBox(height: AppSpacing.sm),
         ],
         _buildActionButton(
           context,
@@ -281,27 +285,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (hasActiveAppointment) ...[
-          _buildActionButton(
-            context,
-            'Randevu Detayı',
-            Icons.event_available_outlined,
-            onPressed: () async {
-              await context.push(
-                RoutePaths.appointmentDetail,
-                extra: state.appointment,
-              );
-              if (context.mounted) {
-                await ref
-                    .read(
-                      postAcceptanceControllerProvider((
-                        job.id,
-                        state.acceptedOffer,
-                      )).notifier,
-                    )
-                    .refresh();
-              }
-            },
-          ),
+          _buildAppointmentDetailButton(context, ref, state),
         ] else if (state.appointment == null)
           Text(
             'Müşteri randevu planlamasını bekliyor. Planlandığında '
@@ -348,6 +332,34 @@ class JobAcceptedActionPanel extends ConsumerWidget {
               );
             },
       isPrimary: true,
+    );
+  }
+
+  Widget _buildAppointmentDetailButton(
+    BuildContext context,
+    WidgetRef ref,
+    PostAcceptanceState state,
+  ) {
+    final appointment = state.appointment;
+    if (appointment == null) return const SizedBox.shrink();
+
+    return _buildActionButton(
+      context,
+      'Randevu Detayı',
+      Icons.event_available_outlined,
+      onPressed: () async {
+        await context.push(RoutePaths.appointmentDetail, extra: appointment);
+        if (context.mounted) {
+          await ref
+              .read(
+                postAcceptanceControllerProvider((
+                  job.id,
+                  state.acceptedOffer,
+                )).notifier,
+              )
+              .refresh();
+        }
+      },
     );
   }
 

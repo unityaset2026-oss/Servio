@@ -90,7 +90,10 @@ class OfferDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildContent(BuildContext context, WidgetRef ref, Offer offer) {
-    final currencyFormat = NumberFormat.currency(locale: 'tr_TR', symbol: '\u20BA');
+    final currencyFormat = NumberFormat.currency(
+      locale: 'tr_TR',
+      symbol: '\u20BA',
+    );
     final dateFormat = DateFormat('d MMMM yyyy, HH:mm', 'tr');
 
     final profileState = ref.watch(profileSetupControllerProvider);
@@ -181,11 +184,10 @@ class OfferDetailScreen extends ConsumerWidget {
                   OfferDetailAppointmentSection(
                     state: postAcceptanceState,
                     offer: offer,
+                    isUserProvider: isUserProvider,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  OfferDetailPaymentSection(
-                    state: postAcceptanceState,
-                  ),
+                  OfferDetailPaymentSection(state: postAcceptanceState),
                 ],
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -423,7 +425,9 @@ class OfferDetailScreen extends ConsumerWidget {
     AsyncValue jobAsync,
   ) {
     final job = jobAsync.valueOrNull;
-    final campaignId = (job != null) ? (job as dynamic).campaignId as String? : null;
+    final campaignId = (job != null)
+        ? (job as dynamic).campaignId as String?
+        : null;
 
     // Priority: campaign > loyalty > SRV transfer
     if (campaignId != null) {
@@ -439,7 +443,9 @@ class OfferDetailScreen extends ConsumerWidget {
     }
 
     // Check loyalty reward
-    final loyaltyAsync = ref.watch(loyaltyForProviderProvider(offer.providerId));
+    final loyaltyAsync = ref.watch(
+      loyaltyForProviderProvider(offer.providerId),
+    );
     return loyaltyAsync.when(
       loading: () => const SizedBox.shrink(),
       error: (_, _) => const SizedBox.shrink(),
@@ -462,11 +468,17 @@ class OfferDetailScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.secondary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: AppColors.secondary.withValues(alpha: 0.2),
+            ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.discount_rounded, color: AppColors.secondary, size: 18),
+              const Icon(
+                Icons.discount_rounded,
+                color: AppColors.secondary,
+                size: 18,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
@@ -520,7 +532,11 @@ class OfferDetailScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.stars_rounded, color: AppColors.warning, size: 18),
+                  const Icon(
+                    Icons.stars_rounded,
+                    color: AppColors.warning,
+                    size: 18,
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   const Expanded(
                     child: Text(
@@ -548,7 +564,10 @@ class OfferDetailScreen extends ConsumerWidget {
                 height: 38,
                 child: OutlinedButton.icon(
                   onPressed: () => _applyLoyaltyReward(context, ref, offer),
-                  icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                  icon: const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 16,
+                  ),
                   label: const Text(
                     'Sadakat İndirimini Kullan',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -583,7 +602,9 @@ class OfferDetailScreen extends ConsumerWidget {
     if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Sadakat indirimi uygulandı. %10 indirim kazanıldı.'),
+          content: const Text(
+            'Sadakat indirimi uygulandı. %10 indirim kazanıldı.',
+          ),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
         ),
