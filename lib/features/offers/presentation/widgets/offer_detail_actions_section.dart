@@ -179,7 +179,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
             label: Text(
               hasBalance
                   ? context.l10n.srvDiscountRequestButton
-                  : 'Yetersiz Bakiye ($walletAvailable SRV)',
+                  : 'Insufficient Balance ($walletAvailable SRV)',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
             style: OutlinedButton.styleFrom(
@@ -269,9 +269,9 @@ class OfferDetailActionsSection extends ConsumerWidget {
 
   String _statusLabel(BuildContext context, String status) {
     return switch (status) {
-      'pending' => 'Beklemede',
-      'accepted' => 'Kabul Edildi',
-      'rejected' => 'Reddedildi',
+      'pending' => context.l10n.discountRequestPending,
+      'accepted' => context.l10n.discountRequestAccepted,
+      'rejected' => context.l10n.discountRequestRejected,
       'released' => context.l10n.discountTransferRelease,
       'refunded' => context.l10n.discountTransferRefund,
       _ => status,

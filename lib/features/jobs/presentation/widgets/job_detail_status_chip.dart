@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -22,7 +23,7 @@ class JobDetailStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
-        _label(status),
+        label(context, status),
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
@@ -42,14 +43,15 @@ class JobDetailStatusChip extends StatelessWidget {
     };
   }
 
-  String _label(JobStatus s) {
+  static String label(BuildContext context, JobStatus s) {
+    final l10n = context.l10n; // from l10n_extensions
     return switch (s) {
-      JobStatus.pending => 'Bekliyor',
-      JobStatus.offered => 'Teklif var',
-      JobStatus.accepted => 'Onaylandı',
-      JobStatus.inProgress => 'Devam ediyor',
-      JobStatus.completed => 'Tamamlandı',
-      JobStatus.cancelled => 'İptal',
+      JobStatus.pending => l10n.pendingShort,
+      JobStatus.offered => l10n.hasOfferShort,
+      JobStatus.accepted => l10n.acceptedShort,
+      JobStatus.inProgress => l10n.inProgressShort,
+      JobStatus.completed => l10n.completedShort,
+      JobStatus.cancelled => l10n.cancelledShort,
     };
   }
 }

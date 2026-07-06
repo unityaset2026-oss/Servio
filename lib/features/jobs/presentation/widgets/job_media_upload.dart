@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -34,6 +35,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isPicking = ref.watch(
       jobCreateControllerProvider.select((s) => s.isPicking),
     );
@@ -41,7 +43,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildUploadHero(isPicking),
+        _buildUploadHero(isPicking, l10n),
         if (_selectedPaths.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           _buildSelectedGrid(),
@@ -50,7 +52,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
     );
   }
 
-  Widget _buildUploadHero(bool isPicking) {
+  Widget _buildUploadHero(bool isPicking, dynamic l10n) {
     final hasImages = _selectedPaths.isNotEmpty;
     final remaining = 5 - _selectedPaths.length;
 
@@ -98,9 +100,9 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Fotoğraf Ekle',
-                          style: TextStyle(
+                        Text(
+                          l10n.addPhotoButton,
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
@@ -110,8 +112,8 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
                           hasImages
-                              ? '${_selectedPaths.length} fotoğraf seçildi'
-                              : 'İşin durumunu gösteren fotoğraflar',
+                              ? l10n.photosSelectedCount(_selectedPaths.length)
+                              : l10n.photosHint,
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -130,6 +132,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
                 hasImages: hasImages,
                 isPicking: isPicking,
                 onTap: remaining > 0 ? _pickImages : null,
+                l10n: l10n,
               ),
               if (hasImages) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -138,8 +141,8 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
                     Expanded(
                       child: Text(
                         remaining > 0
-                            ? '$remaining fotoğraf daha ekleyebilirsiniz.'
-                            : 'Maksimum fotoğraf sayısına ulaştınız.',
+                            ? l10n.morePhotosHint(remaining)
+                            : l10n.maxPhotosReached,
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textMuted,
@@ -149,7 +152,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
                     TextButton.icon(
                       onPressed: _clearAll,
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Temizle'),
+                      label: Text(l10n.clearAction),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.error,
                         visualDensity: VisualDensity.compact,
@@ -260,6 +263,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
   }
 
   Future<void> _pickImages() async {
+    final l10n = context.l10n;
     final picker = ImagePicker();
     ref.read(jobCreateControllerProvider.notifier).setPicking(true);
     try {
@@ -281,8 +285,8 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
         if (sizeInMb > 10) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Dosya boyutu 10MB\'dan büyük olamaz.'),
+              SnackBar(
+                content: Text(l10n.fileTooBig10MB),
               ),
             );
           }
@@ -295,8 +299,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'Desteklenmeyen dosya türü: ${mimeType ?? 'bilinmiyor'}. '
-                  'Sadece JPEG, PNG ve WEBP kabul edilir.',
+                  l10n.unsupportedFileType(mimeType ?? 'bilinmiyor'),
                 ),
               ),
             );
@@ -314,7 +317,7 @@ class _JobMediaUploadState extends ConsumerState<JobMediaUpload> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Fotoğraf seçilirken hata oluştu: $e')),
+          SnackBar(content: Text(l10n.photoPickError(e.toString()))),
         );
       }
     } finally {
@@ -348,12 +351,14 @@ class _UploadDropZone extends StatelessWidget {
     required this.hasImages,
     required this.isPicking,
     required this.onTap,
+    required this.l10n,
   });
 
   final bool isFull;
   final bool hasImages;
   final bool isPicking;
   final VoidCallback? onTap;
+  final dynamic l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -391,9 +396,9 @@ class _UploadDropZone extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                const Text(
-                  'Fotoğraflar seçiliyor...',
-                  style: TextStyle(
+                Text(
+                  l10n.selectingPhotos,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.secondary,
@@ -423,10 +428,10 @@ class _UploadDropZone extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   isFull
-                      ? '5 fotoğraf seçildi'
+                      ? l10n.photosSelectedCount(5)
                       : hasImages
-                      ? 'Daha Fazla Fotoğraf Ekle'
-                      : 'Fotoğraf Seç',
+                      ? l10n.addMorePhotos
+                      : l10n.pickPhoto,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -434,10 +439,10 @@ class _UploadDropZone extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
-                const Text(
-                  'PNG, JPG veya WEBP - en fazla 10MB',
+                Text(
+                  l10n.photoFormatInfo,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textMuted,
                     height: 1.3,

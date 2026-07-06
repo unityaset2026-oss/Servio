@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 enum AppointmentStatus {
   scheduled,
   @JsonValue('provider_en_route')
@@ -19,13 +21,13 @@ extension AppointmentStatusX on AppointmentStatus {
     };
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      AppointmentStatus.scheduled => 'Planlandi',
-      AppointmentStatus.providerEnRoute => 'Yolda',
-      AppointmentStatus.inProgress => 'Devam Ediyor',
-      AppointmentStatus.completed => 'Tamamlandi',
-      AppointmentStatus.cancelled => 'Iptal Edildi',
+      AppointmentStatus.scheduled => l10n.plannedStatus,
+      AppointmentStatus.providerEnRoute => l10n.enRouteStatus,
+      AppointmentStatus.inProgress => l10n.inProgressStatus,
+      AppointmentStatus.completed => l10n.completedStatus,
+      AppointmentStatus.cancelled => l10n.cancelledStatus,
     };
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -58,6 +59,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(jobCreateControllerProvider);
     final totalSteps = JobStep.values.length;
 
@@ -83,7 +85,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
                 error: (_, _) => const SizedBox.shrink(),
                 data: (campaign) {
                   if (campaign == null) return const SizedBox.shrink();
-                  return _buildCampaignBanner(campaign);
+                  return _buildCampaignBanner(campaign, l10n);
                 },
               ),
             JobStepHeader(
@@ -95,15 +97,16 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
             const SizedBox(height: AppSpacing.lg),
             _buildStepContent(state.currentStep),
             const SizedBox(height: AppSpacing.xl),
-            _buildBottomButtons(state),
+            _buildBottomButtons(state, l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCampaignBanner(dynamic campaign) {
+  Widget _buildCampaignBanner(dynamic campaign, dynamic l10n) {
     final discountRate = (campaign as dynamic).discountRate ?? 10;
+    final campaignTitle = (campaign as dynamic).title ?? '';
     return Container(
       margin: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -130,7 +133,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Kampanya: ${(campaign as dynamic).title ?? ""}',
+                  l10n.campaignLabel(campaignTitle),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -138,7 +141,7 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
                   ),
                 ),
                 Text(
-                  '%${discountRate.toStringAsFixed(0)} indirim uygulanacak',
+                  l10n.campaignDiscountApplied(discountRate.toStringAsFixed(0)),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.secondary,
@@ -153,24 +156,26 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   }
 
   String _titleForStep(JobStep step) {
+    final l10n = context.l10n;
     return switch (step) {
-      JobStep.category => 'Kategori Seçimi',
-      JobStep.details => 'İş Detayları',
-      JobStep.location => 'Konum Bilgisi',
-      JobStep.media => 'Fotoğraf Ekle',
-      JobStep.budgetDate => 'Bütçe ve Tarih',
-      JobStep.summaryReview => 'Özet ve Onay',
+      JobStep.category => l10n.categorySelection,
+      JobStep.details => l10n.jobDetailsStep,
+      JobStep.location => l10n.locationInfoStep,
+      JobStep.media => l10n.addPhotosStep,
+      JobStep.budgetDate => l10n.budgetDateStep,
+      JobStep.summaryReview => l10n.summaryConfirmStep,
     };
   }
 
   String _subtitleForStep(JobStep step) {
+    final l10n = context.l10n;
     return switch (step) {
-      JobStep.category => 'Hangi alanda hizmete ihtiyacınız var?',
-      JobStep.details => 'İşinizin başlığını ve detaylarını girin.',
-      JobStep.location => 'Hizmetin verileceği konumu belirtin.',
-      JobStep.media => 'İşle ilgili fotoğraflar ekleyebilirsiniz.',
-      JobStep.budgetDate => 'Bütçe aralığını ve tercih ettiğiniz tarihi girin.',
-      JobStep.summaryReview => 'Göndermeden önce bilgilerinizi kontrol edin.',
+      JobStep.category => l10n.categoryStepSubtitle,
+      JobStep.details => l10n.detailsStepSubtitle,
+      JobStep.location => l10n.locationStepSubtitle,
+      JobStep.media => l10n.mediaStepSubtitle,
+      JobStep.budgetDate => l10n.budgetStepSubtitle,
+      JobStep.summaryReview => l10n.summaryStepSubtitle,
     };
   }
 
@@ -185,27 +190,27 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
     };
   }
 
-  Widget _buildBottomButtons(JobCreateState state) {
+  Widget _buildBottomButtons(JobCreateState state, dynamic l10n) {
     final step = state.currentStep;
     final isFirstStep = step == JobStep.category;
     final isLastStep = step == JobStep.summaryReview;
 
     if (isLastStep) {
-      return _buildSubmitButton(state);
+      return _buildSubmitButton(state, l10n);
     }
 
     return Column(
       children: [
-        _buildNextButton(),
+        _buildNextButton(l10n),
         if (!isFirstStep) ...[
           const SizedBox(height: AppSpacing.sm),
-          _buildBackButton(),
+          _buildBackButton(l10n),
         ],
       ],
     );
   }
 
-  Widget _buildNextButton() {
+  Widget _buildNextButton(dynamic l10n) {
     final state = ref.read(jobCreateControllerProvider);
     final canProceed = _canProceed(state.currentStep, state.draft);
 
@@ -221,15 +226,15 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
         ),
-        child: const Text(
-          'Devam Et',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          l10n.continueAction,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
-  Widget _buildBackButton() {
+  Widget _buildBackButton(dynamic l10n) {
     return SizedBox(
       width: double.infinity,
       height: 52,
@@ -242,15 +247,15 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
         ),
-        child: const Text(
-          'Geri',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          l10n.backAction,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
-  Widget _buildSubmitButton(JobCreateState state) {
+  Widget _buildSubmitButton(JobCreateState state, dynamic l10n) {
     final isSubmitting = state.isSubmitting;
     final isConfirmed = state.isSummaryConfirmed;
     final isEnabled = !isSubmitting && isConfirmed;
@@ -276,11 +281,11 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
                   color: AppColors.surface,
                 ),
               )
-            : const FittedBox(
+            : FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Talebi Oluştur',
-                  style: TextStyle(
+                  l10n.createRequestButton,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -332,13 +337,14 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
   }
 
   Future<void> _onSubmit() async {
+    final l10n = context.l10n;
     final authState = ref.read(authControllerProvider);
     final userId = authState.session?.user.id;
     if (userId == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Oturum bulunamadı. Lütfen tekrar giriş yapın.'),
+        SnackBar(
+          content: Text(l10n.sessionNotFoundLogin),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -367,8 +373,8 @@ class _JobCreateScreenState extends ConsumerState<JobCreateScreen> {
       ref.invalidate(jobControllerProvider);
       context.go(RoutePaths.home);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Talebiniz başarıyla oluşturuldu.'),
+        SnackBar(
+          content: Text(l10n.requestCreatedSuccess),
           behavior: SnackBarBehavior.floating,
         ),
       );

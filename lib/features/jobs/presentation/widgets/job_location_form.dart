@@ -32,7 +32,7 @@ class JobLocationForm extends ConsumerWidget {
 
     return _buildSectionCard(
       icon: Icons.location_on_outlined,
-      title: 'Konum Bilgisi',
+      title: context.l10n.locationInfoStep,
       children: [
         LocationPickerTile(
           selected: selected,

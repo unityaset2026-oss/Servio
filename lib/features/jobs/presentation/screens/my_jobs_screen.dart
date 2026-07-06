@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -38,6 +39,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Reload when state is cleared (e.g. after emergency job creation)
     ref.listen(jobControllerProvider, (prev, next) {
       if (next.data == null && !next.isLoading && prev?.data != null) {
@@ -48,9 +50,9 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background, 
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Taleplerim'),
+        title: Text(l10n.myRequestsTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -65,7 +67,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add_rounded),
-            tooltip: 'Yeni Talep',
+            tooltip: l10n.newRequestTooltip,
             onPressed: () => context.go(RoutePaths.jobCreate),
           ),
         ],
@@ -112,7 +114,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
           return HomeJobCard(
             title: job.title,
             customerName: _statusLabel(job.status),
-            location: job.district ?? job.city ?? 'Konum belirtilmedi',
+            location: job.district ?? job.city ?? context.l10n.locationNotSpecified,
             price: _formatBudget(job),
             status: _statusText(job.status),
             remainingText: _dateText(job),
@@ -126,6 +128,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
   }
 
   Widget _buildEmpty() {
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -146,19 +149,19 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Henüz talebiniz yok',
-              style: TextStyle(
+            Text(
+              l10n.noRequestsYet,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'İlk talebinizi oluşturun, ustalarımız size teklif versin.',
+            Text(
+              l10n.noRequestsDesc,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 color: AppColors.textSecondary,
               ),
@@ -175,9 +178,9 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Talep Oluştur',
-                  style: TextStyle(
+                child: Text(
+                  l10n.createRequest,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -192,6 +195,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
   }
 
   Widget _buildError(String message) {
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -212,7 +216,7 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton(
               onPressed: _loadJobs,
-              child: const Text('Tekrar Dene'),
+              child: Text(l10n.tryAgainLabel),
             ),
           ],
         ),
@@ -221,32 +225,35 @@ class _MyJobsScreenState extends ConsumerState<MyJobsScreen> {
   }
 
   String _statusLabel(JobStatus status) {
+    final l10n = context.l10n;
     return switch (status) {
-      JobStatus.pending => 'Teklif bekliyor',
-      JobStatus.offered => 'Teklifler alındı',
-      JobStatus.accepted => 'Usta atandı',
-      JobStatus.inProgress => 'Devam ediyor',
-      JobStatus.completed => 'Tamamlandı',
-      JobStatus.cancelled => 'İptal edildi',
+      JobStatus.pending => l10n.pendingJobsStatus,
+      JobStatus.offered => l10n.offeredJobsStatus,
+      JobStatus.accepted => l10n.acceptedJobsStatus,
+      JobStatus.inProgress => l10n.inProgressJobsStatus,
+      JobStatus.completed => l10n.completedJobsStatus,
+      JobStatus.cancelled => l10n.cancelledJobsStatus,
     };
   }
 
   String _statusText(JobStatus status) {
+    final l10n = context.l10n;
     return switch (status) {
-      JobStatus.pending => 'Bekliyor',
-      JobStatus.offered => 'Teklif var',
-      JobStatus.accepted => 'Onaylandı',
-      JobStatus.inProgress => 'Devam ediyor',
-      JobStatus.completed => 'Tamamlandı',
-      JobStatus.cancelled => 'İptal',
+      JobStatus.pending => l10n.pendingShort,
+      JobStatus.offered => l10n.hasOfferShort,
+      JobStatus.accepted => l10n.acceptedShort,
+      JobStatus.inProgress => l10n.inProgressShort,
+      JobStatus.completed => l10n.completedShort,
+      JobStatus.cancelled => l10n.cancelledShort,
     };
   }
 
   String _formatBudget(Job job) {
+    final l10n = context.l10n;
     if (job.budgetMin != null && job.budgetMax != null) {
       return '₺${job.budgetMin!.toStringAsFixed(0)}-₺${job.budgetMax!.toStringAsFixed(0)}';
     }
-    return 'Bütçe yok';
+    return l10n.noBudget;
   }
 
   String _dateText(Job job) {

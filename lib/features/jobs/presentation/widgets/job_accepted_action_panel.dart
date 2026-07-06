@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -33,6 +34,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final acceptedOffer = _acceptedOffer;
     final providerArg = (job.id, acceptedOffer);
     final state = ref.watch(postAcceptanceControllerProvider(providerArg));
@@ -65,7 +67,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                isCustomer ? 'Teklif Kabul Edildi' : 'Teklifiniz Kabul Edildi',
+                isCustomer ? l10n.offerAcceptedPanel : l10n.offerYourAccepted,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -77,7 +79,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           _buildInfoRow(
             context,
-            'Tutar',
+            l10n.acceptedAmount,
             NumberFormat.currency(
               locale: 'tr_TR',
               symbol: '₺',
@@ -85,10 +87,10 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           ),
           _buildInfoRow(
             context,
-            'Randevu',
+            l10n.appointmentSection,
             state.appointment == null
-                ? 'Planlanmadı'
-                : _formatAppointmentStatus(state.appointment!.status),
+                ? l10n.notPlanned
+                : _formatAppointmentStatus(state.appointment!.status, l10n),
             valueColor: state.appointment == null
                 ? AppColors.error
                 : AppColors.tertiary,
@@ -96,7 +98,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           if (state.appointment != null)
             _buildInfoRow(
               context,
-              'Tarih',
+              l10n.appointmentDate,
               DateFormat(
                 'd MMMM yyyy, HH:mm',
                 'tr',
@@ -104,14 +106,14 @@ class JobAcceptedActionPanel extends ConsumerWidget {
             ),
           if (showProviderPhone) ...[
             const SizedBox(height: AppSpacing.md),
-            PhoneCallTile(phone: providerPhone, label: 'Usta iletişimi'),
+            PhoneCallTile(phone: providerPhone, label: l10n.providerContactShort),
           ],
           // Faz 5: Odeme alani buraya eklenecek
           const SizedBox(height: AppSpacing.lg),
           if (isCustomer)
-            _buildCustomerActions(context, ref, state)
+            _buildCustomerActions(context, ref, state, l10n)
           else
-            _buildProviderActions(context, ref, state),
+            _buildProviderActions(context, ref, state, l10n),
         ],
       ),
     );
@@ -152,6 +154,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PostAcceptanceState state,
+    dynamic l10n,
   ) {
     final canSchedule = AppointmentAccessPolicy.canScheduleAppointment(
       state.acceptedOffer,
@@ -167,36 +170,34 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     return Column(
       children: [
         if (isJobCompleted) ...[
-          const Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
-              'İş tamamlandı. Deneyiminizi değerlendirerek diğer '
-              'kullanıcılara yardımcı olabilirsiniz.',
-              style: TextStyle(
+              l10n.jobCompletedMessage,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.4,
               ),
             ),
           ),
-          _buildCustomerReviewButton(context, ref, state),
+          _buildCustomerReviewButton(context, ref, state, l10n),
           const SizedBox(height: AppSpacing.sm),
-          _buildAppointmentDetailButton(context, ref, state),
+          _buildAppointmentDetailButton(context, ref, state, l10n),
           const SizedBox(height: AppSpacing.sm),
           _buildActionButton(
             context,
-            'Yeni İş Oluştur',
+            l10n.newJobButton,
             Icons.add_circle_outline_rounded,
             onPressed: () => context.go(RoutePaths.jobCreate),
             isPrimary: true,
           ),
         ] else if (!hasActiveAppointment && canSchedule) ...[
-          const Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
-              'Teklif kabul edildi, şimdi randevu planlayarak işlemi '
-              'başlatabilirsiniz.',
-              style: TextStyle(
+              l10n.offerAcceptedMessage,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.4,
@@ -205,7 +206,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           ),
           _buildActionButton(
             context,
-            'Randevu Planla',
+            l10n.planAppointmentButton,
             Icons.calendar_today_outlined,
             onPressed: () => _openAppointmentCreate(context, ref, state),
             isPrimary: true,
@@ -213,7 +214,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
         ] else if (hasActiveAppointment)
           _buildActionButton(
             context,
-            'Randevu Detayı',
+            l10n.appointmentDetailButton,
             Icons.event_available_outlined,
             onPressed: () async {
               await context.push(
@@ -235,9 +236,9 @@ class JobAcceptedActionPanel extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         _buildActionButton(
           context,
-          'Ustaya Mesaj At',
+          l10n.messageProvider,
           Icons.chat_bubble_outline_rounded,
-          onPressed: () => _handleMessageAction(context, ref, state),
+          onPressed: () => _handleMessageAction(context, ref, state, l10n),
         ),
       ],
     );
@@ -254,6 +255,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PostAcceptanceState state,
+    dynamic l10n,
   ) {
     final hasActiveAppointment =
         state.appointment != null &&
@@ -264,32 +266,30 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     return Column(
       children: [
         if (isJobCompleted) ...[
-          const Text(
-            'İş tamamlandı. Müşteriyi değerlendirerek profil güvenilirliğini '
-            'artırabilirsiniz.',
+          Text(
+            l10n.jobCompletedProviderMsg,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
-          _buildProviderReviewButton(context, ref, state),
+          _buildProviderReviewButton(context, ref, state, l10n),
           const SizedBox(height: AppSpacing.sm),
-          _buildAppointmentDetailButton(context, ref, state),
+          _buildAppointmentDetailButton(context, ref, state, l10n),
           const SizedBox(height: AppSpacing.sm),
         ],
         _buildActionButton(
           context,
-          'Müşteriye Mesaj At',
+          l10n.messageCustomer,
           Icons.chat_bubble_outline_rounded,
-          onPressed: () => _handleMessageAction(context, ref, state),
+          onPressed: () => _handleMessageAction(context, ref, state, l10n),
           isPrimary: true,
         ),
         const SizedBox(height: AppSpacing.sm),
         if (hasActiveAppointment) ...[
-          _buildAppointmentDetailButton(context, ref, state),
+          _buildAppointmentDetailButton(context, ref, state, l10n),
         ] else if (state.appointment == null)
           Text(
-            'Müşteri randevu planlamasını bekliyor. Planlandığında '
-            'buradan takip edebilirsiniz.',
+            l10n.waitingCustomerPlanning,
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textMuted,
@@ -304,6 +304,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PostAcceptanceState state,
+    dynamic l10n,
   ) {
     final providerProfile = ref.watch(
       providerProfileByIdProvider(state.acceptedOffer!.providerId),
@@ -312,7 +313,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
 
     return _buildActionButton(
       context,
-      'Ustayı Değerlendir',
+      l10n.rateProviderButton,
       Icons.rate_review_outlined,
       onPressed: provider == null
           ? () {}
@@ -339,13 +340,14 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PostAcceptanceState state,
+    dynamic l10n,
   ) {
     final appointment = state.appointment;
     if (appointment == null) return const SizedBox.shrink();
 
     return _buildActionButton(
       context,
-      'Randevu Detayı',
+      l10n.appointmentDetailButton,
       Icons.event_available_outlined,
       onPressed: () async {
         await context.push(RoutePaths.appointmentDetail, extra: appointment);
@@ -367,12 +369,13 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PostAcceptanceState state,
+    dynamic l10n,
   ) {
     final reviewerId = ref.watch(authControllerProvider).session?.user.id;
 
     return _buildActionButton(
       context,
-      'Müşteriyi Değerlendir',
+      l10n.rateCustomerButton,
       Icons.rate_review_outlined,
       onPressed: reviewerId == null
           ? () {}
@@ -384,7 +387,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
                   reviewerId: reviewerId,
                   revieweeId: job.customerId,
                   targetType: ReviewTargetType.customer,
-                  revieweeName: 'Müşteri',
+                  revieweeName: l10n.customerName,
                   providerId: state.acceptedOffer!.providerId,
                 ),
               );
@@ -431,6 +434,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PostAcceptanceState state,
+    dynamic l10n,
   ) async {
     final bootstrap = ref.read(
       conversationBootstrapControllerProvider.notifier,
@@ -444,7 +448,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
       context.push(RoutePaths.chatDetail, extra: conversation.id);
     } else if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mesajlaşma başlatılamadı.')),
+        SnackBar(content: Text(l10n.messagingFailed)),
       );
     }
   }
@@ -471,13 +475,13 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     }
   }
 
-  String _formatAppointmentStatus(AppointmentStatus status) {
+  String _formatAppointmentStatus(AppointmentStatus status, dynamic l10n) {
     return switch (status) {
-      AppointmentStatus.scheduled => 'Planlandı',
-      AppointmentStatus.providerEnRoute => 'Yolda',
-      AppointmentStatus.inProgress => 'Devam Ediyor',
-      AppointmentStatus.completed => 'Tamamlandı',
-      AppointmentStatus.cancelled => 'İptal Edildi',
+      AppointmentStatus.scheduled => l10n.plannedStatus,
+      AppointmentStatus.providerEnRoute => l10n.enRouteStatus,
+      AppointmentStatus.inProgress => l10n.inProgressStatus,
+      AppointmentStatus.completed => l10n.completedStatus,
+      AppointmentStatus.cancelled => l10n.cancelledStatus,
     };
   }
 }

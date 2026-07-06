@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -16,11 +17,12 @@ class JobDeleteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SizedBox(
       width: double.infinity,
       height: 52,
       child: ElevatedButton.icon(
-        onPressed: isDeleting ? null : () => _confirmDelete(context),
+        onPressed: isDeleting ? null : () => _confirmDelete(context, l10n),
         icon: isDeleting
             ? const SizedBox(
                 width: 18,
@@ -35,9 +37,9 @@ class JobDeleteButton extends StatelessWidget {
                 size: 20,
                 color: Colors.white,
               ),
-        label: const Text(
-          'Talebi Sil',
-          style: TextStyle(
+        label: Text(
+          l10n.deleteRequestTitle,
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: Colors.white,
@@ -53,24 +55,21 @@ class JobDeleteButton extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context) async {
+  Future<void> _confirmDelete(BuildContext context, dynamic l10n) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Talebi Sil'),
-        content: const Text(
-          'Bu talebi kalıcı olarak silmek istediğinize emin misiniz? '
-          'Bu işlem geri alınamaz.',
-        ),
+        title: Text(l10n.deleteRequestTitle),
+        content: Text(l10n.deleteRequestConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
+            child: Text(l10n.cancelAction),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Sil'),
+            child: Text(l10n.deleteAction),
           ),
         ],
       ),

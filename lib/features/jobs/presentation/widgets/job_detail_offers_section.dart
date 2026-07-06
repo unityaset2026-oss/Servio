@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../features/offers/domain/offer.dart';
@@ -26,9 +27,10 @@ class JobDetailOffersSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return JobDetailSection(
       icon: Icons.receipt_long_rounded,
-      title: 'Teklifler',
+      title: l10n.offersSection,
       children: [
         if (isLoading)
           const Center(
@@ -38,11 +40,11 @@ class JobDetailOffersSection extends StatelessWidget {
             ),
           )
         else if (offers == null || offers!.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Text(
-              'Henüz teklif gelmedi.',
-              style: TextStyle(color: AppColors.textMuted),
+              l10n.noOffersYet,
+              style: const TextStyle(color: AppColors.textMuted),
             ),
           )
         else

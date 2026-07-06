@@ -35,12 +35,12 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (state.appointment == null) {
-      return const JobDetailSection(
+      return JobDetailSection(
         icon: Icons.event_busy_rounded,
-        title: 'Randevu Bilgisi',
+        title: context.l10n.appointmentSection,
         children: [
           Text(
-            'Müşteri henüz randevu planlamadı.',
+            context.l10n.customerNotPlanned,
             style: TextStyle(
               fontSize: 14,
               color: AppColors.textMuted,
@@ -56,10 +56,10 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
 
     return JobDetailSection(
       icon: Icons.calendar_today_rounded,
-      title: 'Randevu Bilgisi',
+      title: context.l10n.appointmentSection,
       children: [
         JobDetailInfoRow(
-          'Tarih',
+          context.l10n.appointmentDate,
           Text(
             dateFormat.format(appointment.scheduledAt),
             style: const TextStyle(
@@ -70,7 +70,7 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
           ),
         ),
         JobDetailInfoRow(
-          'Durum',
+          context.l10n.statusLabel,
           Text(
             formatAppointmentStatus(appointment.status, context.l10n),
             style: const TextStyle(
@@ -82,7 +82,7 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
         ),
         if (appointment.address != null)
           JobDetailInfoRow(
-            'Adres',
+            context.l10n.addressLabel,
             Text(appointment.address!, style: const TextStyle(fontSize: 14)),
           ),
         const SizedBox(height: AppSpacing.md),
@@ -111,8 +111,8 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
               }
             },
             icon: const Icon(Icons.event_available, size: 20),
-            label: const Text(
-              'Randevu Detayına Git',
+            label: Text(
+              context.l10n.goToAppointmentDetail,
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
             ),
             style: ElevatedButton.styleFrom(
@@ -156,8 +156,8 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
         ? appointment.customerId
         : providerProfile?.profileId;
     final revieweeName = isUserProvider
-        ? offer.customerProfile?.fullName ?? 'Müşteri'
-        : offer.providerInfo?.title ?? providerProfile?.title ?? 'Hizmet Veren';
+        ? offer.customerProfile?.fullName ?? context.l10n.customerFallback
+        : offer.providerInfo?.title ?? providerProfile?.title ?? context.l10n.providerFallback;
     final isLoading =
         canReviewAsync.isLoading || (providerProfileAsync?.isLoading ?? false);
     final canReview =
@@ -190,8 +190,8 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
               Expanded(
                 child: Text(
                   alreadyReviewed
-                      ? 'Değerlendirme tamamlandı'
-                      : 'İşi değerlendirin',
+                      ? context.l10n.reviewCompleted
+                      : context.l10n.reviewTheJob,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -204,10 +204,10 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             alreadyReviewed
-                ? 'Bu iş için değerlendirmenizi zaten yaptınız.'
+                ? context.l10n.alreadyReviewedSubtitle
                 : isUserProvider
-                ? 'Müşteriyi değerlendirerek profil güvenilirliğine katkı sağlayın.'
-                : 'Hizmet vereni değerlendirerek diğer kullanıcılara yardımcı olun.',
+                ? context.l10n.reviewCustomerPrompt
+                : context.l10n.reviewProviderPrompt,
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -252,8 +252,8 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
                     : const Icon(Icons.star_rate_rounded, size: 18),
                 label: Text(
                   isUserProvider
-                      ? 'Müşteriyi Değerlendir'
-                      : 'Hizmet Vereni Değerlendir',
+                      ? context.l10n.reviewCustomer
+                      : context.l10n.reviewProvider,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

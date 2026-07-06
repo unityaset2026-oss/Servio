@@ -38,7 +38,7 @@ class OfferCard extends StatelessWidget {
     final isAccepted = offer.status == OfferStatus.accepted;
 
     final currencyFormat = NumberFormat.currency(locale: 'tr_TR', symbol: '₺');
-    final dateFormat = DateFormat('d MMM yyyy', 'tr');
+    final dateFormat = DateFormat('d MMM yyyy', context.l10n.localeName);
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),

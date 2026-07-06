@@ -108,7 +108,7 @@ class _OfferDurationField extends StatelessWidget {
           child: _OfferTextField(
             label: l10n.estimatedDuration,
             controller: controller,
-            hintText: 'Örn: 2',
+            hintText: context.l10n.durationExample(2),
             keyboardType: TextInputType.number,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -20,6 +21,7 @@ class JobDetailProviderBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final profileState = ref.watch(profileSetupControllerProvider);
     final providerOfferAsync = ref.watch(providerOfferForJobProvider(job.id));
 
@@ -42,9 +44,9 @@ class JobDetailProviderBar extends ConsumerWidget {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Teklifiniz:',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  Text(
+                    l10n.yourOffer,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   OfferStatusChip(status: offer.status),
                 ],
@@ -62,11 +64,8 @@ class JobDetailProviderBar extends ConsumerWidget {
                 onPressed: !isApproved
                     ? () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Teklif verebilmek için başvurunuzun onaylanması '
-                              'gerekiyor.',
-                            ),
+                          SnackBar(
+                            content: Text(l10n.needApprovalForOffer),
                           ),
                         );
                       }
@@ -84,16 +83,16 @@ class JobDetailProviderBar extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
-                child: const Text(
-                  'Teklif Ver',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                child: Text(
+                  l10n.sendOfferButton,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             );
           },
           loading: () =>
               const Center(heightFactor: 1, child: CircularProgressIndicator()),
-          error: (e, _) => const Text('Teklif durumu yüklenemedi.'),
+          error: (e, _) => Text(l10n.offerStatusLoadFailed),
         ),
       ),
     );

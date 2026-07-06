@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -19,6 +20,7 @@ class JobDetailStatusHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       children: [
         Container(
@@ -43,7 +45,7 @@ class JobDetailStatusHeader extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                _statusLabel(status),
+                _statusLabel(status, l10n),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -57,7 +59,7 @@ class JobDetailStatusHeader extends StatelessWidget {
         if (showCancel)
           TextButton(
             onPressed: onCancel,
-            child: const Text('İptal'),
+            child: Text(l10n.cancelledShort),
           ),
       ],
     );
@@ -73,14 +75,14 @@ class JobDetailStatusHeader extends StatelessWidget {
     };
   }
 
-  static String _statusLabel(JobStatus status) {
+  static String _statusLabel(JobStatus status, dynamic l10n) {
     return switch (status) {
-      JobStatus.pending => 'Teklif Bekleniyor',
-      JobStatus.offered => 'Teklifler Alındı',
-      JobStatus.accepted => 'Onaylandı',
-      JobStatus.inProgress => 'Devam Ediyor',
-      JobStatus.completed => 'Tamamlandı',
-      JobStatus.cancelled => 'İptal Edildi',
+      JobStatus.pending => l10n.offerPendingWaiting,
+      JobStatus.offered => l10n.offersReceivedStatus,
+      JobStatus.accepted => l10n.acceptedShort,
+      JobStatus.inProgress => l10n.inProgressStatus,
+      JobStatus.completed => l10n.completedStatus,
+      JobStatus.cancelled => l10n.cancelledStatus,
     };
   }
 }

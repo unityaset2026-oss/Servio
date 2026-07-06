@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -140,7 +141,7 @@ class _StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
-        _label,
+        _label(context),
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -160,13 +161,14 @@ class _StatusBadge extends StatelessWidget {
     };
   }
 
-  String get _label {
+  String _label(BuildContext context) {
+    final l10n = context.l10n;
     return switch (status) {
-      AppointmentStatus.scheduled => 'Planlandı',
-      AppointmentStatus.providerEnRoute => 'Yolda',
-      AppointmentStatus.inProgress => 'Devam Ediyor',
-      AppointmentStatus.completed => 'Tamamlandı',
-      AppointmentStatus.cancelled => 'İptal Edildi',
+      AppointmentStatus.scheduled => l10n.appointmentScheduled,
+      AppointmentStatus.providerEnRoute => l10n.appointmentEnRoute,
+      AppointmentStatus.inProgress => l10n.appointmentInProgress,
+      AppointmentStatus.completed => l10n.appointmentCompleted,
+      AppointmentStatus.cancelled => l10n.appointmentCancelled,
     };
   }
 }

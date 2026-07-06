@@ -130,7 +130,7 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
       final failure = ref.read(offerCreateControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(failure?.message ?? 'Teklif gönderilemedi.'),
+          content: Text(failure?.message ?? context.l10n.offerNotSent),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -139,6 +139,7 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(offerCreateControllerProvider);
     final existingOffer = ref.watch(providerOfferForJobProvider(widget.job.id));
     final hasBlockingOffer =
@@ -150,8 +151,8 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
       appBar: AppBar(
         title: Text(
           existingOffer.valueOrNull?.status == OfferStatus.cancelled
-              ? 'Yeniden Teklif Ver'
-              : 'Teklif Ver',
+              ? l10n.resendOffer
+              : l10n.sendOffer,
         ),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
@@ -186,18 +187,18 @@ class _OfferCreateScreenState extends ConsumerState<OfferCreateScreen> {
                     const _ReofferBanner(),
                   ],
                   const SizedBox(height: AppSpacing.lg),
-                  const Text(
-                    'Teklif Bilgileri',
-                    style: TextStyle(
+                  Text(
+                    l10n.offerInfoTitle,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  const Text(
-                    'Müşterinin değerlendirebilmesi için net ve uygulanabilir bir teklif girin.',
-                    style: TextStyle(
+                  Text(
+                    l10n.offerGuidance,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                       height: 1.35,
@@ -229,20 +230,22 @@ class _ExistingOfferBlockedView extends StatelessWidget {
 
   final Offer offer;
 
-  String get _statusLabel {
+  String _statusLabel(BuildContext context) {
+    final l10n = context.l10n;
     return switch (offer.status) {
-      OfferStatus.pending => 'Beklemede',
-      OfferStatus.accepted => 'Kabul Edildi',
-      OfferStatus.rejected => 'Reddedildi',
-      OfferStatus.cancelled => 'İptal Edildi',
+      OfferStatus.pending => l10n.pendingFilter,
+      OfferStatus.accepted => l10n.acceptedFilter,
+      OfferStatus.rejected => l10n.rejectedFilter,
+      OfferStatus.cancelled => l10n.offerCancelledStatus,
     };
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final priceStr = NumberFormat.currency(
       locale: 'tr_TR',
-      symbol: '₺',
+      symbol: '\u20BA',
       decimalDigits: 0,
     ).format(offer.price);
 
@@ -259,7 +262,7 @@ class _ExistingOfferBlockedView extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            'Bu talebe zaten teklif verdiniz',
+            l10n.alreadyOfferedTitle,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 22,
@@ -282,9 +285,9 @@ class _ExistingOfferBlockedView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Teklif Tutarı',
-                      style: TextStyle(
+                    Text(
+                      l10n.offerAmountLabel,
+                      style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
@@ -303,9 +306,9 @@ class _ExistingOfferBlockedView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Durum',
-                      style: TextStyle(
+                    Text(
+                      l10n.offerStatusSection,
+                      style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
@@ -319,8 +322,8 @@ class _ExistingOfferBlockedView extends StatelessWidget {
                         color: AppColors.warning.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
-                      child: Text(
-                        _statusLabel,
+                        child: Text(
+                          _statusLabel(context),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -335,7 +338,7 @@ class _ExistingOfferBlockedView extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            'Yeni bir teklif vermek için önce mevcut teklifinizi iptal etmelisiniz.',
+            l10n.needCancelExistingOffer,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -354,7 +357,7 @@ class _ExistingOfferBlockedView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
-              child: const Text('Geri Dön'),
+              child: Text(l10n.goBackButton),
             ),
           ),
         ],
@@ -375,14 +378,14 @@ class _ReofferBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
-          SizedBox(width: AppSpacing.xs),
+          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'Önceki teklifiniz iptal edildi. Yeni teklif verebilirsiniz.',
-              style: TextStyle(
+              context.l10n.reofferBanner,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.3,
@@ -473,7 +476,7 @@ class _JobSummaryCard extends StatelessWidget {
                 ),
               _SummaryPill(
                 icon: Icons.payments_outlined,
-                label: _budgetText(job),
+                label: _budgetText(job, context),
               ),
             ],
           ),
@@ -482,13 +485,13 @@ class _JobSummaryCard extends StatelessWidget {
     );
   }
 
-  String _budgetText(Job job) {
+  String _budgetText(Job job, BuildContext context) {
     final min = job.budgetMin;
     final max = job.budgetMax;
     if (min != null && max != null) {
-      return '${min.toStringAsFixed(0)} ₺ - ${max.toStringAsFixed(0)} ₺';
+      return '${min.toStringAsFixed(0)} \u20BA - ${max.toStringAsFixed(0)} \u20BA';
     }
-    return 'Bütçe belirtilmedi';
+    return context.l10n.budgetNotSpecified;
   }
 }
 
@@ -579,9 +582,9 @@ class _SubmitBar extends StatelessWidget {
                       color: AppColors.surface,
                     ),
                   )
-                : const Text(
-                    'Teklifi Gönder',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                : Text(
+                    context.l10n.submitOfferButton,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
           ),
         ),

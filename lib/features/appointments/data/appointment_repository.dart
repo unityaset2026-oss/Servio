@@ -145,8 +145,8 @@ class AppointmentRepository {
       if (profileId == null) return;
       await _notificationRepo.dispatchNotification(
         recipientProfileId: profileId,
-        title: 'Yeni Randevu',
-        body: 'Yeni bir randevu oluşturuldu.',
+        title: 'New Appointment',
+        body: 'A new appointment has been created.',
         data: {
           'type': 'appointment_created',
           'appointment_id': appointment.id,
@@ -170,8 +170,8 @@ class AppointmentRepository {
       await _notificationRepo.dispatchNotification(
         recipientProfileId:
             appointment.customerId,
-        title: 'Randevu Guncellendi',
-        body: 'Randevunuzun durumu "${newStatus.label}" olarak guncellendi.',
+        title: 'Appointment Updated',
+        body: 'Your appointment status has been updated to "${newStatus.name}".',
         data: {
           'type': 'appointment_updated',
           'appointment_id': appointment.id,

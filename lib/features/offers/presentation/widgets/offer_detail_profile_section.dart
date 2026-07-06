@@ -107,7 +107,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
           title: context.l10n.customer,
           children: [
             Text(
-              'Profil yüklenemedi: $err',
+              context.l10n.profileLoadFailedWithError(err.toString()),
               style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
           ],
@@ -128,7 +128,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
                     extra: providerProfile.id,
                   ),
                   child: _buildProfileSection(context,
-                    title: 'Hizmet Veren',
+                    title: context.l10n.providerFallback,
                     icon: Icons.person_outline_rounded,
                     profile: view.profile,
                     phone: view.profile?.phone,
@@ -245,7 +245,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
               Text(
                 customerStats.totalReviews > 0
                     ? '${customerStats.avgRating.toStringAsFixed(1)} (${customerStats.totalReviews})'
-                    : 'Yeni',
+                    : context.l10n.newBadge,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -259,7 +259,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
           PhoneCallTile(
             phone: phone,
             label: providerProfile != null
-                ? 'Usta telefonu'
+                ? context.l10n.providerPhone
                 : context.l10n.customerPhone,
           ),
         ],
@@ -278,7 +278,7 @@ class OfferDetailProfileSection extends ConsumerWidget {
                 children: [
                   for (final review in visible) ...[
                     ReviewListItem(
-                      reviewerName: 'Hizmet veren',
+                      reviewerName: context.l10n.providerFallback,
                       rating: review.rating,
                       comment: review.comment,
                       createdAt: review.createdAt,
