@@ -106,17 +106,7 @@ class HeroBase extends StatelessWidget {
             children: [
               Container(
                 height: heroHeight,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.primary,
-                      Color(0xFF1A2E50),
-                      Color(0xFF152640),
-                    ],
-                  ),
-                ),
+                decoration: const BoxDecoration(color: AppColors.primary),
               ),
             ],
           ),
@@ -132,12 +122,7 @@ class HeroBase extends StatelessWidget {
                   height: avatarSize + 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.3),
-                        Colors.white.withValues(alpha: 0.05),
-                      ],
-                    ),
+                    color: Colors.white.withValues(alpha: 0.18),
                   ),
                   padding: const EdgeInsets.all(3),
                   child: Container(
