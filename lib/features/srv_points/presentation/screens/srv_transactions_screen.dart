@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,6 +24,7 @@ class _SrvTransactionsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole.name == 'provider';
 
@@ -42,7 +44,7 @@ class _SrvTransactionsScreenState
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('SRV Puan Geçmişi')),
+      appBar: AppBar(title: Text(l10n.transactionHistory)),
       body: Column(
         children: [
           Padding(
@@ -61,8 +63,8 @@ class _SrvTransactionsScreenState
                     const SizedBox(width: AppSpacing.xs),
                 itemBuilder: (context, index) {
                   final filter = filters[index];
-                  final label = filter?.label ??
-                      SrvTransactionFilter.all.label;
+                  final label = filter?.label(context.l10n) ??
+                      SrvTransactionFilter.all.label(context.l10n);
                   final isActive = _activeFilter == filter;
                   return ChoiceChip(
                     label: Text(label),
@@ -102,9 +104,9 @@ class _SrvTransactionsScreenState
                     const Icon(Icons.error_outline_rounded,
                         size: 48, color: AppColors.error),
                     const SizedBox(height: AppSpacing.md),
-                    const Text(
-                      'İşlem geçmişi yüklenemedi.',
-                      style: TextStyle(
+                    Text(
+                      l10n.transactionHistoryLoadFailed,
+                      style: const TextStyle(
                         fontSize: 16,
                         color: AppColors.textSecondary,
                       ),
@@ -118,17 +120,17 @@ class _SrvTransactionsScreenState
                               : customerTransactionsProvider(_activeFilter),
                         );
                       },
-                      child: const Text('Tekrar Dene'),
+                      child: Text(l10n.tryAgainLabel),
                     ),
                   ],
                 ),
               ),
               data: (transactions) {
                 if (transactions.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: SrvEmptyState(
                       icon: Icons.receipt_long_outlined,
-                      text: 'Henüz bir SRV işleminiz bulunmuyor.',
+                      text: l10n.noTransactionsYet,
                     ),
                   );
                 }

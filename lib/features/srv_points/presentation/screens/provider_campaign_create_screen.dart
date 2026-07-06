@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mime/mime.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -76,6 +77,7 @@ class _ProviderCampaignCreateScreenState
   }
 
   Future<void> _pickImage() async {
+    final l10n = context.l10n;
     final picker = ImagePicker();
     try {
       final xFile = await picker.pickImage(
@@ -90,8 +92,8 @@ class _ProviderCampaignCreateScreenState
       if (sizeInMb > 10) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Dosya boyutu 10 MB\'dan büyük olamaz.'),
+          SnackBar(
+            content: Text(l10n.imageTooBig10MB),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -103,8 +105,8 @@ class _ProviderCampaignCreateScreenState
           !['image/jpeg', 'image/png', 'image/webp'].contains(mimeType)) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Sadece JPEG, PNG ve WEBP kabul edilir.'),
+          SnackBar(
+            content: Text(l10n.onlyImageAccepted),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -116,7 +118,7 @@ class _ProviderCampaignCreateScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Görsel seçilemedi: $e'),
+          content: Text(l10n.imagePickFailed(e.toString())),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -131,12 +133,13 @@ class _ProviderCampaignCreateScreenState
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     if (_startDate == null || _endDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lütfen başlangıç ve bitiş tarihlerini seçin.'),
+        SnackBar(
+          content: Text(l10n.selectDates),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -194,7 +197,7 @@ class _ProviderCampaignCreateScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Kampanya oluşturuldu, görsel yüklenemedi: $imageError',
+            l10n.campaignImageUploadFailed(imageError),
           ),
           backgroundColor: AppColors.warning,
           behavior: SnackBarBehavior.floating,
@@ -202,8 +205,8 @@ class _ProviderCampaignCreateScreenState
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kampanyanız başarıyla oluşturuldu.'),
+        SnackBar(
+          content: Text(l10n.campaignCreatedSuccess),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -214,6 +217,7 @@ class _ProviderCampaignCreateScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final categoriesAsync = ref.watch(activeCategoriesProvider);
     final isSubmitting = ref
         .watch(srvPointsActionControllerProvider)
@@ -222,7 +226,7 @@ class _ProviderCampaignCreateScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Kampanya Oluştur'),
+        title: Text(l10n.newCampaignTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -236,7 +240,7 @@ class _ProviderCampaignCreateScreenState
         scrolledUnderElevation: 0.5,
         actions: [
           IconButton(
-            tooltip: 'Görsel ekle',
+            tooltip: l10n.addImageTooltip,
             icon: Icon(
               _pickedImage != null ? Icons.check_circle : Icons.image_outlined,
               color: _pickedImage != null
@@ -297,16 +301,16 @@ class _ProviderCampaignCreateScreenState
                 ],
                 TextFormField(
                   controller: _titleCtrl,
-                  decoration: _inputDecoration('Kampanya Başlığı'),
+                  decoration: _inputDecoration(l10n.campaignTitleLabel),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Başlık zorunludur'
+                      ? l10n.campaignTitleRequired
                       : null,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _descriptionCtrl,
-                  decoration: _inputDecoration('Açıklama'),
+                  decoration: _inputDecoration(l10n.campaignDescriptionLabel),
                   maxLines: 3,
                   textInputAction: TextInputAction.newline,
                 ),
@@ -336,17 +340,17 @@ class _ProviderCampaignCreateScreenState
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'İndirim Oranı',
-                            style: TextStyle(
+                            l10n.discountRateLabel,
+                            style: const TextStyle(
                               fontSize: 13,
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          Text(
+                          const Text(
                             '%10',
                             style: TextStyle(
                               fontSize: 20,
@@ -383,7 +387,7 @@ class _ProviderCampaignCreateScreenState
                   children: [
                     Expanded(
                       child: _DatePickerButton(
-                        label: 'Başlangıç Tarihi',
+                        label: l10n.startDateLabel,
                         date: _startDate,
                         onTap: () => _pickDate(context, true),
                       ),
@@ -391,7 +395,7 @@ class _ProviderCampaignCreateScreenState
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: _DatePickerButton(
-                        label: 'Bitiş Tarihi',
+                        label: l10n.endDateLabel,
                         date: _endDate,
                         onTap: () => _pickDate(context, false),
                       ),
@@ -402,14 +406,14 @@ class _ProviderCampaignCreateScreenState
                 categoriesAsync.when(
                   data: (categories) => DropdownButtonFormField<Category>(
                     initialValue: _selectedCategory,
-                    decoration: _inputDecoration('Kategori'),
+                    decoration: _inputDecoration(l10n.categoryLabel),
                     items: categories.map((c) {
                       return DropdownMenuItem(value: c, child: Text(c.name));
                     }).toList(),
                     onChanged: (v) {
                       setState(() => _selectedCategory = v);
                     },
-                    hint: const Text('Kategori seçin'),
+                    hint: Text(l10n.categorySelectHint),
                   ),
                   loading: () => const SizedBox(
                     height: 56,
@@ -435,7 +439,7 @@ class _ProviderCampaignCreateScreenState
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _termsCtrl,
-                  decoration: _inputDecoration('Kampanya Şartları'),
+                  decoration: _inputDecoration(l10n.campaignTermsLabel),
                   maxLines: 4,
                   textInputAction: TextInputAction.newline,
                 ),
@@ -483,9 +487,9 @@ class _ProviderCampaignCreateScreenState
                         color: AppColors.surface,
                       ),
                     )
-                  : const Text(
-                      'Kampanyayı Yayınla',
-                      style: TextStyle(
+                  : Text(
+                      l10n.publishCampaign,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -537,6 +541,7 @@ class _DatePickerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -570,7 +575,7 @@ class _DatePickerButton extends StatelessWidget {
                   child: Text(
                     date != null
                         ? DateFormat('d MMM yyyy', 'tr').format(date!)
-                        : 'Seçilmedi',
+                        : l10n.notSelected,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: date != null

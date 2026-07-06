@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,12 +24,13 @@ class _ProviderPromotionScreenState
     extends ConsumerState<ProviderPromotionScreen> {
 
   Future<void> _purchasePromotion() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => const _SrvSpendConfirmationDialog(
+      builder: (_) => _SrvSpendConfirmationDialog(
         points: 20,
         days: 1,
-        title: 'Profil Öne Çıkarma',
+        title: l10n.promotionTitle,
       ),
     );
 
@@ -59,6 +61,7 @@ class _ProviderPromotionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final walletAsync = ref.watch(providerWalletProvider);
     final activePromotionAsync = ref.watch(activePromotionProvider);
     final actionState = ref.watch(srvPointsActionControllerProvider);
@@ -67,7 +70,7 @@ class _ProviderPromotionScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Öne Çıkma'),
+        title: Text(l10n.boostTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -96,7 +99,7 @@ class _ProviderPromotionScreenState
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.xl),
                     child: Text(
-                      'Bir hata oluştu: $err',
+                      l10n.boostError(err.toString()),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.error),
                     ),
@@ -113,6 +116,7 @@ class _ProviderPromotionScreenState
     AsyncValue<ProviderPromotion?> activePromoAsync,
     bool isSubmitting,
   ) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -130,7 +134,7 @@ class _ProviderPromotionScreenState
                 color: AppColors.error.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: Text('Bakiye yüklenemedi: $err',
+              child: Text(l10n.balanceLoadFailed(err.toString()),
                   style: const TextStyle(color: AppColors.error)),
             ),
           ),
@@ -178,9 +182,9 @@ class _ProviderPromotionScreenState
                           color: AppColors.surface,
                         ),
                       )
-                    : const Text(
-                        'Öne Çıkmayı Başlat',
-                        style: TextStyle(
+                    : Text(
+                        l10n.startBoost,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
@@ -195,6 +199,7 @@ class _ProviderPromotionScreenState
 
   Widget _buildSuccessView(
       AsyncValue<ProviderPromotion?> activePromoAsync) {
+    final l10n = context.l10n;
     final promo = activePromoAsync.valueOrNull;
     final remaining = promo != null
         ? promo.endTime.difference(DateTime.now())
@@ -217,9 +222,9 @@ class _ProviderPromotionScreenState
                   size: 44, color: AppColors.success),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Öne Çıkarma Başlatıldı!',
-              style: TextStyle(
+            Text(
+              l10n.boostStarted,
+              style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
                 color: AppColors.text,
@@ -227,7 +232,7 @@ class _ProviderPromotionScreenState
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Profiliniz şu anda öne çıkarılmış durumda.',
+              l10n.boostActiveStatus,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 15,
@@ -250,7 +255,7 @@ class _ProviderPromotionScreenState
                       size: 20, color: AppColors.secondary),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    '${remaining.inDays} gün ${remaining.inHours % 24} saat ${remaining.inMinutes % 60} dk kaldı',
+                    l10n.boostRemaining(remaining.inDays, remaining.inHours % 24, remaining.inMinutes % 60),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -274,9 +279,9 @@ class _ProviderPromotionScreenState
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Tamam',
-                  style: TextStyle(
+                child: Text(
+                  l10n.okAction,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -297,6 +302,7 @@ class _BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -321,9 +327,9 @@ class _BalanceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'SRV Bakiyeniz',
-                  style: TextStyle(
+                Text(
+                  l10n.srvBalanceTitle,
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -348,9 +354,9 @@ class _BalanceCard extends StatelessWidget {
               color: AppColors.success.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
-            child: const Text(
-              'Mevcut',
-              style: TextStyle(
+            child: Text(
+              l10n.currentStatus,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.success,
@@ -368,6 +374,7 @@ class _PackageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -399,10 +406,10 @@ class _PackageCard extends StatelessWidget {
                     color: AppColors.secondary, size: 18),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '20 SRV = 1 günlük profil öne çıkarma',
-                  style: TextStyle(
+                  l10n.packageTitle,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
@@ -418,9 +425,9 @@ class _PackageCard extends StatelessWidget {
               color: AppColors.secondary.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: const Text(
-              '20 SRV',
-              style: TextStyle(
+            child: Text(
+              l10n.pointCost(20),
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.secondary,
@@ -438,18 +445,19 @@ class _BenefitsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const benefits = [
-      'Kategori sayfasında üst sıralarda görünün',
-      'Şehir bazlı listede öne çıkın',
-      'Profilinizde öne çıkan rozeti görünsün',
+    final l10n = context.l10n;
+    final benefits = [
+      l10n.benefitVisibility,
+      l10n.benefitCityBoost,
+      l10n.benefitBadge,
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Avantajlar',
-          style: TextStyle(
+        Text(
+          l10n.benefitsTitle,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.text,
@@ -500,6 +508,7 @@ class _ActivePromotionStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final remaining = promotion.endTime.difference(DateTime.now());
 
     return Container(
@@ -527,9 +536,9 @@ class _ActivePromotionStatusCard extends StatelessWidget {
                     size: 16, color: AppColors.success),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Text(
-                'Aktif Öne Çıkarma',
-                style: TextStyle(
+              Text(
+                l10n.activeBoost,
+                style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.success,
@@ -544,7 +553,7 @@ class _ActivePromotionStatusCard extends StatelessWidget {
                   size: 18, color: AppColors.textSecondary),
               const SizedBox(width: AppSpacing.xxs),
               Text(
-                '${remaining.inDays} gün ${remaining.inHours % 24} saat kaldı',
+                l10n.boostRemainingShort(remaining.inDays, remaining.inHours % 24),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -572,12 +581,13 @@ class _SrvSpendConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       title: Text(
-        '$title satın al',
+        l10n.purchaseTitle(title),
         style: const TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,
@@ -593,9 +603,9 @@ class _SrvSpendConfirmationDialog extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Paket',
-                  style: TextStyle(color: AppColors.textSecondary)),
-              Text('$days gün',
+              Text(l10n.packageLabel,
+                  style: const TextStyle(color: AppColors.textSecondary)),
+              Text(l10n.daysUnit(days),
                   style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       color: AppColors.text)),
@@ -605,9 +615,9 @@ class _SrvSpendConfirmationDialog extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Tutar',
-                  style: TextStyle(color: AppColors.textSecondary)),
-              Text('$points SRV',
+              Text(l10n.amountLabel,
+                  style: const TextStyle(color: AppColors.textSecondary)),
+              Text(l10n.pointCost(points),
                   style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.secondary)),
@@ -616,9 +626,9 @@ class _SrvSpendConfirmationDialog extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           const Divider(),
           const SizedBox(height: AppSpacing.xs),
-          const Text(
-            'Bu işlem geri alınamaz.',
-            style: TextStyle(
+          Text(
+            l10n.irreversibleWarning,
+            style: const TextStyle(
               fontSize: 12,
               color: AppColors.textMuted,
             ),
@@ -628,8 +638,8 @@ class _SrvSpendConfirmationDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Vazgeç',
-              style: TextStyle(color: AppColors.textSecondary)),
+          child: Text(l10n.cancel,
+              style: const TextStyle(color: AppColors.textSecondary)),
         ),
         ElevatedButton(
           onPressed: () => Navigator.of(context).pop(true),
@@ -641,7 +651,7 @@ class _SrvSpendConfirmationDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
           ),
-          child: const Text('Onayla'),
+          child: Text(l10n.confirmAction),
         ),
       ],
     );

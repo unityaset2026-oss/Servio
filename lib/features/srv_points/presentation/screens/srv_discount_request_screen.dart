@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -14,6 +15,7 @@ class SrvDiscountRequestScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final offerId = GoRouterState.of(context).pathParameters['offerId'] ?? '';
     final walletAsync = ref.watch(customerWalletProvider);
     final actionState = ref.watch(srvPointsActionControllerProvider);
@@ -21,7 +23,7 @@ class SrvDiscountRequestScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('SRV ile İndirim'),
+        title: Text(l10n.srvDiscountPageTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -59,9 +61,9 @@ Future<void> _handleSubmit(
   if (!context.mounted) return;
 
   if (success) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('İndirim talebiniz başarıyla gönderildi.'),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.discountRequestSent),
         backgroundColor: AppColors.success,
         behavior: SnackBarBehavior.floating,
       ),
@@ -136,9 +138,9 @@ Widget _buildContent(
                         color: AppColors.surface,
                       ),
                     )
-                  : const Text(
-                      'İndirim Talep Et',
-                      style: TextStyle(
+                  : Text(
+                      context.l10n.requestDiscountButton,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -181,6 +183,7 @@ class _InsufficientBalanceNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -199,8 +202,7 @@ class _InsufficientBalanceNotice extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'İndirim talebi için 40 SRV gerekir. Mevcut bakiyeniz: '
-              '$balance SRV.',
+              l10n.discountRequestDesc(balance),
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -221,6 +223,7 @@ class _OfferSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -255,9 +258,9 @@ class _OfferSummaryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Teklif Detayı',
-                  style: TextStyle(
+                Text(
+                  l10n.offerDetailTitle,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
@@ -265,7 +268,7 @@ class _OfferSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Teklif No: $offerId',
+                  l10n.offerNumber(offerId),
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -287,6 +290,7 @@ class _BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -314,9 +318,9 @@ class _BalanceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'SRV Bakiyeniz',
-                  style: TextStyle(
+                Text(
+                  l10n.srvBalanceTitle,
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -341,9 +345,9 @@ class _BalanceCard extends StatelessWidget {
               color: AppColors.success.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
-            child: const Text(
-              'Mevcut',
-              style: TextStyle(
+            child: Text(
+              l10n.currentStatus,
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.success,
@@ -361,6 +365,7 @@ class _SrvDiscountOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -394,10 +399,10 @@ class _SrvDiscountOptionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '40 SRV gönder, %10 indirim kazan',
-                  style: TextStyle(
+                  l10n.fortySrvTenPercent,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
@@ -421,10 +426,10 @@ class _SrvDiscountOptionCard extends StatelessWidget {
                   color: AppColors.success,
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Seçili teklif için %10 indirim',
-                    style: TextStyle(
+                    l10n.discountForSelectedOffer,
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.success,
@@ -445,6 +450,7 @@ class _SrvHoldNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -452,16 +458,15 @@ class _SrvHoldNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
-          SizedBox(width: AppSpacing.xs),
+          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              '40 SRV Puanınız beklemeye alınır, hizmet veren kabul ederse '
-              'hizmet tamamlandığında aktarılır.',
-              style: TextStyle(
+              l10n.srvPendingInfo,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.35,

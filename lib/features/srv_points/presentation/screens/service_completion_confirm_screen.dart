@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -27,29 +28,32 @@ class _ServiceCompletionConfirmScreenState
     extends ConsumerState<ServiceCompletionConfirmScreen> {
   int? _selectedIndex;
 
-  static const _options = [
-    (
-      title: 'Memnun kaldım',
-      description: 'Hizmetten memnun kaldım.',
-      icon: Icons.sentiment_satisfied_alt_rounded,
-      color: AppColors.tertiary,
-      srvImpact: 'Hizmet veren +5 SRV kazanır',
-    ),
-    (
-      title: 'Orta / Kararsızım',
-      description: 'Hizmet orta seviyedeydi.',
-      icon: Icons.sentiment_neutral_rounded,
-      color: AppColors.warning,
-      srvImpact: 'Hizmet veren 0 SRV kazanır',
-    ),
-    (
-      title: 'Memnun kalmadım',
-      description: 'Hizmetten memnun kalmadım.',
-      icon: Icons.sentiment_dissatisfied_rounded,
-      color: AppColors.error,
-      srvImpact: 'Hizmet veren -5 SRV kaybeder',
-    ),
-  ];
+  static List<({String title, String description, IconData icon, Color color, String srvImpact})> _optionsFor(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      (
+        title: l10n.satisfiedOption,
+        description: l10n.satisfiedDesc,
+        icon: Icons.sentiment_satisfied_alt_rounded,
+        color: AppColors.tertiary,
+        srvImpact: l10n.satisfiedSrvImpact,
+      ),
+      (
+        title: l10n.neutralOption,
+        description: l10n.neutralDesc,
+        icon: Icons.sentiment_neutral_rounded,
+        color: AppColors.warning,
+        srvImpact: l10n.neutralSrvImpact,
+      ),
+      (
+        title: l10n.dissatisfiedOption,
+        description: l10n.dissatisfiedDesc,
+        icon: Icons.sentiment_dissatisfied_rounded,
+        color: AppColors.error,
+        srvImpact: l10n.dissatisfiedSrvImpact,
+      ),
+    ];
+  }
 
   Future<void> _confirm() async {
     if (_selectedIndex == null) return;
@@ -84,6 +88,7 @@ class _ServiceCompletionConfirmScreenState
   Future<void> _showSuccessDialog(Map<String, dynamic> result) async {
     final earned = result['points_earned'] ?? 10;
     final total = result['wallet_total'] ?? 0;
+    final l10n = context.l10n;
 
     await showDialog<void>(
       context: context,
@@ -102,16 +107,16 @@ class _ServiceCompletionConfirmScreenState
                 color: AppColors.tertiary,
               ),
               const SizedBox(height: AppSpacing.md),
-              const Text(
-                'Hizmet Onaylandı',
-                style: TextStyle(
+              Text(
+                l10n.serviceConfirmedTitle,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Tebrikler! $earned SRV Puan kazandınız.',
+                l10n.srvPointsEarned(earned, total),
                 style: const TextStyle(
                   fontSize: 15,
                   color: AppColors.textSecondary,
@@ -129,7 +134,7 @@ class _ServiceCompletionConfirmScreenState
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  'Toplam SRV Bakiyeniz: $total',
+                  l10n.totalSrvBalance(total),
                   style: const TextStyle(
                     color: AppColors.tertiary,
                     fontWeight: FontWeight.w600,
@@ -151,7 +156,7 @@ class _ServiceCompletionConfirmScreenState
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                 ),
-                child: const Text('Tamam'),
+                child: Text(l10n.okAction),
               ),
             ),
           ],
@@ -162,20 +167,22 @@ class _ServiceCompletionConfirmScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isSubmitting = ref.watch(srvPointsActionControllerProvider).isSubmitting;
+    final options = _optionsFor(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hizmet Onayı')),
+      appBar: AppBar(title: Text(l10n.serviceConfirmationTitle)),
       body: isSubmitting
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: AppSpacing.md),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Onaylanıyor...',
-                    style: TextStyle(
+                    l10n.confirming,
+                    style: const TextStyle(
                       fontSize: 16,
                       color: AppColors.textSecondary,
                     ),
@@ -198,25 +205,25 @@ class _ServiceCompletionConfirmScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'İş Özeti',
-                          style: TextStyle(
+                        Text(
+                          l10n.jobSummary,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          'İş No: ${widget.jobId}',
+                          l10n.jobNumber(widget.jobId),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 14,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
-                        const Text(
-                          'Hizmet tamamlandı. Lütfen memnuniyet durumunuzu belirtin.',
-                          style: TextStyle(
+                        Text(
+                          l10n.serviceCompletePrompt,
+                          style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 13,
                           ),
@@ -225,18 +232,17 @@ class _ServiceCompletionConfirmScreenState
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  const SrvInfoNotice(
+                  SrvInfoNotice(
                     icon: Icons.info_outline_rounded,
-                    message:
-                        'Hizmeti doğruladığınızda 10 SRV Puan kazanırsınız.',
+                    message: l10n.srvPointsInfo,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  ...List.generate(_options.length, (index) {
-                    final option = _options[index];
+                  ...List.generate(options.length, (index) {
+                    final option = options[index];
                     final isSelected = _selectedIndex == index;
                     return Padding(
                       padding: EdgeInsets.only(
-                        bottom: index < _options.length - 1 ? AppSpacing.sm : 0,
+                        bottom: index < options.length - 1 ? AppSpacing.sm : 0,
                       ),
                       child: SatisfactionChoiceCard(
                         title: option.title,
@@ -269,9 +275,9 @@ class _ServiceCompletionConfirmScreenState
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
-                      child: const Text(
-                        'Onayla',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.confirmButton,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -284,33 +290,28 @@ class _ServiceCompletionConfirmScreenState
                       showDialog<void>(
                         context: context,
                         builder: (ctx) {
+                          final dialogL10n = ctx.l10n;
                           return AlertDialog(
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(AppRadius.lg),
                             ),
-                            title: const Text('Sorun Bildir'),
-                            content: const Text(
-                              'Yaşadığınız sorunu destek ekibimize bildirmek için '
-                              'iletişime geçebilirsiniz. Bildirdiğiniz sorun '
-                              'incelenecek ve size dönüş yapılacaktır.',
-                            ),
+                            title: Text(dialogL10n.reportIssue),
+                            content: Text(dialogL10n.reportIssueDescription),
                             actions: [
                               TextButton(
                                 onPressed: () => ctx.pop(),
-                                child: const Text('Kapat'),
+                                child: Text(dialogL10n.closeAction),
                               ),
                               FilledButton(
                                 onPressed: () {
                                   ctx.pop();
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Destek ekibine bildirim gönderildi.',
-                                      ),
+                                    SnackBar(
+                                      content: Text(dialogL10n.supportNotified),
                                     ),
                                   );
                                 },
-                                child: const Text('Bildir'),
+                                child: Text(dialogL10n.reportButton),
                               ),
                             ],
                           );
@@ -322,9 +323,9 @@ class _ServiceCompletionConfirmScreenState
                       size: 18,
                       color: AppColors.textMuted,
                     ),
-                    label: const Text(
-                      'Sorun Bildir',
-                      style: TextStyle(color: AppColors.textMuted),
+                    label: Text(
+                      l10n.reportIssue,
+                      style: const TextStyle(color: AppColors.textMuted),
                     ),
                   ),
                 ],

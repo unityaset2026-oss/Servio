@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -108,7 +109,7 @@ class ProviderPromotionPackageCard extends StatelessWidget {
                     horizontal: AppSpacing.md,
                   ),
                 ),
-                child: const Text('Satın Al'),
+                child: Text(context.l10n.purchaseButton),
               ),
           ],
         ),
@@ -154,13 +155,13 @@ class ActivePromotionStatusCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Öne Çıkarma Aktif',
+                Text(
+                  context.l10n.boostActive,
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  _promotionLabel(promotion.promotionType),
+                  _promotionLabel(promotion.promotionType, context.l10n),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -173,15 +174,15 @@ class ActivePromotionStatusCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                hoursLeft > 0 ? '$hoursLeft s' : 'Süresi doldu',
+                hoursLeft > 0 ? '$hoursLeft s' : context.l10n.timeExpired,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: hoursLeft > 0 ? AppColors.tertiary : AppColors.error,
                 ),
               ),
-              const Text(
-                'kalan süre',
+              Text(
+                context.l10n.remainingTime,
                 style: TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
             ],
@@ -191,10 +192,10 @@ class ActivePromotionStatusCard extends StatelessWidget {
     );
   }
 
-  String _promotionLabel(String type) {
+  String _promotionLabel(String type, AppLocalizations l10n) {
     return switch (type) {
-      'featured' => 'Öne Çıkan İlan',
-      'campaign_boost' => 'Kampanya Öne Çıkarma',
+      'featured' => l10n.featuredJobLabel,
+      'campaign_boost' => l10n.featuredCampaignLabel,
       _ => type,
     };
   }
@@ -224,7 +225,7 @@ class PromotionHistoryTile extends StatelessWidget {
         ),
       ),
       title: Text(
-        _promotionLabel(promotion.promotionType),
+        _promotionLabel(promotion.promotionType, context.l10n),
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       subtitle: Text(
@@ -265,10 +266,10 @@ class PromotionHistoryTile extends StatelessWidget {
     );
   }
 
-  String _promotionLabel(String type) {
+  String _promotionLabel(String type, AppLocalizations l10n) {
     return switch (type) {
-      'featured' => 'Öne Çıkan İlan',
-      'campaign_boost' => 'Kampanya Öne Çıkarma',
+      'featured' => l10n.featuredJobLabel,
+      'campaign_boost' => l10n.featuredCampaignLabel,
       _ => type,
     };
   }
@@ -308,13 +309,13 @@ class FeaturedProviderBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.verified_rounded, size: 12, color: AppColors.secondary),
-          SizedBox(width: 2),
+          const Icon(Icons.verified_rounded, size: 12, color: AppColors.secondary),
+          const SizedBox(width: 2),
           Text(
-            'Öne Çıkan Hizmet Veren',
+            context.l10n.featuredProviderLabel,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,

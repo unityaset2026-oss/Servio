@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -47,12 +48,13 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final campaignsAsync = ref.watch(activeCampaignsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Kampanyalar'),
+        title: Text(l10n.campaignsViewTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -110,17 +112,17 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
         ),
         children: [
           if (boosted.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.only(
+            Padding(
+              padding: const EdgeInsets.only(
                   left: AppSpacing.xxs, bottom: AppSpacing.sm),
               child: Row(
                 children: [
-                  Icon(Icons.auto_awesome_rounded,
+                  const Icon(Icons.auto_awesome_rounded,
                       size: 18, color: AppColors.secondary),
-                  SizedBox(width: AppSpacing.xxs),
+                  const SizedBox(width: AppSpacing.xxs),
                   Text(
-                    'Öne Çıkan Kampanyalar',
-                    style: TextStyle(
+                    context.l10n.featuredCampaigns,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
@@ -134,14 +136,14 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
                   child: _CampaignCard(campaign: campaign),
                 )),
             if (regular.isNotEmpty)
-              const Padding(
-                padding: EdgeInsets.only(
+              Padding(
+                padding: const EdgeInsets.only(
                     left: AppSpacing.xxs,
                     top: AppSpacing.md,
                     bottom: AppSpacing.sm),
                 child: Text(
-                  'Tüm Kampanyalar',
-                  style: TextStyle(
+                  context.l10n.allCampaigns,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
@@ -159,6 +161,7 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
   }
 
   Widget _buildEmpty() {
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -177,19 +180,19 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
                   color: AppColors.secondary.withValues(alpha: 0.6)),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Kampanya bulunamadı',
-              style: TextStyle(
+            Text(
+              l10n.campaignNotFound,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Şu anda aktif kampanya bulunmuyor.',
+            Text(
+              l10n.noActiveCampaigns,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 color: AppColors.textSecondary,
               ),
@@ -228,6 +231,7 @@ class _CategoryFilterChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final categoriesAsync = ref.watch(activeCategoriesProvider);
 
     return categoriesAsync.when(
@@ -243,7 +247,7 @@ class _CategoryFilterChips extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
                 child: FilterChip(
-                  label: const Text('Tümü'),
+                  label: Text(l10n.allLabel),
                   selected: selectedCategoryId == null,
                   onSelected: (_) => onSelected(null),
                   selectedColor: AppColors.secondary.withValues(alpha: 0.12),

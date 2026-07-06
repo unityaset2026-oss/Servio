@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -140,8 +141,8 @@ class SrvEarnedResultCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xxs),
-          const Text(
-            'Kazanılan Puan',
+          Text(
+            context.l10n.srvPointsEarnedLabel,
             style: TextStyle(
               fontSize: 14,
               color: AppColors.tertiary,

@@ -21,7 +21,7 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Geçmiş Öne Çıkmalar'),
+        title: Text(context.l10n.promotionHistoryTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(

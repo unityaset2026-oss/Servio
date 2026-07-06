@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -50,14 +51,14 @@ class SrvSpendConfirmationDialog extends StatelessWidget {
         ],
       ),
       actions: [
-        TextButton(onPressed: onCancel, child: const Text('İptal')),
+        TextButton(onPressed: onCancel, child: Text(context.l10n.cancel)),
         FilledButton(
           onPressed: onConfirm,
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.error,
             foregroundColor: Colors.white,
           ),
-          child: const Text('Onayla'),
+          child: Text(context.l10n.confirm),
         ),
       ],
     );

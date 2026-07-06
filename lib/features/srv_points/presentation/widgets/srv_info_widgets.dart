@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -119,12 +120,9 @@ class SrvHoldNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SrvInfoNotice(
+    return SrvInfoNotice(
       icon: Icons.hourglass_bottom_rounded,
-      message:
-          'SRV puanlarınız hizmet veren onayına kadar bekletilmektedir. '
-          'Hizmet veren onayladıktan sonra kullanılabilir bakiyenize '
-          'eklenecektir.',
+      message: context.l10n.srvHoldNotice,
     );
   }
 }

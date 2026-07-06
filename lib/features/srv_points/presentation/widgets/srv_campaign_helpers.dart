@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,7 +24,7 @@ class CampaignStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
-        status.label,
+        status.label(context.l10n),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -60,13 +61,13 @@ class CampaignBoostBanner extends StatelessWidget {
         color: AppColors.warning.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.trending_up_rounded, size: 12, color: AppColors.warning),
           SizedBox(width: 2),
           Text(
-            'Öne Çıkarıldı',
+            context.l10n.boostedBadge,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
