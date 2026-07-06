@@ -159,7 +159,7 @@ class ProviderSearchResultCard extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       PhoneCallTile(
                         phone: result.phone,
-                        label: 'Usta telefonu',
+                        label: context.l10n.providerPhone,
                         compact: true,
                       ),
                     ],

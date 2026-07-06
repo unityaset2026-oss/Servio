@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/services/current_location_service.dart';
@@ -48,6 +49,7 @@ class _EmergencyRequestScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(emergencyRequestControllerProvider);
 
     ref.listen<EmergencyRequestState>(emergencyRequestControllerProvider, (
@@ -64,11 +66,8 @@ class _EmergencyRequestScreenState
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Acil çağrın oluşturuldu, en yakın ustalar '
-              'bilgilendiriliyor.',
-            ),
+          SnackBar(
+            content: Text(l10n.emergencyCallSent),
             backgroundColor: AppColors.tertiary,
           ),
         );
@@ -112,7 +111,7 @@ class _EmergencyRequestScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Acil Servis Çağrısı'),
+        title: Text(l10n.emergencyCallTitle),
         backgroundColor: AppColors.secondary,
         foregroundColor: AppColors.surface,
       ),
@@ -141,10 +140,10 @@ class _EmergencyRequestScreenState
 
             TextFormField(
               controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Sorun nedir?',
-                hintText: 'örn: Su borusu patladı',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.whatIsTheProblem,
+                hintText: l10n.problemHint,
+                border: const OutlineInputBorder(),
               ),
               maxLength: 80,
               onChanged: (v) {
@@ -157,10 +156,10 @@ class _EmergencyRequestScreenState
 
             TextFormField(
               controller: _descController,
-              decoration: const InputDecoration(
-                labelText: 'Açıklama (isteğe bağlı)',
-                hintText: 'Kısa bir açıklama ekleyin',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.descriptionOptionalLabel,
+                hintText: l10n.addShortDescription,
+                border: const OutlineInputBorder(),
               ),
               maxLines: 3,
               maxLength: 280,
@@ -174,11 +173,11 @@ class _EmergencyRequestScreenState
 
             TextFormField(
               controller: _budgetController,
-              decoration: const InputDecoration(
-                labelText: 'Bütçe (TL)',
-                hintText: 'örn: 2500',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.monetization_on_outlined),
+              decoration: InputDecoration(
+                labelText: l10n.budgetTl,
+                hintText: l10n.budgetHint,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.monetization_on_outlined),
               ),
               keyboardType: TextInputType.number,
               onChanged: (v) {
@@ -242,7 +241,7 @@ class _EmergencyRequestScreenState
                     )
                   : const Icon(Icons.bolt_rounded),
               label: Text(
-                state.submitting ? 'Gönderiliyor...' : 'Acil Çağrıyı Başlat',
+                state.submitting ? l10n.sending : l10n.startEmergencyCall,
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.secondary,
@@ -288,9 +287,7 @@ class _EmergencyRequestScreenState
       notifier.setCurrentLocationError(e.message);
     } catch (_) {
       if (!mounted) return;
-      notifier.setCurrentLocationError(
-        'Konum alınamadı. Haritadan manuel seçim yapabilirsiniz.',
-      );
+      notifier.setCurrentLocationError(context.l10n.locationManualPickHint);
     }
   }
 }

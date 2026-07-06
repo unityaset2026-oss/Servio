@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class EmergencyRadiusSlider extends StatelessWidget {
@@ -14,13 +15,14 @@ class EmergencyRadiusSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Usta Arama Mesafesi: ${value.toStringAsFixed(1)} km',
+          l10n.radiusLabel(value.toStringAsFixed(1)),
           style: theme.textTheme.bodyMedium,
         ),
         Slider(

@@ -92,7 +92,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
         AuthTextField(
           label: context.l10n.phone,
           controller: phoneController,
-          hintText: '5XX XXX XX XX',
+          hintText: context.l10n.phoneHint,
           keyboardType: TextInputType.phone,
           inputFormatters: [PhoneFormatter()],
         ),
@@ -100,7 +100,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
         AuthTextField(
           label: context.l10n.email,
           controller: emailController,
-          hintText: 'ornek@email.com',
+          hintText: context.l10n.emailHint,
           keyboardType: TextInputType.emailAddress,
         ),
       ],

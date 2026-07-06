@@ -58,11 +58,11 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Text('Filtrele', style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.filterTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.lg),
 
           // Category dropdown
-          Text('Kategori', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.category, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String?>(
             initialValue: _categoryId,
@@ -123,7 +123,7 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // Min rating
-          Text('Minimum Puan', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.minRatingFilter, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           Slider(
             value: _minRating ?? 0,
@@ -174,7 +174,7 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
                   ),
                 );
               },
-              child: const Text('Uygula'),
+              child: Text(context.l10n.applyFilter),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

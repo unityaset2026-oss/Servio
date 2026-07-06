@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -19,13 +20,15 @@ class AuthMethodToggle extends StatefulWidget {
 }
 
 class _AuthMethodToggleState extends State<AuthMethodToggle> {
-  static const _items = [
-    (icon: Icons.phone_rounded, label: 'Telefon'),
-    (icon: Icons.mail_rounded, label: 'E-posta'),
+  static const _icons = [
+    Icons.phone_rounded,
+    Icons.mail_rounded,
   ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final labels = [l10n.phoneMethod, l10n.emailMethod];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xxs),
       decoration: BoxDecoration(
@@ -34,8 +37,7 @@ class _AuthMethodToggleState extends State<AuthMethodToggle> {
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
-        children: List.generate(_items.length, (index) {
-          final item = _items[index];
+        children: List.generate(_icons.length, (index) {
           final isSelected = index == widget.selectedIndex;
 
           return Expanded(
@@ -45,8 +47,8 @@ class _AuthMethodToggleState extends State<AuthMethodToggle> {
                 left: index == 1 ? AppSpacing.xxs : 0,
               ),
               child: _MethodSegment(
-                icon: item.icon,
-                label: item.label,
+                icon: _icons[index],
+                label: labels[index],
                 isSelected: isSelected,
                 onTap: () => widget.onChanged(index),
               ),

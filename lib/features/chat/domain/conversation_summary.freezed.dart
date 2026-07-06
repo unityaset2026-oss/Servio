@@ -411,8 +411,7 @@ class _$ConversationSummaryImpl implements _ConversationSummary {
     this.jobId,
     required this.customerId,
     required this.providerId,
-    @JsonKey(name: 'other_party_name')
-    this.otherPartyName = 'Bilinmeyen Kullanıcı',
+    @JsonKey(name: 'other_party_name') this.otherPartyName = 'Unknown User',
     this.otherPartyAvatarUrl,
     this.lastMessageText,
     this.lastMessageAt,

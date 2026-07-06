@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -29,6 +30,7 @@ class ChatQuickActionsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -47,19 +49,19 @@ class ChatQuickActionsBar extends StatelessWidget {
           children: [
             if (isProvider)
               ChatQuickActionChip(
-                label: 'Teklifim',
+                label: l10n.quickOfferChip,
                 icon: Icons.receipt_long_rounded,
                 onPressed: onOfferDetail,
               )
             else
               ChatQuickActionChip(
-                label: 'Teklifler',
+                label: l10n.quickOffersChip,
                 icon: Icons.receipt_long_rounded,
                 onPressed: onOffersView,
               ),
             const SizedBox(width: AppSpacing.xs),
             ChatQuickActionChip(
-              label: 'Konum',
+              label: l10n.quickLocationChip,
               icon: Icons.location_on_rounded,
               onPressed: onShareLocation,
             ),
@@ -67,14 +69,14 @@ class ChatQuickActionsBar extends StatelessWidget {
                 summary?.jobLongitude != null) ...[
               const SizedBox(width: AppSpacing.xs),
               ChatQuickActionChip(
-                label: 'Harita',
+                label: l10n.quickMapChip,
                 icon: Icons.map_rounded,
                 onPressed: onViewLocation,
               ),
             ],
             const SizedBox(width: AppSpacing.xs),
             ChatQuickActionChip(
-              label: 'Randevu',
+              label: l10n.quickAppointmentChip,
               icon: Icons.calendar_today_rounded,
               onPressed: onAppointmentStatus,
             ),

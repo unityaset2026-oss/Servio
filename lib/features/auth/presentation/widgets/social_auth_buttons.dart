@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/auth_providers.dart';
@@ -25,6 +26,7 @@ class SocialAuthButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final isLoading = ref.watch(authControllerProvider.select((s) => s.isSubmitting));
 
     return Column(
@@ -35,7 +37,7 @@ class SocialAuthButtons extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               child: Text(
-                'veya',
+                l10n.orDivider,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
             ),
@@ -53,7 +55,7 @@ class SocialAuthButtons extends ConsumerWidget {
           icon: isLoading 
             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
             : const FaIcon(FontAwesomeIcons.google, color: Color(0xFF4285F4)),
-          label: const Text('Google ile devam et'),
+          label: Text(l10n.continueWithGoogle),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
@@ -66,7 +68,7 @@ class SocialAuthButtons extends ConsumerWidget {
           icon: isLoading 
             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
             : const FaIcon(FontAwesomeIcons.apple, color: AppColors.text),
-          label: const Text('Apple ile devam et'),
+          label: Text(l10n.continueWithApple),
         ),
       ],
     );

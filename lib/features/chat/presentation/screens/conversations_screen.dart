@@ -51,7 +51,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Sohbeti Sil'),
+        title: Text(context.l10n.deleteConversation),
         content: Text(context.l10n.removeConversation),
         actions: [
           TextButton(
@@ -61,7 +61,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -78,7 +78,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Sohbet silinemedi: $error'),
+          content: Text(context.l10n.deleteConversationFailed(error.toString())),
           backgroundColor: AppColors.error,
         ),
       );
@@ -161,7 +161,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: const Text('Mesajlar'),
+      title: Text(context.l10n.messages),
       centerTitle: true,
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.text,
@@ -361,7 +361,7 @@ class _ConversationErrorState extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Tekrar Dene'),
+              label: Text(context.l10n.tryAgain),
             ),
           ],
         ),
@@ -496,7 +496,7 @@ class _ConversationTile extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              summary.lastMessageText ?? 'Henüz mesaj yok',
+                               summary.lastMessageText ?? context.l10n.noMessagesYet,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -691,11 +691,11 @@ class _MiniStatusRow extends StatelessWidget {
   String _offerStatusLabel(String status, BuildContext context) {
     switch (status) {
       case 'pending':
-        return 'Teklif Bekliyor';
+        return context.l10n.offerStatusPendingLabel;
       case 'accepted':
-        return 'Teklif Kabul';
+        return context.l10n.offerStatusAcceptedLabel;
       case 'rejected':
-        return 'Teklif Red';
+        return context.l10n.offerStatusRejectedLabel;
       case 'cancelled':
         return context.l10n.cancelled;
       default:

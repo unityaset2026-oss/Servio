@@ -113,7 +113,7 @@ class ChatInputBar extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             IconButton(
-              tooltip: 'Gönder',
+              tooltip: context.l10n.send,
               icon: isSending
                   ? const SizedBox(
                       width: 16,

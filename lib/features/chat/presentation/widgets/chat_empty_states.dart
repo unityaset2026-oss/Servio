@@ -98,7 +98,7 @@ class ChatErrorState extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Tekrar Dene'),
+              label: Text(context.l10n.tryAgain),
             ),
           ],
         ),

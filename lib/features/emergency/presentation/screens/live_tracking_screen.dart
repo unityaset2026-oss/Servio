@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -85,9 +86,10 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
   }
 
   Future<({double lat, double lng})> _getCurrentPosition() async {
+    final l10n = context.l10n;
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      throw Exception('Konum servisi kapalı.');
+      throw Exception(l10n.locationServiceOff);
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
@@ -96,7 +98,7 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      throw Exception('Konum izni verilmedi.');
+      throw Exception(l10n.locationPermissionDenied);
     }
 
     final position = await Geolocator.getCurrentPosition(
@@ -113,25 +115,23 @@ class _LiveTrackingScreenState extends ConsumerState<LiveTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final trackingState = ref.watch(liveTrackingControllerProvider);
     final status = widget.appointment.status;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Canlı Takip'),
+        title: Text(l10n.liveTrackingTitle),
         backgroundColor: AppColors.secondary,
         foregroundColor: AppColors.surface,
       ),
       body: Column(
         children: [
-          // Status chips
           _StatusHeader(status: status),
-          // Map + location info
           Expanded(
             child: _TrackingBody(state: trackingState, theme: theme),
           ),
-          // Distance and action buttons
           _TrackingFooter(
             distanceKm: trackingState.distanceKm,
             lastUpdate: trackingState.lastUpdate,
@@ -158,6 +158,7 @@ class _StatusHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -168,7 +169,7 @@ class _StatusHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _StatusChip(
-            label: 'Planlandı',
+            label: l10n.plannedStatus,
             active: status == AppointmentStatus.scheduled,
           ),
           const Icon(
@@ -177,7 +178,7 @@ class _StatusHeader extends StatelessWidget {
             color: AppColors.textMuted,
           ),
           _StatusChip(
-            label: 'Yolda',
+            label: l10n.enRouteStatus,
             active: status == AppointmentStatus.providerEnRoute,
           ),
           const Icon(
@@ -186,7 +187,7 @@ class _StatusHeader extends StatelessWidget {
             color: AppColors.textMuted,
           ),
           _StatusChip(
-            label: 'Başladı',
+            label: l10n.startedStatus,
             active: status == AppointmentStatus.inProgress,
           ),
           const Icon(
@@ -195,7 +196,7 @@ class _StatusHeader extends StatelessWidget {
             color: AppColors.textMuted,
           ),
           _StatusChip(
-            label: 'Tamamlandı',
+            label: l10n.completedStatus,
             active: status == AppointmentStatus.completed,
           ),
         ],
@@ -241,6 +242,7 @@ class _TrackingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final providerLoc = state.providerLocation;
     final customerLoc = state.customerLocation;
 
@@ -254,7 +256,7 @@ class _TrackingBody extends StatelessWidget {
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueOrange,
           ),
-          infoWindow: const InfoWindow(title: 'Usta'),
+          infoWindow: InfoWindow(title: l10n.craftsmanLabel),
         ),
       );
     }
@@ -266,7 +268,7 @@ class _TrackingBody extends StatelessWidget {
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueViolet,
           ),
-          infoWindow: const InfoWindow(title: 'Müşteri'),
+          infoWindow: InfoWindow(title: l10n.customerLabel),
         ),
       );
     }
@@ -298,7 +300,7 @@ class _TrackingBody extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Konum bekleniyor...',
+              l10n.waitingForLocation,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: AppColors.textMuted,
               ),
@@ -339,6 +341,7 @@ class _TrackingFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
 
     return SafeArea(
@@ -355,7 +358,7 @@ class _TrackingFooter extends StatelessWidget {
                   const Icon(Icons.near_me_rounded, color: AppColors.secondary),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    'Tahmini Mesafe: ${distanceKm!.toStringAsFixed(1)} km',
+                    l10n.estimatedDistance(distanceKm!.toStringAsFixed(1)),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: AppColors.secondary,
                       fontWeight: FontWeight.w700,
@@ -367,7 +370,7 @@ class _TrackingFooter extends StatelessWidget {
             ],
             if (lastUpdate != null)
               Text(
-                'Son güncelleme: ${_formatTime(lastUpdate!)}',
+                l10n.lastUpdateLabel(_formatTime(lastUpdate!)),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppColors.textMuted,
@@ -394,7 +397,7 @@ class _TrackingFooter extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onMarkEnRoute,
                 icon: const Icon(Icons.directions_car_rounded),
-                label: const Text('Yola Çıktım'),
+                label: Text(l10n.onTheWay),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                   padding: const EdgeInsets.symmetric(vertical: 14),

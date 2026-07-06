@@ -110,7 +110,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Offer information not found.',
+        error: 'chatOfferInfoNotFound',
       );
       return null;
     }
@@ -127,7 +127,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Appointment information not found.',
+        error: 'chatAppointmentInfoNotFound',
       );
       return null;
     }
@@ -150,18 +150,18 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Chat information could not be loaded.',
+        error: 'chatInfoLoadFailed',
       );
       return null;
     }
   }
 
-  String buildLocationShareMessage(LocationResult location) {
+  String buildLocationShareMessage(LocationResult location, String locationSharePrefix) {
     final address = _compactAddress(location);
     final mapsUrl =
         'https://www.google.com/maps/search/?api=1&query='
         '${location.latitude},${location.longitude}';
-    return 'Konum paylaşıldı\n$address\n$mapsUrl';
+    return '$locationSharePrefix\n$address\n$mapsUrl';
   }
 
   String _compactAddress(LocationResult location) {
@@ -224,7 +224,7 @@ class ChatActionController extends StateNotifier<ChatActionState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Chat could not be started.',
+        error: 'chatStartFailed',
       );
       return null;
     }

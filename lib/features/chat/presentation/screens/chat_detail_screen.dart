@@ -206,7 +206,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
     final text = ref
         .read(chatActionControllerProvider.notifier)
-        .buildLocationShareMessage(result);
+        .buildLocationShareMessage(result, context.l10n.locationSharePrefix);
 
     ref
         .read(chatControllerProvider.notifier)

@@ -13,7 +13,7 @@ _$ConversationSummaryImpl _$$ConversationSummaryImplFromJson(
   jobId: json['job_id'] as String?,
   customerId: json['customer_id'] as String,
   providerId: json['provider_id'] as String,
-  otherPartyName: json['other_party_name'] as String? ?? 'Bilinmeyen Kullanıcı',
+  otherPartyName: json['other_party_name'] as String? ?? 'Unknown User',
   otherPartyAvatarUrl: json['other_party_avatar_url'] as String?,
   lastMessageText: json['last_message_text'] as String?,
   lastMessageAt: json['last_message_at'] == null

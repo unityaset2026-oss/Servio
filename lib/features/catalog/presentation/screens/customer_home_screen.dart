@@ -109,7 +109,7 @@ class _CustomerGreeting extends ConsumerWidget {
               children: [
                 const HomeRolePill(label: 'Bireysel'),
                 IconButton(
-                  tooltip: 'Bildirimler',
+                   tooltip: context.l10n.notifications,
                   color: AppColors.surface,
                   icon: const Icon(Icons.notifications_outlined),
                   onPressed: () => context.push(RoutePaths.notifications),
@@ -119,7 +119,7 @@ class _CustomerGreeting extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Text.rich(
               TextSpan(
-                text: name.isNotEmpty ? 'Merhaba, ' : '',
+                  text: name.isNotEmpty ? context.l10n.helloNamePrefix : '',
                 children: [
                   if (name.isNotEmpty)
                     TextSpan(
@@ -163,13 +163,13 @@ class _SearchEntry extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => NavigationShellProvider.of(context)?.goToTab(1),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             child: Row(
               children: [
                 Icon(Icons.search_rounded, color: AppColors.textMuted),
                 SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text('Hizmet veya usta ara...')),
+                Expanded(child: Text(context.l10n.searchHintCatalog)),
               ],
             ),
           ),
@@ -299,7 +299,7 @@ class _NearbyProviders extends ConsumerWidget {
               return SizedBox(
                 width: 240,
                 child: HomeServiceCard(
-                  title: p.title ?? p.fullName ?? 'Hizmet Veren',
+                  title: p.title ?? p.fullName ?? context.l10n.providerFallback,
                   category: p.categoryName ?? '',
                   price: '',
                   rating: p.avgRating ?? 0,

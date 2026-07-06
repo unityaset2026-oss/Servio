@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
 import '../controllers/catalog_providers.dart';
@@ -78,10 +79,11 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(providerSearchControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hizmet Veren Ara')),
+      appBar: AppBar(title: Text(l10n.searchProvider)),
       body: Column(
         children: [
           Padding(
@@ -101,16 +103,16 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
                 children: [
-                  const Text('Filtreler aktif', style: TextStyle(fontSize: 12)),
+                  Text(l10n.filtersActive, style: const TextStyle(fontSize: 12)),
                   TextButton(
                     onPressed: () {
                       ref
                           .read(providerSearchControllerProvider.notifier)
                           .search(const ProviderSearchFilters());
                     },
-                    child: const Text(
-                      'Temizle',
-                      style: TextStyle(fontSize: 12),
+                    child: Text(
+                      l10n.clearFilters,
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
                 ],

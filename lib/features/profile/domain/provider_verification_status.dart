@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 enum ProviderVerificationStatus {
   @JsonValue('pending')
   pending,
@@ -21,12 +23,12 @@ extension ProviderVerificationStatusX on ProviderVerificationStatus {
     };
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      ProviderVerificationStatus.pending => 'İncelemede',
-      ProviderVerificationStatus.approved => 'Onaylandı',
-      ProviderVerificationStatus.needsRevision => 'Revizyon gerekli',
-      ProviderVerificationStatus.rejected => 'Reddedildi',
+      ProviderVerificationStatus.pending => l10n.underReview,
+      ProviderVerificationStatus.approved => l10n.approvedLabel,
+      ProviderVerificationStatus.needsRevision => l10n.revisionRequiredLabel,
+      ProviderVerificationStatus.rejected => l10n.rejectedLabel,
     };
   }
 

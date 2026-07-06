@@ -376,12 +376,6 @@ class DocRow extends StatelessWidget {
 
 extension on ProviderVerificationStatus {
   String localizedLabel(BuildContext context) {
-    final l10n = context.l10n;
-    return switch (this) {
-      ProviderVerificationStatus.pending => l10n.underReview,
-      ProviderVerificationStatus.approved => l10n.approved,
-      ProviderVerificationStatus.needsRevision => l10n.revisionRequired,
-      ProviderVerificationStatus.rejected => l10n.rejected,
-    };
+    return label(context.l10n);
   }
 }

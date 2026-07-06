@@ -89,7 +89,7 @@ class FavoriteProviderCard extends ConsumerWidget {
                       Icons.favorite_rounded,
                       color: AppColors.error,
                     ),
-                    tooltip: 'Favorilerden Çıkar',
+                    tooltip: context.l10n.removeFromFavorites,
                   ),
                 ],
               );

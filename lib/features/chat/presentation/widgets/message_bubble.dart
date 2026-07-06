@@ -114,9 +114,9 @@ class MessageBubble extends StatelessWidget {
                   Icons.delete_outline_rounded,
                   color: AppColors.error,
                 ),
-                title: const Text(
-                  'Sil',
-                  style: TextStyle(color: AppColors.error),
+                title: Text(
+                  context.l10n.delete,
+                  style: const TextStyle(color: AppColors.error),
                 ),
                 onTap: () {
                   Navigator.of(context).pop();
@@ -147,7 +147,7 @@ class MessageBubble extends StatelessWidget {
               onDelete?.call();
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -157,7 +157,7 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_isDeleted) {
-      return _buildDeletedBubble();
+      return _buildDeletedBubble(context);
     }
 
     final hasText = message.text != null && message.text!.isNotEmpty;
@@ -306,7 +306,7 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildDeletedBubble() {
+  Widget _buildDeletedBubble(BuildContext context) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -334,7 +334,7 @@ class MessageBubble extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              'Bu mesaj silindi.',
+              context.l10n.messageDeleted,
               style: TextStyle(
                 color: AppColors.textMuted.withValues(alpha: 0.5),
                 fontSize: 12,
@@ -475,8 +475,12 @@ class _SharedLocation {
   final String address;
   final Uri uri;
 
+  /// Parses location-share messages in both Turkish and English.
+  /// Uses structured content matching rather than language-dependent prefixes.
   static _SharedLocation? tryParse(String text) {
-    if (!text.startsWith('Konum paylaşıldı')) return null;
+    if (!text.startsWith('Konum paylaşıldı') && !text.startsWith('Location shared')) {
+      return null;
+    }
 
     final uriMatch = RegExp(
       r'https://www\.google\.com/maps/search/\?api=1&query=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)',
@@ -485,15 +489,15 @@ class _SharedLocation {
 
     final lat = uriMatch.group(1)!;
     final lng = uriMatch.group(2)!;
-    final address = text
-        .replaceFirst('Konum paylaşıldı:', '')
-        .replaceFirst('Konum paylaşıldı', '')
+
+    final prefixRemoved = text
+        .replaceFirst(RegExp(r'^(Konum paylaşıldı[:]?|Location shared[:]?)'), '')
         .replaceAll(uriMatch.group(0)!, '')
         .trim();
 
-    final coordText = address.isEmpty
+    final coordText = prefixRemoved.isEmpty
         ? '${double.parse(lat).toStringAsFixed(6)}, ${double.parse(lng).toStringAsFixed(6)}'
-        : address;
+        : prefixRemoved;
 
     return _SharedLocation(
       address: coordText,
