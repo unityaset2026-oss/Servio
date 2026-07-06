@@ -84,9 +84,7 @@ class CampaignRepository {
     return SupabaseErrorMapper.guard(
       'CampaignRepository.updateCampaignMetadata',
       () async {
-        final params = <String, dynamic>{
-          'p_campaign_id': campaignId,
-        };
+        final params = <String, dynamic>{'p_campaign_id': campaignId};
         if (title != null) params['p_title'] = title;
         if (description != null) params['p_description'] = description;
         if (discountRate != null) params['p_discount_rate'] = discountRate;
@@ -96,12 +94,10 @@ class CampaignRepository {
         if (imageUrl != null) params['p_image_url'] = imageUrl;
         if (terms != null) params['p_terms'] = terms;
         if (startDate != null) {
-          params['p_start_date'] =
-              startDate.toIso8601String().substring(0, 10);
+          params['p_start_date'] = startDate.toIso8601String().substring(0, 10);
         }
         if (endDate != null) {
-          params['p_end_date'] =
-              endDate.toIso8601String().substring(0, 10);
+          params['p_end_date'] = endDate.toIso8601String().substring(0, 10);
         }
 
         await _supabase.rpc('update_campaign', params: params);
@@ -132,10 +128,7 @@ class CampaignRepository {
       () async {
         final response = await _supabase.rpc(
           'boost_campaign_with_srv',
-          params: {
-            'p_campaign_id': campaignId,
-            'p_days': days,
-          },
+          params: {'p_campaign_id': campaignId, 'p_days': days},
         );
         return Map<String, dynamic>.from(response);
       },
@@ -157,7 +150,7 @@ class CampaignRepository {
             .eq('provider_id', providerId)
             .order('created_at', ascending: false)
             .range(page.from, page.to);
-        return response.map(Campaign.fromJson).toList();
+        return response.map(_campaignFromJson).toList();
       },
     );
   }
@@ -188,10 +181,12 @@ class CampaignRepository {
           query = query.eq('city', city);
         }
         if (districts != null && districts.isNotEmpty) {
-          query = query.inFilter('districts', districts);
+          query = query.overlaps('districts', districts);
         }
         if (boostedOnly) {
-          query = query.eq('is_boosted', true);
+          query = query
+              .eq('is_boosted', true)
+              .gt('boost_end', DateTime.now().toUtc().toIso8601String());
         }
 
         final response = await query
@@ -239,10 +234,9 @@ class CampaignRepository {
   }
 
   Future<Campaign> adminRemoveCampaign(String campaignId) {
-    return _adminDirectUpdate(
-      campaignId,
-      {'status': CampaignStatus.removed.value},
-    );
+    return _adminDirectUpdate(campaignId, {
+      'status': CampaignStatus.removed.value,
+    });
   }
 
   Future<Campaign> adminUpdateCampaignStatus(
@@ -277,6 +271,15 @@ class CampaignRepository {
 
   Campaign _campaignFromJson(Map<String, dynamic> json) {
     final normalized = Map<String, dynamic>.from(json);
+    final boostEndValue = normalized['boost_end'];
+    final boostEnd = boostEndValue is String
+        ? DateTime.tryParse(boostEndValue)
+        : boostEndValue is DateTime
+        ? boostEndValue
+        : null;
+    if (boostEnd == null || !boostEnd.isAfter(DateTime.now().toUtc())) {
+      normalized['is_boosted'] = false;
+    }
     final pp = normalized['provider_profiles'];
     if (pp is Map<String, dynamic>) {
       final profile = pp['profile'];

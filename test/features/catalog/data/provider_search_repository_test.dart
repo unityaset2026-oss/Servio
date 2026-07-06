@@ -227,5 +227,45 @@ void main() {
 
       expect(state.orFilter, isNull);
     });
+
+    test('fallback only treats profile boost promotions as boosted', () async {
+      final profileState = BuilderState();
+      final promotionState = BuilderState();
+      final portfolioState = BuilderState();
+      final profileQueryBuilder = MockSupabaseQueryBuilder();
+      final promotionQueryBuilder = MockSupabaseQueryBuilder();
+      final portfolioQueryBuilder = MockSupabaseQueryBuilder();
+      final profileBuilder = FakePostgrestBuilder([
+        tSearchResultMap,
+      ], profileState);
+      final promotionBuilder = FakePostgrestBuilder([
+        {'provider_id': 'prov-1', 'end_time': '2026-07-10T12:00:00Z'},
+      ], promotionState);
+      final portfolioBuilder = FakePostgrestBuilder([], portfolioState);
+
+      when(
+        () => mockSupabase.from('provider_profiles'),
+      ).thenAnswer((_) => profileQueryBuilder);
+      when(
+        () => profileQueryBuilder.select(any()),
+      ).thenAnswer((_) => profileBuilder);
+      when(
+        () => mockSupabase.from('portfolio_items'),
+      ).thenAnswer((_) => portfolioQueryBuilder);
+      when(
+        () => portfolioQueryBuilder.select(any()),
+      ).thenAnswer((_) => portfolioBuilder);
+      when(
+        () => mockSupabase.from('provider_promotions'),
+      ).thenAnswer((_) => promotionQueryBuilder);
+      when(
+        () => promotionQueryBuilder.select(any()),
+      ).thenAnswer((_) => promotionBuilder);
+
+      final result = await repository.searchProviders();
+
+      expect(promotionState.eqFilters['promotion_type'], 'profile_boost');
+      expect(result.single.isBoosted, isTrue);
+    });
   });
 }

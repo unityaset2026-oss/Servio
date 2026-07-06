@@ -29,7 +29,9 @@ final promotionRepositoryProvider = Provider<PromotionRepository>((ref) {
 
 // ── Provider ID resolution ──────────────────────────────────────────────────
 
-final currentProviderIdProvider = FutureProvider.autoDispose<String?>((ref) async {
+final currentProviderIdProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return null;
   try {
@@ -45,85 +47,100 @@ final currentProviderIdProvider = FutureProvider.autoDispose<String?>((ref) asyn
   }
 });
 
+final currentProviderCategoryIdProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return null;
+  try {
+    final response = await ref
+        .watch(supabaseClientProvider)
+        .from('provider_profiles')
+        .select('category_id')
+        .eq('profile_id', userId)
+        .maybeSingle();
+    return response?['category_id'] as String?;
+  } catch (_) {
+    return null;
+  }
+});
+
 // ── Wallet ──────────────────────────────────────────────────────────────────
 
 final customerWalletProvider = FutureProvider.autoDispose<SrvWallet?>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return null;
-  return ref
-      .watch(srvPointsRepositoryProvider)
-      .getCustomerWallet(userId);
+  return ref.watch(srvPointsRepositoryProvider).getCustomerWallet(userId);
 });
 
 final providerWalletProvider = FutureProvider.autoDispose<SrvWallet?>((ref) {
   final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
   if (providerId == null) return null;
-  return ref
-      .watch(srvPointsRepositoryProvider)
-      .getProviderWallet(providerId);
+  return ref.watch(srvPointsRepositoryProvider).getProviderWallet(providerId);
 });
 
 // ── Transactions ────────────────────────────────────────────────────────────
 
 final customerTransactionsProvider = FutureProvider.autoDispose
     .family<List<SrvTransaction>, SrvTransactionFilter?>((ref, filter) {
-  final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return [];
-  return ref.watch(srvPointsRepositoryProvider).getTransactionsForProfile(
-        userId,
-        filter: filter,
-      );
-});
+      final userId = ref.watch(currentUserIdProvider);
+      if (userId == null) return [];
+      return ref
+          .watch(srvPointsRepositoryProvider)
+          .getTransactionsForProfile(userId, filter: filter);
+    });
 
 final providerTransactionsProvider = FutureProvider.autoDispose
     .family<List<SrvTransaction>, SrvTransactionFilter?>((ref, filter) {
-  final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
-  if (providerId == null) return [];
-  return ref
-      .watch(srvPointsRepositoryProvider)
-      .getTransactionsForProvider(providerId, filter: filter);
-});
+      final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
+      if (providerId == null) return [];
+      return ref
+          .watch(srvPointsRepositoryProvider)
+          .getTransactionsForProvider(providerId, filter: filter);
+    });
 
 // ── Discount Requests ──────────────────────────────────────────────────────
 
 final incomingDiscountRequestsProvider =
     FutureProvider.autoDispose<List<SrvDiscountRequest>>((ref) {
-  final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return [];
-  return ref
-      .watch(srvPointsRepositoryProvider)
-      .getCustomerDiscountRequests(userId);
-});
+      final userId = ref.watch(currentUserIdProvider);
+      if (userId == null) return [];
+      return ref
+          .watch(srvPointsRepositoryProvider)
+          .getCustomerDiscountRequests(userId);
+    });
 
 final providerIncomingTransfersProvider =
     FutureProvider.autoDispose<List<SrvDiscountRequest>>((ref) {
-  final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
-  if (providerId == null) return [];
-  return ref
-      .watch(srvPointsRepositoryProvider)
-      .getIncomingDiscountRequests(providerId);
-});
+      final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
+      if (providerId == null) return [];
+      return ref
+          .watch(srvPointsRepositoryProvider)
+          .getIncomingDiscountRequests(providerId);
+    });
 
 // ── Loyalty ─────────────────────────────────────────────────────────────────
 
 final customerLoyaltyRewardsProvider =
     FutureProvider.autoDispose<List<SrvLoyaltyReward>>((ref) {
-  final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return [];
-  return ref
-      .watch(srvPointsRepositoryProvider)
-      .getCustomerLoyaltyRewards(userId);
-});
+      final userId = ref.watch(currentUserIdProvider);
+      if (userId == null) return [];
+      return ref
+          .watch(srvPointsRepositoryProvider)
+          .getCustomerLoyaltyRewards(userId);
+    });
 
 final loyaltyForProviderProvider = FutureProvider.autoDispose
     .family<SrvLoyaltyReward?, String>((ref, providerId) {
-  final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return null;
-  return ref.watch(srvPointsRepositoryProvider).getLoyaltyRewardForProvider(
-        customerId: userId,
-        providerId: providerId,
-      );
-});
+      final userId = ref.watch(currentUserIdProvider);
+      if (userId == null) return null;
+      return ref
+          .watch(srvPointsRepositoryProvider)
+          .getLoyaltyRewardForProvider(
+            customerId: userId,
+            providerId: providerId,
+          );
+    });
 
 // ── Campaigns ───────────────────────────────────────────────────────────────
 
@@ -158,13 +175,17 @@ class CampaignFilters {
   }
 }
 
-final campaignFiltersProvider =
-    StateProvider.autoDispose<CampaignFilters>((ref) => const CampaignFilters());
+final campaignFiltersProvider = StateProvider.autoDispose<CampaignFilters>(
+  (ref) => const CampaignFilters(),
+);
 
-final activeCampaignsProvider =
-    FutureProvider.autoDispose<List<Campaign>>((ref) {
+final activeCampaignsProvider = FutureProvider.autoDispose<List<Campaign>>((
+  ref,
+) {
   final filters = ref.watch(campaignFiltersProvider);
-  return ref.watch(campaignRepositoryProvider).getActiveCampaigns(
+  return ref
+      .watch(campaignRepositoryProvider)
+      .getActiveCampaigns(
         categoryId: filters.categoryId,
         city: filters.city,
         districts: filters.districts,
@@ -172,24 +193,24 @@ final activeCampaignsProvider =
       );
 });
 
-final campaignDetailProvider =
-    FutureProvider.autoDispose.family<Campaign?, String>((ref, campaignId) {
-  return ref.watch(campaignRepositoryProvider).getCampaign(campaignId);
-});
+final campaignDetailProvider = FutureProvider.autoDispose
+    .family<Campaign?, String>((ref, campaignId) {
+      return ref.watch(campaignRepositoryProvider).getCampaign(campaignId);
+    });
 
-final providerCampaignsProvider =
-    FutureProvider.autoDispose<List<Campaign>>((ref) {
+final providerCampaignsProvider = FutureProvider.autoDispose<List<Campaign>>((
+  ref,
+) {
   final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
   if (providerId == null) return [];
-  return ref.watch(campaignRepositoryProvider).getProviderCampaigns(
-        providerId,
-      );
+  return ref.watch(campaignRepositoryProvider).getProviderCampaigns(providerId);
 });
 
 // ── Promotions ──────────────────────────────────────────────────────────────
 
-final activePromotionProvider =
-    FutureProvider.autoDispose<ProviderPromotion?>((ref) {
+final activePromotionProvider = FutureProvider.autoDispose<ProviderPromotion?>((
+  ref,
+) {
   final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
   if (providerId == null) return null;
   return ref.watch(promotionRepositoryProvider).getActivePromotion(providerId);
@@ -197,9 +218,9 @@ final activePromotionProvider =
 
 final promotionHistoryProvider =
     FutureProvider.autoDispose<List<ProviderPromotion>>((ref) {
-  final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
-  if (providerId == null) return [];
-  return ref
-      .watch(promotionRepositoryProvider)
-      .getPromotionHistory(providerId);
-});
+      final providerId = ref.watch(currentProviderIdProvider).valueOrNull;
+      if (providerId == null) return [];
+      return ref
+          .watch(promotionRepositoryProvider)
+          .getPromotionHistory(providerId);
+    });

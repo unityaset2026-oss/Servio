@@ -92,9 +92,15 @@ class HiveCacheStore {
       final fetchedAt = envelope['f'] as int;
       final version = envelope['v'] as int;
 
-      final data = payloadList
-          .map((e) => fromJson(e as Map<String, dynamic>))
-          .toList();
+      final data = <T>[];
+      for (final item in payloadList) {
+        if (item is! Map<String, dynamic>) continue;
+        try {
+          data.add(fromJson(item));
+        } catch (_) {
+          // Skip stale cache rows that no longer match the current model.
+        }
+      }
 
       return CacheEntry(data: data, fetchedAt: fetchedAt, version: version);
     } catch (error) {
