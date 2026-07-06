@@ -110,6 +110,22 @@ interface NotificationRequest {
   };
 }
 
+type AppLanguage = 'tr' | 'en';
+
+function normalizeLanguage(value: unknown): AppLanguage {
+  return value === 'en' ? 'en' : 'tr';
+}
+
+async function getRecipientLanguage(profileId: string): Promise<AppLanguage> {
+  const { data } = await serviceClient
+    .from('profiles')
+    .select('preferred_language')
+    .eq('id', profileId)
+    .maybeSingle();
+
+  return normalizeLanguage(data?.preferred_language);
+}
+
 function stringifyFcmData(
   data: Record<string, unknown> | undefined,
 ): Record<string, string> {
@@ -121,6 +137,30 @@ function stringifyFcmData(
     result[key] = typeof value === 'string' ? value : JSON.stringify(value);
   }
   return result;
+}
+
+function copy(
+  language: AppLanguage,
+  tr: string,
+  en: string,
+): string {
+  return language === 'en' ? en : tr;
+}
+
+function statusNotificationLabel(
+  status: string,
+  language: AppLanguage,
+): string {
+  const labels: Record<string, { tr: string; en: string }> = {
+    scheduled: { tr: 'planlandı', en: 'scheduled' },
+    provider_en_route: { tr: 'yola çıktı', en: 'provider is en route' },
+    in_progress: { tr: 'devam ediyor', en: 'in progress' },
+    completed: { tr: 'tamamlandı', en: 'completed' },
+    cancelled: { tr: 'iptal edildi', en: 'cancelled' },
+  };
+  const label = labels[status];
+  if (!label) return status || copy(language, 'güncellendi', 'updated');
+  return language === 'en' ? label.en : label.tr;
 }
 
 function getJwtRole(authHeader: string): string | null {
@@ -188,6 +228,7 @@ serve(async (req: Request) => {
         { status: 400, headers: { 'Content-Type': 'application/json' } },
       );
     }
+    const recipientLanguage = await getRecipientLanguage(payload.recipient_profile_id);
 
     // ---- Event-based authorization ----
 
@@ -272,15 +313,20 @@ serve(async (req: Request) => {
           .select('full_name')
           .eq('id', callerId)
           .single();
-        const senderName = senderProfile?.full_name?.trim() || 'Bir kullanıcı';
+        const senderName = senderProfile?.full_name?.trim() ||
+          copy(recipientLanguage, 'Bir kullanıcı', 'A user');
 
         const notificationBody = msg.sender_id === callerId
           ? (payload.body?.trim()
             ? `${senderName}: ${payload.body.trim()}`
-            : `${senderName} size bir görsel gönderdi`)
+            : copy(
+              recipientLanguage,
+              `${senderName} size bir görsel gönderdi`,
+              `${senderName} sent you an image`,
+            ))
           : payload.body;
 
-        payload.title = 'Yeni Mesaj';
+        payload.title = copy(recipientLanguage, 'Yeni Mesaj', 'New Message');
         payload.body = notificationBody;
         payload.data = {
           ...payload.data,
@@ -355,6 +401,12 @@ serve(async (req: Request) => {
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
+        payload.title = copy(recipientLanguage, 'Yeni Teklif', 'New Offer');
+        payload.body = copy(
+          recipientLanguage,
+          'Talebiniz için yeni bir teklif aldınız.',
+          'You received a new offer for your request.',
+        );
         break;
       }
       case 'offer_accepted': {
@@ -396,6 +448,16 @@ serve(async (req: Request) => {
             { status: 403, headers: { 'Content-Type': 'application/json' } },
           );
         }
+        payload.title = copy(
+          recipientLanguage,
+          'Teklif Kabul Edildi',
+          'Offer Accepted',
+        );
+        payload.body = copy(
+          recipientLanguage,
+          'Teklifiniz müşteri tarafından kabul edildi.',
+          'Your offer was accepted by the customer.',
+        );
         break;
       }
       case 'appointment_created':
@@ -444,6 +506,28 @@ serve(async (req: Request) => {
           return new Response(
             JSON.stringify({ error: 'recipient_profile_id does not match expected recipient' }),
             { status: 403, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (eventType === 'appointment_created') {
+          payload.title = copy(recipientLanguage, 'Yeni Randevu', 'New Appointment');
+          payload.body = copy(
+            recipientLanguage,
+            'Yeni bir randevu oluşturuldu.',
+            'A new appointment has been created.',
+          );
+        } else {
+          const status = typeof payload.data?.status === 'string'
+            ? payload.data.status
+            : 'güncellendi';
+          payload.title = copy(
+            recipientLanguage,
+            'Randevu Güncellendi',
+            'Appointment Updated',
+          );
+          payload.body = copy(
+            recipientLanguage,
+            `Randevu durumu "${statusNotificationLabel(status, recipientLanguage)}" olarak güncellendi.`,
+            `Your appointment status was updated to "${statusNotificationLabel(status, recipientLanguage)}".`,
           );
         }
         break;
@@ -531,6 +615,7 @@ serve(async (req: Request) => {
                 priority: 'HIGH',
                 notification: {
                   channel_id: 'servio_general',
+                  icon: 'ic_notification',
                   sound: 'default',
                 },
               },

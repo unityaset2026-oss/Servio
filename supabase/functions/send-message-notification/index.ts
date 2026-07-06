@@ -29,6 +29,16 @@ const fcmServiceAccountJson = Deno.env.get('FCM_SERVICE_ACCOUNT_JSON');
 
 const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
 
+type AppLanguage = 'tr' | 'en';
+
+function normalizeLanguage(value: unknown): AppLanguage {
+  return value === 'en' ? 'en' : 'tr';
+}
+
+function copy(language: AppLanguage, tr: string, en: string): string {
+  return language === 'en' ? en : tr;
+}
+
 function stringifyFcmData(
   data: Record<string, unknown> | undefined,
 ): Record<string, string> {
@@ -186,8 +196,6 @@ serve(async (req: Request) => {
     // Sender is customer → recipient is provider (profile_id)
     // Sender is provider (profile_id → auth.id) → recipient is customer (profile_id = auth.id)
     let recipientProfileId: string | null = null;
-    const notificationTitle = 'Yeni Mesaj';
-    let notificationBody = messageText || 'Görsel gönderildi';
     let senderName = 'Bir kullanıcı';
 
     const { data: senderProfile } = await serviceClient
@@ -227,9 +235,29 @@ serve(async (req: Request) => {
       );
     }
 
-    notificationBody = messageText?.trim()
+    const { data: recipientProfile } = await serviceClient
+      .from('profiles')
+      .select('preferred_language')
+      .eq('id', recipientProfileId)
+      .maybeSingle();
+    const recipientLanguage = normalizeLanguage(recipientProfile?.preferred_language);
+
+    if (senderName === 'Bir kullanıcı') {
+      senderName = copy(recipientLanguage, 'Bir kullanıcı', 'A user');
+    }
+
+    const notificationTitle = copy(
+      recipientLanguage,
+      'Yeni Mesaj',
+      'New Message',
+    );
+    const notificationBody = messageText?.trim()
       ? `${senderName}: ${messageText.trim()}`
-      : `${senderName} size bir görsel gönderdi`;
+      : copy(
+        recipientLanguage,
+        `${senderName} size bir görsel gönderdi`,
+        `${senderName} sent you an image`,
+      );
 
     // ---- 1. Insert in-app notification record ----
     const { error: insertError } = await serviceClient

@@ -121,10 +121,7 @@ class AppointmentRepository {
       () async {
         final response = await _supabase.rpc(
           'update_appointment_status',
-          params: {
-            'p_appointment_id': appointmentId,
-            'p_status': status.value,
-          },
+          params: {'p_appointment_id': appointmentId, 'p_status': status.value},
         );
         return Appointment.fromJson(response);
       },
@@ -145,8 +142,8 @@ class AppointmentRepository {
       if (profileId == null) return;
       await _notificationRepo.dispatchNotification(
         recipientProfileId: profileId,
-        title: 'New Appointment',
-        body: 'A new appointment has been created.',
+        title: 'Yeni Randevu',
+        body: 'Yeni bir randevu oluşturuldu.',
         data: {
           'type': 'appointment_created',
           'appointment_id': appointment.id,
@@ -168,10 +165,10 @@ class AppointmentRepository {
   ) async {
     try {
       await _notificationRepo.dispatchNotification(
-        recipientProfileId:
-            appointment.customerId,
-        title: 'Appointment Updated',
-        body: 'Your appointment status has been updated to "${newStatus.name}".',
+        recipientProfileId: appointment.customerId,
+        title: 'Randevu Güncellendi',
+        body:
+            'Randevu durumu "${_statusNotificationLabel(newStatus)}" olarak güncellendi.',
         data: {
           'type': 'appointment_updated',
           'appointment_id': appointment.id,
@@ -195,5 +192,15 @@ class AppointmentRepository {
     } catch (_) {
       return null;
     }
+  }
+
+  String _statusNotificationLabel(AppointmentStatus status) {
+    return switch (status) {
+      AppointmentStatus.scheduled => 'planlandı',
+      AppointmentStatus.providerEnRoute => 'yola çıktı',
+      AppointmentStatus.inProgress => 'devam ediyor',
+      AppointmentStatus.completed => 'tamamlandı',
+      AppointmentStatus.cancelled => 'iptal edildi',
+    };
   }
 }
