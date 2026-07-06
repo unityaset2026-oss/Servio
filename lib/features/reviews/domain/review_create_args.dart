@@ -8,6 +8,7 @@ class ReviewCreateArgs {
     required this.targetType,
     required this.revieweeName,
     this.providerId,
+    this.appointmentId,
   });
 
   final String jobId;
@@ -16,4 +17,5 @@ class ReviewCreateArgs {
   final ReviewTargetType targetType;
   final String revieweeName;
   final String? providerId;
+  final String? appointmentId;
 }

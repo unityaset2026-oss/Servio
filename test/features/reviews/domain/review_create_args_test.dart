@@ -21,7 +21,7 @@ void main() {
       expect(args.providerId, isNull);
     });
 
-    test('creates with optional providerId', () {
+    test('creates with optional providerId and appointmentId', () {
       const args = ReviewCreateArgs(
         jobId: 'job-2',
         reviewerId: 'cust-2',
@@ -29,9 +29,11 @@ void main() {
         targetType: ReviewTargetType.customer,
         revieweeName: 'Mehmet',
         providerId: 'prov-2',
+        appointmentId: 'appt-2',
       );
 
       expect(args.providerId, 'prov-2');
+      expect(args.appointmentId, 'appt-2');
     });
 
     test('targetType can be provider', () {

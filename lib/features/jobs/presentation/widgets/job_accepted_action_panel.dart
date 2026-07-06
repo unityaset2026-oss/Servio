@@ -106,7 +106,10 @@ class JobAcceptedActionPanel extends ConsumerWidget {
             ),
           if (showProviderPhone) ...[
             const SizedBox(height: AppSpacing.md),
-            PhoneCallTile(phone: providerPhone, label: l10n.providerContactShort),
+            PhoneCallTile(
+              phone: providerPhone,
+              label: l10n.providerContactShort,
+            ),
           ],
           // Faz 5: Odeme alani buraya eklenecek
           const SizedBox(height: AppSpacing.lg),
@@ -184,14 +187,6 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           _buildCustomerReviewButton(context, ref, state, l10n),
           const SizedBox(height: AppSpacing.sm),
           _buildAppointmentDetailButton(context, ref, state, l10n),
-          const SizedBox(height: AppSpacing.sm),
-          _buildActionButton(
-            context,
-            l10n.newJobButton,
-            Icons.add_circle_outline_rounded,
-            onPressed: () => context.go(RoutePaths.jobCreate),
-            isPrimary: true,
-          ),
         ] else if (!hasActiveAppointment && canSchedule) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -269,7 +264,10 @@ class JobAcceptedActionPanel extends ConsumerWidget {
           Text(
             l10n.jobCompletedProviderMsg,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           _buildProviderReviewButton(context, ref, state, l10n),
@@ -329,6 +327,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
                       state.acceptedOffer!.providerInfo?.fullName ??
                       provider.title,
                   providerId: state.acceptedOffer!.providerId,
+                  appointmentId: state.appointment?.id,
                 ),
               );
             },
@@ -389,6 +388,7 @@ class JobAcceptedActionPanel extends ConsumerWidget {
                   targetType: ReviewTargetType.customer,
                   revieweeName: l10n.customerName,
                   providerId: state.acceptedOffer!.providerId,
+                  appointmentId: state.appointment?.id,
                 ),
               );
             },
@@ -447,9 +447,9 @@ class JobAcceptedActionPanel extends ConsumerWidget {
     if (conversation != null && context.mounted) {
       context.push(RoutePaths.chatDetail, extra: conversation.id);
     } else if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.messagingFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.messagingFailed)));
     }
   }
 

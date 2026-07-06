@@ -17,6 +17,7 @@ import 'package:servio/features/offers/domain/offer_status.dart';
 import 'package:servio/features/payments/data/payment_repository.dart';
 import 'package:servio/features/payments/presentation/controllers/payment_providers.dart';
 import 'package:servio/features/profile/presentation/controllers/profile_setup_controller.dart';
+import 'package:servio/l10n/generated/app_localizations.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -91,7 +92,12 @@ void main() {
           (ref) => mockConvoCtrl,
         ),
       ],
-      child: MaterialApp(home: Scaffold(body: widget)),
+      child: MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: widget),
+      ),
     );
   }
 

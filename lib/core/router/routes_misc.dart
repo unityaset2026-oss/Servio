@@ -78,6 +78,7 @@ final List<GoRoute> miscRoutes = [
         targetType: extra.targetType,
         revieweeName: extra.revieweeName,
         providerId: extra.providerId,
+        appointmentId: extra.appointmentId,
       );
     },
   ),

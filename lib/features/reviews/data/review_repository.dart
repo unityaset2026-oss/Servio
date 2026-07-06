@@ -21,6 +21,7 @@ class ReviewRepository {
       if (payload['id'] is String && (payload['id'] as String).isEmpty) {
         payload.remove('id');
       }
+      payload.removeWhere((_, value) => value == null);
 
       final response = await _supabase
           .from('reviews')
