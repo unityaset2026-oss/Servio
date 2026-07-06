@@ -33,13 +33,14 @@ class _ProviderCampaignEditScreenState
   final _formKey = GlobalKey<FormState>();
   final _titleCtrl = TextEditingController();
   final _descriptionCtrl = TextEditingController();
-  final _termsCtrl = TextEditingController();
+  final _termCtrl = TextEditingController();
 
   DateTime? _startDate;
   DateTime? _endDate;
   Category? _selectedCategory;
   String? _selectedCity;
   final _selectedDistricts = <String>{};
+  final _terms = <String>[];
   File? _pickedImage;
   String? _existingImageUrl;
   bool _initialized = false;
@@ -48,7 +49,7 @@ class _ProviderCampaignEditScreenState
   void dispose() {
     _titleCtrl.dispose();
     _descriptionCtrl.dispose();
-    _termsCtrl.dispose();
+    _termCtrl.dispose();
     super.dispose();
   }
 
@@ -61,10 +62,30 @@ class _ProviderCampaignEditScreenState
     _selectedDistricts
       ..clear()
       ..addAll(campaign.districts ?? const <String>[]);
-    _termsCtrl.text = campaign.terms ?? '';
+    _terms
+      ..clear()
+      ..addAll(
+        (campaign.terms ?? '')
+            .split('\n')
+            .map((term) => term.trim())
+            .where((term) => term.isNotEmpty),
+      );
     _startDate = campaign.startDate;
     _endDate = campaign.endDate;
     _existingImageUrl = campaign.imageUrl;
+  }
+
+  void _addTerm() {
+    final value = _termCtrl.text.trim();
+    if (value.isEmpty) return;
+    setState(() {
+      _terms.add(value);
+      _termCtrl.clear();
+    });
+  }
+
+  void _removeTerm(int index) {
+    setState(() => _terms.removeAt(index));
   }
 
   Future<void> _pickDate(BuildContext context, bool isStart) async {
@@ -177,7 +198,7 @@ class _ProviderCampaignEditScreenState
           categoryId: _selectedCategory?.id,
           city: _selectedCity,
           districts: _selectedDistricts.toList(),
-          terms: _termsCtrl.text.trim(),
+          terms: _terms.join('\n'),
           startDate: _startDate!,
           endDate: _endDate!,
           imageUrl: imageUrl ?? _existingImageUrl,
@@ -215,6 +236,9 @@ class _ProviderCampaignEditScreenState
     final l10n = context.l10n;
     final campaignAsync = ref.watch(campaignDetailProvider(widget.campaignId));
     final categoriesAsync = ref.watch(activeCategoriesProvider);
+    final providerCategoryIdAsync = ref.watch(
+      currentProviderCategoryIdProvider,
+    );
 
     return campaignAsync.when(
       data: (campaign) {
@@ -243,8 +267,23 @@ class _ProviderCampaignEditScreenState
             }
           });
         }
+        if (_selectedCategory == null &&
+            providerCategoryIdAsync.valueOrNull != null) {
+          categoriesAsync.whenData((categories) {
+            for (final c in categories) {
+              if (c.id == providerCategoryIdAsync.valueOrNull) {
+                _selectedCategory = c;
+                break;
+              }
+            }
+          });
+        }
 
-        return _buildForm(context, categoriesAsync);
+        return _buildForm(
+          context,
+          categoriesAsync,
+          providerCategoryIdAsync.valueOrNull,
+        );
       },
       loading: () => const Scaffold(
         backgroundColor: AppColors.background,
@@ -258,7 +297,9 @@ class _ProviderCampaignEditScreenState
           surfaceTintColor: Colors.transparent,
           elevation: 0,
         ),
-        body: Center(child: Text(context.l10n.errorWithMessage(err.toString()))),
+        body: Center(
+          child: Text(context.l10n.errorWithMessage(err.toString())),
+        ),
       ),
     );
   }
@@ -266,6 +307,7 @@ class _ProviderCampaignEditScreenState
   Widget _buildForm(
     BuildContext context,
     AsyncValue<List<Category>> categoriesAsync,
+    String? providerCategoryId,
   ) {
     final l10n = context.l10n;
     final isSubmitting = ref
@@ -431,17 +473,38 @@ class _ProviderCampaignEditScreenState
                 ),
                 const SizedBox(height: AppSpacing.md),
                 categoriesAsync.when(
-                  data: (categories) => DropdownButtonFormField<Category>(
-                    initialValue: _selectedCategory,
-                    decoration: _inputDecoration(l10n.categoryLabel),
-                    items: categories.map((c) {
-                      return DropdownMenuItem(value: c, child: Text(c.name));
-                    }).toList(),
-                    onChanged: (v) {
-                      setState(() => _selectedCategory = v);
-                    },
-                    hint: Text(l10n.categorySelectHint),
-                  ),
+                  data: (categories) {
+                    final allowedCategories = providerCategoryId == null
+                        ? <Category>[]
+                        : categories
+                              .where((c) => c.id == providerCategoryId)
+                              .toList();
+                    if (_selectedCategory != null &&
+                        !allowedCategories.any(
+                          (c) => c.id == _selectedCategory!.id,
+                        )) {
+                      _selectedCategory = allowedCategories.isEmpty
+                          ? null
+                          : allowedCategories.first;
+                    }
+                    return DropdownButtonFormField<Category>(
+                      initialValue: _selectedCategory,
+                      decoration: _inputDecoration(l10n.categoryLabel),
+                      items: allowedCategories.map((c) {
+                        return DropdownMenuItem(value: c, child: Text(c.name));
+                      }).toList(),
+                      onChanged: allowedCategories.isEmpty
+                          ? null
+                          : (v) => setState(() => _selectedCategory = v),
+                      hint: Text(
+                        allowedCategories.isEmpty
+                            ? 'Hizmet kategoriniz bulunamadı'
+                            : l10n.categorySelectHint,
+                      ),
+                      validator: (v) =>
+                          v == null ? 'Kampanya kategorisi zorunlu' : null,
+                    );
+                  },
                   loading: () => const SizedBox(
                     height: 56,
                     child: Center(child: CircularProgressIndicator()),
@@ -464,12 +527,7 @@ class _ProviderCampaignEditScreenState
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _termsCtrl,
-                  decoration: _inputDecoration(l10n.campaignTermsLabel),
-                  maxLines: 4,
-                  textInputAction: TextInputAction.newline,
-                ),
+                _buildTermsEditor(),
               ],
             ),
           ),
@@ -551,6 +609,73 @@ class _ProviderCampaignEditScreenState
         borderSide: const BorderSide(color: AppColors.error),
       ),
       contentPadding: const EdgeInsets.all(AppSpacing.md),
+    );
+  }
+
+  Widget _buildTermsEditor() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.l10n.campaignTermsLabel,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.text,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: _termCtrl,
+                decoration: _inputDecoration('Kampanya şartı ekle'),
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _addTerm(),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            IconButton.filled(
+              tooltip: 'Şart ekle',
+              onPressed: _addTerm,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
+        if (_terms.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          ..._terms.asMap().entries.map((entry) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: AppColors.success,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Şartı kaldır',
+                    onPressed: () => _removeTerm(entry.key),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ],
     );
   }
 }

@@ -162,6 +162,12 @@ void main() {
       final result = await repository.createReview(review);
 
       verify(() => mockSupabase.from('reviews')).called(1);
+      final payload =
+          verify(() => mockReviewsBuilder.insert(captureAny())).captured.single
+              as Map<String, dynamic>;
+      expect(payload.containsKey('created_at'), isFalse);
+      expect(payload.containsKey('updated_at'), isFalse);
+      expect(payload.containsKey('hidden_at'), isFalse);
       expect(result.id, 'rev-1');
       expect(result.rating, 5);
     });

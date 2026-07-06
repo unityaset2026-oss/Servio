@@ -11,6 +11,7 @@ import '../../../../core/state/async_controller_state.dart';
 import '../../../../core/utils/non_blocking_error_logger.dart';
 import '../../../media/data/media_repository.dart';
 import '../../../media/domain/media_entity_type.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
 import '../../data/portfolio_repository.dart';
 import '../../domain/portfolio_collection.dart';
 import '../../domain/portfolio_item.dart';
@@ -53,20 +54,27 @@ class PortfolioController extends StateNotifier<PortfolioState> {
   PortfolioController({
     required PortfolioRepository portfolioRepository,
     required MediaRepository mediaRepository,
+    void Function(String providerId)? onPortfolioChanged,
   }) : _portfolioRepository = portfolioRepository,
        _mediaRepository = mediaRepository,
+       _onPortfolioChanged = onPortfolioChanged,
        super(const PortfolioState());
 
   final PortfolioRepository _portfolioRepository;
   final MediaRepository _mediaRepository;
+  final void Function(String providerId)? _onPortfolioChanged;
 
   String? _currentProviderId;
 
-  Future<void> _invalidatePortfolioCache() async {
-    if (_currentProviderId != null) {
+  Future<void> _invalidatePortfolioCache({String? providerId}) async {
+    final effectiveProviderId = providerId ?? _currentProviderId;
+    if (effectiveProviderId != null) {
       await HiveCacheStore.clearByPrefix(CachePolicy.prefixPortfolio);
     }
     await HiveCacheStore.clearByPrefix(CachePolicy.prefixProviderProfile);
+    if (effectiveProviderId != null) {
+      _onPortfolioChanged?.call(effectiveProviderId);
+    }
   }
 
   Future<void> loadPortfolio(String providerId) async {
@@ -171,7 +179,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         collections: [...state.collections, collection],
         isLoading: false,
       );
-      await _invalidatePortfolioCache();
+      await _invalidatePortfolioCache(providerId: providerId);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -215,7 +223,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         itemsByCollection: updatedItems,
         isUploading: false,
       );
-      await _invalidatePortfolioCache();
+      await _invalidatePortfolioCache(providerId: providerId);
     } catch (e) {
       if (uploadedObjectKey != null) {
         try {
@@ -392,6 +400,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
       final result = await _portfolioRepository.updateItemsSortOrder(items);
       updatedItems[collectionId] = result;
       state = state.copyWith(itemsByCollection: updatedItems);
+      await _invalidatePortfolioCache();
     } catch (e) {
       state = state.copyWith(failure: repositoryExceptionFromObject(e));
     }
@@ -410,6 +419,7 @@ class PortfolioController extends StateNotifier<PortfolioState> {
         collections,
       );
       state = state.copyWith(collections: result);
+      await _invalidatePortfolioCache();
     } catch (e) {
       state = state.copyWith(failure: repositoryExceptionFromObject(e));
     }
@@ -421,5 +431,10 @@ final portfolioControllerProvider =
       return PortfolioController(
         portfolioRepository: ref.watch(portfolioRepositoryProvider),
         mediaRepository: ref.watch(mediaRepositoryProvider),
+        onPortfolioChanged: (providerId) {
+          ref.invalidate(publicProviderProfileProvider(providerId));
+          ref.invalidate(providerProfileByIdProvider(providerId));
+          ref.invalidate(profileViewProvider);
+        },
       );
     });

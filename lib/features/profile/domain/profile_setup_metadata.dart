@@ -52,14 +52,18 @@ class ServiceRegion {
   final int sortOrder;
 
   factory ServiceRegion.fromJson(Map<String, dynamic> json) {
-    final city = json['cities'] as Map<String, dynamic>;
-    final district = json['districts'] as Map<String, dynamic>;
+    final city = json['cities'];
+    final district = json['districts'];
     return ServiceRegion(
       id: json['id'] as String,
       cityId: json['city_id'] as String,
-      cityName: city['name'] as String,
+      cityName: city is Map<String, dynamic>
+          ? city['name'] as String? ?? ''
+          : json['city_name'] as String? ?? '',
       districtId: json['district_id'] as String,
-      districtName: district['name'] as String,
+      districtName: district is Map<String, dynamic>
+          ? district['name'] as String? ?? ''
+          : json['district_name'] as String? ?? '',
       sortOrder: json['sort_order'] as int? ?? 0,
     );
   }

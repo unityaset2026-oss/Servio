@@ -193,8 +193,8 @@ class OfferRepository {
       if (customerId == null) return;
       await _notificationRepo.dispatchNotification(
         recipientProfileId: customerId,
-        title: 'New Offer',
-        body: 'You received a new offer for your job.',
+        title: 'Yeni Teklif',
+        body: 'Talebiniz için yeni bir teklif aldınız.',
         data: {
           'type': 'offer_created',
           'offer_id': offer.id,
@@ -215,8 +215,8 @@ class OfferRepository {
       if (profileId == null) return;
       await _notificationRepo.dispatchNotification(
         recipientProfileId: profileId,
-        title: 'Offer Accepted',
-        body: 'Your offer was accepted by the customer.',
+        title: 'Teklif Kabul Edildi',
+        body: 'Teklifiniz müşteri tarafından kabul edildi.',
         data: {
           'type': 'offer_accepted',
           'offer_id': offer.id,

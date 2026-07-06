@@ -134,6 +134,21 @@ class SupabaseProviderProfileRepository {
     });
   }
 
+  Future<ProfileResult<ProviderProfile>> updateEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  }) async {
+    return _guard('updateEmergencyService', () async {
+      final response = await _supabase
+          .from('provider_profiles')
+          .update({'emergency_service': emergencyService})
+          .eq('id', providerProfileId)
+          .select(_profileColumns)
+          .single();
+      return ProviderProfile.fromJson(response);
+    });
+  }
+
   Future<ProfileResult<ProviderProfile>> upsertProfile(
     ProviderProfileDraft draft, {
     bool isCompleted = true,

@@ -35,6 +35,7 @@ class RoutePaths {
   static const notifications = '/notifications';
   static const reviewCreate = '/reviews/create';
   static const providerPublicProfile = '/providers/detail';
+  static const customerPublicProfile = '/customers/detail';
   static const providerSearch = '/providers/search';
   static const favorites = '/favorites/providers';
   static const emergencyRequest = '/emergency/request';

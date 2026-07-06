@@ -11,6 +11,7 @@ import 'package:servio/features/appointments/presentation/controllers/appointmen
 import 'package:servio/features/appointments/presentation/screens/appointment_detail_screen.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
 import 'package:servio/features/profile/presentation/controllers/profile_setup_controller.dart';
+import 'package:servio/l10n/generated/app_localizations.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -38,7 +39,12 @@ void main() {
           (ref) => MockProfileSetupController(role: role),
         ),
       ],
-      child: MaterialApp(home: widget),
+      child: MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: widget,
+      ),
     );
   }
 
@@ -130,6 +136,7 @@ void main() {
       expect(find.text('İşe Başla / Yoldayım'), findsNothing);
       expect(find.text('İşi Tamamla'), findsNothing);
       expect(find.text('Randevuyu İptal Et'), findsNothing);
+      expect(find.text('Hizmeti Doğrula'), findsNothing);
     });
 
     testWidgets('shows cancel button for customer on scheduled status', (

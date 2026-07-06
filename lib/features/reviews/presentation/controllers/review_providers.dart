@@ -73,6 +73,8 @@ class ReviewCreateController extends StateNotifier<ReviewCreateState> {
       state = state.copyWith(isSubmitting: false, hasSubmitted: true);
       await HiveCacheStore.clearByPrefix(CachePolicy.prefixReviews);
       await HiveCacheStore.clearByPrefix(CachePolicy.prefixProfile);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixProviderProfile);
+      await HiveCacheStore.clearByPrefix(CachePolicy.prefixCatalog);
       return true;
     } on RepositoryException catch (e) {
       state = state.copyWith(isSubmitting: false, failure: e);

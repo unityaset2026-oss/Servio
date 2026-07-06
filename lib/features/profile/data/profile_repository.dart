@@ -34,6 +34,10 @@ abstract class ProfileRepository {
     required String providerProfileId,
     required bool isAvailable,
   });
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  });
   Future<ProfileResult<Profile>> updatePreferredLanguage({
     required String userId,
     required String languageCode,

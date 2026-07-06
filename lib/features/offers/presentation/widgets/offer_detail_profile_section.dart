@@ -52,15 +52,22 @@ class OfferDetailProfileSection extends ConsumerWidget {
             targetType: ReviewTargetType.customer,
           )),
         );
-        return _buildProfileSection(context,
-          title: context.l10n.customer,
-          icon: Icons.account_circle_outlined,
-          profile: customerView.valueOrNull?.profile ?? customerProfile,
-          phone: offer.status == OfferStatus.accepted
-              ? (customerView.valueOrNull?.profile ?? customerProfile).phone
-              : null,
-          customerStats: customerView.valueOrNull?.customerStats,
-          customerReviews: customerReviews,
+        return GestureDetector(
+          onTap: () => context.push(
+            RoutePaths.customerPublicProfile,
+            extra: customerProfile.id,
+          ),
+          child: _buildProfileSection(
+            context,
+            title: context.l10n.customer,
+            icon: Icons.account_circle_outlined,
+            profile: customerView.valueOrNull?.profile ?? customerProfile,
+            phone: offer.status == OfferStatus.accepted
+                ? (customerView.valueOrNull?.profile ?? customerProfile).phone
+                : null,
+            customerStats: customerView.valueOrNull?.customerStats,
+            customerReviews: customerReviews,
+          ),
         );
       }
 
@@ -86,19 +93,24 @@ class OfferDetailProfileSection extends ConsumerWidget {
 
       final customerProfileAsync = ref.watch(profileViewProvider(customerId));
       return customerProfileAsync.when(
-        data: (view) => _buildProfileSection(context,
-          title: context.l10n.customer,
-          icon: Icons.account_circle_outlined,
-          profile: view.profile,
-          phone: offer.status == OfferStatus.accepted
-              ? view.profile?.phone
-              : null,
-          customerStats: view.customerStats,
-          customerReviews: ref.watch(
-            revieweeReviewsProvider((
-              revieweeId: customerId,
-              targetType: ReviewTargetType.customer,
-            )),
+        data: (view) => GestureDetector(
+          onTap: () =>
+              context.push(RoutePaths.customerPublicProfile, extra: customerId),
+          child: _buildProfileSection(
+            context,
+            title: context.l10n.customer,
+            icon: Icons.account_circle_outlined,
+            profile: view.profile,
+            phone: offer.status == OfferStatus.accepted
+                ? view.profile?.phone
+                : null,
+            customerStats: view.customerStats,
+            customerReviews: ref.watch(
+              revieweeReviewsProvider((
+                revieweeId: customerId,
+                targetType: ReviewTargetType.customer,
+              )),
+            ),
           ),
         ),
         loading: () => const OfferDetailSectionLoading(),
@@ -127,7 +139,8 @@ class OfferDetailProfileSection extends ConsumerWidget {
                     RoutePaths.providerPublicProfile,
                     extra: providerProfile.id,
                   ),
-                  child: _buildProfileSection(context,
+                  child: _buildProfileSection(
+                    context,
                     title: context.l10n.providerFallback,
                     icon: Icons.person_outline_rounded,
                     profile: view.profile,

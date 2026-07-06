@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../../profile/presentation/controllers/profile_view_providers.dart';
+import '../../../srv_points/presentation/controllers/srv_action_controller.dart';
+import '../../../srv_points/presentation/controllers/srv_providers.dart';
 import '../../domain/review.dart';
 import '../controllers/review_providers.dart';
 import 'rating_stars.dart';
@@ -17,6 +21,7 @@ class ReviewForm extends ConsumerStatefulWidget {
     required this.targetType,
     required this.revieweeName,
     this.providerId,
+    this.appointmentId,
   });
 
   final String jobId;
@@ -25,6 +30,7 @@ class ReviewForm extends ConsumerStatefulWidget {
   final ReviewTargetType targetType;
   final String revieweeName;
   final String? providerId;
+  final String? appointmentId;
 
   @override
   ConsumerState<ReviewForm> createState() => _ReviewFormState();
@@ -45,6 +51,9 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
   Future<void> _submit() async {
     if (!_isValid) return;
 
+    final messenger = ScaffoldMessenger.of(context);
+    final reviewThanks = context.l10n.reviewThanks;
+    final reviewSubmitFailed = context.l10n.reviewSubmitFailed;
     final notifier = ref.read(reviewCreateControllerProvider.notifier);
     final success = await notifier.submitReview(
       jobId: widget.jobId,
@@ -57,19 +66,69 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
     );
 
     if (success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.reviewThanks)),
-      );
+      await _confirmCompletionForProviderReview();
+      _invalidateReviewDependents();
+      messenger.showSnackBar(SnackBar(content: Text(reviewThanks)));
       if (mounted) Navigator.of(context).pop(true);
     } else if (!success && mounted) {
       final errorState = ref.read(reviewCreateControllerProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            errorState.failure?.message ?? context.l10n.reviewSubmitFailed,
-          ),
+          content: Text(errorState.failure?.message ?? reviewSubmitFailed),
         ),
       );
+    }
+  }
+
+  Future<void> _confirmCompletionForProviderReview() async {
+    final appointmentId = widget.appointmentId;
+    if (widget.targetType != ReviewTargetType.provider ||
+        appointmentId == null ||
+        appointmentId.isEmpty) {
+      return;
+    }
+
+    final result = await ref
+        .read(srvPointsActionControllerProvider.notifier)
+        .confirmServiceCompletion(
+          jobId: widget.jobId,
+          appointmentId: appointmentId,
+          satisfaction: _satisfactionForRating(_rating),
+        );
+
+    if (result != null) {
+      ref.invalidate(customerWalletProvider);
+      ref.invalidate(providerWalletProvider);
+    }
+  }
+
+  String _satisfactionForRating(int rating) {
+    if (rating >= 4) return 'satisfied';
+    if (rating == 3) return 'neutral';
+    return 'dissatisfied';
+  }
+
+  void _invalidateReviewDependents() {
+    ref.invalidate(
+      canReviewProvider((
+        jobId: widget.jobId,
+        userId: widget.reviewerId,
+        targetType: widget.targetType,
+      )),
+    );
+    ref.invalidate(
+      revieweeReviewsProvider((
+        revieweeId: widget.revieweeId,
+        targetType: widget.targetType,
+      )),
+    );
+    ref.invalidate(profileViewProvider);
+    ref.invalidate(providerSearchControllerProvider);
+
+    final providerId = widget.providerId;
+    if (providerId != null) {
+      ref.invalidate(publicProviderProfileProvider(providerId));
+      ref.invalidate(providerProfileByIdProvider(providerId));
     }
   }
 
@@ -86,7 +145,10 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(context.l10n.yourRating, style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+          context.l10n.yourRating,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
         const SizedBox(height: AppSpacing.sm),
         RatingStars(
           rating: _rating,

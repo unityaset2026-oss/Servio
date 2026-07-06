@@ -124,7 +124,7 @@ void main() {
           () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Teklif Kabul Edildi',
-            body: 'Teklifiniz musteri tarafindan kabul edildi.',
+            body: 'Teklifiniz müşteri tarafından kabul edildi.',
             data: any(named: 'data'),
           ),
         ).called(1);

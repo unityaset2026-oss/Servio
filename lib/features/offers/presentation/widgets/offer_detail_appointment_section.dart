@@ -157,7 +157,9 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
         : providerProfile?.profileId;
     final revieweeName = isUserProvider
         ? offer.customerProfile?.fullName ?? context.l10n.customerFallback
-        : offer.providerInfo?.title ?? providerProfile?.title ?? context.l10n.providerFallback;
+        : offer.providerInfo?.title ??
+              providerProfile?.title ??
+              context.l10n.providerFallback;
     final isLoading =
         canReviewAsync.isLoading || (providerProfileAsync?.isLoading ?? false);
     final canReview =
@@ -230,6 +232,7 @@ class OfferDetailAppointmentSection extends ConsumerWidget {
                             targetType: targetType,
                             revieweeName: revieweeName,
                             providerId: appointment.providerId,
+                            appointmentId: appointment.id,
                           ),
                         );
                         if (reviewed == true) {

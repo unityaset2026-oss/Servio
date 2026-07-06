@@ -19,12 +19,17 @@ class FakeMaybeSingleChainBuilder extends Fake
   final Map<String, dynamic>? _data;
 
   @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> select([String columns = '*']) {
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> select([
+    String columns = '*',
+  ]) {
     return this;
   }
 
   @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(String column, Object value) {
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(
+    String column,
+    Object value,
+  ) {
     return this;
   }
 
@@ -34,8 +39,10 @@ class FakeMaybeSingleChainBuilder extends Fake
   }
 
   @override
-  Future<U> then<U>(FutureOr<U> Function(List<Map<String, dynamic>>) onValue,
-      {Function? onError}) {
+  Future<U> then<U>(
+    FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {
+    Function? onError,
+  }) {
     return Future.value(onValue(_data != null ? [_data] : []));
   }
 }
@@ -46,8 +53,10 @@ class FakeMaybeSingleResultBuilder extends Fake
   final Map<String, dynamic>? _data;
 
   @override
-  Future<U> then<U>(FutureOr<U> Function(Map<String, dynamic>?) onValue,
-      {Function? onError}) {
+  Future<U> then<U>(
+    FutureOr<U> Function(Map<String, dynamic>?) onValue, {
+    Function? onError,
+  }) {
     return Future.value(onValue(_data));
   }
 }
@@ -59,12 +68,17 @@ class FakeInsertBuilder extends Fake
   final Map<String, dynamic> _data;
 
   @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> select([String columns = '*']) {
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> select([
+    String columns = '*',
+  ]) {
     return this;
   }
 
   @override
-  PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(String column, Object value) {
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> eq(
+    String column,
+    Object value,
+  ) {
     return this;
   }
 
@@ -74,8 +88,10 @@ class FakeInsertBuilder extends Fake
   }
 
   @override
-  Future<U> then<U>(FutureOr<U> Function(List<Map<String, dynamic>>) onValue,
-      {Function? onError}) {
+  Future<U> then<U>(
+    FutureOr<U> Function(List<Map<String, dynamic>>) onValue, {
+    Function? onError,
+  }) {
     return Future.value(onValue([_data]));
   }
 }
@@ -113,10 +129,12 @@ void main() {
 
   group('createAppointment', () {
     test('inserts appointment and returns parsed Appointment', () async {
-      when(() => mockSupabase.from('appointments'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.insert(any()))
-          .thenAnswer((_) => FakeInsertBuilder(tAppointmentMap));
+      when(
+        () => mockSupabase.from('appointments'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.insert(any()),
+      ).thenAnswer((_) => FakeInsertBuilder(tAppointmentMap));
 
       final appointment = Appointment.fromJson(tAppointmentMap);
       final result = await repository.createAppointment(appointment);
@@ -127,52 +145,60 @@ void main() {
       expect(result.jobId, 'job-1');
     });
 
-    test('resolves provider profile_id and dispatches appointment_created notification',
-        () async {
-      when(() => mockSupabase.from('appointments'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.insert(any()))
-          .thenAnswer((_) => FakeInsertBuilder(tAppointmentMap));
+    test(
+      'resolves provider profile_id and dispatches appointment_created notification',
+      () async {
+        when(
+          () => mockSupabase.from('appointments'),
+        ).thenAnswer((_) => mockSupabaseQueryBuilder);
+        when(
+          () => mockSupabaseQueryBuilder.insert(any()),
+        ).thenAnswer((_) => FakeInsertBuilder(tAppointmentMap));
 
-      when(
-        () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((inv) {
-        final fn = inv.positionalArguments[0] as String;
-        if (fn == 'get_profile_id_for_provider') {
-          return FakeRpcBuilder('profile-xyz');
-        }
-        return FakeRpcBuilder(tAppointmentMap);
-      });
+        when(
+          () => mockSupabase.rpc(any(), params: any(named: 'params')),
+        ).thenAnswer((inv) {
+          final fn = inv.positionalArguments[0] as String;
+          if (fn == 'get_profile_id_for_provider') {
+            return FakeRpcBuilder('profile-xyz');
+          }
+          return FakeRpcBuilder(tAppointmentMap);
+        });
 
-      when(() => mockNotificationRepo.dispatchNotification(
+        when(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
             body: any(named: 'body'),
             data: any(named: 'data'),
-          )).thenAnswer((_) async {});
+          ),
+        ).thenAnswer((_) async {});
 
-      final appointment = Appointment.fromJson(tAppointmentMap);
-      await repository.createAppointment(appointment);
+        final appointment = Appointment.fromJson(tAppointmentMap);
+        await repository.createAppointment(appointment);
 
-      // Flush microtasks so the fire-and-forget dispatch completes
-      await Future.microtask(() {});
+        // Flush microtasks so the fire-and-forget dispatch completes
+        await Future.microtask(() {});
 
-      // Verify provider profile id resolution was attempted
-      verify(
-        () => mockSupabase.rpc(
-          'get_profile_id_for_provider',
-          params: any(named: 'params'),
-        ),
-      ).called(1);
+        // Verify provider profile id resolution was attempted
+        verify(
+          () => mockSupabase.rpc(
+            'get_profile_id_for_provider',
+            params: any(named: 'params'),
+          ),
+        ).called(1);
 
-      // Verify notification was dispatched
-      verify(() => mockNotificationRepo.dispatchNotification(
+        // Verify notification was dispatched
+        verify(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Yeni Randevu',
             body: 'Yeni bir randevu oluşturuldu.',
             data: any(named: 'data'),
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
   });
 
   group('createAppointmentForOffer', () {
@@ -203,59 +229,67 @@ void main() {
       expect(result.id, 'appt-1');
     });
 
-    test('resolves provider profile_id and dispatches appointment_created notification',
-        () async {
-      when(
-        () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((inv) {
-        final fn = inv.positionalArguments[0] as String;
-        if (fn == 'get_profile_id_for_provider') {
-          return FakeRpcBuilder('profile-xyz');
-        }
-        return FakeRpcBuilder(tAppointmentMap);
-      });
+    test(
+      'resolves provider profile_id and dispatches appointment_created notification',
+      () async {
+        when(
+          () => mockSupabase.rpc(any(), params: any(named: 'params')),
+        ).thenAnswer((inv) {
+          final fn = inv.positionalArguments[0] as String;
+          if (fn == 'get_profile_id_for_provider') {
+            return FakeRpcBuilder('profile-xyz');
+          }
+          return FakeRpcBuilder(tAppointmentMap);
+        });
 
-      when(() => mockNotificationRepo.dispatchNotification(
+        when(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
             body: any(named: 'body'),
             data: any(named: 'data'),
-          )).thenAnswer((_) async {});
+          ),
+        ).thenAnswer((_) async {});
 
-      await repository.createAppointmentForOffer(
-        offerId: 'offer-1',
-        scheduledAt: DateTime(2026, 6, 15, 14),
-        address: 'Test Address',
-        note: 'Test note',
-      );
+        await repository.createAppointmentForOffer(
+          offerId: 'offer-1',
+          scheduledAt: DateTime(2026, 6, 15, 14),
+          address: 'Test Address',
+          note: 'Test note',
+        );
 
-      // Flush microtasks so the fire-and-forget dispatch completes
-      await Future.microtask(() {});
+        // Flush microtasks so the fire-and-forget dispatch completes
+        await Future.microtask(() {});
 
-      // Verify provider profile id resolution was attempted
-      verify(
-        () => mockSupabase.rpc(
-          'get_profile_id_for_provider',
-          params: any(named: 'params'),
-        ),
-      ).called(1);
+        // Verify provider profile id resolution was attempted
+        verify(
+          () => mockSupabase.rpc(
+            'get_profile_id_for_provider',
+            params: any(named: 'params'),
+          ),
+        ).called(1);
 
-      // Verify notification was dispatched
-      verify(() => mockNotificationRepo.dispatchNotification(
+        // Verify notification was dispatched
+        verify(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: 'Yeni Randevu',
             body: 'Yeni bir randevu oluşturuldu.',
             data: any(named: 'data'),
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
   });
 
   group('getAppointmentByJobId', () {
     test('returns appointment when found', () async {
-      when(() => mockSupabase.from('appointments'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => FakeMaybeSingleChainBuilder(tAppointmentMap));
+      when(
+        () => mockSupabase.from('appointments'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => FakeMaybeSingleChainBuilder(tAppointmentMap));
 
       final result = await repository.getAppointmentByJobId('job-1');
 
@@ -266,10 +300,12 @@ void main() {
     });
 
     test('returns null when not found', () async {
-      when(() => mockSupabase.from('appointments'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => FakeMaybeSingleChainBuilder(null));
+      when(
+        () => mockSupabase.from('appointments'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => FakeMaybeSingleChainBuilder(null));
 
       final result = await repository.getAppointmentByJobId('job-missing');
 
@@ -281,8 +317,12 @@ void main() {
     test('calls select with correct filters and ordering', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tAppointmentMap], state);
-      when(() => mockSupabase.from('appointments')).thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any())).thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('appointments'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getCustomerAppointments('cust-1');
 
@@ -299,10 +339,12 @@ void main() {
     test('calls select with provider_id filter and ordering', () async {
       final state = BuilderState();
       final fakeBuilder = FakePostgrestBuilder([tAppointmentMap], state);
-      when(() => mockSupabase.from('appointments'))
-          .thenAnswer((_) => mockSupabaseQueryBuilder);
-      when(() => mockSupabaseQueryBuilder.select(any()))
-          .thenAnswer((_) => fakeBuilder);
+      when(
+        () => mockSupabase.from('appointments'),
+      ).thenAnswer((_) => mockSupabaseQueryBuilder);
+      when(
+        () => mockSupabaseQueryBuilder.select(any()),
+      ).thenAnswer((_) => fakeBuilder);
 
       final result = await repository.getProviderAppointments('prov-1');
 
@@ -323,7 +365,10 @@ void main() {
         (_) => FakeRpcBuilder({...tAppointmentMap, 'status': 'completed'}),
       );
 
-      final result = await repository.updateStatus('appt-1', AppointmentStatus.completed);
+      final result = await repository.updateStatus(
+        'appt-1',
+        AppointmentStatus.completed,
+      );
 
       verify(
         () => mockSupabase.rpc(
@@ -334,25 +379,29 @@ void main() {
       expect(result.status, AppointmentStatus.completed);
     });
 
-    test('dispatches appointment_updated notification to customer on status change',
-        () async {
-      final completedMap = {...tAppointmentMap, 'status': 'completed'};
-      when(
-        () => mockSupabase.rpc(any(), params: any(named: 'params')),
-      ).thenAnswer((_) => FakeRpcBuilder(completedMap));
-      when(() => mockNotificationRepo.dispatchNotification(
+    test(
+      'dispatches appointment_updated notification to customer on status change',
+      () async {
+        final completedMap = {...tAppointmentMap, 'status': 'completed'};
+        when(
+          () => mockSupabase.rpc(any(), params: any(named: 'params')),
+        ).thenAnswer((_) => FakeRpcBuilder(completedMap));
+        when(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: any(named: 'recipientProfileId'),
             title: any(named: 'title'),
             body: any(named: 'body'),
             data: any(named: 'data'),
-          )).thenAnswer((_) async {});
+          ),
+        ).thenAnswer((_) async {});
 
-      await repository.updateStatus('appt-1', AppointmentStatus.completed);
+        await repository.updateStatus('appt-1', AppointmentStatus.completed);
 
-      verify(() => mockNotificationRepo.dispatchNotification(
+        verify(
+          () => mockNotificationRepo.dispatchNotification(
             recipientProfileId: 'cust-1',
-            title: 'Randevu Guncellendi',
-            body: 'Randevunuzun durumu "Tamamlandi" olarak guncellendi.',
+            title: 'Randevu Güncellendi',
+            body: 'Randevu durumu "tamamlandı" olarak güncellendi.',
             data: {
               'type': 'appointment_updated',
               'appointment_id': 'appt-1',
@@ -360,7 +409,9 @@ void main() {
               'offer_id': 'offer-1',
               'status': 'completed',
             },
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
   });
 }

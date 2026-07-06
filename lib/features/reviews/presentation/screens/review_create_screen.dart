@@ -18,6 +18,7 @@ class ReviewCreateScreen extends ConsumerWidget {
     required this.targetType,
     required this.revieweeName,
     this.providerId,
+    this.appointmentId,
   });
 
   final String jobId;
@@ -26,6 +27,7 @@ class ReviewCreateScreen extends ConsumerWidget {
   final ReviewTargetType targetType;
   final String revieweeName;
   final String? providerId;
+  final String? appointmentId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,6 +85,7 @@ class ReviewCreateScreen extends ConsumerWidget {
               revieweeId: revieweeId,
               targetType: targetType,
               providerId: providerId,
+              appointmentId: appointmentId,
               revieweeName: revieweeName,
             ),
           );

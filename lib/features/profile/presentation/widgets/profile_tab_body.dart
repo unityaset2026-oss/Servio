@@ -77,6 +77,24 @@ class ProviderProfileTab extends ConsumerWidget {
                   }
                   return didUpdate;
                 },
+          onEmergencyServiceChanged: s.providerProfile == null
+              ? null
+              : (value) async {
+                  final result = await ref
+                      .read(profileRepositoryProvider)
+                      .updateProviderEmergencyService(
+                        providerProfileId: s.providerProfile!.id,
+                        emergencyService: value,
+                      );
+                  final didUpdate = result.when(
+                    success: (_) => true,
+                    failure: (_) => false,
+                  );
+                  if (didUpdate) {
+                    ref.invalidate(profileViewProvider(uid));
+                  }
+                  return didUpdate;
+                },
           onLogout: () => profileLogout(context, ref),
           onDeleteAccount: () => profileDeleteAccount(context, ref),
         );

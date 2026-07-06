@@ -171,20 +171,23 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     fromJson: Profile.fromJson,
     ttl: CachePolicy.ttlProfile,
   );
-  if (profileCached != null && !profileCached.isExpired(CachePolicy.ttlProfile)) {
+  if (profileCached != null &&
+      !profileCached.isExpired(CachePolicy.ttlProfile)) {
     profile = profileCached.data;
   }
 
-  if (profile == null) {
-    final profileResult = await repository.getCurrentProfile(userId);
-    profile = profileResult.when(success: (data) => data, failure: (_) => null);
-    if (profile != null) {
-      await HiveCacheStore.write(
-        key: profileKey,
-        toJson: (p) => p.toJson(),
-        data: profile,
-      );
-    }
+  final profileResult = await repository.getCurrentProfile(userId);
+  final freshProfile = profileResult.when(
+    success: (data) => data,
+    failure: (_) => null,
+  );
+  if (freshProfile != null) {
+    profile = freshProfile;
+    await HiveCacheStore.write(
+      key: profileKey,
+      toJson: (p) => p.toJson(),
+      data: freshProfile,
+    );
   }
 
   if (profile == null) {
@@ -213,8 +216,7 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     fromJson: ProviderProfile.fromJson,
     ttl: CachePolicy.ttlProviderProfile,
   );
-  if (ppCached != null &&
-      !ppCached.isExpired(CachePolicy.ttlProviderProfile)) {
+  if (ppCached != null && !ppCached.isExpired(CachePolicy.ttlProviderProfile)) {
     providerProfile = ppCached.data;
   }
 
@@ -229,19 +231,18 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
     failure: (_) => const ProfileStats(),
   );
 
-  if (providerProfile == null) {
-    final ppResult = results[1] as ProfileResult<ProviderProfile?>;
-    providerProfile = ppResult.when(
-      success: (data) => data,
-      failure: (_) => null,
+  final ppResult = results[1] as ProfileResult<ProviderProfile?>;
+  final freshProviderProfile = ppResult.when(
+    success: (data) => data,
+    failure: (_) => null,
+  );
+  if (freshProviderProfile != null) {
+    providerProfile = freshProviderProfile;
+    await HiveCacheStore.write(
+      key: providerProfileKey,
+      toJson: (pp) => pp.toJson(),
+      data: freshProviderProfile,
     );
-    if (providerProfile != null) {
-      await HiveCacheStore.write(
-        key: providerProfileKey,
-        toJson: (pp) => pp.toJson(),
-        data: providerProfile,
-      );
-    }
   }
 
   final paymentDetails = (results[2] as ProfileResult<ProviderPaymentDetails?>)
@@ -269,8 +270,11 @@ final profileViewProvider = FutureProvider.family<ProfileViewState, String>((
         failure: (_) => const <ProviderDocument>[],
       );
 
-  final portfolioItems = (detailResults[1] as ProfileResult<List<PortfolioItem>>)
-      .when(success: (data) => data, failure: (_) => const <PortfolioItem>[]);
+  final portfolioItems =
+      (detailResults[1] as ProfileResult<List<PortfolioItem>>).when(
+        success: (data) => data,
+        failure: (_) => const <PortfolioItem>[],
+      );
 
   final portfolioCollections =
       (detailResults[2] as ProfileResult<List<PortfolioCollection>>).when(

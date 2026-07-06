@@ -85,6 +85,14 @@ class NotConfiguredProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
+  @override
   Future<ProfileResult<Profile>> updatePreferredLanguage({
     required String userId,
     required String languageCode,

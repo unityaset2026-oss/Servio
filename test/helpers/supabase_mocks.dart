@@ -25,8 +25,14 @@ class BuilderState {
   final Map<String, dynamic> eqFilters = {};
   final Map<String, dynamic> neqFilters = {};
   String? orFilter;
-  double? gteValue;
+  Object? gteValue;
   String? gteColumn;
+  Object? gtValue;
+  String? gtColumn;
+  Object? lteValue;
+  String? lteColumn;
+  String? overlapsColumn;
+  Object? overlapsValue;
   String? orderBy;
   bool? orderAscending;
   int? rangeFrom;
@@ -87,6 +93,17 @@ class FakePostgrestBuilder extends Fake
   }
 
   @override
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> overlaps(
+    String column,
+    Object value,
+  ) {
+    state.calls.add('overlaps');
+    state.overlapsColumn = column;
+    state.overlapsValue = value;
+    return this;
+  }
+
+  @override
   PostgrestTransformBuilder<List<Map<String, dynamic>>> limit(
     int count, {
     String? referencedTable,
@@ -108,7 +125,29 @@ class FakePostgrestBuilder extends Fake
   ) {
     state.calls.add('gte');
     state.gteColumn = column;
-    state.gteValue = value as double?;
+    state.gteValue = value;
+    return this;
+  }
+
+  @override
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> gt(
+    String column,
+    Object value,
+  ) {
+    state.calls.add('gt');
+    state.gtColumn = column;
+    state.gtValue = value;
+    return this;
+  }
+
+  @override
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> lte(
+    String column,
+    Object value,
+  ) {
+    state.calls.add('lte');
+    state.lteColumn = column;
+    state.lteValue = value;
     return this;
   }
 

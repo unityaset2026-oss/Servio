@@ -182,12 +182,17 @@ class _ProviderCampaignsScreenState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.error_outline_rounded,
-                      size: 48, color: AppColors.error),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 48,
+                    color: AppColors.error,
+                  ),
                   const SizedBox(height: AppSpacing.md),
-                  Text(err.toString(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.error)),
+                  Text(
+                    err.toString(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.error),
+                  ),
                 ],
               ),
             ),
@@ -212,9 +217,11 @@ class _ProviderCampaignsScreenState
                 color: AppColors.secondary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.campaign_outlined,
-                  size: 40,
-                  color: AppColors.secondary.withValues(alpha: 0.6)),
+              child: Icon(
+                Icons.campaign_outlined,
+                size: 40,
+                color: AppColors.secondary.withValues(alpha: 0.6),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
@@ -326,8 +333,11 @@ class _CampaignListItem extends StatelessWidget {
               ),
               if (campaign.isBoosted) ...[
                 const SizedBox(width: AppSpacing.xxs),
-                const Icon(Icons.auto_awesome_rounded,
-                    size: 14, color: AppColors.secondary),
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 14,
+                  color: AppColors.secondary,
+                ),
               ],
               const SizedBox(width: AppSpacing.xs),
               Container(
@@ -355,15 +365,17 @@ class _CampaignListItem extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xxs),
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   l10n.discountPercent(
-                      campaign.discountRate.toStringAsFixed(0)),
+                    campaign.discountRate.toStringAsFixed(0),
+                  ),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -372,12 +384,14 @@ class _CampaignListItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Icon(Icons.calendar_today_outlined,
-                  size: 12, color: AppColors.textMuted),
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 12,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(width: AppSpacing.xxs),
               Text(
-                DateFormat('d MMM', 'tr')
-                    .format(campaign.startDate),
+                DateFormat('d MMM', 'tr').format(campaign.startDate),
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.textMuted,
@@ -388,8 +402,7 @@ class _CampaignListItem extends StatelessWidget {
                 style: TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
               Text(
-                DateFormat('d MMM yyyy', 'tr')
-                    .format(campaign.endDate),
+                DateFormat('d MMM yyyy', 'tr').format(campaign.endDate),
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.textMuted,
@@ -416,8 +429,7 @@ class _CampaignListItem extends StatelessWidget {
                   onTap: onPause,
                 ),
               const SizedBox(width: AppSpacing.xs),
-              if (!campaign.isBoosted &&
-                  campaign.status == CampaignStatus.active)
+              if (campaign.status == CampaignStatus.active)
                 _ActionChip(
                   icon: Icons.auto_awesome_outlined,
                   label: l10n.boostCampaign,
@@ -519,9 +531,7 @@ class _CampaignBoostActionSheetState
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       child: SafeArea(
         top: false,
@@ -542,8 +552,11 @@ class _CampaignBoostActionSheetState
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                const Icon(Icons.auto_awesome_rounded,
-                    color: AppColors.secondary, size: 24),
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: AppColors.secondary,
+                  size: 24,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
@@ -577,18 +590,16 @@ class _CampaignBoostActionSheetState
                       right: days != _options.last ? AppSpacing.xs : 0,
                     ),
                     child: GestureDetector(
-                      onTap: () =>
-                          setState(() => _selectedDays = days),
+                      onTap: () => setState(() => _selectedDays = days),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md),
+                          vertical: AppSpacing.md,
+                        ),
                         decoration: BoxDecoration(
                           color: selected
-                              ? AppColors.secondary
-                                  .withValues(alpha: 0.1)
+                              ? AppColors.secondary.withValues(alpha: 0.1)
                               : AppColors.surfaceVariant,
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.lg),
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
                           border: Border.all(
                             color: selected
                                 ? AppColors.secondary
@@ -632,12 +643,14 @@ class _CampaignBoostActionSheetState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.monetization_on_outlined,
-                      size: 18, color: AppColors.warning),
+                  const Icon(
+                    Icons.monetization_on_outlined,
+                    size: 18,
+                    color: AppColors.warning,
+                  ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    l10n.pointCost(
-                        _selectedDays * widget.pointsPerDay),
+                    l10n.pointCost(_selectedDays * widget.pointsPerDay),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,

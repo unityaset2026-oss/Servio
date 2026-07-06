@@ -232,6 +232,7 @@ class CatalogRepository {
         .from('provider_promotions')
         .select('provider_id, end_time')
         .inFilter('provider_id', ids)
+        .eq('promotion_type', 'profile_boost')
         .eq('status', 'active')
         .lte('start_time', now)
         .gt('end_time', now);

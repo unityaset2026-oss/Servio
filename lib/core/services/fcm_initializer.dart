@@ -184,7 +184,7 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
 
         await _foregroundNotificationPlugin.initialize(
           const InitializationSettings(
-            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            android: AndroidInitializationSettings('@drawable/ic_notification'),
             iOS: DarwinInitializationSettings(
               requestSoundPermission: false,
               requestBadgePermission: false,
@@ -236,6 +236,7 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
             'servio_general',
             'Servio',
             channelDescription: 'Foreground notifications',
+            icon: '@drawable/ic_notification',
             importance: Importance.high,
             priority: Priority.high,
           ),
