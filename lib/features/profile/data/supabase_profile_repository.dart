@@ -209,6 +209,17 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  }) {
+    return _provider.updateEmergencyService(
+      providerProfileId: providerProfileId,
+      emergencyService: emergencyService,
+    );
+  }
+
+  @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft, {
     bool isCompleted = true,

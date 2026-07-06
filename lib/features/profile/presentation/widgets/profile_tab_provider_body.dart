@@ -18,6 +18,7 @@ import '../../../provider_portfolio/domain/portfolio_item.dart';
 
 import 'profile_tab_shared_shell.dart';
 import 'profile_tab_availability_card.dart';
+import 'profile_tab_emergency_service_card.dart';
 import 'profile_tab_stats.dart';
 import 'profile_tab_section.dart';
 import 'profile_tab_buttons.dart';
@@ -39,6 +40,7 @@ class ProviderBody extends ConsumerStatefulWidget {
     this.portfolioCollections = const <PortfolioCollection>[],
     this.portfolioItems = const <PortfolioItem>[],
     this.onAvailabilityChanged,
+    this.onEmergencyServiceChanged,
   });
   final Profile profile;
   final ProviderProfile? pp;
@@ -48,6 +50,7 @@ class ProviderBody extends ConsumerStatefulWidget {
   final List<PortfolioCollection> portfolioCollections;
   final List<PortfolioItem> portfolioItems;
   final Future<bool> Function(bool value)? onAvailabilityChanged;
+  final Future<bool> Function(bool value)? onEmergencyServiceChanged;
   final VoidCallback onLogout;
   final VoidCallback onDeleteAccount;
 
@@ -57,11 +60,13 @@ class ProviderBody extends ConsumerStatefulWidget {
 
 class ProviderBodyState extends ConsumerState<ProviderBody> {
   late bool _available;
+  late bool _emergencyService;
 
   @override
   void initState() {
     super.initState();
     _available = widget.pp?.isAvailable ?? true;
+    _emergencyService = widget.pp?.emergencyService ?? false;
   }
 
   @override
@@ -69,6 +74,9 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.pp?.isAvailable != widget.pp?.isAvailable) {
       _available = widget.pp?.isAvailable ?? true;
+    }
+    if (oldWidget.pp?.emergencyService != widget.pp?.emergencyService) {
+      _emergencyService = widget.pp?.emergencyService ?? false;
     }
   }
 
@@ -79,6 +87,16 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
     final didUpdate = await widget.onAvailabilityChanged?.call(value) ?? false;
     if (!didUpdate && mounted) {
       setState(() => _available = previous);
+    }
+  }
+
+  Future<void> _setEmergencyService(bool value) async {
+    final previous = _emergencyService;
+    setState(() => _emergencyService = value);
+
+    final didUpdate = await widget.onEmergencyServiceChanged?.call(value) ?? false;
+    if (!didUpdate && mounted) {
+      setState(() => _emergencyService = previous);
     }
   }
 
@@ -132,6 +150,13 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
           onChanged: widget.onAvailabilityChanged == null
               ? null
               : (value) => _setAvailability(value),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        EmergencyServiceCard(
+          enabled: _emergencyService,
+          onChanged: widget.onEmergencyServiceChanged == null
+              ? null
+              : (value) => _setEmergencyService(value),
         ),
         const SizedBox(height: AppSpacing.lg),
         const ProviderSrvSection(),

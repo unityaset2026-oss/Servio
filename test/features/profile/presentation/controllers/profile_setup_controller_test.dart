@@ -1031,6 +1031,14 @@ class _PendingProfileRepository implements ProfileRepository {
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
 
   @override
   Future<ProfileResult<Profile>> updatePreferredLanguage({
@@ -1180,6 +1188,14 @@ class _FakeProfileRepository implements ProfileRepository {
     }
     return ProfileResult.success(profile.copyWith(isAvailable: isAvailable));
   }
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
 
   @override
   Future<ProfileResult<Profile>> updatePreferredLanguage({
@@ -1318,6 +1334,14 @@ class _CountingPendingProfileRepository implements ProfileRepository {
   }) async {
     return const ProfileResult.failure(ProfileFailure.notConfigured());
   }
+  @override
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  }) async {
+    return const ProfileResult.failure(ProfileFailure.notConfigured());
+  }
+
 
   @override
   Future<ProfileResult<Profile>> updatePreferredLanguage({
