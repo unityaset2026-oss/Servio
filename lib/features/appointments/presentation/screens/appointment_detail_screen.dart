@@ -82,9 +82,7 @@ class _AppointmentDetailScreenState
       final failure = ref.read(appointmentDetailControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            failure?.message ?? l10n.appointmentStatusUpdateFail,
-          ),
+          content: Text(failure?.message ?? l10n.appointmentStatusUpdateFail),
         ),
       );
     }
@@ -200,7 +198,10 @@ class _AppointmentDetailScreenState
             children: [
               Text(
                 l10n.appointmentStatusSection,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
               Text(
                 _statusLabel(_current.status),
@@ -251,7 +252,10 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildContactSection(AppLocalizations l10n, {required bool isProvider}) {
+  Widget _buildContactSection(
+    AppLocalizations l10n, {
+    required bool isProvider,
+  }) {
     if (isProvider) {
       final customerProfile = ref.watch(
         profileViewProvider(_current.customerId),
@@ -261,6 +265,10 @@ class _AppointmentDetailScreenState
         loading: customerProfile.isLoading,
         phone: customerProfile.valueOrNull?.profile?.phone,
         emptyText: l10n.customerPhoneNotFound,
+        onTap: () => context.push(
+          RoutePaths.customerPublicProfile,
+          extra: _current.customerId,
+        ),
       );
     }
 
@@ -285,6 +293,7 @@ class _AppointmentDetailScreenState
     required bool loading,
     required String? phone,
     required String emptyText,
+    VoidCallback? onTap,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,24 +322,45 @@ class _AppointmentDetailScreenState
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
           )
-        else if (phone != null && phone.trim().isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 26),
-            child: PhoneCallTile(phone: phone, label: title),
-          )
         else
           Padding(
             padding: const EdgeInsets.only(left: 26),
-            child: Text(
-              emptyText,
-              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: phone != null && phone.trim().isNotEmpty
+                          ? PhoneCallTile(phone: phone, label: title)
+                          : Text(
+                              emptyText,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                    ),
+                    if (onTap != null)
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.textMuted,
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
       ],
     );
   }
 
-  Widget _buildProviderActions(AppointmentDetailState state, AppLocalizations l10n) {
+  Widget _buildProviderActions(
+    AppointmentDetailState state,
+    AppLocalizations l10n,
+  ) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       if (_current.status == AppointmentStatus.completed) {
         return _buildReviewButton(ReviewTargetType.customer, l10n);
@@ -391,7 +421,10 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildCustomerActions(AppointmentDetailState state, AppLocalizations l10n) {
+  Widget _buildCustomerActions(
+    AppointmentDetailState state,
+    AppLocalizations l10n,
+  ) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       if (_current.status == AppointmentStatus.completed) {
         return _buildReviewButton(ReviewTargetType.provider, l10n);
@@ -424,7 +457,10 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildReviewButton(ReviewTargetType targetType, AppLocalizations l10n) {
+  Widget _buildReviewButton(
+    ReviewTargetType targetType,
+    AppLocalizations l10n,
+  ) {
     final reviewerId = targetType == ReviewTargetType.provider
         ? _current.customerId
         : ref.watch(authControllerProvider).session?.user.id;
@@ -474,11 +510,12 @@ class _AppointmentDetailScreenState
               targetType: targetType,
               revieweeName: revieweeName,
               providerId: _current.providerId,
+              appointmentId: _current.id,
             ),
             l10n,
           ),
         const SizedBox(height: AppSpacing.xl),
-        _buildSrvConfirmCta(l10n),
+        if (targetType == ReviewTargetType.provider) _buildSrvConfirmCta(l10n),
       ],
     );
   }
@@ -486,7 +523,11 @@ class _AppointmentDetailScreenState
   Widget _buildAlreadyReviewed(AppLocalizations l10n) {
     return Column(
       children: [
-        const Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
+        const Icon(
+          Icons.check_circle_rounded,
+          size: 48,
+          color: AppColors.tertiary,
+        ),
         const SizedBox(height: AppSpacing.md),
         Text(
           l10n.alreadyReviewed,
@@ -513,17 +554,13 @@ class _AppointmentDetailScreenState
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          isProviderReview
-              ? l10n.rateProviderPrompt
-              : l10n.rateCustomerPrompt,
+          isProviderReview ? l10n.rateProviderPrompt : l10n.rateCustomerPrompt,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 14, color: AppColors.text),
         ),
         const SizedBox(height: AppSpacing.lg),
         _buildActionButton(
-          label: isProviderReview
-              ? l10n.rateProvider
-              : l10n.rateCustomer,
+          label: isProviderReview ? l10n.rateProvider : l10n.rateCustomer,
           onPressed: () {
             if (!canReview) return;
             context.push(RoutePaths.reviewCreate, extra: args);
@@ -549,7 +586,11 @@ class _AppointmentDetailScreenState
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.stars_rounded, size: 20, color: AppColors.primary),
+              const Icon(
+                Icons.stars_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.earnSrvPoints,
@@ -565,7 +606,10 @@ class _AppointmentDetailScreenState
           Text(
             l10n.earnSrvPointsDesc,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
@@ -579,7 +623,10 @@ class _AppointmentDetailScreenState
               icon: const Icon(Icons.verified_rounded, size: 18),
               label: Text(
                 l10n.verifyService,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,

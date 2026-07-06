@@ -5,6 +5,7 @@ import '../../features/profile/domain/profile.dart';
 import '../../features/profile/presentation/screens/profile_edit_screen.dart';
 import '../../features/provider_portfolio/presentation/screens/portfolio_edit_screen.dart';
 import '../../features/profile/presentation/screens/public_provider_profile_screen.dart';
+import '../../features/profile/presentation/screens/public_customer_profile_screen.dart';
 
 final List<GoRoute> profileRoutes = [
   GoRoute(
@@ -29,6 +30,14 @@ final List<GoRoute> profileRoutes = [
     builder: (context, state) {
       final providerId = state.extra as String;
       return PublicProviderProfileScreen(providerId: providerId);
+    },
+  ),
+  GoRoute(
+    path: RoutePaths.customerPublicProfile,
+    name: 'customer-public-profile',
+    builder: (context, state) {
+      final customerId = state.extra as String;
+      return PublicCustomerProfileScreen(customerId: customerId);
     },
   ),
 ];
