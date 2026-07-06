@@ -59,19 +59,9 @@ class ProviderApplicationStatusScreen extends ConsumerWidget {
               onPressed: () => context.go(RoutePaths.providerProfileSetup),
             )
           else if (status == ProviderVerificationStatus.rejected)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _PrimaryActionButton(
-                  label: l10n.contactSupport,
-                  onPressed: () => context.go(RoutePaths.home),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextButton(
-                  onPressed: () => _refreshStatus(context, ref),
-                  child: Text(l10n.refreshStatus),
-                ),
-              ],
+            _PrimaryActionButton(
+              label: l10n.contactSupport,
+              onPressed: () => context.go(RoutePaths.home),
             )
           else
             Column(

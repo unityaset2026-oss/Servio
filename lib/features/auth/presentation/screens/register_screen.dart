@@ -79,6 +79,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     if (success) {
       _storeProfilePrefill(phone);
+      final session = ref.read(authControllerProvider).session;
+      if (session != null) {
+        ref.read(onboardingControllerProvider.notifier).complete();
+        context.go(RoutePaths.profileSetup);
+        return;
+      }
+
       final didRedirect = await AuthRedirector.goAfterAuth(
         context: context,
         ref: ref,

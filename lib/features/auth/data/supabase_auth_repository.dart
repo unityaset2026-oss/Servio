@@ -46,8 +46,10 @@ class SupabaseAuthRepository implements AuthRepository {
       final persistedRole = await _getPersistedOAuthRole();
 
       // Bootstrap profile if this is a login event
-      if (event.event == AuthChangeEvent.signedIn ||
-          event.event == AuthChangeEvent.initialSession) {
+      if (shouldBootstrapOAuthProfile(
+        event.event,
+        hasPersistedOAuthRole: persistedRole != null,
+      )) {
         try {
           await _bootstrapOAuthProfile(
             session.user,
@@ -505,6 +507,16 @@ UserRole _roleFromMetadata(User user, UserRole fallbackRole) {
   final userMetadataRole = user.userMetadata?['role'] as String?;
   final role = UserRoleX.fromValue(userMetadataRole ?? fallbackRole.value);
   return role == UserRole.admin ? fallbackRole : role;
+}
+
+@visibleForTesting
+bool shouldBootstrapOAuthProfile(
+  AuthChangeEvent event, {
+  required bool hasPersistedOAuthRole,
+}) {
+  return hasPersistedOAuthRole &&
+      (event == AuthChangeEvent.signedIn ||
+          event == AuthChangeEvent.initialSession);
 }
 
 @visibleForTesting

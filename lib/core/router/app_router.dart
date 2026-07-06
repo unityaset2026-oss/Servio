@@ -211,6 +211,9 @@ String? _redirect(Ref ref, GoRouterState state) {
 
     if (RouteGuards.isGuestOnly(location) ||
         location == RoutePaths.onboarding) {
+      if (location == RoutePaths.register) {
+        return RoutePaths.profileSetup;
+      }
       if (profileState.isStatusLoading) {
         return null;
       }
