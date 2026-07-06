@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -29,8 +30,8 @@ class ChatEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            const Text(
-              'Henüz mesaj yok.',
+            Text(
+              context.l10n.noMessagesYet,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.text,
@@ -39,8 +40,8 @@ class ChatEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'İlk mesajı göndererek detayları netleştirin.',
+            Text(
+              context.l10n.sendFirstMessage,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textMuted,
@@ -97,7 +98,7 @@ class ChatErrorState extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Tekrar Dene'),
+              label: Text(context.l10n.tryAgain),
             ),
           ],
         ),

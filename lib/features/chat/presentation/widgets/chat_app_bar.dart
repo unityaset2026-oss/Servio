@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/conversation_summary.dart';
@@ -13,7 +14,7 @@ class ChatAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = summary?.otherPartyName ?? 'Servio Sohbeti';
-    final subTitle = 'Sohbet';
+    final subTitle = context.l10n.messaging;
     final jobTitle = summary?.jobTitle;
 
     final row = Row(

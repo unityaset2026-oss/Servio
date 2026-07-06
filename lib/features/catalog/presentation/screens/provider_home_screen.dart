@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/router/app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -44,9 +45,9 @@ class ProviderHomeScreen extends ConsumerWidget {
           const _ProviderSliverHeader(),
           const _ProviderGreeting(),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          if (isUnderReview) ...const [
-            SliverToBoxAdapter(child: _ProviderReviewBanner()),
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          if (isUnderReview) ...[
+            const SliverToBoxAdapter(child: _ProviderReviewBanner()),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           ],
           SliverToBoxAdapter(child: _StatsRow(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
@@ -54,8 +55,8 @@ class ProviderHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           const SliverToBoxAdapter(child: _CampaignBanner()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-          const SliverToBoxAdapter(
-            child: HomeSectionHeader(title: 'Aktif İşler'),
+          SliverToBoxAdapter(
+            child: HomeSectionHeader(title: context.l10n.activeJobs),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
           SliverToBoxAdapter(child: _ActiveJobList(homeData: homeData)),
@@ -66,8 +67,8 @@ class ProviderHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
           SliverToBoxAdapter(child: _AvailableJobList(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-          const SliverToBoxAdapter(
-            child: HomeSectionHeader(title: 'Son Teklifler'),
+          SliverToBoxAdapter(
+            child: HomeSectionHeader(title: context.l10n.recentOffers),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
           SliverToBoxAdapter(child: _RecentOfferList(homeData: homeData)),
@@ -84,8 +85,8 @@ class _NearbyRequestsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return HomeSectionHeader(
-      title: 'Yakındaki Talepler',
-      actionLabel: 'Tümünü Gör',
+      title: context.l10n.nearbyRequests,
+      actionLabel: context.l10n.viewAll,
       onActionTap: () => NavigationShellProvider.of(context)?.goToTab(1),
     );
   }
@@ -105,16 +106,15 @@ class _ProviderReviewBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
         ),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.schedule_rounded, color: AppColors.secondary),
-            SizedBox(width: AppSpacing.sm),
+            const Icon(Icons.schedule_rounded, color: AppColors.secondary),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                'Başvurunuz incelemede. Onay tamamlanmadan talep ve teklif '
-                'işlemleri kapalı kalır.',
-                style: TextStyle(
+                context.l10n.providerReviewBanner,
+                style: const TextStyle(
                   color: AppColors.text,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -182,9 +182,9 @@ class _ProviderGreeting extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const HomeRolePill(label: 'Hizmet Veren'),
+                HomeRolePill(label: context.l10n.serviceProvider),
                 IconButton(
-                  tooltip: 'Bildirimler',
+                  tooltip: context.l10n.notifications,
                   color: AppColors.surface,
                   icon: const Icon(Icons.notifications_outlined),
                   onPressed: () => context.push(RoutePaths.notifications),
@@ -194,7 +194,7 @@ class _ProviderGreeting extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Text.rich(
               TextSpan(
-                text: name.isNotEmpty ? 'Merhaba, ' : '',
+                text: name.isNotEmpty ? context.l10n.helloNamePrefix : '',
                 children: [
                   if (name.isNotEmpty)
                     TextSpan(
@@ -239,7 +239,7 @@ class _StatsRow extends StatelessWidget {
         children: [
           Expanded(
             child: HomeStatCard(
-              label: 'Aktif iş',
+              label: context.l10n.activeJob,
               value: data != null ? '${data.activeJobCount}' : '-',
               icon: Icons.work_rounded,
               color: AppColors.primary,
@@ -248,7 +248,7 @@ class _StatsRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: HomeStatCard(
-              label: 'Yeni talep',
+              label: context.l10n.newRequest,
               value: data != null ? '${data.availableJobCount}' : '-',
               icon: Icons.near_me_rounded,
               color: AppColors.secondary,
@@ -257,7 +257,7 @@ class _StatsRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: HomeStatCard(
-              label: 'Puan',
+              label: context.l10n.rating,
               value: data != null && data.avgRating > 0
                   ? data.avgRating.toStringAsFixed(1)
                   : '-',
@@ -286,11 +286,14 @@ class _ActiveJobList extends StatelessWidget {
       error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.activeJobs.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
-              'Şu anda aktif işiniz yok.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              context.l10n.noActiveJobs,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
           );
         }
@@ -312,11 +315,14 @@ class _AvailableJobList extends StatelessWidget {
       error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.availableJobs.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
-              'Uygun talep bulunmuyor.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              context.l10n.noSuitableRequests,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
           );
         }
@@ -338,11 +344,14 @@ class _RecentOfferList extends StatelessWidget {
       error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.recentOffers.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
-              'Henüz teklif vermediniz.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              context.l10n.noOffersYet,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
           );
         }
@@ -372,7 +381,7 @@ class _JobList extends StatelessWidget {
           final budgetMax = job.budgetMax;
           final priceStr = budgetMin != null && budgetMax != null
               ? '₺${budgetMin.toStringAsFixed(0)} - ₺${budgetMax.toStringAsFixed(0)}'
-              : 'Bütçe belirtilmedi';
+              : context.l10n.budgetNotSpecified;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -380,7 +389,7 @@ class _JobList extends StatelessWidget {
               title: job.title,
               location: location,
               price: priceStr,
-              status: _jobStatusLabel(job.status),
+              status: _jobStatusLabel(context, job.status),
               remainingText: job.preferredDate != null
                   ? '${job.preferredDate!.day}/${job.preferredDate!.month}'
                   : '',
@@ -408,16 +417,16 @@ class _OfferList extends StatelessWidget {
           String statusLabel;
           switch (offer.status) {
             case OfferStatus.pending:
-              statusLabel = 'Teklif Verildi';
+              statusLabel = context.l10n.offerSent;
             case OfferStatus.accepted:
-              statusLabel = 'Kabul Edildi';
+              statusLabel = context.l10n.offerAccepted;
             case OfferStatus.rejected:
-              statusLabel = 'Reddedildi';
+              statusLabel = context.l10n.offerRejected;
             case OfferStatus.cancelled:
-              statusLabel = 'İptal Edildi';
+              statusLabel = context.l10n.cancelled;
           }
 
-          final jobTitle = offer.job?.title ?? 'Talep';
+          final jobTitle = offer.job?.title ?? context.l10n.requests;
           final location = offer.job != null
               ? [
                   if (offer.job!.district != null &&
@@ -444,14 +453,14 @@ class _OfferList extends StatelessWidget {
   }
 }
 
-String _jobStatusLabel(JobStatus status) {
+String _jobStatusLabel(BuildContext context, JobStatus status) {
   return switch (status) {
-    JobStatus.pending => 'Yeni Talep',
-    JobStatus.offered => 'Teklif Alıyor',
-    JobStatus.accepted => 'Devam Ediyor',
-    JobStatus.inProgress => 'Devam Ediyor',
-    JobStatus.completed => 'Tamamlandı',
-    JobStatus.cancelled => 'İptal Edildi',
+    JobStatus.pending => context.l10n.newRequestStatus,
+    JobStatus.offered => context.l10n.receivingOffers,
+    JobStatus.accepted => context.l10n.inProgress,
+    JobStatus.inProgress => context.l10n.inProgress,
+    JobStatus.completed => context.l10n.completed,
+    JobStatus.cancelled => context.l10n.cancelled,
   };
 }
 
@@ -472,8 +481,8 @@ class _EmergencyJobsBanner extends ConsumerWidget {
     final count = countAsync.valueOrNull ?? 0;
 
     final subtitle = count > 0
-        ? '$count acil çağrı mevcut'
-        : 'Yakındaki acil talepleri gör';
+        ? context.l10n.emergencyCallCount(count)
+        : context.l10n.nearbyEmergencyRequests;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -497,7 +506,7 @@ class _EmergencyJobsBanner extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Acil Çağrılar',
+                        context.l10n.emergencyCalls,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: AppColors.surface,
                         ),
@@ -556,9 +565,8 @@ class _SrvDiscountRequestsBanner extends ConsumerWidget {
     if (isUnderReview) return const SizedBox.shrink();
 
     final requestsAsync = ref.watch(providerIncomingTransfersProvider);
-    final pendingCount = requestsAsync.valueOrNull
-            ?.where((r) => r.status == 'pending')
-            .length ??
+    final pendingCount =
+        requestsAsync.valueOrNull?.where((r) => r.status == 'pending').length ??
         0;
 
     return Padding(
@@ -579,8 +587,10 @@ class _SrvDiscountRequestsBanner extends ConsumerWidget {
                   backgroundColor: pendingCount > 0
                       ? AppColors.warning
                       : AppColors.secondary,
-                  child: const Icon(Icons.discount_rounded,
-                      color: AppColors.surface),
+                  child: const Icon(
+                    Icons.discount_rounded,
+                    color: AppColors.surface,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -588,18 +598,19 @@ class _SrvDiscountRequestsBanner extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Gelen SRV İndirimleri',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.text,
-                            ),
+                        context.l10n.incomingSrvDiscounts,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: AppColors.text),
                       ),
                       Text(
                         pendingCount > 0
-                            ? '$pendingCount bekleyen indirim talebi'
-                            : 'İndirim talebi bulunmuyor',
+                            ? context.l10n.pendingDiscountRequestCount(
+                                pendingCount,
+                              )
+                            : context.l10n.noDiscountRequests,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -675,15 +686,15 @@ class _CampaignBanner extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Kampanyalarım',
+                        context.l10n.myCampaigns,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: AppColors.text,
                         ),
                       ),
                       Text(
                         campaignCount > 0
-                            ? '$campaignCount aktif kampanya'
-                            : 'Kampanya oluşturun, müşteri çekin',
+                            ? context.l10n.activeCampaignCount(campaignCount)
+                            : context.l10n.createCampaignAttractCustomers,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
                         ),

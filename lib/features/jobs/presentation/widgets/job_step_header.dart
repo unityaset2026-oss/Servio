@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,7 +39,7 @@ class JobStepHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  'Adım $currentStep / $totalSteps',
+                  context.l10n.stepCounter(currentStep, totalSteps),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

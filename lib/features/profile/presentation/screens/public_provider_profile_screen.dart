@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../favorites/presentation/widgets/favorite_toggle_button.dart';
@@ -25,15 +26,15 @@ class PublicProviderProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hizmet Veren Profili'),
+        title: Text(context.l10n.providerProfile),
         actions: [FavoriteToggleButton(providerId: providerId)],
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const Center(child: Text('Profil yüklenemedi.')),
+        error: (_, _) => Center(child: Text(context.l10n.profileLoadFailed)),
         data: (data) {
           if (data.profile == null) {
-            return const Center(child: Text('Hizmet veren bulunamadı.'));
+            return Center(child: Text(context.l10n.providerNotFound));
           }
           return _ProfileContent(data: data, providerId: providerId);
         },
@@ -61,6 +62,7 @@ class _ProfileContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = data.profile!;
+    final l10n = context.l10n;
     final initials = _getInitials(data.fullName ?? 'P');
     final itemsByCol = data.itemsByCollection;
 
@@ -70,7 +72,7 @@ class _ProfileContent extends ConsumerWidget {
         children: [
           PublicProviderHero(
             initials: initials,
-            name: data.fullName ?? 'İsimsiz',
+            name: data.fullName ?? l10n.unnamed,
             title: profile.title,
             avatarUrl: data.avatarUrl,
             verificationStatus: profile.verificationStatus,
@@ -87,7 +89,7 @@ class _ProfileContent extends ConsumerWidget {
                   RatingStars(rating: profile.avgRating.round(), size: 18),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    '${profile.avgRating.toStringAsFixed(1)} (${profile.totalReviews} yorum)',
+                    '${profile.avgRating.toStringAsFixed(1)} (${l10n.reviewCount(profile.totalReviews)})',
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/formatters/numeric_input_formatters.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -44,6 +45,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final draft = ref.watch(jobCreateControllerProvider.select((s) => s.draft));
     final selectedDate = draft?.preferredDate;
 
@@ -52,27 +54,27 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
       children: [
         _buildSectionCard(
           icon: Icons.payments_outlined,
-          title: 'Bütçe Aralığı',
-          subtitle: 'Zorunlu',
+          title: l10n.budgetRangeTitle,
+          subtitle: l10n.requiredField,
           children: [
             Row(
               children: [
                 Expanded(
                   child: AuthTextField(
-                    label: 'Min Bütçe',
+                    label: l10n.minBudgetLabel,
                     controller: _budgetMinCtrl,
                     hintText: '0',
                     keyboardType: TextInputType.number,
                     inputFormatters: [NumericInputFormatters.digitsOnly()],
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Min bütçe zorunludur';
+                        return l10n.minBudgetRequired;
                       }
                       if (value.isNotEmpty && _budgetMaxCtrl.text.isEmpty) {
-                        return 'Max bütçe giriniz';
+                        return l10n.enterMaxBudget;
                       }
                       if (value.isNotEmpty) {
-                        return Validators.positiveNumber(value, 'Min bütçe');
+                        return Validators.positiveNumber(value, l10n.minBudgetLabel);
                       }
                       return null;
                     },
@@ -96,22 +98,22 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: AuthTextField(
-                    label: 'Max Bütçe',
+                    label: l10n.maxBudgetLabel,
                     controller: _budgetMaxCtrl,
                     hintText: '0',
                     keyboardType: TextInputType.number,
                     inputFormatters: [NumericInputFormatters.digitsOnly()],
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Max bütçe zorunludur';
+                        return l10n.maxBudgetRequired;
                       }
                       if (value.isNotEmpty && _budgetMinCtrl.text.isEmpty) {
-                        return 'Min bütçe giriniz';
+                        return l10n.enterMinBudget;
                       }
                       if (value.isNotEmpty) {
                         final positiveError = Validators.positiveNumber(
                           value,
-                          'Max bütçe',
+                          l10n.maxBudgetLabel,
                         );
                         if (positiveError != null) return positiveError;
                         return Validators.budgetRange(
@@ -145,11 +147,11 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
         const SizedBox(height: AppSpacing.md),
         _buildSectionCard(
           icon: Icons.calendar_today_outlined,
-          title: 'Tercih Edilen Tarih',
-          subtitle: 'Zorunlu',
+          title: l10n.preferredDateTitle,
+          subtitle: l10n.requiredField,
           children: [
             GestureDetector(
-              onTap: () => _pickDate(context, selectedDate),
+              onTap: () => _pickDate(context, selectedDate, l10n),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
@@ -178,7 +180,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
                                 'd MMMM yyyy, EEEE',
                                 'tr',
                               ).format(selectedDate)
-                            : 'Tarih seçin',
+                            : l10n.selectDateHint,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -215,7 +217,7 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
-                  'Tercih edilen tarih zorunludur.',
+                  l10n.preferredDateRequired,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -229,17 +231,16 @@ class _JobBudgetDateFormState extends ConsumerState<JobBudgetDateForm> {
     );
   }
 
-  Future<void> _pickDate(BuildContext context, DateTime? currentDate) async {
+  Future<void> _pickDate(BuildContext context, DateTime? currentDate, dynamic l10n) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: currentDate ?? now.add(const Duration(days: 1)),
-
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
-      helpText: 'Tercih edilen tarihi seçin',
-      cancelText: 'İptal',
-      confirmText: 'Seç',
+      helpText: l10n.selectPreferredDate,
+      cancelText: l10n.cancelledShort,
+      confirmText: l10n.selectAction,
     );
     if (picked != null) {
       ref

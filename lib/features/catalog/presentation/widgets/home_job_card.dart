@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -80,7 +81,7 @@ class HomeJobCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.xs),
                     ),
                     child: Text(
-                      'ACİL',
+                      context.l10n.urgentLabel,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: AppColors.error,
                         fontSize: 10,

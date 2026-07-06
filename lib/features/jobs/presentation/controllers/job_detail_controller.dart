@@ -184,7 +184,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       state = state.copyWith(
         failure: const RepositoryException(
           RepositoryFailureType.validation,
-          'En fazla 5 fotoğraf ekleyebilirsiniz.',
+          'You can add a maximum of 5 photos.',
         ),
       );
       return;

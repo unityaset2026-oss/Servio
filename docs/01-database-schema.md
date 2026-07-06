@@ -56,6 +56,7 @@ CREATE TABLE public.profiles (
   city TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  preferred_language TEXT NOT NULL DEFAULT 'tr' CHECK (preferred_language IN ('tr', 'en')),
   is_profile_completed BOOLEAN DEFAULT false,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),

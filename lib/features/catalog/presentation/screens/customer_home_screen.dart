@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/router/app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -38,10 +39,10 @@ class CustomerHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           SliverToBoxAdapter(child: _CategorySection(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: HomeSectionHeader(
-              title: 'Yakınındakiler',
-              actionLabel: 'Tümünü Gör',
+              title: context.l10n.nearbyProviders,
+              actionLabel: context.l10n.viewAllTitle,
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
@@ -108,7 +109,7 @@ class _CustomerGreeting extends ConsumerWidget {
               children: [
                 const HomeRolePill(label: 'Bireysel'),
                 IconButton(
-                  tooltip: 'Bildirimler',
+                   tooltip: context.l10n.notifications,
                   color: AppColors.surface,
                   icon: const Icon(Icons.notifications_outlined),
                   onPressed: () => context.push(RoutePaths.notifications),
@@ -118,7 +119,7 @@ class _CustomerGreeting extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Text.rich(
               TextSpan(
-                text: name.isNotEmpty ? 'Merhaba, ' : '',
+                  text: name.isNotEmpty ? context.l10n.helloNamePrefix : '',
                 children: [
                   if (name.isNotEmpty)
                     TextSpan(
@@ -162,13 +163,13 @@ class _SearchEntry extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => NavigationShellProvider.of(context)?.goToTab(1),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             child: Row(
               children: [
                 Icon(Icons.search_rounded, color: AppColors.textMuted),
                 SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text('Hizmet veya usta ara...')),
+                Expanded(child: Text(context.l10n.searchHintCatalog)),
               ],
             ),
           ),
@@ -207,13 +208,13 @@ class _EmergencyBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Acil servise mi ihtiyacın var?',
+                        context.l10n.needEmergencyServiceTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: AppColors.surface,
                         ),
                       ),
                       Text(
-                        'Anında en yakın ustayı çağır.',
+                        context.l10n.callNearestProvider,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.surface.withValues(alpha: 0.9),
                         ),
@@ -278,10 +279,10 @@ class _NearbyProviders extends ConsumerWidget {
       error: (_, _) => const SizedBox.shrink(),
       data: (data) {
         if (data.nearbyProviders.isEmpty) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
-              'Yakınınızda hizmet veren bulunmuyor.',
+              context.l10n.noProvidersNearby,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
           );
@@ -298,7 +299,7 @@ class _NearbyProviders extends ConsumerWidget {
               return SizedBox(
                 width: 240,
                 child: HomeServiceCard(
-                  title: p.title ?? p.fullName ?? 'Hizmet Veren',
+                  title: p.title ?? p.fullName ?? context.l10n.providerFallback,
                   category: p.categoryName ?? '',
                   price: '',
                   rating: p.avgRating ?? 0,
@@ -388,7 +389,7 @@ class _CampaignBanner extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Aktif kampanyaları keşfet, indirim yakala',
+                        context.l10n.discoverCampaigns,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
                         ),

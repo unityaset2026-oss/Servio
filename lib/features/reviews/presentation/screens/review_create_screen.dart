@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/review.dart';
@@ -37,10 +38,10 @@ class ReviewCreateScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(_title)),
+      appBar: AppBar(title: Text(_title(context))),
       body: canReviewAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const Center(child: Text('Kontrol edilemedi.')),
+        error: (_, _) => Center(child: Text(context.l10n.couldNotCheck)),
         data: (canReview) {
           if (!canReview) {
             return Center(
@@ -55,10 +56,10 @@ class ReviewCreateScreen extends ConsumerWidget {
                       color: AppColors.textMuted,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    const Text(
-                      'Bu iş için zaten değerlendirme yaptınız.',
+                    Text(
+                      context.l10n.alreadyReviewed,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16,
                         color: AppColors.textSecondary,
                       ),
@@ -66,7 +67,7 @@ class ReviewCreateScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.lg),
                     OutlinedButton(
                       onPressed: () => context.pop(),
-                      child: const Text('Geri Dön'),
+                      child: Text(context.l10n.goBack),
                     ),
                   ],
                 ),
@@ -90,10 +91,10 @@ class ReviewCreateScreen extends ConsumerWidget {
     );
   }
 
-  String get _title {
+  String _title(BuildContext context) {
     return switch (targetType) {
-      ReviewTargetType.provider => 'Hizmet vereni değerlendir',
-      ReviewTargetType.customer => 'Müşteriyi değerlendir',
+      ReviewTargetType.provider => context.l10n.reviewProvider,
+      ReviewTargetType.customer => context.l10n.reviewCustomer,
     };
   }
 }

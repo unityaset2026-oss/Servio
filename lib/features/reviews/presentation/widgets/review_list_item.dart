@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'rating_stars.dart';
 
@@ -18,8 +19,8 @@ class ReviewListItem extends StatelessWidget {
   final String? comment;
   final DateTime? createdAt;
 
-  String get _displayName {
-    if (reviewerName.trim().isEmpty) return 'İsimsiz Kullanıcı';
+  String _displayName(BuildContext context) {
+    if (reviewerName.trim().isEmpty) return context.l10n.anonymousUser;
     final parts = reviewerName.trim().split(' ');
     if (parts.length >= 2) {
       return '${parts[0]} ${parts[1][0]}.';
@@ -39,7 +40,7 @@ class ReviewListItem extends StatelessWidget {
               CircleAvatar(
                 radius: 18,
                 child: Text(
-                  _displayName[0].toUpperCase(),
+                  _displayName(context)[0].toUpperCase(),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -49,7 +50,7 @@ class ReviewListItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _displayName,
+                      _displayName(context),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

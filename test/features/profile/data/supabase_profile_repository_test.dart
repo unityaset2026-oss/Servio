@@ -78,4 +78,43 @@ void main() {
       },
     );
   });
+
+  group('updatePreferredLanguage', () {
+    test(
+      'returns local profile when preferred language column is not migrated',
+      () async {
+        final state = BuilderState();
+        final builder = FakePostgrestBuilder([
+          {
+            'id': 'user-1',
+            'phone': '5551234567',
+            'full_name': 'Test User',
+            'role': 'customer',
+            'is_active': true,
+            'is_profile_completed': true,
+          },
+        ], state);
+
+        when(() => profilesBuilder.update(any())).thenThrow(
+          const PostgrestException(
+            message:
+                "Could not find the 'preferred_language' column of 'profiles' in the schema cache",
+            details: 'Bad Request',
+            code: 'PGRST204',
+          ),
+        );
+        when(() => profilesBuilder.select(any())).thenAnswer((_) => builder);
+
+        final result = await repository.updatePreferredLanguage(
+          userId: 'user-1',
+          languageCode: 'en',
+        );
+
+        expect(result.data?.preferredLanguage, 'en');
+        expect(result.data?.isProfileCompleted, isTrue);
+        expect(state.eqFilters['id'], 'user-1');
+        expect(state.selectedColumns, isNot(contains('preferred_language')));
+      },
+    );
+  });
 }

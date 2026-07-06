@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -35,9 +36,10 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
     if (currentUserId == null) {
-      return const Scaffold(body: Center(child: Text('Oturum bulunamadı.')));
+      return Scaffold(body: Center(child: Text(l10n.sessionNotFoundShort)));
     }
 
     final profileAsync = ref.watch(profileViewProvider(currentUserId));
@@ -46,7 +48,7 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Tekliflerim'),
+        title: Text(l10n.myOffersTitle),
         backgroundColor: AppColors.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -69,11 +71,11 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) =>
-            const Center(child: Text('Hizmet veren bilgileri yüklenemedi.')),
+            Center(child: Text(l10n.providerInfoLoadFailedShort)),
         data: (profileView) {
           if (profileView.providerProfile == null) {
-            return const Center(
-              child: Text('Hizmet veren profili bulunamadı.'),
+            return Center(
+              child: Text(l10n.providerProfileNotFound),
             );
           }
 
@@ -127,6 +129,7 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
   }
 
   Widget _buildFilterBar() {
+    final l10n = context.l10n;
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -142,30 +145,30 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
         child: Row(
           children: [
             _FilterTab(
-              label: 'Tümü',
+              label: l10n.allFilter,
               isSelected: _selectedStatus == null,
               onTap: () => setState(() => _selectedStatus = null),
             ),
             _FilterTab(
-              label: 'Beklemede',
+              label: l10n.pendingFilter,
               isSelected: _selectedStatus == OfferStatus.pending,
               onTap: () =>
                   setState(() => _selectedStatus = OfferStatus.pending),
             ),
             _FilterTab(
-              label: 'Kabul Edildi',
+              label: l10n.acceptedFilter,
               isSelected: _selectedStatus == OfferStatus.accepted,
               onTap: () =>
                   setState(() => _selectedStatus = OfferStatus.accepted),
             ),
             _FilterTab(
-              label: 'Reddedildi',
+              label: l10n.rejectedFilter,
               isSelected: _selectedStatus == OfferStatus.rejected,
               onTap: () =>
                   setState(() => _selectedStatus = OfferStatus.rejected),
             ),
             _FilterTab(
-              label: 'İptal',
+              label: l10n.cancelledFilter,
               isSelected: _selectedStatus == OfferStatus.cancelled,
               onTap: () =>
                   setState(() => _selectedStatus = OfferStatus.cancelled),
@@ -177,6 +180,7 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = context.l10n;
     final hasActiveFilter = _selectedStatus != null;
 
     return Center(
@@ -202,8 +206,8 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
             const SizedBox(height: AppSpacing.xl),
             Text(
               hasActiveFilter
-                  ? 'Filtreye uygun teklif yok'
-                  : 'Henüz teklifiniz yok',
+                  ? l10n.noFilteredOffers
+                  : l10n.noOffersYetTitle,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -215,8 +219,8 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
               child: Text(
                 hasActiveFilter
-                    ? 'Seçtiğiniz filtreye uygun bir teklifiniz bulunmuyor. Farklı bir filtre deneyebilirsiniz.'
-                    : 'Hemen uygun iş ilanlarına göz atarak ilk teklifinizi verebilirsiniz.',
+                    ? l10n.noOffersDescFilter
+                    : l10n.noOffersDescFirst,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 14,
@@ -240,9 +244,9 @@ class _MyOffersScreenState extends ConsumerState<MyOffersScreen> {
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
-                  child: const Text(
-                    'İş İlanlarını Gör',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    l10n.viewJobListings,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/localization/l10n_extensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -91,8 +92,8 @@ class PhoneCallTile extends StatelessWidget {
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Telefon uygulaması açılamadı.'),
+        SnackBar(
+          content: Text(context.l10n.phoneAppOpenFailed),
           behavior: SnackBarBehavior.floating,
         ),
       );

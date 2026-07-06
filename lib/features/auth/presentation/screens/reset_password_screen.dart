@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/validators/validators.dart';
@@ -58,10 +59,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return score.clamp(0.0, 1.0);
   }
 
-  String _strengthLabel(double strength) {
-    if (strength <= 0.33) return 'Zayıf';
-    if (strength <= 0.66) return 'Orta';
-    return 'Güçlü';
+  String _strengthLabel(BuildContext context, double strength) {
+    if (strength <= 0.33) return context.l10n.weak;
+    if (strength <= 0.66) return context.l10n.medium;
+    return context.l10n.strong;
   }
 
   Color _strengthColor(double strength) {
@@ -74,7 +75,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     setState(() {
       _confirmError = _passwordController.text == _confirmController.text
           ? ''
-          : 'Şifreler eşleşmiyor';
+          : context.l10n.passwordsDoNotMatch;
     });
     return _confirmError.isEmpty;
   }
@@ -93,8 +94,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Şifreniz başarıyla güncellendi'),
+      SnackBar(
+        content: Text(context.l10n.passwordUpdated),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -116,6 +117,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final strength = _passwordStrength(_passwordController.text);
     final authState = ref.watch(authControllerProvider);
+    final l10n = context.l10n;
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -125,13 +127,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AuthScreenHeader(
-              title: 'Yeni Şifre Belirle',
-              subtitle: 'Hesabınız için güvenli bir şifre oluşturun.',
+            AuthScreenHeader(
+              title: l10n.newPasswordTitle,
+              subtitle: l10n.newPasswordSubtitle,
             ),
             const SizedBox(height: AppSpacing.xl),
             AuthTextField(
-              label: 'Yeni şifre',
+              label: l10n.newPassword,
               prefixIcon: Icons.lock_rounded,
               obscureText: _obscurePassword,
               controller: _passwordController,
@@ -153,7 +155,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
-              label: 'Yeni şifre tekrar',
+              label: l10n.repeatNewPassword,
               prefixIcon: Icons.lock_reset_rounded,
               obscureText: _obscurePassword,
               controller: _confirmController,
@@ -166,12 +168,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             const SizedBox(height: AppSpacing.md),
             PasswordStrengthCard(
               strength: strength,
-              label: _strengthLabel(strength),
+              label: _strengthLabel(context, strength),
               color: _strengthColor(strength),
             ),
             const SizedBox(height: AppSpacing.lg),
             AuthLoadingButton(
-              label: 'Şifreyi Güncelle',
+              label: l10n.updatePassword,
               isLoading: authState.isLoading,
               onPressed: _handleSubmit,
             ),

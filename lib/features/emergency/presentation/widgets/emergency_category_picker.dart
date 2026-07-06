@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../catalog/domain/category.dart';
@@ -29,15 +30,15 @@ class EmergencyCategoryPicker extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.category_rounded, color: AppColors.secondary),
       title: Text(
-        selectedName ?? 'Kategori Seçin',
+        selectedName ?? context.l10n.selectCategory,
         style: theme.textTheme.bodyLarge?.copyWith(
           color: selectedName != null ? AppColors.text : AppColors.textMuted,
         ),
       ),
       subtitle: Text(
         needsConfirmation
-            ? 'Kategori net algılanamadı, lütfen kontrol edin.'
-            : 'Hangi alanda acil yardıma ihtiyacınız var?',
+            ? context.l10n.categoryUnclear
+            : context.l10n.emergencyHelpArea,
         style: theme.textTheme.bodySmall?.copyWith(
           color: needsConfirmation ? AppColors.warning : AppColors.textMuted,
         ),
@@ -99,7 +100,7 @@ class _EmergencyCategoryDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Kategori Seç'),
+      title: Text(context.l10n.selectCategoryTitle),
       content: SizedBox(
         width: double.maxFinite,
         child: ListView.builder(

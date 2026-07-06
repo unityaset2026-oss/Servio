@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
@@ -70,6 +71,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (_resolvedJob == null && widget.jobId != null) {
       final jobAsync = ref.watch(jobByIdProvider(widget.jobId!));
       return jobAsync.when(
@@ -78,11 +80,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
             return Scaffold(
               backgroundColor: AppColors.background,
               appBar: AppBar(
-                title: const Text('Talep Detayı'),
+                title: Text(l10n.requestDetailTitle),
                 backgroundColor: AppColors.background,
                 foregroundColor: AppColors.text,
               ),
-              body: const Center(child: Text('Talep bulunamadı.')),
+              body: Center(child: Text(l10n.requestNotFoundShort)),
             );
           }
           _resolvedJob = job;
@@ -101,7 +103,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         loading: () => Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
-            title: const Text('Talep Detayı'),
+            title: Text(l10n.requestDetailTitle),
             backgroundColor: AppColors.background,
             foregroundColor: AppColors.text,
           ),
@@ -110,11 +112,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         error: (e, _) => Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
-            title: const Text('Talep Detayı'),
+            title: Text(l10n.requestDetailTitle),
             backgroundColor: AppColors.background,
             foregroundColor: AppColors.text,
           ),
-          body: Center(child: Text('Hata: $e')),
+          body: Center(child: Text(context.l10n.errorWithMessage(e.toString()))),
         ),
       );
     }
@@ -123,11 +125,11 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Talep Detayı'),
+          title: Text(l10n.requestDetailTitle),
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.text,
         ),
-        body: const Center(child: Text('Talep bulunamadı.')),
+        body: Center(child: Text(l10n.requestNotFoundShort)),
       );
     }
 
@@ -135,6 +137,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Widget _buildContent(BuildContext context, Job job) {
+    final l10n = context.l10n;
     final state = ref.watch(jobDetailControllerProvider(job));
     final actionState = ref.watch(offerActionControllerProvider);
     final notifier = ref.read(jobDetailControllerProvider(job).notifier);
@@ -144,8 +147,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
 
     final categoryName = categoriesAsync.maybeWhen(
       data: (categories) => categoryNameFromId(categories, job.categoryId),
-      loading: () => 'Yükleniyor...',
-      orElse: () => 'Kategori yüklenemedi',
+      orElse: () => l10n.categoriesLoadFailedShort,
     );
     final currentUserId = authState.session?.user.id;
     final isOwner = job.customerId == currentUserId;
@@ -158,7 +160,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Talep Detayı'),
+        title: Text(l10n.requestDetailTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -174,7 +176,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           if (canEdit && !state.isEditing)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Düzenle',
+              tooltip: l10n.editAction,
               onPressed: () {
                 _titleCtrl.text = job.title;
                 _descriptionCtrl.text = job.description ?? '';
@@ -190,7 +192,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.check_rounded),
-              tooltip: 'Kaydet',
+              tooltip: l10n.editAction,
               onPressed: state.isSaving ? null : () => _saveChanges(notifier),
             ),
         ],
@@ -246,6 +248,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
 
   Future<void> _saveChanges(JobDetailController notifier) async {
     if (_resolvedJob == null) return;
+    final l10n = context.l10n;
     final success = await notifier.saveChanges(
       title: _titleCtrl.text,
       description: _descriptionCtrl.text,
@@ -259,7 +262,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     .read(jobDetailControllerProvider(_resolvedJob!))
                     .failure
                     ?.message ??
-                'Değişiklikler kaydedilemedi.',
+                l10n.changesNotSaved,
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -268,11 +271,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Future<bool> _deleteJob(JobDetailController notifier) async {
+    final l10n = context.l10n;
     final success = await notifier.deleteJob();
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Talep silindi.'),
+        SnackBar(
+          content: Text(l10n.requestDeleted),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -287,7 +291,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     )
                     .failure
                     ?.message ??
-                'Silme işlemi başarısız oldu.',
+                l10n.deleteFailed,
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -297,12 +301,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Future<void> _handleAcceptOffer(String offerId) async {
+    final l10n = context.l10n;
     final success =
         await ref.read(offerActionControllerProvider.notifier).acceptOffer(offerId);
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Teklif kabul edildi.'),
+        SnackBar(
+          content: Text(l10n.offerAcceptedMsg),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -311,7 +316,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       final failure = ref.read(offerActionControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(failure?.message ?? 'Teklif kabul edilemedi.'),
+          content: Text(failure?.message ?? l10n.offerAcceptFailed),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -319,12 +324,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Future<void> _handleRejectOffer(String offerId) async {
+    final l10n = context.l10n;
     final success =
         await ref.read(offerActionControllerProvider.notifier).rejectOffer(offerId);
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Teklif reddedildi.'),
+        SnackBar(
+          content: Text(l10n.offerRejectedMsg),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -333,7 +339,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       final failure = ref.read(offerActionControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(failure?.message ?? 'Teklif reddedilemedi.'),
+          content: Text(failure?.message ?? l10n.offerRejectFailed),
           behavior: SnackBarBehavior.floating,
         ),
       );

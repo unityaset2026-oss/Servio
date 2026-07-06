@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -62,6 +63,7 @@ class CampaignDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildNotFound(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -87,19 +89,19 @@ class CampaignDetailScreen extends ConsumerWidget {
                     size: 40, color: AppColors.warning),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const Text(
-                'Kampanya bulunamadı',
-                style: TextStyle(
+              Text(
+                l10n.campaignNotFound,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.text,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              const Text(
-                'Bu kampanya kaldırılmış veya süresi dolmuş olabilir.',
+              Text(
+                l10n.campaignRemoved,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 15,
                   color: AppColors.textSecondary,
                 ),
@@ -107,7 +109,7 @@ class CampaignDetailScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               OutlinedButton(
                 onPressed: () => context.pop(),
-                child: const Text('Geri Dön'),
+                child: Text(l10n.backToCampaigns),
               ),
             ],
           ),
@@ -117,10 +119,12 @@ class CampaignDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildContent(BuildContext context, Campaign campaign) {
+    final l10n = context.l10n;
     return CustomScrollView(
       slivers: [
         SliverAppBar(
           pinned: true,
+          title: Text(l10n.campaignsViewTitle),
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.text,
           titleTextStyle: const TextStyle(
@@ -145,9 +149,9 @@ class CampaignDetailScreen extends ConsumerWidget {
                 ? Image.network(
                     campaign.imageUrl!,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _buildImagePlaceholder(),
+                    errorBuilder: (_, _, _) => _buildImagePlaceholder(context),
                   )
-                : _buildImagePlaceholder(),
+                : _buildImagePlaceholder(context),
           ),
         ),
         SliverToBoxAdapter(
@@ -169,7 +173,7 @@ class CampaignDetailScreen extends ConsumerWidget {
                             BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Text(
-                        '%${campaign.discountRate.toStringAsFixed(0)} İndirim',
+                        l10n.discountPercent(campaign.discountRate.toInt()),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -190,15 +194,15 @@ class CampaignDetailScreen extends ConsumerWidget {
                           borderRadius:
                               BorderRadius.circular(AppRadius.pill),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.auto_awesome_rounded,
+                            const Icon(Icons.auto_awesome_rounded,
                                 size: 12, color: AppColors.secondary),
-                            SizedBox(width: 2),
+                            const SizedBox(width: 2),
                             Text(
-                              'Öne Çıkan',
-                              style: TextStyle(
+                              l10n.featuredBadge,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.secondary,
@@ -234,7 +238,7 @@ class CampaignDetailScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
                 _InfoRow(
                   icon: Icons.calendar_today_outlined,
-                  label: 'Kampanya Tarihleri',
+                  label: l10n.campaignDates,
                   value:
                       '${DateFormat('d MMM yyyy', 'tr').format(campaign.startDate)} - ${DateFormat('d MMM yyyy', 'tr').format(campaign.endDate)}',
                 ),
@@ -242,7 +246,7 @@ class CampaignDetailScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   _InfoRow(
                     icon: Icons.location_on_outlined,
-                    label: 'Şehir',
+                    label: l10n.cityLabel,
                     value: campaign.city!,
                   ),
                 ],
@@ -251,7 +255,7 @@ class CampaignDetailScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   _InfoRow(
                     icon: Icons.map_outlined,
-                    label: 'Hizmet Bölgeleri',
+                    label: l10n.serviceAreasLabel,
                     value: campaign.districts!.join(', '),
                   ),
                 ],
@@ -284,9 +288,9 @@ class CampaignDetailScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                     ),
-                    child: const Text(
-                      'Bu kampanyayla talep oluştur',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.createJobWithCampaign,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -302,7 +306,8 @@ class CampaignDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildImagePlaceholder() {
+  Widget _buildImagePlaceholder(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       color: AppColors.primary.withValues(alpha: 0.06),
       child: Center(
@@ -314,7 +319,7 @@ class CampaignDetailScreen extends ConsumerWidget {
                 color: AppColors.primary.withValues(alpha: 0.3)),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Kampanya Görseli',
+              l10n.campaignImage,
               style: TextStyle(
                 fontSize: 14,
                 color: AppColors.primary.withValues(alpha: 0.4),
@@ -384,6 +389,7 @@ class _ExpandableTermsState extends State<_ExpandableTerms> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -401,9 +407,9 @@ class _ExpandableTermsState extends State<_ExpandableTerms> {
                 const Icon(Icons.description_outlined,
                     size: 20, color: AppColors.textSecondary),
                 const SizedBox(width: AppSpacing.xs),
-                const Text(
-                  'Kampanya Şartları',
-                  style: TextStyle(
+                Text(
+                  l10n.campaignTermsSection,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.text,
@@ -472,7 +478,7 @@ class _ProviderInfoSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  providerName ?? 'Hizmet Veren',
+                  providerName ?? context.l10n.providerFallback,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

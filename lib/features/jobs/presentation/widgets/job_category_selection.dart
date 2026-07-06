@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -29,9 +30,9 @@ class JobCategorySelection extends ConsumerWidget {
                 .where((c) => c.isActive)
                 .toList();
             if (activeCategories.isEmpty) {
-              return const Center(
+              return Center(
                 child: Text(
-                  'Henüz kategori bulunmuyor.',
+                  context.l10n.noCategoriesYet,
                   style: TextStyle(color: AppColors.textMuted),
                 ),
               );
@@ -68,9 +69,9 @@ class JobCategorySelection extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const Center(
+          error: (_, _) => Center(
             child: Text(
-              'Kategoriler yüklenemedi.',
+              context.l10n.categoriesLoadFailedShort,
               style: TextStyle(color: AppColors.error),
             ),
           ),
@@ -80,7 +81,7 @@ class JobCategorySelection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
-              'Devam etmek için bir kategori seçin.',
+              context.l10n.selectCategoryToContinue,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,

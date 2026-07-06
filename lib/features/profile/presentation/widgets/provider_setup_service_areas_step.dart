@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -31,13 +32,17 @@ class _ProviderSetupServiceAreasStepState
   final _districtSearchCtrl = TextEditingController();
   bool _submitted = false;
 
-  String? get _categoryError => _submitted && _selectedCategories.isEmpty
-      ? 'En az bir hizmet alanı seçiniz'
+  String? _categoryError(BuildContext context) =>
+      _submitted && _selectedCategories.isEmpty
+      ? context.l10n.serviceAreaRequired
       : null;
-  String? get _cityError =>
-      _submitted && _selectedCity.isEmpty ? 'Hizmet şehri seçiniz' : null;
-  String? get _districtError => _submitted && _districts.isEmpty
-      ? 'En az bir hizmet ilçesi seçiniz'
+  String? _cityError(BuildContext context) =>
+      _submitted && _selectedCity.isEmpty
+      ? context.l10n.serviceCityRequired
+      : null;
+  String? _districtError(BuildContext context) =>
+      _submitted && _districts.isEmpty
+      ? context.l10n.serviceDistrictRequired
       : null;
 
   @override
@@ -70,9 +75,9 @@ class _ProviderSetupServiceAreasStepState
   void _onNext() async {
     setState(() => _submitted = true);
 
-    if (_categoryError != null ||
-        _cityError != null ||
-        _districtError != null) {
+    if (_categoryError(context) != null ||
+        _cityError(context) != null ||
+        _districtError(context) != null) {
       return;
     }
 
@@ -140,38 +145,42 @@ class _ProviderSetupServiceAreasStepState
   Widget build(BuildContext context) {
     final citiesAsync = ref.watch(activeServiceCitiesProvider);
     final serviceRegionsAsync = ref.watch(activeServiceRegionsProvider);
+    final l10n = context.l10n;
+    final categoryError = _categoryError(context);
+    final cityError = _cityError(context);
+    final districtError = _districtError(context);
 
     // Listen for cities loading to correct invalid city selection.
     ref.listen(activeServiceCitiesProvider, (prev, next) {
-      next.whenOrNull(data: (cities) {
-        if (cities.isEmpty) return;
-        final cityNames = cities.map((city) => city.name).toSet();
-        if (!cityNames.contains(_selectedCity)) {
-          setState(() => _selectedCity = cities.first.name);
-        }
-      });
+      next.whenOrNull(
+        data: (cities) {
+          if (cities.isEmpty) return;
+          final cityNames = cities.map((city) => city.name).toSet();
+          if (!cityNames.contains(_selectedCity)) {
+            setState(() => _selectedCity = cities.first.name);
+          }
+        },
+      );
     });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: AppSpacing.md),
-        const ProfileStepHeader(
+        ProfileStepHeader(
           currentStep: 2,
           totalSteps: 4,
-          title: 'Hizmet Alanları\nve Bölge',
-          subtitle:
-              'Müşterilerin size ulaşabilmesi için uzmanlık alanlarınızı '
-              've hizmet verdiğiniz bölgeleri belirleyin.',
+          title: l10n.serviceAreasAndRegion,
+          subtitle: l10n.providerServiceAreasSubtitle,
         ),
         const SizedBox(height: AppSpacing.lg),
         ProviderSetupSectionCard(
           icon: Icons.build_circle_outlined,
-          title: 'Hizmet Alanları',
+          title: l10n.serviceAreas,
           children: [
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Birden fazla alan seçebilirsiniz.',
+              l10n.multipleSelectionHint,
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary.withValues(alpha: 0.8),
@@ -180,7 +189,7 @@ class _ProviderSetupServiceAreasStepState
             const SizedBox(height: AppSpacing.md),
             ProviderSetupCategoryGrid(
               selectedCategories: _selectedCategories,
-              categoryError: _categoryError,
+              categoryError: categoryError,
               onChanged: () => setState(() {}),
             ),
           ],
@@ -188,15 +197,15 @@ class _ProviderSetupServiceAreasStepState
         const SizedBox(height: AppSpacing.lg),
         ProviderSetupSectionCard(
           icon: Icons.map_outlined,
-          title: 'Hizmet Bölgesi',
+          title: l10n.serviceRegion,
           children: [
             const SizedBox(height: AppSpacing.md),
             citiesAsync.when(
               data: (cities) {
                 if (cities.isEmpty) {
-                  return const Text(
-                    'Hizmet şehri listesi yüklenemedi.',
-                    style: TextStyle(
+                  return Text(
+                    l10n.serviceCityLoadFailed,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -204,9 +213,9 @@ class _ProviderSetupServiceAreasStepState
                 }
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedCity,
-                  decoration: const InputDecoration(
-                    labelText: 'Hizmet Şehri',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.serviceCity,
+                    border: const OutlineInputBorder(),
                   ),
                   items: cities
                       .map(
@@ -227,22 +236,24 @@ class _ProviderSetupServiceAreasStepState
                 );
               },
               loading: () => const LinearProgressIndicator(minHeight: 2),
-              error: (_, _) => const Text(
-                'Hizmet şehirleri yüklenemedi. Daha sonra tekrar deneyin.',
-                style: TextStyle(fontSize: 13, color: AppColors.error),
+              error: (_, _) => Text(
+                l10n.serviceCitiesLoadFailed,
+                style: const TextStyle(fontSize: 13, color: AppColors.error),
               ),
             ),
-            if (_cityError != null)
+            if (cityError != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
-                  _cityError!,
+                  cityError,
                   style: const TextStyle(color: AppColors.error, fontSize: 12),
                 ),
               ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Hizmet İlçeleri${_districts.isNotEmpty ? " (${_districts.length})" : ""}',
+              _districts.isNotEmpty
+                  ? l10n.serviceDistrictsWithCount(_districts.length)
+                  : l10n.serviceDistricts,
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -251,7 +262,7 @@ class _ProviderSetupServiceAreasStepState
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Hizmet verdiğiniz ilçeleri seçin. Birden fazla seçebilirsiniz.',
+              l10n.serviceDistrictsDescription,
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary.withValues(alpha: 0.8),
@@ -261,7 +272,7 @@ class _ProviderSetupServiceAreasStepState
             TextField(
               controller: _districtSearchCtrl,
               decoration: InputDecoration(
-                hintText: 'İlçe ara...',
+                hintText: l10n.searchDistrictHint,
                 prefixIcon: const Icon(Icons.search, size: 20),
                 suffixIcon: _districtSearchCtrl.text.isNotEmpty
                     ? IconButton(
@@ -324,9 +335,9 @@ class _ProviderSetupServiceAreasStepState
               data: (regions) {
                 final districts = _filteredDistricts(regions);
                 if (districts.isEmpty) {
-                  return const Text(
-                    'Bu şehir için aktif hizmet bölgesi bulunamadı.',
-                    style: TextStyle(
+                  return Text(
+                    l10n.noActiveServiceRegionForCity,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -370,16 +381,16 @@ class _ProviderSetupServiceAreasStepState
                 );
               },
               loading: () => const LinearProgressIndicator(minHeight: 2),
-              error: (_, _) => const Text(
-                'Hizmet bölgeleri yüklenemedi. Daha sonra tekrar deneyin.',
-                style: TextStyle(fontSize: 13, color: AppColors.error),
+              error: (_, _) => Text(
+                l10n.serviceRegionsLoadFailed,
+                style: const TextStyle(fontSize: 13, color: AppColors.error),
               ),
             ),
-            if (_districtError != null)
+            if (districtError != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
-                  _districtError!,
+                  districtError,
                   style: const TextStyle(color: AppColors.error, fontSize: 12),
                 ),
               ),
@@ -389,24 +400,27 @@ class _ProviderSetupServiceAreasStepState
         const SizedBox(height: AppSpacing.lg),
         ProviderSetupSectionCard(
           icon: Icons.emergency_outlined,
-          title: 'Acil Hizmet Durumu',
+          title: l10n.emergencyServiceStatus,
           children: [
             const SizedBox(height: AppSpacing.sm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(
                 _emergencyService
-                    ? 'Acil Hizmet Veriyorum'
-                    : 'Acil Hizmet Vermiyorum',
+                    ? l10n.emergencyServiceEnabled
+                    : l10n.emergencyServiceDisabled,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: AppColors.text,
                 ),
               ),
-              subtitle: const Text(
-                'Acil durumlarda 7/24 hizmet veriyor musunuz?',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              subtitle: Text(
+                l10n.emergencyServiceQuestion,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
               ),
               value: _emergencyService,
               activeThumbColor: AppColors.secondary,
@@ -414,9 +428,9 @@ class _ProviderSetupServiceAreasStepState
             ),
             if (_emergencyService) ...[
               const SizedBox(height: AppSpacing.sm),
-              const Text(
-                'Acil Hizmet Yarıçapı',
-                style: TextStyle(
+              Text(
+                l10n.emergencyServiceRadius,
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.text,
@@ -472,16 +486,19 @@ class _ProviderSetupServiceAreasStepState
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Geri',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                child: Text(
+                  l10n.backAction,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: ProviderSetupNextButton(
-                label: 'Devam Et',
+                label: l10n.continueAction,
                 onPressed: _onNext,
               ),
             ),

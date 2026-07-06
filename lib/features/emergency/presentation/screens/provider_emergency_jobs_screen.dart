@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -11,30 +12,31 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final jobsAsync = ref.watch(emergencyJobsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Acil Çağrılar'),
+        title: Text(l10n.emergencyCallsTitle),
         backgroundColor: AppColors.secondary,
         foregroundColor: AppColors.surface,
       ),
       body: jobsAsync.when(
         data: (jobs) {
           if (jobs.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.bolt_rounded,
                     size: 64,
                     color: AppColors.textMuted,
                   ),
-                  SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Yakınlarda acil çağrı yok',
-                    style: TextStyle(
+                    l10n.noEmergencyNearby,
+                    style: const TextStyle(
                       fontSize: 16,
                       color: AppColors.textSecondary,
                     ),
@@ -72,11 +74,11 @@ class ProviderEmergencyJobsScreen extends ConsumerWidget {
                 color: AppColors.error,
               ),
               const SizedBox(height: AppSpacing.md),
-              Text('Yüklenemedi: $error'),
+              Text(l10n.loadFailedError(error)),
               const SizedBox(height: AppSpacing.md),
               FilledButton(
                 onPressed: () => ref.invalidate(emergencyJobsProvider),
-                child: const Text('Tekrar Dene'),
+                child: Text(l10n.tryAgainLabel),
               ),
             ],
           ),
@@ -97,12 +99,13 @@ class _EmergencyJobCard extends ConsumerStatefulWidget {
 
 class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
   Future<void> _acceptCall() async {
+    final l10n = context.l10n;
     final priceController = TextEditingController();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Acil Çağrıyı Kabul Et'),
+        title: Text(l10n.acceptEmergencyCall),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,10 +118,10 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
             TextFormField(
               controller: priceController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Fiyat (₺)',
-                hintText: 'örn: 500',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.priceTl,
+                hintText: l10n.budgetHint,
+                border: const OutlineInputBorder(),
               ),
               autofocus: true,
             ),
@@ -127,11 +130,11 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(l10n.cancelAction),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Kabul Et'),
+            child: Text(l10n.acceptButton),
           ),
         ],
       ),
@@ -157,8 +160,8 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Acil çağrı kabul edildi!'),
+        SnackBar(
+          content: Text(l10n.emergencyAccepted),
           backgroundColor: AppColors.tertiary,
         ),
       );
@@ -178,6 +181,7 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final job = widget.job;
     final isAccepting = ref.watch(emergencyActionControllerProvider).isAccepting;
@@ -272,7 +276,7 @@ class _EmergencyJobCardState extends ConsumerState<_EmergencyJobCard> {
                         ),
                       )
                     : const Icon(Icons.check_rounded, size: 18),
-                label: Text(isAccepting ? 'Gönderiliyor...' : 'Teklif Ver'),
+                label: Text(isAccepting ? l10n.sending : l10n.sendOfferAction),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -54,7 +55,7 @@ class _AppointmentCreateScreenState
       initialDate: _selectedDate ?? now.add(const Duration(days: 1)),
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
-      helpText: 'Randevu Tarihi Seçin',
+      helpText: context.l10n.selectAppointmentDate,
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -65,7 +66,7 @@ class _AppointmentCreateScreenState
     final picked = await showTimePicker(
       context: context,
       initialTime: _selectedTime ?? const TimeOfDay(hour: 10, minute: 0),
-      helpText: 'Randevu Saati Seçin',
+      helpText: context.l10n.selectAppointmentTime,
     );
     if (picked != null) {
       setState(() => _selectedTime = picked);
@@ -73,9 +74,11 @@ class _AppointmentCreateScreenState
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
+
     if (_selectedDate == null || _selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen tarih ve saat seçin.')),
+        SnackBar(content: Text(l10n.selectDateTimeWarning)),
       );
       return;
     }
@@ -90,7 +93,7 @@ class _AppointmentCreateScreenState
 
     if (scheduledAt.isBefore(DateTime.now())) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Randevu zamanı gelecekte olmalıdır.')),
+        SnackBar(content: Text(l10n.appointmentFutureWarning)),
       );
       return;
     }
@@ -107,24 +110,25 @@ class _AppointmentCreateScreenState
     if (success != null && mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Randevu planlandı.')));
+      ).showSnackBar(SnackBar(content: Text(l10n.appointmentPlanned)));
       context.pop(true);
     } else if (mounted) {
       final failure = ref.read(appointmentCreateControllerProvider).failure;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure?.message ?? 'Randevu planlanamadı.')),
+        SnackBar(content: Text(failure?.message ?? l10n.appointmentPlanFailed)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(appointmentCreateControllerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Randevu Planla'),
+        title: Text(l10n.planAppointment),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -143,7 +147,7 @@ class _AppointmentCreateScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSection(
-              title: 'Hizmet Veren',
+              title: l10n.serviceProviderSection,
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
@@ -155,19 +159,19 @@ class _AppointmentCreateScreenState
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
-                  'Teklif: ${NumberFormat.currency(locale: 'tr_TR', symbol: '₺').format(widget.offer.price)}',
+                  '${l10n.offerAmount}: ${NumberFormat.currency(locale: 'tr_TR', symbol: '\u20BA').format(widget.offer.price)}',
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
             _buildSection(
-              title: 'Tarih ve Saat',
+              title: l10n.dateAndTime,
               child: Row(
                 children: [
                   Expanded(
                     child: _buildPickerButton(
                       label: _selectedDate == null
-                          ? 'Tarih Seç'
+                          ? l10n.selectDateButton
                           : DateFormat('d MMMM', 'tr').format(_selectedDate!),
                       icon: Icons.calendar_today_outlined,
                       onTap: _pickDate,
@@ -177,7 +181,7 @@ class _AppointmentCreateScreenState
                   Expanded(
                     child: _buildPickerButton(
                       label: _selectedTime == null
-                          ? 'Saat Seç'
+                          ? l10n.selectTimeButton
                           : _selectedTime!.format(context),
                       icon: Icons.access_time,
                       onTap: _pickTime,
@@ -188,23 +192,22 @@ class _AppointmentCreateScreenState
             ),
             const SizedBox(height: AppSpacing.lg),
             _buildSection(
-              title: 'Adres',
+              title: l10n.addressSection,
               child: AuthTextField(
-                label: 'Hizmet Adresi',
+                label: l10n.serviceAddress,
                 controller: _addressCtrl,
                 maxLines: 2,
-                hintText: 'Hizmetin verileceği tam adresi girin',
+                hintText: l10n.serviceAddressHint,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
             _buildSection(
-              title: 'Notlar (Opsiyonel)',
+              title: l10n.notesOptional,
               child: AuthTextField(
-                label: 'Hizmet Verene Not',
+                label: l10n.noteForProvider,
                 controller: _noteCtrl,
                 maxLines: 3,
-                hintText:
-                    'Eklemek istediğiniz özel bir not varsa buraya yazabilirsiniz',
+                hintText: l10n.noteHint,
               ),
             ),
           ],
@@ -230,9 +233,9 @@ class _AppointmentCreateScreenState
                       color: Colors.white,
                     ),
                   )
-                : const Text(
-                    'Randevuyu Kesinleştir',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                : Text(
+                    l10n.confirmAppointment,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
         ),

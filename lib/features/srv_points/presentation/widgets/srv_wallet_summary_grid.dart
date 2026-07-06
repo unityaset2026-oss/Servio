@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -34,7 +35,7 @@ class SrvWalletSummaryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spentTitle = spentLabel ?? 'Harcanan';
+    final spentTitle = spentLabel ?? context.l10n.walletSummarySpent;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -53,19 +54,19 @@ class SrvWalletSummaryGrid extends StatelessWidget {
               children: [
                 _SummaryTile(
                   icon: Icons.stacked_bar_chart_rounded,
-                  label: 'Toplam',
+                  label: context.l10n.walletSummaryTotal,
                   value: '$totalPoints',
                   color: AppColors.primary,
                 ),
                 _SummaryTile(
                   icon: Icons.check_circle_outline_rounded,
-                  label: 'Kullanılabilir',
+                  label: context.l10n.walletSummaryAvailable,
                   value: '$availablePoints',
                   color: AppColors.tertiary,
                 ),
                 _SummaryTile(
                   icon: Icons.hourglass_empty_rounded,
-                  label: 'Bekleyen',
+                  label: context.l10n.walletSummaryPending,
                   value: '$pendingPoints',
                   color: AppColors.warning,
                 ),

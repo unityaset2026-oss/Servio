@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -51,6 +52,7 @@ class JobDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final job = state.job;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,20 +74,20 @@ class JobDetailBody extends StatelessWidget {
             offers: state.offers.data ?? [],
           ),
         const SizedBox(height: AppSpacing.lg),
-        _buildInfoSection(),
+        _buildInfoSection(l10n),
         const SizedBox(height: AppSpacing.md),
         if (job.imageUrls.isNotEmpty || state.isEditing) ...[
-          _buildPhotoSection(),
+          _buildPhotoSection(l10n),
           const SizedBox(height: AppSpacing.md),
         ],
-        _buildDetailsSection(),
+        _buildDetailsSection(l10n),
         if (job.city != null) ...[
           const SizedBox(height: AppSpacing.md),
-          _buildLocationSection(),
+          _buildLocationSection(l10n),
         ],
         if (job.budgetMin != null || job.preferredDate != null) ...[
           const SizedBox(height: AppSpacing.md),
-          _buildBudgetSection(),
+          _buildBudgetSection(l10n),
         ],
         // Offers section
         if (showOffers) ...[
@@ -102,26 +104,26 @@ class JobDetailBody extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoSection() {
+  Widget _buildInfoSection(dynamic l10n) {
     final job = state.job;
     return JobDetailSection(
       icon: Icons.description_outlined,
-      title: 'İş Bilgileri',
+      title: l10n.jobInfoSection,
       children: [
         if (state.isEditing) ...[
           AuthTextField(
-            label: 'Başlık',
+            label: l10n.titleField,
             controller: titleCtrl,
             textCapitalization: TextCapitalization.sentences,
             maxLines: 2,
             validator: Validators.compose([
               Validators.required,
-              Validators.minLength(5, 'Başlık'),
+              Validators.minLength(5, l10n.titleField),
             ]),
           ),
           const SizedBox(height: AppSpacing.md),
           AuthTextField(
-            label: 'Açıklama',
+            label: l10n.descriptionField,
             controller: descriptionCtrl,
             textCapitalization: TextCapitalization.sentences,
             maxLines: 5,
@@ -151,10 +153,10 @@ class JobDetailBody extends StatelessWidget {
     );
   }
 
-  Widget _buildPhotoSection() {
+  Widget _buildPhotoSection(dynamic l10n) {
     return JobDetailSection(
       icon: Icons.photo_library_outlined,
-      title: 'Fotoğraflar',
+      title: l10n.photosSection,
       children: [
         if (state.isEditing)
           state.isMediaLoading
@@ -180,18 +182,18 @@ class JobDetailBody extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailsSection() {
+  Widget _buildDetailsSection(dynamic l10n) {
     return JobDetailSection(
       icon: Icons.info_outline_rounded,
-      title: 'Detaylar',
+      title: l10n.detailsSection,
       children: [
         JobDetailInfoRow(
-          'Durum',
+          l10n.statusLabel,
           JobDetailStatusChip(status: state.job.status),
         ),
         if (state.job.isUrgent)
           JobDetailInfoRow(
-            'Acil Durum',
+            l10n.emergencyStatusLabel,
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
@@ -201,9 +203,9 @@ class JobDetailBody extends StatelessWidget {
                 color: AppColors.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
-              child: const Text(
-                'Acil',
-                style: TextStyle(
+              child: Text(
+                l10n.urgentBadge,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.error,
@@ -212,7 +214,7 @@ class JobDetailBody extends StatelessWidget {
             ),
           ),
         JobDetailInfoRow(
-          'Kategori',
+          l10n.categoryLabel,
           Text(
             categoryName,
             style: const TextStyle(
@@ -223,7 +225,7 @@ class JobDetailBody extends StatelessWidget {
           ),
         ),
         JobDetailInfoRow(
-          'Oluşturulma Tarihi',
+          l10n.createdDateLabel,
           Text(
             state.job.createdAt != null
                 ? DateFormat('d MMMM yyyy, HH:mm', 'tr').format(state.job.createdAt!)
@@ -235,12 +237,12 @@ class JobDetailBody extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationSection() {
+  Widget _buildLocationSection(dynamic l10n) {
     final job = state.job;
     final hasCoords = job.latitude != null && job.longitude != null;
     return JobDetailSection(
       icon: Icons.location_on_outlined,
-      title: 'Konum',
+      title: l10n.locationSection,
       children: [
         if (hasCoords) ...[
           ClipRRect(
@@ -258,7 +260,7 @@ class JobDetailBody extends StatelessWidget {
         ],
         if (job.city != null)
           JobDetailInfoRow(
-            'Şehir / İlçe',
+            l10n.cityDistrictLabel,
             Text(
               '${job.city}${job.district != null ? ' / ${job.district}' : ''}',
               style: const TextStyle(
@@ -268,34 +270,34 @@ class JobDetailBody extends StatelessWidget {
           ),
         if (job.address != null)
           JobDetailInfoRow(
-            'Adres',
+            l10n.addressLabel,
             Text(job.address!, style: const TextStyle(fontSize: 15, color: AppColors.text)),
           ),
       ],
     );
   }
 
-  Widget _buildBudgetSection() {
+  Widget _buildBudgetSection(dynamic l10n) {
     final job = state.job;
     return JobDetailSection(
       icon: Icons.payments_outlined,
-      title: 'Bütçe ve Tarih',
+      title: l10n.budgetDateSection,
       children: [
         JobDetailInfoRow(
-          'Bütçe',
+          l10n.budgetLabel,
           Text(
-            _formatBudget(job),
+            _formatBudget(job, l10n),
             style: const TextStyle(
               fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.tertiary,
             ),
           ),
         ),
         JobDetailInfoRow(
-          'Tercih Edilen Tarih',
+          l10n.preferredDateLabel,
           Text(
             job.preferredDate != null
                 ? DateFormat('d MMMM yyyy, EEEE', 'tr').format(job.preferredDate!)
-                : 'Belirtilmedi',
+                : l10n.notSpecified,
             style: const TextStyle(fontSize: 15, color: AppColors.text),
           ),
         ),
@@ -303,13 +305,13 @@ class JobDetailBody extends StatelessWidget {
     );
   }
 
-  static String _formatBudget(Job job) {
+  static String _formatBudget(Job job, dynamic l10n) {
     final min = job.budgetMin;
     final max = job.budgetMax;
     if (min != null && max != null) {
       return '${min.toStringAsFixed(0)} ₺ - ${max.toStringAsFixed(0)} ₺';
     }
-    return 'Belirtilmedi';
+    return l10n.notSpecified;
   }
 }
 
@@ -318,5 +320,5 @@ String categoryNameFromId(List<Category> categories, String categoryId) {
   for (final category in categories) {
     if (category.id == categoryId) return category.name;
   }
-  return 'Kategori bulunamadı';
+  return 'Category not found'; // l10n key: categoryNotFoundLabel, but this static helper has no context
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -15,6 +16,7 @@ class SrvWalletScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole.name == 'provider';
 
@@ -23,7 +25,7 @@ class SrvWalletScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('SRV Cüzdanım')),
+      appBar: AppBar(title: Text(l10n.mySrvWallet)),
       body: walletAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
@@ -33,9 +35,9 @@ class SrvWalletScreen extends ConsumerWidget {
               const Icon(Icons.error_outline_rounded,
                   size: 48, color: AppColors.error),
               const SizedBox(height: AppSpacing.md),
-              const Text(
-                'Cüzdan bilgisi yüklenemedi.',
-                style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
+              Text(
+                l10n.walletLoadFailed,
+                style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton(
@@ -44,7 +46,7 @@ class SrvWalletScreen extends ConsumerWidget {
                     isProvider ? providerWalletProvider : customerWalletProvider,
                   );
                 },
-                child: const Text('Tekrar Dene'),
+                child: Text(l10n.tryAgainLabel),
               ),
             ],
           ),
@@ -52,8 +54,8 @@ class SrvWalletScreen extends ConsumerWidget {
         data: (wallet) {
           if (wallet == null) {
             final emptyText = isProvider
-                ? 'Henüz bir SRV cüzdanınız bulunmuyor. Hizmetleriniz tamamlanıp onaylandıkça cüzdanınız aktifleşir.'
-                : 'Henüz bir SRV cüzdanınız bulunmuyor.';
+                ? l10n.walletEmptyProvider
+                : l10n.walletEmptyCustomer;
             return Center(
               child: SrvEmptyState(
                 icon: Icons.account_balance_wallet_outlined,
@@ -69,7 +71,7 @@ class SrvWalletScreen extends ConsumerWidget {
               children: [
                 SrvBalanceCard(
                   balance: wallet.availablePoints,
-                  label: 'Kullanılabilir SRV Puan',
+                  label: l10n.availableSrvPoints,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (isProvider)
@@ -78,9 +80,9 @@ class SrvWalletScreen extends ConsumerWidget {
                     availablePoints: wallet.availablePoints,
                     pendingPoints: wallet.pendingPoints,
                     spentPoints: wallet.spentPoints,
-                    spentLabel: 'Harcanan',
+                    spentLabel: l10n.spentLabel,
                     extraItem: SummaryItem(
-                      label: 'Dondurulan',
+                      label: l10n.frozenLabel,
                       value: wallet.frozenPoints,
                     ),
                   )
@@ -90,7 +92,7 @@ class SrvWalletScreen extends ConsumerWidget {
                     availablePoints: wallet.availablePoints,
                     pendingPoints: wallet.pendingPoints,
                     spentPoints: wallet.spentPoints,
-                    spentLabel: 'Gönderilen / Harcanan',
+                    spentLabel: l10n.sentSpentLabel,
                   ),
                 const SizedBox(height: AppSpacing.lg),
                 SizedBox(
@@ -98,7 +100,7 @@ class SrvWalletScreen extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => context.push(RoutePaths.srvTransactions),
                     icon: const Icon(Icons.receipt_long_outlined, size: 20),
-                    label: const Text('Puan Geçmişi'),
+                    label: Text(l10n.pointHistory),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.border),
                       foregroundColor: AppColors.text,
@@ -115,7 +117,7 @@ class SrvWalletScreen extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => context.push(RoutePaths.srvLoyalty),
                       icon: const Icon(Icons.star_outline_rounded, size: 20),
-                      label: const Text('Sadakat Durumum'),
+                      label: Text(l10n.loyaltyStatus),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.border),
                         foregroundColor: AppColors.text,

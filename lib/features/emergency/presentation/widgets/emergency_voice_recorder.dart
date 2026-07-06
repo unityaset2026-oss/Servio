@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -64,7 +65,7 @@ class _EmergencyVoiceRecorderState extends ConsumerState<EmergencyVoiceRecorder>
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.infoBorder),
         ),
-        child: const Row(
+        child: Row(
           children: [
             SizedBox(
               width: 20,
@@ -74,7 +75,7 @@ class _EmergencyVoiceRecorderState extends ConsumerState<EmergencyVoiceRecorder>
             SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                'Talep analiz ediliyor...',
+                context.l10n.analyzingRequest,
                 style: TextStyle(color: AppColors.textSecondary),
               ),
             ),
@@ -113,7 +114,7 @@ class _EmergencyVoiceRecorderState extends ConsumerState<EmergencyVoiceRecorder>
                 ),
                 const Spacer(),
                 Text(
-                  'Kayıt yapılıyor...',
+                  context.l10n.recordingInProgress,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -127,7 +128,7 @@ class _EmergencyVoiceRecorderState extends ConsumerState<EmergencyVoiceRecorder>
                   child: OutlinedButton.icon(
                     onPressed: () => controller.cancelVoiceRecording(),
                     icon: const Icon(Icons.close_rounded, size: 18),
-                    label: const Text('İptal'),
+                    label: Text(context.l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -135,7 +136,7 @@ class _EmergencyVoiceRecorderState extends ConsumerState<EmergencyVoiceRecorder>
                   child: FilledButton.icon(
                     onPressed: () => controller.stopAndAnalyzeVoice(),
                     icon: const Icon(Icons.stop_rounded, size: 18),
-                    label: const Text('Durdur'),
+                    label: Text(context.l10n.stop),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.error,
                     ),
@@ -151,7 +152,7 @@ class _EmergencyVoiceRecorderState extends ConsumerState<EmergencyVoiceRecorder>
     return OutlinedButton.icon(
       onPressed: state.submitting ? null : () => controller.beginRecording(),
       icon: const Icon(Icons.mic_rounded),
-      label: const Text('Sesli Talep Oluştur'),
+      label: Text(context.l10n.voiceRequest),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.secondary,
         side: const BorderSide(color: AppColors.secondary),

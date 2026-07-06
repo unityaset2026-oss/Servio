@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -50,17 +51,17 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Sohbeti Sil'),
-        content: const Text('Bu sohbet mesajlar listenizden kaldırılacak.'),
+        title: Text(context.l10n.deleteConversation),
+        content: Text(context.l10n.removeConversation),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -77,7 +78,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Sohbet silinemedi: $error'),
+          content: Text(context.l10n.deleteConversationFailed(error.toString())),
           backgroundColor: AppColors.error,
         ),
       );
@@ -160,7 +161,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: const Text('Mesajlar'),
+      title: Text(context.l10n.messages),
       centerTitle: true,
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.text,
@@ -189,7 +190,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
         onChanged: (v) => setState(() => _searchQuery = v),
         style: const TextStyle(fontSize: 14, color: AppColors.text),
         decoration: InputDecoration(
-          hintText: 'Mesaj veya kişi ara...',
+          hintText: context.l10n.searchMessageOrPerson,
           hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
           prefixIcon: const Icon(
             Icons.search_rounded,
@@ -245,8 +246,8 @@ class _NoSearchResults extends StatelessWidget {
               color: AppColors.textMuted,
             ),
             const SizedBox(height: AppSpacing.md),
-            const Text(
-              'Sonuç bulunamadı.',
+            Text(
+              context.l10n.noResultsFound,
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 15,
@@ -268,8 +269,8 @@ class _ConversationEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitle = isProvider
-        ? 'Kabul edilen işlerinizde müşterilerle buradan yazışabilirsiniz.'
-        : 'Teklif kabul edildiğinde sohbetler burada görünür.';
+        ? context.l10n.conversationEmptyProvider
+        : context.l10n.conversationEmptyCustomer;
 
     return Center(
       child: Padding(
@@ -296,8 +297,8 @@ class _ConversationEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            const Text(
-              'Henüz mesajlaşmanız bulunmuyor.',
+            Text(
+              context.l10n.noConversationsYet,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.text,
@@ -360,7 +361,7 @@ class _ConversationErrorState extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Tekrar Dene'),
+              label: Text(context.l10n.tryAgain),
             ),
           ],
         ),
@@ -467,7 +468,7 @@ class _ConversationTile extends StatelessWidget {
                           if (summary.lastMessageAt != null) ...[
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              _formatConversationTime(summary.lastMessageAt!),
+                              _formatConversationTime(summary.lastMessageAt!, context),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: hasUnread
@@ -495,7 +496,7 @@ class _ConversationTile extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              summary.lastMessageText ?? 'Henüz mesaj yok',
+                               summary.lastMessageText ?? context.l10n.noMessagesYet,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -531,7 +532,7 @@ class _ConversationTile extends StatelessWidget {
     );
   }
 
-  String _formatConversationTime(DateTime value) {
+  String _formatConversationTime(DateTime value, BuildContext context) {
     final now = DateTime.now();
     final isToday =
         value.year == now.year &&
@@ -543,7 +544,7 @@ class _ConversationTile extends StatelessWidget {
         value.year == yesterday.year &&
         value.month == yesterday.month &&
         value.day == yesterday.day;
-    if (isYesterday) return 'Dün';
+    if (isYesterday) return context.l10n.yesterday;
     return DateFormat('dd.MM').format(value);
   }
 }
@@ -680,23 +681,23 @@ class _MiniStatusRow extends StatelessWidget {
     return Row(
       children: [
         if (summary.latestOfferStatus != null) ...[
-          _MiniStatusChip(label: _offerStatusLabel(summary.latestOfferStatus!)),
+          _MiniStatusChip(label: _offerStatusLabel(summary.latestOfferStatus!, context)),
           const SizedBox(width: AppSpacing.xxs),
         ],
       ],
     );
   }
 
-  String _offerStatusLabel(String status) {
+  String _offerStatusLabel(String status, BuildContext context) {
     switch (status) {
       case 'pending':
-        return 'Teklif Bekliyor';
+        return context.l10n.offerStatusPendingLabel;
       case 'accepted':
-        return 'Teklif Kabul';
+        return context.l10n.offerStatusAcceptedLabel;
       case 'rejected':
-        return 'Teklif Red';
+        return context.l10n.offerStatusRejectedLabel;
       case 'cancelled':
-        return 'İptal';
+        return context.l10n.cancelled;
       default:
         return status;
     }

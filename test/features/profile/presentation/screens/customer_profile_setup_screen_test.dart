@@ -88,6 +88,12 @@ class _FakeProfileRepository implements ProfileRepository {
   }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
 
   @override
+  Future<ProfileResult<Profile>> updatePreferredLanguage({
+    required String userId,
+    required String languageCode,
+  }) async => const ProfileResult.failure(ProfileFailure.notConfigured());
+
+  @override
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft, {
     bool isCompleted = true,

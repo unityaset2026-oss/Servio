@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/campaign.dart';
@@ -70,38 +71,38 @@ class _CampaignFormState extends State<CampaignForm> {
         children: [
           TextFormField(
             controller: _titleCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Kampanya Başlığı',
-              hintText: 'Örn: Yaz İndirimi',
+            decoration: InputDecoration(
+              labelText: context.l10n.campaignTitleLabel,
+              hintText: context.l10n.campaignTitleHint,
             ),
             validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Başlık zorunludur' : null,
+                (v == null || v.trim().isEmpty) ? context.l10n.campaignTitleRequired : null,
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _descriptionCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Açıklama',
-              hintText: 'Kampanya detaylarını yazın',
+            decoration: InputDecoration(
+              labelText: context.l10n.campaignDescriptionLabel,
+              hintText: context.l10n.campaignDescriptionHint,
             ),
             maxLines: 3,
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _discountRateCtrl,
-            decoration: const InputDecoration(
-              labelText: 'İndirim Oranı (%)',
-              hintText: 'Örn: 10',
+            decoration: InputDecoration(
+              labelText: context.l10n.discountRateLabel,
+              hintText: context.l10n.discountRateHint('10'),
               suffixText: '%',
             ),
             keyboardType: TextInputType.number,
             validator: (v) {
               if (v == null || v.trim().isEmpty) {
-                return 'İndirim oranı zorunludur';
+                return context.l10n.discountRateRequired;
               }
               final rate = double.tryParse(v);
               if (rate == null || rate <= 0 || rate > 100) {
-                return 'Geçerli bir oran girin (1-100)';
+                return context.l10n.discountRateRange;
               }
               return null;
             },
@@ -111,7 +112,7 @@ class _CampaignFormState extends State<CampaignForm> {
             children: [
               Expanded(
                 child: _DateField(
-                  label: 'Başlangıç',
+                  label: context.l10n.startDateLabel,
                   date: _startDate,
                   onChanged: (d) => setState(() => _startDate = d),
                 ),
@@ -119,7 +120,7 @@ class _CampaignFormState extends State<CampaignForm> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: _DateField(
-                  label: 'Bitiş',
+                  label: context.l10n.endDateLabel,
                   date: _endDate,
                   onChanged: (d) => setState(() => _endDate = d),
                 ),
@@ -129,17 +130,17 @@ class _CampaignFormState extends State<CampaignForm> {
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _cityCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Şehir',
-              hintText: 'Örn: İstanbul',
+            decoration: InputDecoration(
+              labelText: context.l10n.cityLabel,
+              hintText: context.l10n.campaignCityHint,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
             controller: _termsCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Şartlar ve Koşullar',
-              hintText: 'Kampanya şartlarını yazın',
+            decoration: InputDecoration(
+              labelText: context.l10n.campaignTermsLabel,
+              hintText: context.l10n.campaignTermsHint,
             ),
             maxLines: 4,
           ),
@@ -152,8 +153,8 @@ class _CampaignFormState extends State<CampaignForm> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
               ),
-              child: const Text(
-                'Kampanya Oluştur',
+              child: Text(
+                context.l10n.createCampaign,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),

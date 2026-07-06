@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -53,7 +54,10 @@ class SrvDiscountOptionCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$pointsRequired SRV ile %${discountRate.toInt()} indirim talep et',
+                    context.l10n.srvDiscountBanner(
+                      pointsRequired,
+                      discountRate.toInt(),
+                    ),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -61,7 +65,7 @@ class SrvDiscountOptionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Hizmet veren onayına bağlıdır.',
+                    context.l10n.discountPendingApproval,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textMuted,
@@ -81,7 +85,7 @@ class SrvDiscountOptionCard extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               ),
-              child: const Text('Talep Et'),
+              child: Text(context.l10n.discountRequestButtonShort),
             ),
           ],
         ),
@@ -122,7 +126,7 @@ class SrvDiscountRequestStatusCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Text(
-                    _statusLabel(request.status),
+                    _statusLabel(context, request.status),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -142,7 +146,9 @@ class SrvDiscountRequestStatusCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              '%${request.discountRate.toInt()} indirim talebi',
+              context.l10n.discountPercentRequest(
+                request.discountRate.toInt(),
+              ),
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -163,12 +169,12 @@ class SrvDiscountRequestStatusCard extends StatelessWidget {
     };
   }
 
-  String _statusLabel(String status) {
+  String _statusLabel(BuildContext context, String status) {
     return switch (status) {
-      'pending' => 'Bekliyor',
-      'accepted' => 'Onaylandı',
-      'rejected' => 'Reddedildi',
-      'released' => 'Aktarıldı',
+      'pending' => context.l10n.discountRequestPending,
+      'accepted' => context.l10n.discountRequestAccepted,
+      'rejected' => context.l10n.discountRequestRejected,
+      'released' => context.l10n.discountStatusTransferred,
       _ => status,
     };
   }
@@ -209,7 +215,7 @@ class SrvIncomingTransferTile extends ConsumerWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    'İndirim Talebi',
+                    context.l10n.discountRequestTitle,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
@@ -228,7 +234,9 @@ class SrvIncomingTransferTile extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Müşteri %${request.discountRate.toInt()} indirim istiyor.',
+              context.l10n.customerDiscountRequest(
+                request.discountRate.toInt(),
+              ),
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -244,7 +252,7 @@ class SrvIncomingTransferTile extends ConsumerWidget {
                       foregroundColor: AppColors.error,
                       side: const BorderSide(color: AppColors.error),
                     ),
-                    child: const Text('Reddet'),
+                    child: Text(context.l10n.rejectAction),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -255,7 +263,7 @@ class SrvIncomingTransferTile extends ConsumerWidget {
                       backgroundColor: AppColors.tertiary,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Kabul Et'),
+                    child: Text(context.l10n.acceptAction),
                   ),
                 ),
               ],

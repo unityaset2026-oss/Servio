@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 import '../../domain/provider_document.dart';
-
 
 import 'profile_tab_section.dart';
 
@@ -34,15 +34,16 @@ class PortfolioThumb extends StatelessWidget {
 // SECTION CARD
 // ═══════════════════════════════════════════════════════
 
-
-Widget documentsBadge(List<ProviderDocument> documents) {
-  if (documents.isEmpty) return const ProfileBadge.orange('Eksik');
+Widget documentsBadge(BuildContext context, List<ProviderDocument> documents) {
+  if (documents.isEmpty) return ProfileBadge.orange(context.l10n.missing);
 
   final approvedCount = documents
       .where((document) => document.status == ProviderDocumentStatus.approved)
       .length;
   if (approvedCount == documents.length) {
-    return const ProfileBadge.green('Onaylı');
+    return ProfileBadge.green(context.l10n.approved);
   }
-  return ProfileBadge.orange('$approvedCount/${documents.length} Onaylı');
+  return ProfileBadge.orange(
+    context.l10n.approvedCount(approvedCount, documents.length),
+  );
 }

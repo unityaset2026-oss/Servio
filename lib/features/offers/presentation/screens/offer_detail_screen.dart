@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -36,6 +37,8 @@ class OfferDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+
     if (offer == null && offerId != null) {
       final offerAsync = ref.watch(offerByIdProvider(offerId!));
       return offerAsync.when(
@@ -44,11 +47,11 @@ class OfferDetailScreen extends ConsumerWidget {
             return Scaffold(
               backgroundColor: AppColors.background,
               appBar: AppBar(
-                title: const Text('Teklif Detayı'),
+                title: Text(l10n.offerDetailTitle),
                 backgroundColor: AppColors.background,
                 foregroundColor: AppColors.text,
               ),
-              body: const Center(child: Text('Teklif bulunamadı.')),
+              body: Center(child: Text(l10n.requestNotFoundShort)),
             );
           }
           return _buildContent(context, ref, resolved);
@@ -56,7 +59,7 @@ class OfferDetailScreen extends ConsumerWidget {
         loading: () => Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
-            title: const Text('Teklif Detayı'),
+            title: Text(l10n.offerDetailTitle),
             backgroundColor: AppColors.background,
             foregroundColor: AppColors.text,
           ),
@@ -65,11 +68,11 @@ class OfferDetailScreen extends ConsumerWidget {
         error: (e, _) => Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
-            title: const Text('Teklif Detayı'),
+            title: Text(l10n.offerDetailTitle),
             backgroundColor: AppColors.background,
             foregroundColor: AppColors.text,
           ),
-          body: Center(child: Text('Hata: $e')),
+          body: Center(child: Text(context.l10n.errorWithMessage(e.toString()))),
         ),
       );
     }
@@ -78,11 +81,11 @@ class OfferDetailScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Teklif Detayı'),
+          title: Text(l10n.offerDetailTitle),
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.text,
         ),
-        body: const Center(child: Text('Teklif bulunamadı.')),
+        body: Center(child: Text(l10n.requestNotFoundShort)),
       );
     }
 
@@ -90,11 +93,12 @@ class OfferDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildContent(BuildContext context, WidgetRef ref, Offer offer) {
+    final l10n = context.l10n;
     final currencyFormat = NumberFormat.currency(
       locale: 'tr_TR',
       symbol: '\u20BA',
     );
-    final dateFormat = DateFormat('d MMMM yyyy, HH:mm', 'tr');
+    final dateFormat = DateFormat('d MMMM yyyy, HH:mm', l10n.localeName);
 
     final profileState = ref.watch(profileSetupControllerProvider);
     final isUserProvider =
@@ -119,7 +123,7 @@ class OfferDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Teklif Detayı'),
+        title: Text(l10n.offerDetailTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         elevation: 0,
@@ -150,7 +154,7 @@ class OfferDetailScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildStatusHeader(offer),
+              _buildStatusHeader(offer, l10n),
               const SizedBox(height: AppSpacing.lg),
 
               // Profile Section (Customer for Provider, Provider for Customer)
@@ -228,9 +232,9 @@ class OfferDetailScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        const Text(
-                          'Teklif Bilgileri',
-                          style: TextStyle(
+                        Text(
+                          l10n.offerInfo,
+                          style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
@@ -251,9 +255,9 @@ class OfferDetailScreen extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Teklif Tutarı',
-                                  style: TextStyle(
+                                Text(
+                                  l10n.offerAmount,
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     color: AppColors.textSecondary,
                                     fontWeight: FontWeight.w500,
@@ -282,7 +286,7 @@ class OfferDetailScreen extends ConsumerWidget {
                           Expanded(
                             child: OfferDetailStat(
                               icon: Icons.timer_outlined,
-                              label: 'Tahmini Süre',
+                              label: l10n.estimatedDuration,
                               value: offer.estimatedDuration!,
                             ),
                           ),
@@ -298,7 +302,7 @@ class OfferDetailScreen extends ConsumerWidget {
                         Expanded(
                           child: OfferDetailStat(
                             icon: Icons.calendar_today_outlined,
-                            label: 'Teklif Tarihi',
+                            label: l10n.offerDate,
                             value: offer.createdAt != null
                                 ? dateFormat.format(offer.createdAt!)
                                 : '\u2014',
@@ -314,7 +318,7 @@ class OfferDetailScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 JobDetailSection(
                   icon: Icons.notes_rounded,
-                  title: 'Açıklama',
+                  title: l10n.offerDescription,
                   children: [
                     Text(
                       offer.description!,
@@ -337,7 +341,7 @@ class OfferDetailScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.md),
                       JobDetailSection(
                         icon: Icons.work_outline_rounded,
-                        title: '\u0130lgili Talep',
+                        title: l10n.relatedRequest,
                         children: [
                           Text(
                             job.title,
@@ -377,9 +381,9 @@ class OfferDetailScreen extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              child: const Text(
-                                'Talep Detaylar\u0131n\u0131 G\u00F6r',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.viewRequestDetails,
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 15,
                                 ),
@@ -401,13 +405,13 @@ class OfferDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusHeader(Offer offer) {
+  Widget _buildStatusHeader(Offer offer, dynamic l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'Teklif Durumu',
-          style: TextStyle(
+        Text(
+          l10n.offerStatusLabel,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.text,
@@ -461,7 +465,7 @@ class OfferDetailScreen extends ConsumerWidget {
   Widget _buildCampaignDiscountCard(BuildContext context, Campaign campaign) {
     return JobDetailSection(
       icon: Icons.campaign_rounded,
-      title: 'Kampanya İndirimi',
+      title: context.l10n.campaignDiscountTitle,
       children: [
         Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -493,7 +497,9 @@ class OfferDetailScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '%${campaign.discountRate.toStringAsFixed(0)} indirim uygulanıyor',
+                      context.l10n.discountAppliedInfo(
+                        campaign.discountRate.toStringAsFixed(0),
+                      ),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.secondary,
@@ -518,7 +524,7 @@ class OfferDetailScreen extends ConsumerWidget {
     final completedCount = loyalty.completedCount ?? 5;
     return JobDetailSection(
       icon: Icons.star_rounded,
-      title: 'Sadakat İndirimi',
+      title: context.l10n.loyaltyDiscountTitle,
       children: [
         Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -538,9 +544,9 @@ class OfferDetailScreen extends ConsumerWidget {
                     size: 18,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      '%10 sadakat indirimi hakkınız var',
+                      context.l10n.loyaltyRewardAvailable,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -552,7 +558,7 @@ class OfferDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                '$completedCount hizmet tamamladınız. Bu teklifte kullanabilirsiniz.',
+                context.l10n.loyaltyRewardDescription(completedCount),
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -568,8 +574,8 @@ class OfferDetailScreen extends ConsumerWidget {
                     Icons.check_circle_outline_rounded,
                     size: 16,
                   ),
-                  label: const Text(
-                    'Sadakat İndirimini Kullan',
+                  label: Text(
+                    context.l10n.useLoyaltyDiscount,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
@@ -602,9 +608,7 @@ class OfferDetailScreen extends ConsumerWidget {
     if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Sadakat indirimi uygulandı. %10 indirim kazanıldı.',
-          ),
+          content: Text(context.l10n.loyaltyApplied),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
         ),

@@ -23,7 +23,7 @@ class R2UploadService {
     if (bytes.length > maxBytes) {
       throw RepositoryException(
         RepositoryFailureType.unknown,
-        'Dosya boyutu 10 MB\'dan büyük olamaz (${(bytes.length / (1024 * 1024)).toStringAsFixed(1)} MB)',
+        'File size cannot exceed 10 MB (${(bytes.length / (1024 * 1024)).toStringAsFixed(1)} MB)',
         code: 'file-too-large',
       );
     }

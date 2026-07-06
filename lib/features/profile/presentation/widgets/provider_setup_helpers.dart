@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -117,6 +118,8 @@ class ProviderSetupSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return SizedBox(
       width: double.infinity,
       height: 52,
@@ -141,12 +144,12 @@ class ProviderSetupSubmitButton extends StatelessWidget {
                   color: AppColors.surface,
                 ),
               )
-            : const FittedBox(
+            : FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Başvuruyu Gönder',
+                  l10n.submitApplication,
                   maxLines: 1,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -13,6 +14,8 @@ class ApplicationSuccessScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+
     return ProfileSetupShell(
       showBackButton: false,
       child: Column(
@@ -36,9 +39,9 @@ class ApplicationSuccessScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
-              child: const Text(
-                'Başvuru Durumuna Git',
-                style: TextStyle(
+              child: Text(
+                l10n.goToApplicationStatus,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.2,
@@ -109,10 +112,10 @@ class _SuccessHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const Text(
-            'Başvurunuz alındı',
+          Text(
+            context.l10n.applicationReceived,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
               color: AppColors.text,
@@ -120,11 +123,10 @@ class _SuccessHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'Bilgileriniz inceleme kuyruğuna eklendi. Süreç tamamlandığında '
-            'hesabınızın durumu güncellenecek.',
+          Text(
+            context.l10n.applicationReceivedDescription,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w400,
               color: AppColors.textSecondary,
@@ -149,24 +151,24 @@ class _ReviewStatusCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border.withValues(alpha: 0.65)),
       ),
-      child: const Column(
+      child: Column(
         children: [
           _StatusRow(
             icon: Icons.manage_search_rounded,
-            title: 'İnceleme başladı',
-            description: 'Evraklar ve profil bilgileri kontrol ediliyor.',
+            title: context.l10n.reviewStarted,
+            description: context.l10n.reviewStartedDescription,
           ),
-          _StatusDivider(),
+          const _StatusDivider(),
           _StatusRow(
             icon: Icons.schedule_rounded,
-            title: 'Tahmini süre',
-            description: 'Ortalama değerlendirme süresi 24-48 saattir.',
+            title: context.l10n.estimatedTime,
+            description: context.l10n.estimatedReviewTimeDescription,
           ),
-          _StatusDivider(),
+          const _StatusDivider(),
           _StatusRow(
             icon: Icons.notifications_active_rounded,
-            title: 'Bildirim alacaksınız',
-            description: 'Onaylandığında hizmet vermeye başlayabilirsiniz.',
+            title: context.l10n.youWillBeNotified,
+            description: context.l10n.youWillBeNotifiedDescription,
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../shared/domain/location_result.dart';
 import '../../../../shared/widgets/location_picker_screen.dart';
 
@@ -18,6 +19,6 @@ class _EmergencyLocationPickerScreenState
     extends ConsumerState<EmergencyLocationPickerScreen> {
   @override
   Widget build(BuildContext context) {
-    return const LocationPickerScreen(title: 'Konumunu Seç');
+    return LocationPickerScreen(title: context.l10n.selectYourLocation);
   }
 }

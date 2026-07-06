@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 part 'provider_document.freezed.dart';
 part 'provider_document.g.dart';
 
@@ -35,11 +37,11 @@ enum ProviderDocumentStatus {
 }
 
 extension ProviderDocumentStatusX on ProviderDocumentStatus {
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      ProviderDocumentStatus.pending => 'İncelemede',
-      ProviderDocumentStatus.approved => 'Onaylı',
-      ProviderDocumentStatus.rejected => 'Reddedildi',
+      ProviderDocumentStatus.pending => l10n.underReview,
+      ProviderDocumentStatus.approved => l10n.approved,
+      ProviderDocumentStatus.rejected => l10n.rejectedLabel,
     };
   }
 }

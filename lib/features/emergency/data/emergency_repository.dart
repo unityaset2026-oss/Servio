@@ -111,7 +111,7 @@ class EmergencyRepository {
     if (session == null) {
       throw const RepositoryException(
         RepositoryFailureType.permission,
-        'Oturum bulunamadı.',
+        'Session not found',
       );
     }
 
@@ -142,19 +142,19 @@ class EmergencyRepository {
     if (response.statusCode == 401) {
       throw const RepositoryException(
         RepositoryFailureType.permission,
-        'Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.',
+        'Session expired',
       );
     }
     if (response.statusCode == 413) {
       throw const RepositoryException(
         RepositoryFailureType.validation,
-        'Ses kaydı çok uzun. Lütfen daha kısa anlatın.',
+        'Recording too long',
       );
     }
     if (response.statusCode == 429) {
       throw const RepositoryException(
         RepositoryFailureType.permission,
-        'Çok fazla deneme yaptınız. Lütfen biraz bekleyin.',
+        'Too many attempts',
       );
     }
     if (response.statusCode != 200) {
@@ -162,7 +162,7 @@ class EmergencyRepository {
         RepositoryFailureType.unknown,
         _extractErrorMessage(
           response.body,
-          fallback: 'Talep analiz edilemedi. Lütfen manuel doldurun.',
+          fallback: 'Analysis failed',
         ),
       );
     }

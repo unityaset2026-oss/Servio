@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,7 +39,7 @@ class CampaignLocationSelector extends ConsumerWidget {
 
             return DropdownButtonFormField<String>(
               initialValue: value,
-              decoration: _inputDecoration('Şehir'),
+              decoration: _inputDecoration(context.l10n.cityLabel),
               items: cities
                   .map(
                     (city) => DropdownMenuItem(
@@ -51,12 +52,12 @@ class CampaignLocationSelector extends ConsumerWidget {
                 onCityChanged(city);
                 onDistrictsChanged(<String>{});
               },
-              hint: const Text('Şehir seçin'),
+              hint: Text(context.l10n.citySelectHint),
             );
           },
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => const Text(
-            'Şehirler yüklenemedi.',
+          error: (_, _) => Text(
+            context.l10n.serviceCitiesLoadFailed,
             style: TextStyle(fontSize: 13, color: AppColors.error),
           ),
         ),
@@ -69,8 +70,8 @@ class CampaignLocationSelector extends ConsumerWidget {
             onChanged: onDistrictsChanged,
           ),
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => const Text(
-            'Hizmet bölgeleri yüklenemedi.',
+          error: (_, _) => Text(
+            context.l10n.serviceRegionsLoadFailed,
             style: TextStyle(fontSize: 13, color: AppColors.error),
           ),
         ),
@@ -116,8 +117,8 @@ class _DistrictSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (selectedCity == null || selectedCity!.trim().isEmpty) {
-      return const Text(
-        'Hizmet bölgelerini seçmek için önce şehir seçin.',
+      return Text(
+        context.l10n.districtSelectEmpty,
         style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
       );
     }
@@ -131,8 +132,8 @@ class _DistrictSelector extends StatelessWidget {
           ..sort();
 
     if (districts.isEmpty) {
-      return const Text(
-        'Bu şehir için hizmet bölgesi bulunamadı.',
+      return Text(
+        context.l10n.noDistrictsForCity,
         style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
       );
     }
@@ -141,7 +142,9 @@ class _DistrictSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Hizmet Bölgeleri${selectedDistricts.isNotEmpty ? " (${selectedDistricts.length})" : ""}',
+          selectedDistricts.isNotEmpty
+              ? context.l10n.serviceDistrictsWithCount(selectedDistricts.length.toString())
+              : context.l10n.serviceRegionsLabel,
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -25,9 +26,9 @@ class EditButton extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onPressed,
               icon: const Icon(Icons.edit_rounded, size: 18),
-              label: const Text(
-                'Profili Düzenle',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              label: Text(
+                context.l10n.editProfile,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -106,7 +107,7 @@ class LogoutButton extends ConsumerWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      'Çıkış Yap',
+                      context.l10n.logout,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: AppColors.error,
                         fontWeight: FontWeight.w600,
@@ -147,7 +148,7 @@ class DeleteAccountButton extends ConsumerWidget {
                 ),
               )
             : const Icon(Icons.delete_forever_rounded, size: 19),
-        label: const Text('Hesabımı Sil'),
+        label: Text(context.l10n.deleteAccount),
         style: TextButton.styleFrom(
           foregroundColor: AppColors.error,
           minimumSize: const Size.fromHeight(44),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -48,29 +49,29 @@ class _JobDetailsFormState extends ConsumerState<JobDetailsForm> {
       children: [
         _buildSectionCard(
           icon: Icons.description_outlined,
-          title: 'İş Detayları',
+          title: context.l10n.jobDetailsTitle,
           children: [
             AuthTextField(
-              label: 'Başlık',
+              label: context.l10n.titleField,
               controller: _titleCtrl,
-              hintText: 'Örn: Klima montajı yapılacak',
+              hintText: context.l10n.titleExampleJob,
               textCapitalization: TextCapitalization.sentences,
               maxLines: 2,
               validator: Validators.compose([
                 Validators.required,
-                Validators.minLength(5, 'Başlık'),
-                Validators.maxLength(100, 'Başlık'),
+                Validators.minLength(5, context.l10n.titleField, context.l10n),
+                Validators.maxLength(100, context.l10n.titleField, context.l10n),
               ]),
               onChanged: (_) => _updateDraft(),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
-              label: 'Açıklama',
+              label: context.l10n.descriptionField,
               controller: _descriptionCtrl,
-              hintText: 'Sorununuzu veya ihtiyacınızı detaylıca açıklayın...',
+              hintText: context.l10n.descriptionHintJob,
               textCapitalization: TextCapitalization.sentences,
               maxLines: 5,
-              validator: Validators.maxLength(1000, 'Açıklama'),
+              validator: Validators.maxLength(1000, context.l10n.descriptionField, context.l10n),
               onChanged: (_) => _updateDraft(),
             ),
           ],
@@ -78,23 +79,23 @@ class _JobDetailsFormState extends ConsumerState<JobDetailsForm> {
         const SizedBox(height: AppSpacing.md),
         _buildSectionCard(
           icon: Icons.priority_high_rounded,
-          title: 'Acil Çağrı',
+          title: context.l10n.emergencyCallTitle,
           children: [
             ValueListenableBuilder<bool>(
               valueListenable: _isUrgent,
               builder: (context, isUrgent, _) {
                 return SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Acil servise ihtiyacım var',
+                  title: Text(
+                    context.l10n.needEmergencyService,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppColors.text,
                     ),
                   ),
-                  subtitle: const Text(
-                    'Acil talepler öne çıkarılır ve daha hızlı yanıt alırsınız.',
+                  subtitle: Text(
+                    context.l10n.emergencyRequestNote,
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,

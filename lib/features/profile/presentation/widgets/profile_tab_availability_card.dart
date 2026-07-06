@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-
 import 'profile_tab_helpers.dart';
 
 class AvailabilityCard extends StatelessWidget {
-  const AvailabilityCard({super.key, required this.available, required this.onChanged});
+  const AvailabilityCard({
+    super.key,
+    required this.available,
+    required this.onChanged,
+  });
   final bool available;
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final color = available ? AppColors.tertiary : AppColors.textMuted;
-    final bgColor = available ? AppColors.tertiary.withValues(alpha: 0.04) : AppColors.border.withValues(alpha: 0.2);
+    final bgColor = available
+        ? AppColors.tertiary.withValues(alpha: 0.04)
+        : AppColors.border.withValues(alpha: 0.2);
     final hPad = padCardHorizontal(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: hPad),
@@ -60,9 +67,9 @@ class AvailabilityCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Hizmet Durumu',
-                    style: TextStyle(
+                  Text(
+                    l10n.serviceStatus,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppColors.text,
@@ -70,7 +77,9 @@ class AvailabilityCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    available ? 'Taleplere açıksınız' : 'Taleplere kapalısınız',
+                    available
+                        ? l10n.availableForRequests
+                        : l10n.closedForRequests,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../shared/domain/location_result.dart';
 import '../../../../shared/widgets/location_picker_tile.dart';
 import '../../../../shared/widgets/static_map_preview.dart';
@@ -63,7 +64,7 @@ class _CustomerSetupLocationStepState
 
     return CustomerSetupSectionCard(
       icon: Icons.location_on_outlined,
-      title: 'Adres & Konum',
+      title: context.l10n.addressAndLocation,
       children: [
         const SizedBox(height: AppSpacing.md),
         LocationPickerTile(

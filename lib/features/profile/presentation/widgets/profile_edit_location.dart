@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/domain/location_result.dart';
@@ -31,6 +32,7 @@ class ProfileEditLocation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final selected = _hasLocation
         ? LocationResult(
             latitude: latitude!,
@@ -47,7 +49,7 @@ class ProfileEditLocation extends StatelessWidget {
 
     return ProfileEditSectionCard(
       icon: Icons.location_on_outlined,
-      title: 'Adres',
+      title: l10n.profileEditAddress,
       children: [
         const SizedBox(height: AppSpacing.md),
         LocationPickerTile(

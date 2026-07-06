@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/srv_providers.dart';
@@ -13,10 +14,11 @@ class SrvLoyaltyScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final loyaltyAsync = ref.watch(customerLoyaltyRewardsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sadakat Durumum')),
+      appBar: AppBar(title: Text(l10n.myLoyaltyStatus)),
       body: loyaltyAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
@@ -26,24 +28,24 @@ class SrvLoyaltyScreen extends ConsumerWidget {
               const Icon(Icons.error_outline_rounded,
                   size: 48, color: AppColors.error),
               const SizedBox(height: AppSpacing.md),
-              const Text(
-                'Sadakat bilgisi yüklenemedi.',
-                style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
+              Text(
+                l10n.loyaltyLoadFailed,
+                style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton(
                 onPressed: () => ref.invalidate(customerLoyaltyRewardsProvider),
-                child: const Text('Tekrar Dene'),
+                child: Text(l10n.tryAgainLabel),
               ),
             ],
           ),
         ),
         data: (rewards) {
           if (rewards.isEmpty) {
-            return const Center(
+            return Center(
               child: SrvEmptyState(
                 icon: Icons.star_outline_rounded,
-                text: 'Henüz bir sadakat kaydınız bulunmuyor.',
+                text: l10n.noLoyaltyYet,
               ),
             );
           }
@@ -66,18 +68,16 @@ class SrvLoyaltyScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
-                const SrvInfoNotice(
+                SrvInfoNotice(
                   icon: Icons.info_outline_rounded,
-                  message:
-                      'Aynı hizmet verenden 6 hizmet aldığınızda '
-                      'bir sonraki hizmetinizde %10 indirim kazanırsınız.',
+                  message: l10n.loyaltyDescription,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (activeRewards.isEmpty)
-                  const Center(
+                  Center(
                     child: SrvEmptyState(
                       icon: Icons.star_outline_rounded,
-                      text: 'Aktif sadakat kaydınız bulunmuyor.',
+                      text: l10n.noActiveLoyalty,
                     ),
                   )
                 else

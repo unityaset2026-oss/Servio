@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,7 +39,7 @@ class SrvLoyaltyProgressCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Hizmet Veren #${_shortId(reward.providerId)}',
+                      '${context.l10n.providerFallback} #${_shortId(reward.providerId)}',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
@@ -55,9 +56,9 @@ class SrvLoyaltyProgressCard extends StatelessWidget {
                         color: AppColors.tertiary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
-                      child: const Text(
-                        'Ödül Hazır',
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.rewardReady,
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.tertiary,
@@ -97,7 +98,7 @@ class SrvLoyaltyProgressCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Tamamlanan hizmet: $completed/5',
+                context.l10n.completedServices(completed.toString(), '5'),
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textMuted,

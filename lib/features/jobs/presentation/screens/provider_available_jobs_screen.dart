@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/provider_available_jobs_controller.dart';
 import '../widgets/provider_job_card.dart';
@@ -49,9 +50,12 @@ class _ProviderAvailableJobsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final currentUserId = ref.watch(authControllerProvider).session?.user.id;
     if (currentUserId == null) {
-      return const Scaffold(body: Center(child: Text('Oturum bulunamadı.')));
+      return Scaffold(
+        body: Center(child: Text(l10n.sessionNotFoundShort)),
+      );
     }
 
     final profileAsync = ref.watch(profileViewProvider(currentUserId));
@@ -59,7 +63,7 @@ class _ProviderAvailableJobsScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('İş Talepleri'),
+        title: Text(l10n.jobRequestsTitle),
         actions: [
           IconButton(
             onPressed: () {
@@ -73,22 +77,22 @@ class _ProviderAvailableJobsScreenState
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) =>
-            const Center(child: Text('Hizmet veren bilgileri yüklenemedi.')),
+            Center(child: Text(l10n.providerInfoLoadFailedShort)),
         data: (profileView) {
           final providerProfile = profileView.providerProfile;
           if (providerProfile == null) {
-            return const Center(
-              child: Text('Hizmet veren profili bulunamadı.'),
+            return Center(
+              child: Text(l10n.providerProfileNotFound),
             );
           }
 
           if (providerProfile.verificationStatus !=
               ProviderVerificationStatus.approved) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text(
-                  'Teklif verebilmek için başvurunuzun onaylanması gerekiyor.',
+                  l10n.needApprovalForOffer,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -112,7 +116,7 @@ class _ProviderAvailableJobsScreenState
                   const SizedBox(height: AppSpacing.md),
                   ElevatedButton(
                     onPressed: () => _loadJobs(profileView, force: true),
-                    child: const Text('Tekrar Dene'),
+                    child: Text(l10n.tryAgainLabel),
                   ),
                 ],
               ),
@@ -126,8 +130,8 @@ class _ProviderAvailableJobsScreenState
                     children: [
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.7,
-                        child: const Center(
-                          child: Text('Şu an uygun talep bulunmuyor.'),
+                        child: Center(
+                          child: Text(l10n.noAvailableJobs),
                         ),
                       ),
                     ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 import '../../domain/portfolio_collection.dart';
 import '../../domain/portfolio_item.dart';
@@ -109,7 +110,7 @@ class PortfolioCollectionCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'görsel',
+                            context.l10n.imageCounter(items.length),
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w600,
@@ -269,7 +270,7 @@ class PortfolioCollectionCard extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Görsel ${idx + 1}',
+                                        context.l10n.imageNumber(idx + 1),
                                         style: const TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
@@ -278,7 +279,10 @@ class PortfolioCollectionCard extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Sıra: ${idx + 1}/${items.length}',
+                                        context.l10n.orderFormat(
+                                          idx + 1,
+                                          items.length,
+                                        ),
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: AppColors.textMuted
@@ -335,7 +339,9 @@ class PortfolioCollectionCard extends StatelessWidget {
                               size: 16,
                             ),
                             label: Text(
-                              isUploading ? 'Yükleniyor...' : 'Görsel Ekle',
+                              isUploading
+                                  ? context.l10n.uploading
+                                  : context.l10n.addImageButton,
                               style: const TextStyle(fontSize: 13),
                             ),
                             style: OutlinedButton.styleFrom(

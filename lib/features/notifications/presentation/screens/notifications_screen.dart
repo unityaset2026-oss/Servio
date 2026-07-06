@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/notification_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../domain/notification_item.dart';
@@ -41,7 +42,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Bildirimler'),
+        title: Text(context.l10n.notifications),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -57,7 +58,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           if (state.items.any((n) => !n.isRead))
             TextButton(
               onPressed: () => controller.markAllAsRead(profileId),
-              child: const Text('Tümünü okundu yap'),
+              child: Text(context.l10n.markAllAsRead),
             ),
         ],
       ),
@@ -81,11 +82,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Bildirimler yüklenemedi'),
+            Text(context.l10n.notificationsLoadFailed),
             const SizedBox(height: AppSpacing.md),
             ElevatedButton(
               onPressed: () => controller.loadNotifications(profileId),
-              child: const Text('Tekrar Dene'),
+              child: Text(context.l10n.tryAgain),
             ),
           ],
         ),
@@ -93,7 +94,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
 
     if (state.items.isEmpty) {
-      return const Center(child: Text('Henüz bildiriminiz yok.'));
+      return Center(child: Text(context.l10n.noNotificationsYet));
     }
 
     return RefreshIndicator(

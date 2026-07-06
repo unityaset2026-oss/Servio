@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -55,7 +56,7 @@ class EditableJobMediaGrid extends StatelessWidget {
         if (remaining > 0) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            '$remaining fotoğraf daha ekleyebilirsiniz.',
+            context.l10n.morePhotosHint(remaining),
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textMuted,
@@ -67,6 +68,7 @@ class EditableJobMediaGrid extends StatelessWidget {
   }
 
   Future<void> _pickImages(BuildContext context) async {
+    final l10n = context.l10n;
     final picker = ImagePicker();
     try {
       final List<XFile> pickedFiles = await picker.pickMultiImage(
@@ -89,7 +91,7 @@ class EditableJobMediaGrid extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Fotoğraf seçilirken hata oluştu.')),
+          SnackBar(content: Text(l10n.photoPickError(e.toString()))),
         );
       }
     }
@@ -107,6 +109,7 @@ class _EditableImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -164,9 +167,9 @@ class _EditableImageTile extends StatelessWidget {
                 color: AppColors.secondary.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
-              child: const Text(
-                'YENİ',
-                style: TextStyle(
+              child: Text(
+                l10n.newBadge,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,

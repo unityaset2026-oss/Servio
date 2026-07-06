@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,7 +22,7 @@ class SrvLoyaltyDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Sadakat Detayı'),
+        title: Text(context.l10n.loyaltyDetail),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -97,8 +98,8 @@ class SrvLoyaltyDetailScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Tekliflerime Git',
+                child: Text(
+                  context.l10n.goToOffers,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -150,21 +151,21 @@ class _ProviderHeader extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.5), size: 28),
           ),
           const SizedBox(width: AppSpacing.sm),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hizmet Veren',
-                  style: TextStyle(
+                  context.l10n.providerFallback,
+                  style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
                   ),
                 ),
-                SizedBox(height: AppSpacing.xxs),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Sadakat Programı',
+                  context.l10n.loyaltyProgram,
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -202,8 +203,8 @@ class _ProgressSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Sadakat İlerlemesi',
+          Text(
+            context.l10n.loyaltyProgress,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
@@ -215,7 +216,7 @@ class _ProgressSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Tamamlanan hizmet: $completed/$target',
+                context.l10n.completedServices(completed.toString(), target.toString()),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -327,9 +328,9 @@ class _RewardAvailableCard extends StatelessWidget {
                     color: AppColors.success, size: 20),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Ödül Kazandınız!',
+                  context.l10n.rewardEarned,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -346,17 +347,17 @@ class _RewardAvailableCard extends StatelessWidget {
               color: AppColors.surface.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.discount_outlined,
+                const Icon(Icons.discount_outlined,
                     size: 24, color: AppColors.success),
-                SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Kazandığınız hak: 6. hizmette %10 indirim',
+                        context.l10n.rewardDescription,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -365,7 +366,7 @@ class _RewardAvailableCard extends StatelessWidget {
                       ),
                       SizedBox(height: AppSpacing.xxs),
                       Text(
-                        'Bir sonraki hizmet talebinizde geçerlidir.',
+                        context.l10n.rewardValidNextService,
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -406,13 +407,13 @@ class _RewardLockedCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.lock_outlined,
+              const Icon(Icons.lock_outlined,
                   size: 20, color: AppColors.textMuted),
-              SizedBox(width: AppSpacing.xs),
+              const SizedBox(width: AppSpacing.xs),
               Text(
-                'Ödül Henüz Kilitli',
+                context.l10n.rewardLocked,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -423,7 +424,7 @@ class _RewardLockedCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            '$target hizmet tamamladığınızda %10 indirim hakkı kazanacaksınız.',
+            context.l10n.rewardLockedDescription(target.toString()),
             style: const TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
@@ -432,7 +433,7 @@ class _RewardLockedCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Kalan: $remaining hizmet',
+            context.l10n.remainingServices(remaining.toString()),
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -460,16 +461,16 @@ class _LoyaltyInfoCard extends StatelessWidget {
         border: Border.all(
             color: AppColors.infoBorder.withValues(alpha: 0.4)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.info_outline_rounded,
+              const Icon(Icons.info_outline_rounded,
                   size: 18, color: AppColors.primary),
-              SizedBox(width: AppSpacing.xs),
+              const SizedBox(width: AppSpacing.xs),
               Text(
-                'Sadakat Programı Nasıl Çalışır?',
+                context.l10n.howLoyaltyWorks,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -481,19 +482,19 @@ class _LoyaltyInfoCard extends StatelessWidget {
           SizedBox(height: AppSpacing.sm),
           _InfoItem(
             number: '1',
-            text: 'Aynı hizmet verenden hizmet almaya devam edin.',
+            text: context.l10n.loyaltyStep1,
           ),
           _InfoItem(
             number: '2',
-            text: '5 hizmet tamamlandığında %10 indirim hakkı kazanın.',
+            text: context.l10n.loyaltyStep2,
           ),
           _InfoItem(
             number: '3',
-            text: 'Hakkınızı bir sonraki teklifte kullanın.',
+            text: context.l10n.loyaltyStep3,
           ),
           _InfoItem(
             number: '4',
-            text: 'Döngü yeniden başlar, sadakat ödülleri süreklidir.',
+            text: context.l10n.loyaltyStep4,
           ),
         ],
       ),
@@ -561,16 +562,14 @@ class _RewardUsageInfo extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.infoBorder.withValues(alpha: 0.5)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
-          SizedBox(width: AppSpacing.xs),
+          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'Sadakat indiriminiz, bu hizmet verenden aldiginiz tekliflerde '
-              'otomatik olarak gorunur. Teklif detayinda "Sadakat Indirimini '
-              'Kullan" secenegi ile uygulayabilirsiniz.',
+              context.l10n.loyaltyAutoDiscount,
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,

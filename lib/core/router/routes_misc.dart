@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
+import '../localization/l10n_extensions.dart';
 import '../../features/chat/domain/conversation_summary.dart';
 import '../../features/reviews/domain/review_create_args.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
@@ -25,7 +26,7 @@ final List<GoRoute> miscRoutes = [
         return ChatDetailScreen(conversationId: extra.id, summary: extra);
       }
       if (extra is! String) {
-        return const Scaffold(body: Center(child: Text('Sohbet bulunamadı.')));
+        return Scaffold(body: Center(child: Text(context.l10n.chatNotFound)));
       }
       return ChatDetailScreen(conversationId: extra);
     },
@@ -68,9 +69,7 @@ final List<GoRoute> miscRoutes = [
     builder: (context, state) {
       final extra = state.extra;
       if (extra is! ReviewCreateArgs) {
-        return const Scaffold(
-          body: Center(child: Text('Değerlendirme bulunamadı.')),
-        );
+        return Scaffold(body: Center(child: Text(context.l10n.reviewNotFound)));
       }
       return ReviewCreateScreen(
         jobId: extra.jobId,

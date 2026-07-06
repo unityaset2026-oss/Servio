@@ -2,9 +2,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/auth/data/supabase_auth_repository.dart';
 import 'package:servio/features/auth/domain/auth_failure.dart';
 import 'package:servio/features/auth/domain/user_role.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show User;
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent, User;
 
 void main() {
+  group('shouldBootstrapOAuthProfile', () {
+    test('does not bootstrap email sign in without persisted OAuth role', () {
+      final shouldBootstrap = shouldBootstrapOAuthProfile(
+        AuthChangeEvent.signedIn,
+        hasPersistedOAuthRole: false,
+      );
+
+      expect(shouldBootstrap, isFalse);
+    });
+
+    test('bootstraps OAuth sign in when a persisted OAuth role exists', () {
+      final shouldBootstrap = shouldBootstrapOAuthProfile(
+        AuthChangeEvent.signedIn,
+        hasPersistedOAuthRole: true,
+      );
+
+      expect(shouldBootstrap, isTrue);
+    });
+  });
+
   group('registrationProfilePayload', () {
     test('stores customer registration data as an incomplete profile', () {
       final payload = registrationProfilePayload(

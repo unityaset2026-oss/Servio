@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-
-
 
 class ProfileSkeleton extends StatefulWidget {
   const ProfileSkeleton({super.key});
   @override
   State<ProfileSkeleton> createState() => ProfileSkeletonState();
 }
-
 
 class ProfileSkeletonState extends State<ProfileSkeleton>
     with SingleTickerProviderStateMixin {
@@ -87,7 +85,6 @@ class ProfileSkeletonState extends State<ProfileSkeleton>
   }
 }
 
-
 class ProfileError extends StatelessWidget {
   const ProfileError({super.key});
 
@@ -111,18 +108,18 @@ class ProfileError extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const Text(
-            'Profil bilgileri yüklenemedi.',
-            style: TextStyle(
+          Text(
+            context.l10n.profileLoadFailed,
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppColors.text,
             ),
           ),
           const SizedBox(height: AppSpacing.xxs),
-          const Text(
-            'Lütfen daha sonra tekrar deneyin.',
-            style: TextStyle(
+          Text(
+            context.l10n.documentTypesLoadFailedRetry,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
               color: AppColors.textMuted,
@@ -135,5 +132,3 @@ class ProfileError extends StatelessWidget {
 }
 
 // ─── RESPONSIVE SUB-CONTENT WRAPPER ─────────────────
-
-

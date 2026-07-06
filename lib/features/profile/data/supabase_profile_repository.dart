@@ -20,10 +20,10 @@ import 'supabase_provider_profile_repository.dart';
 class SupabaseProfileRepository implements ProfileRepository {
   const SupabaseProfileRepository(this._supabase);
 
-  static const _profileColumns =
+  static const _profileBaseColumns =
       'id, phone, email, full_name, avatar_url, role, customer_type, address, '
-      'preferred_category_ids, district, city, latitude, longitude, is_active, '
-      'is_profile_completed, created_at, updated_at';
+      'preferred_category_ids, district, city, latitude, longitude, '
+      'is_active, is_profile_completed, created_at, updated_at';
 
   final SupabaseClient _supabase;
 
@@ -39,7 +39,7 @@ class SupabaseProfileRepository implements ProfileRepository {
     return _guardProfile('getCurrentProfile', () async {
       final response = await _supabase
           .from('profiles')
-          .select(_profileColumns)
+          .select(_profileBaseColumns)
           .eq('id', userId)
           .maybeSingle();
       return response == null ? null : Profile.fromJson(response);
@@ -78,7 +78,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       final response = await _supabase
           .from('profiles')
           .upsert(_profileDraftToMap(draft))
-          .select(_profileColumns)
+          .select(_profileBaseColumns)
           .single();
       return Profile.fromJson(response);
     });
@@ -93,6 +93,32 @@ class SupabaseProfileRepository implements ProfileRepository {
           .eq('id', categoryId)
           .maybeSingle();
       return response?['name'] as String?;
+    });
+  }
+
+  @override
+  Future<ProfileResult<Profile>> updatePreferredLanguage({
+    required String userId,
+    required String languageCode,
+  }) async {
+    return _guardProfile('updatePreferredLanguage', () async {
+      try {
+        await _supabase
+            .from('profiles')
+            .update({'preferred_language': languageCode})
+            .eq('id', userId);
+      } on PostgrestException catch (error) {
+        if (!_isMissingPreferredLanguageColumn(error)) rethrow;
+      }
+
+      final response = await _supabase
+          .from('profiles')
+          .select(_profileBaseColumns)
+          .eq('id', userId)
+          .single();
+      return Profile.fromJson(
+        response,
+      ).copyWith(preferredLanguage: languageCode);
     });
   }
 
@@ -228,6 +254,16 @@ class SupabaseProfileRepository implements ProfileRepository {
   // ---------------------------------------------------------------------------
   // Private helpers
   // ---------------------------------------------------------------------------
+
+  bool _isMissingPreferredLanguageColumn(PostgrestException error) {
+    final normalized =
+        '${error.message} ${error.details ?? ''} ${error.hint ?? ''}'
+            .toLowerCase();
+    return (error.code == '42703' ||
+            error.code == 'PGRST204' ||
+            normalized.contains('42703')) &&
+        normalized.contains('preferred_language');
+  }
 
   Map<String, dynamic> _profileDraftToMap(ProfileDraft draft) {
     return {

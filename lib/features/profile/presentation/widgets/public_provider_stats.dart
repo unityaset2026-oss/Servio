@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,7 +24,7 @@ class PublicProviderStats extends StatelessWidget {
             child: _StatCard(
               icon: Icons.star_rounded,
               value: profile.avgRating.toStringAsFixed(1),
-              label: 'Puan',
+              label: context.l10n.rating,
               color: AppColors.warning,
             ),
           ),
@@ -32,7 +33,7 @@ class PublicProviderStats extends StatelessWidget {
             child: _StatCard(
               icon: Icons.reviews_rounded,
               value: '${profile.totalReviews}',
-              label: 'Yorum',
+              label: context.l10n.reviews,
               color: AppColors.tertiary,
             ),
           ),
@@ -41,7 +42,7 @@ class PublicProviderStats extends StatelessWidget {
             child: _StatCard(
               icon: Icons.work_rounded,
               value: '${profile.totalJobs}',
-              label: 'İş',
+              label: context.l10n.jobs,
               color: AppColors.primary,
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
+import '../localization/l10n_extensions.dart';
 import '../../features/jobs/domain/job.dart';
 import '../../features/jobs/presentation/screens/job_create_screen.dart';
 import '../../features/jobs/presentation/screens/job_detail_screen.dart';
@@ -24,9 +25,7 @@ final List<GoRoute> jobRoutes = [
       if (extra is String) {
         return JobDetailScreen(jobId: extra);
       }
-      return const Scaffold(
-        body: Center(child: Text('Talep bulunamadı.')),
-      );
+      return Scaffold(body: Center(child: Text(context.l10n.jobNotFound)));
     },
   ),
   GoRoute(

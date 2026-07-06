@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../domain/portfolio_collection.dart';
 import '../controllers/portfolio_controller.dart';
 import '../widgets/portfolio_collection_card.dart';
@@ -70,22 +71,21 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
-        title: const Text('Koleksiyonu Sil'),
+        title: Text(context.l10n.deleteCollection),
         content: Text(
-          '"${collection.title}" koleksiyonu ve içindeki tüm görseller '
-          'kalıcı olarak silinecek. Devam etmek istiyor musunuz?',
+          context.l10n.deleteCollectionConfirmation(collection.title),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
             ),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -120,19 +120,19 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
-        title: const Text('Görseli Sil'),
-        content: const Text('Bu görsel kalıcı olarak silinecek.'),
+        title: Text(context.l10n.deleteImage),
+        content: Text(context.l10n.deleteImageConfirmation),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
             ),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -180,10 +180,13 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Portfolyo'),
+            Text(context.l10n.portfolioTitle),
             if (hasContent)
               Text(
-                '${state.collections.length} koleksiyon · $totalImages görsel',
+                context.l10n.collectionCountSummary(
+                  state.collections.length,
+                  totalImages,
+                ),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -201,7 +204,7 @@ class _PortfolioEditScreenState extends ConsumerState<PortfolioEditScreen> {
               foregroundColor: Colors.white,
               elevation: 2,
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('Yeni Koleksiyon'),
+              label: Text(context.l10n.newCollectionButton),
             )
           : null,
       body: state.isLoading && !hasContent

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 
 class PortfolioEmptyState extends StatelessWidget {
   const PortfolioEmptyState({super.key, required this.onAdd});
@@ -38,8 +39,8 @@ class PortfolioEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            const Text(
-              'Portfolyonuzu oluşturun',
+            Text(
+              context.l10n.creatingYourPortfolio,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -49,7 +50,7 @@ class PortfolioEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Çalışmalarınızı koleksiyonlar halinde düzenleyin.\nHer koleksiyona birden fazla görsel ekleyebilir,\nsürükleyerek sıralayabilirsiniz.',
+              context.l10n.portfolioEmptyDescription,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -61,7 +62,7 @@ class PortfolioEmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('İlk Koleksiyonu Oluştur'),
+              label: Text(context.l10n.createFirstCollection),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xl,

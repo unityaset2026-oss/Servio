@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -15,6 +16,7 @@ class JobSummaryReview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final state = ref.watch(jobCreateControllerProvider);
     final draft = state.draft;
     final isConfirmed = state.isSummaryConfirmed;
@@ -26,22 +28,25 @@ class JobSummaryReview extends ConsumerWidget {
         // Category
         _buildSummaryItem(
           ref: ref,
-          title: 'Kategori',
-          value: draft?.categoryName ?? 'Seçilmedi',
+          l10n: l10n,
+          title: l10n.categoryLabel,
+          value: draft?.categoryName ?? l10n.notSelected,
           onEdit: () => _goToStep(ref, JobStep.category),
         ),
         // Title
         _buildSummaryItem(
           ref: ref,
-          title: 'Başlık',
-          value: draft?.title ?? 'Belirtilmedi',
+          l10n: l10n,
+          title: l10n.titleField,
+          value: draft?.title ?? l10n.notSpecified,
           onEdit: () => _goToStep(ref, JobStep.details),
         ),
         // Description
         if (draft?.description != null)
           _buildSummaryItem(
             ref: ref,
-            title: 'Açıklama',
+            l10n: l10n,
+            title: l10n.descriptionField,
             value: draft!.description!,
             maxLines: 3,
             onEdit: () => _goToStep(ref, JobStep.details),
@@ -49,8 +54,9 @@ class JobSummaryReview extends ConsumerWidget {
         // Urgent
         _buildSummaryItem(
           ref: ref,
-          title: 'Acil Durum',
-          value: (draft?.isUrgent ?? false) ? 'Acil' : 'Normal',
+          l10n: l10n,
+          title: l10n.emergencyStatusLabel,
+          value: (draft?.isUrgent ?? false) ? l10n.urgentBadge : l10n.normalLabel,
           onEdit: () => _goToStep(ref, JobStep.details),
           valueWidget: (draft?.isUrgent ?? false)
               ? Container(
@@ -62,9 +68,9 @@ class JobSummaryReview extends ConsumerWidget {
                     color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
-                  child: const Text(
-                    'Acil',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.urgentBadge,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.error,
@@ -94,33 +100,37 @@ class JobSummaryReview extends ConsumerWidget {
         ],
         _buildSummaryItem(
           ref: ref,
-          title: 'Konum',
-          value: _formatLocation(draft),
+          l10n: l10n,
+          title: l10n.locationSection,
+          value: _formatLocation(draft, l10n),
           onEdit: () => _goToStep(ref, JobStep.location),
         ),
         // Media
         _buildSummaryItem(
           ref: ref,
-          title: 'Fotoğraflar',
+          l10n: l10n,
+          title: l10n.photosSection,
           value: (draft?.imagePaths.isNotEmpty ?? false)
-              ? '${draft!.imagePaths.length} fotoğraf'
-              : 'Eklenmedi',
+              ? l10n.photosSelectedCount(draft!.imagePaths.length)
+              : l10n.notSpecified,
           onEdit: () => _goToStep(ref, JobStep.media),
         ),
         // Budget
         _buildSummaryItem(
           ref: ref,
-          title: 'Bütçe',
-          value: _formatBudget(draft),
+          l10n: l10n,
+          title: l10n.budgetLabel,
+          value: _formatBudget(draft, l10n),
           onEdit: () => _goToStep(ref, JobStep.budgetDate),
         ),
         // Date
         _buildSummaryItem(
           ref: ref,
-          title: 'Tercih Edilen Tarih',
+          l10n: l10n,
+          title: l10n.preferredDateLabel,
           value: draft?.preferredDate != null
               ? dateFormat.format(draft!.preferredDate!)
-              : 'Belirtilmedi',
+              : l10n.notSpecified,
           onEdit: () => _goToStep(ref, JobStep.budgetDate),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -159,10 +169,10 @@ class JobSummaryReview extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Bilgilerin doğruluğunu onaylıyorum.',
-                  style: TextStyle(
+                  l10n.summaryConfirmed,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: AppColors.text,
@@ -176,28 +186,29 @@ class JobSummaryReview extends ConsumerWidget {
     );
   }
 
-  String _formatLocation(JobDraft? draft) {
+  String _formatLocation(JobDraft? draft, dynamic l10n) {
     final parts = <String>[];
     if (draft?.city != null) parts.add(draft!.city!);
     if (draft?.district != null) parts.add(draft!.district!);
-    if (parts.isEmpty) return 'Belirtilmedi';
+    if (parts.isEmpty) return l10n.notSpecified;
     if (draft?.address != null) {
       return '${parts.join(' / ')}, ${draft!.address}';
     }
     return parts.join(' / ');
   }
 
-  String _formatBudget(JobDraft? draft) {
+  String _formatBudget(JobDraft? draft, dynamic l10n) {
     final min = draft?.budgetMin;
     final max = draft?.budgetMax;
     if (min != null && max != null) {
       return '${min.toStringAsFixed(0)} ₺ - ${max.toStringAsFixed(0)} ₺';
     }
-    return 'Belirtilmedi';
+    return l10n.notSpecified;
   }
 
   Widget _buildSummaryItem({
     required WidgetRef ref,
+    required dynamic l10n,
     required String title,
     required String value,
     required VoidCallback onEdit,
@@ -251,7 +262,7 @@ class JobSummaryReview extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xxs),
                 child: Text(
-                  'Düzenle',
+                  l10n.editAction,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
+import '../localization/l10n_extensions.dart';
 import '../theme/app_colors.dart';
 import '../../features/profile/presentation/controllers/profile_setup_controller.dart';
 
@@ -33,29 +34,33 @@ class NavigationShellProvider extends InheritedWidget {
 }
 
 class CustomerNavigationShell extends StatelessWidget {
-  const CustomerNavigationShell({
-    required this.navigationShell,
-    super.key,
-  });
+  const CustomerNavigationShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
-
-  static const _navItems = [
-    _NavItem(Icons.home_rounded, Icons.home_filled, 'Anasayfa'),
-    _NavItem(Icons.search_rounded, Icons.search, 'Keşfet'),
-    _NavItem(Icons.work_outline_rounded, Icons.work_rounded, 'İşlerim'),
-    _NavItem(
-      Icons.calendar_month_outlined,
-      Icons.calendar_month_rounded,
-      'Randevu',
-    ),
-    _NavItem(Icons.chat_outlined, Icons.chat_rounded, 'Mesajlar'),
-    _NavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final isHomeTab = navigationShell.currentIndex == 0;
+    final navItems = [
+      _NavItem(Icons.home_rounded, Icons.home_filled, context.l10n.home),
+      _NavItem(Icons.search_rounded, Icons.search, context.l10n.discover),
+      _NavItem(
+        Icons.work_outline_rounded,
+        Icons.work_rounded,
+        context.l10n.myJobs,
+      ),
+      _NavItem(
+        Icons.calendar_month_outlined,
+        Icons.calendar_month_rounded,
+        context.l10n.appointments,
+      ),
+      _NavItem(Icons.chat_outlined, Icons.chat_rounded, context.l10n.messages),
+      _NavItem(
+        Icons.person_outline_rounded,
+        Icons.person_rounded,
+        context.l10n.profile,
+      ),
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -73,7 +78,7 @@ class CustomerNavigationShell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => _onTabSelected(index),
-        destinations: _navItems
+        destinations: navItems
             .map(
               (item) => NavigationDestination(
                 icon: Icon(item.icon),
@@ -95,36 +100,40 @@ class CustomerNavigationShell extends StatelessWidget {
 }
 
 class ProviderNavigationShell extends ConsumerWidget {
-  const ProviderNavigationShell({
-    required this.navigationShell,
-    super.key,
-  });
+  const ProviderNavigationShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
-  static const _navItems = [
-    _NavItem(Icons.dashboard_rounded, Icons.dashboard_rounded, 'Panel'),
-    _NavItem(Icons.search_rounded, Icons.search_rounded, 'Talepler'),
-    _NavItem(
-      Icons.local_offer_outlined,
-      Icons.local_offer_outlined,
-      'Teklifler',
-    ),
-    _NavItem(
-      Icons.calendar_month_outlined,
-      Icons.calendar_month_outlined,
-      'Randevu',
-    ),
-    _NavItem(Icons.chat_outlined, Icons.chat_outlined, 'Mesajlar'),
-    _NavItem(
-      Icons.person_outline_rounded,
-      Icons.person_outline_rounded,
-      'Profil',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final navItems = [
+      _NavItem(
+        Icons.dashboard_rounded,
+        Icons.dashboard_rounded,
+        context.l10n.dashboard,
+      ),
+      _NavItem(
+        Icons.search_rounded,
+        Icons.search_rounded,
+        context.l10n.requests,
+      ),
+      _NavItem(
+        Icons.local_offer_outlined,
+        Icons.local_offer_outlined,
+        context.l10n.offers,
+      ),
+      _NavItem(
+        Icons.calendar_month_outlined,
+        Icons.calendar_month_outlined,
+        context.l10n.appointments,
+      ),
+      _NavItem(Icons.chat_outlined, Icons.chat_outlined, context.l10n.messages),
+      _NavItem(
+        Icons.person_outline_rounded,
+        Icons.person_outline_rounded,
+        context.l10n.profile,
+      ),
+    ];
     final profileState = ref.watch(profileSetupControllerProvider);
     final isUnderReview =
         profileState.providerVerificationStatus != null &&
@@ -141,10 +150,8 @@ class ProviderNavigationShell extends ConsumerWidget {
         onDestinationSelected: (index) {
           if (isUnderReview && (index == 1 || index == 2 || index == 3)) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Onay tamamlanmadan talep ve teklif işlemleri kapalıdır.',
-                ),
+              SnackBar(
+                content: Text(context.l10n.providerReviewRestriction),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -155,7 +162,7 @@ class ProviderNavigationShell extends ConsumerWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: _navItems
+        destinations: navItems
             .map(
               (item) => NavigationDestination(
                 icon: Icon(item.icon),

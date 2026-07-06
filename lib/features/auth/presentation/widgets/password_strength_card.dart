@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -30,7 +31,7 @@ class PasswordStrengthCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Şifre gücü: $label',
+            context.l10n.passwordStrengthLabel(label),
             style: Theme.of(
               context,
             ).textTheme.labelLarge?.copyWith(color: color),
@@ -47,7 +48,7 @@ class PasswordStrengthCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'En az 8 karakter, bir harf ve bir rakam içermelidir.',
+            context.l10n.passwordRuleHint,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],

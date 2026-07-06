@@ -27,13 +27,16 @@ abstract class ProfileRepository {
   Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
     String providerId,
   );
-  Future<ProfileResult<List<PortfolioCollection>>> getProviderPortfolioCollections(
-    String providerId,
-  );
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId);
   Future<ProfileResult<String?>> getCategoryName(String categoryId);
   Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
     required String providerProfileId,
     required bool isAvailable,
+  });
+  Future<ProfileResult<Profile>> updatePreferredLanguage({
+    required String userId,
+    required String languageCode,
   });
   Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
     ProviderProfileDraft draft, {

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -45,6 +47,7 @@ class _AppointmentDetailScreenState
   }
 
   Future<void> _updateStatus(AppointmentStatus status) async {
+    final l10n = context.l10n;
     final updated = await ref
         .read(appointmentDetailControllerProvider.notifier)
         .updateStatus(_current.id, status);
@@ -68,7 +71,7 @@ class _AppointmentDetailScreenState
       ref.invalidate(providerOfferForJobProvider(_current.jobId));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Randevu durumu güncellendi: ${_statusLabel(status)}'),
+          content: Text(l10n.appointmentStatusUpdated(_statusLabel(status))),
         ),
       );
       if (AppointmentAccessPolicy.isTerminal(status) &&
@@ -80,9 +83,7 @@ class _AppointmentDetailScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            failure?.message ??
-                'Randevu durumu güncellenemedi. '
-                    'Lütfen tekrar deneyin.',
+            failure?.message ?? l10n.appointmentStatusUpdateFail,
           ),
         ),
       );
@@ -90,23 +91,21 @@ class _AppointmentDetailScreenState
   }
 
   Future<void> _confirmCancel() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Randevuyu İptal Et'),
-        content: const Text(
-          'Randevuyu iptal etmek istediğinize emin misiniz? '
-          'Bu işlem geri alınamaz.',
-        ),
+        title: Text(l10n.cancelAppointmentTitle),
+        content: Text(l10n.cancelAppointmentConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(l10n.cancelAction),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('İptal Et'),
+            child: Text(l10n.cancelAppointmentButton),
           ),
         ],
       ),
@@ -119,6 +118,7 @@ class _AppointmentDetailScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole == UserRole.provider;
     final state = ref.watch(appointmentDetailControllerProvider);
@@ -126,7 +126,7 @@ class _AppointmentDetailScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Randevu Detayı'),
+        title: Text(l10n.appointmentDetailTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -144,12 +144,12 @@ class _AppointmentDetailScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildStatusHeader(),
+            _buildStatusHeader(l10n),
             const SizedBox(height: AppSpacing.lg),
-            _buildContactSection(isProvider: isProvider),
+            _buildContactSection(l10n, isProvider: isProvider),
             const SizedBox(height: AppSpacing.xl),
             _buildSection(
-              title: 'Zaman',
+              title: l10n.timeSection,
               icon: Icons.access_time_rounded,
               content: DateFormat(
                 'd MMMM yyyy, EEEE, HH:mm',
@@ -158,30 +158,30 @@ class _AppointmentDetailScreenState
             ),
             const SizedBox(height: AppSpacing.lg),
             _buildSection(
-              title: 'Konum',
+              title: l10n.locationSectionShort,
               icon: Icons.location_on_outlined,
-              content: _current.address ?? 'Adres belirtilmedi',
+              content: _current.address ?? l10n.addressNotSpecified,
             ),
             if (_current.note != null && _current.note!.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               _buildSection(
-                title: 'Müşteri Notu',
+                title: l10n.customerNote,
                 icon: Icons.note_outlined,
                 content: _current.note!,
               ),
             ],
             const SizedBox(height: AppSpacing.xxl),
             if (isProvider)
-              _buildProviderActions(state)
+              _buildProviderActions(state, l10n)
             else
-              _buildCustomerActions(state),
+              _buildCustomerActions(state, l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStatusHeader() {
+  Widget _buildStatusHeader(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -198,9 +198,9 @@ class _AppointmentDetailScreenState
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Randevu Durumu',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              Text(
+                l10n.appointmentStatusSection,
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               Text(
                 _statusLabel(_current.status),
@@ -251,16 +251,16 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildContactSection({required bool isProvider}) {
+  Widget _buildContactSection(AppLocalizations l10n, {required bool isProvider}) {
     if (isProvider) {
       final customerProfile = ref.watch(
         profileViewProvider(_current.customerId),
       );
       return _buildContactCard(
-        title: 'Müşteri İletişimi',
+        title: l10n.customerContact,
         loading: customerProfile.isLoading,
         phone: customerProfile.valueOrNull?.profile?.phone,
-        emptyText: 'Müşteri telefonu bulunamadı.',
+        emptyText: l10n.customerPhoneNotFound,
       );
     }
 
@@ -273,10 +273,10 @@ class _AppointmentDetailScreenState
         : ref.watch(profileViewProvider(profileId));
 
     return _buildContactCard(
-      title: 'Usta İletişimi',
+      title: l10n.providerContact,
       loading: providerProfile.isLoading || (profileView?.isLoading ?? false),
       phone: profileView?.valueOrNull?.profile?.phone,
-      emptyText: 'Usta telefonu bulunamadı.',
+      emptyText: l10n.providerPhoneNotFound,
     );
   }
 
@@ -330,10 +330,10 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildProviderActions(AppointmentDetailState state) {
+  Widget _buildProviderActions(AppointmentDetailState state, AppLocalizations l10n) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       if (_current.status == AppointmentStatus.completed) {
-        return _buildReviewButton(ReviewTargetType.customer);
+        return _buildReviewButton(ReviewTargetType.customer, l10n);
       }
       return const SizedBox.shrink();
     }
@@ -360,21 +360,21 @@ class _AppointmentDetailScreenState
       children: [
         if (canMarkEnRoute)
           _buildActionButton(
-            label: 'Yola Çıktım',
+            label: l10n.onTheWay,
             onPressed: () => _updateStatus(AppointmentStatus.providerEnRoute),
             isPrimary: true,
             isLoading: state.isUpdating,
           ),
         if (canStart)
           _buildActionButton(
-            label: 'İşe Başladı',
+            label: l10n.workStarted,
             onPressed: () => _updateStatus(AppointmentStatus.inProgress),
             isPrimary: true,
             isLoading: state.isUpdating,
           ),
         if (canComplete)
           _buildActionButton(
-            label: 'İşi Tamamla',
+            label: l10n.completeWork,
             onPressed: () => _updateStatus(AppointmentStatus.completed),
             isPrimary: true,
             isLoading: state.isUpdating,
@@ -384,17 +384,17 @@ class _AppointmentDetailScreenState
           TextButton(
             onPressed: state.isUpdating ? null : _confirmCancel,
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Randevuyu İptal Et'),
+            child: Text(l10n.cancelAppointmentAction),
           ),
         ],
       ],
     );
   }
 
-  Widget _buildCustomerActions(AppointmentDetailState state) {
+  Widget _buildCustomerActions(AppointmentDetailState state, AppLocalizations l10n) {
     if (AppointmentAccessPolicy.isTerminal(_current.status)) {
       if (_current.status == AppointmentStatus.completed) {
-        return _buildReviewButton(ReviewTargetType.provider);
+        return _buildReviewButton(ReviewTargetType.provider, l10n);
       }
       return const SizedBox.shrink();
     }
@@ -405,15 +405,15 @@ class _AppointmentDetailScreenState
     );
     return Column(
       children: [
-        const Text(
-          'Hizmet veren randevu durumunu güncellediğinde buradan takip edebilirsiniz.',
+        Text(
+          l10n.providerStatusUpdateNote,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+          style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
         ),
         if (canCancel) ...[
           const SizedBox(height: AppSpacing.xl),
           _buildActionButton(
-            label: 'Randevuyu İptal Et',
+            label: l10n.cancelAppointmentAction,
             onPressed: _confirmCancel,
             isPrimary: false,
             isLoading: state.isUpdating,
@@ -424,7 +424,7 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildReviewButton(ReviewTargetType targetType) {
+  Widget _buildReviewButton(ReviewTargetType targetType, AppLocalizations l10n) {
     final reviewerId = targetType == ReviewTargetType.provider
         ? _current.customerId
         : ref.watch(authControllerProvider).session?.user.id;
@@ -449,8 +449,8 @@ class _AppointmentDetailScreenState
         ? provider?.profileId
         : _current.customerId;
     final revieweeName = targetType == ReviewTargetType.provider
-        ? provider?.title ?? 'Hizmet Veren'
-        : customer?.fullName ?? 'Müşteri';
+        ? provider?.title ?? l10n.providerFallback
+        : customer?.fullName ?? l10n.customerFallback;
 
     final canReview = canReviewAsync.valueOrNull ?? false;
     final alreadyReviewed = canReviewAsync.hasValue && !canReview;
@@ -458,7 +458,7 @@ class _AppointmentDetailScreenState
     return Column(
       children: [
         if (alreadyReviewed)
-          _buildAlreadyReviewed()
+          _buildAlreadyReviewed(l10n)
         else
           _buildReviewPrompt(
             canReview && revieweeId != null,
@@ -475,22 +475,23 @@ class _AppointmentDetailScreenState
               revieweeName: revieweeName,
               providerId: _current.providerId,
             ),
+            l10n,
           ),
         const SizedBox(height: AppSpacing.xl),
-        _buildSrvConfirmCta(),
+        _buildSrvConfirmCta(l10n),
       ],
     );
   }
 
-  Widget _buildAlreadyReviewed() {
-    return const Column(
+  Widget _buildAlreadyReviewed(AppLocalizations l10n) {
+    return Column(
       children: [
-        Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
-        SizedBox(height: AppSpacing.md),
+        const Icon(Icons.check_circle_rounded, size: 48, color: AppColors.tertiary),
+        const SizedBox(height: AppSpacing.md),
         Text(
-          'Bu iş için değerlendirmenizi zaten yaptınız.',
+          l10n.alreadyReviewed,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -500,6 +501,7 @@ class _AppointmentDetailScreenState
     bool canReview,
     bool isLoading,
     ReviewCreateArgs args,
+    AppLocalizations l10n,
   ) {
     final isProviderReview = args.targetType == ReviewTargetType.provider;
     return Column(
@@ -512,16 +514,16 @@ class _AppointmentDetailScreenState
         const SizedBox(height: AppSpacing.md),
         Text(
           isProviderReview
-              ? 'İş tamamlandı! Hizmet vereni değerlendirmek ister misiniz?'
-              : 'İş tamamlandı! Müşteriyi değerlendirmek ister misiniz?',
+              ? l10n.rateProviderPrompt
+              : l10n.rateCustomerPrompt,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 14, color: AppColors.text),
         ),
         const SizedBox(height: AppSpacing.lg),
         _buildActionButton(
           label: isProviderReview
-              ? 'Hizmet vereni değerlendir'
-              : 'Müşteriyi değerlendir',
+              ? l10n.rateProvider
+              : l10n.rateCustomer,
           onPressed: () {
             if (!canReview) return;
             context.push(RoutePaths.reviewCreate, extra: args);
@@ -533,7 +535,7 @@ class _AppointmentDetailScreenState
     );
   }
 
-  Widget _buildSrvConfirmCta() {
+  Widget _buildSrvConfirmCta(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -544,14 +546,14 @@ class _AppointmentDetailScreenState
       ),
       child: Column(
         children: [
-          const Row(
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.stars_rounded, size: 20, color: AppColors.primary),
-              SizedBox(width: AppSpacing.xs),
+              const Icon(Icons.stars_rounded, size: 20, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.xs),
               Text(
-                'SRV Puan Kazan',
-                style: TextStyle(
+                l10n.earnSrvPoints,
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   color: AppColors.primary,
@@ -560,10 +562,10 @@ class _AppointmentDetailScreenState
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          const Text(
-            'Hizmeti doğrulayarak 10 SRV Puan kazanın.',
+          Text(
+            l10n.earnSrvPointsDesc,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
@@ -575,9 +577,9 @@ class _AppointmentDetailScreenState
                 extra: _current.id,
               ),
               icon: const Icon(Icons.verified_rounded, size: 18),
-              label: const Text(
-                'Hizmeti Doğrula',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              label: Text(
+                l10n.verifyService,
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -649,12 +651,13 @@ class _AppointmentDetailScreenState
   }
 
   String _statusLabel(AppointmentStatus status) {
+    final l10n = context.l10n;
     return switch (status) {
-      AppointmentStatus.scheduled => 'Planlandı',
-      AppointmentStatus.providerEnRoute => 'Yolda',
-      AppointmentStatus.inProgress => 'Devam Ediyor',
-      AppointmentStatus.completed => 'Tamamlandı',
-      AppointmentStatus.cancelled => 'İptal Edildi',
+      AppointmentStatus.scheduled => l10n.plannedStatus,
+      AppointmentStatus.providerEnRoute => l10n.enRouteStatus,
+      AppointmentStatus.inProgress => l10n.inProgressStatus,
+      AppointmentStatus.completed => l10n.completedStatus,
+      AppointmentStatus.cancelled => l10n.cancelledStatus,
     };
   }
 

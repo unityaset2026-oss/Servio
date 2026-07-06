@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,10 +22,7 @@ import '../widgets/profile_edit_location.dart';
 import '../widgets/profile_edit_personal_info.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
-  const ProfileEditScreen({
-    required this.profile,
-    super.key,
-  });
+  const ProfileEditScreen({required this.profile, super.key});
 
   final Profile profile;
 
@@ -89,7 +87,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final fileName = p.basename(image.path);
     final contentType = lookupMimeType(image.path) ?? 'image/jpeg';
 
-    final url = await ref.read(profileEditControllerProvider.notifier)
+    final url = await ref
+        .read(profileEditControllerProvider.notifier)
         .uploadAvatar(
           entityId: widget.profile.id,
           file: file,
@@ -102,9 +101,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     } else if (mounted) {
       final error = ref.read(profileEditControllerProvider).error;
       if (error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
       }
     }
   }
@@ -133,7 +132,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       preferredCategories: _selectedCategories.toList(),
     );
 
-    final result = await ref.read(profileEditControllerProvider.notifier)
+    final result = await ref
+        .read(profileEditControllerProvider.notifier)
         .saveProfile(draft: draft);
 
     if (!mounted) return;
@@ -141,8 +141,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (result != null) {
       ref.invalidate(profileViewProvider(userId));
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profil güncellendi.'),
+        SnackBar(
+          content: Text(context.l10n.profileUpdated),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -167,9 +167,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(activeCategoriesProvider);
     final editState = ref.watch(profileEditControllerProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profili Düzenle')),
+      appBar: AppBar(title: Text(l10n.editProfile)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -241,9 +242,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             color: AppColors.surface,
                           ),
                         )
-                      : const Text(
-                          'Değişiklikleri Kaydet',
-                          style: TextStyle(
+                      : Text(
+                          l10n.saveChanges,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,

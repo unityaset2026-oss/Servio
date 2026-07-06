@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -28,6 +29,7 @@ class _ProviderCampaignsScreenState
   }
 
   Future<void> _pauseCampaign(Campaign campaign) async {
+    final l10n = context.l10n;
     final result = await ref
         .read(srvPointsActionControllerProvider.notifier)
         .pauseCampaign(campaign.id);
@@ -37,8 +39,8 @@ class _ProviderCampaignsScreenState
     if (result != null) {
       ref.invalidate(providerCampaignsProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kampanya duraklatıldı.'),
+        SnackBar(
+          content: Text(l10n.campaignPaused),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -69,6 +71,7 @@ class _ProviderCampaignsScreenState
   }
 
   Future<void> _boostCampaign(String campaignId, int days) async {
+    final l10n = context.l10n;
     final result = await ref
         .read(srvPointsActionControllerProvider.notifier)
         .boostCampaign(campaignId: campaignId, days: days);
@@ -79,8 +82,8 @@ class _ProviderCampaignsScreenState
       ref.invalidate(providerCampaignsProvider);
       ref.invalidate(providerWalletProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kampanya öne çıkarıldı.'),
+        SnackBar(
+          content: Text(l10n.campaignBoosted),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -102,12 +105,13 @@ class _ProviderCampaignsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final campaignsAsync = ref.watch(providerCampaignsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Kampanyalarım'),
+        title: Text(l10n.myCampaigns),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -194,6 +198,7 @@ class _ProviderCampaignsScreenState
   }
 
   Widget _buildEmpty() {
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -212,19 +217,19 @@ class _ProviderCampaignsScreenState
                   color: AppColors.secondary.withValues(alpha: 0.6)),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Henüz kampanyanız yok',
-              style: TextStyle(
+            Text(
+              l10n.noCampaignsYet,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'SRV puanlarınızla kampanya oluşturun, müşteri çekin.',
+            Text(
+              l10n.noCampaignsDesc,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 color: AppColors.textSecondary,
               ),
@@ -243,9 +248,9 @@ class _ProviderCampaignsScreenState
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Kampanya Oluştur',
-                  style: TextStyle(
+                child: Text(
+                  l10n.createCampaign,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -287,6 +292,7 @@ class _CampaignListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -334,7 +340,7 @@ class _CampaignListItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  campaign.status.label,
+                  campaign.status.label(context.l10n),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -356,7 +362,8 @@ class _CampaignListItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  '%${campaign.discountRate.toStringAsFixed(0)} İndirim',
+                  l10n.discountPercent(
+                      campaign.discountRate.toStringAsFixed(0)),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -398,14 +405,14 @@ class _CampaignListItem extends StatelessWidget {
             children: [
               _ActionChip(
                 icon: Icons.edit_outlined,
-                label: 'Düzenle',
+                label: l10n.editCampaign,
                 onTap: onEdit,
               ),
               const SizedBox(width: AppSpacing.xs),
               if (campaign.status == CampaignStatus.active)
                 _ActionChip(
                   icon: Icons.pause_circle_outline,
-                  label: 'Duraklat',
+                  label: l10n.pauseCampaign,
                   onTap: onPause,
                 ),
               const SizedBox(width: AppSpacing.xs),
@@ -413,7 +420,7 @@ class _CampaignListItem extends StatelessWidget {
                   campaign.status == CampaignStatus.active)
                 _ActionChip(
                   icon: Icons.auto_awesome_outlined,
-                  label: 'Öne Çıkar',
+                  label: l10n.boostCampaign,
                   onTap: onBoost,
                   color: AppColors.secondary,
                 ),
@@ -501,6 +508,7 @@ class _CampaignBoostActionSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isLoading = ref.watch(srvPointsActionControllerProvider).isSubmitting;
     return Container(
       padding: const EdgeInsets.fromLTRB(
@@ -552,9 +560,9 @@ class _CampaignBoostActionSheetState
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            const Text(
-              'Kaç gün öne çıkarmak istersiniz?',
-              style: TextStyle(
+            Text(
+              l10n.boostDaysQuestion,
+              style: const TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
@@ -599,9 +607,9 @@ class _CampaignBoostActionSheetState
                                     : AppColors.text,
                               ),
                             ),
-                            const Text(
-                              'gün',
-                              style: TextStyle(
+                            Text(
+                              l10n.dayUnitLabel,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
                               ),
@@ -628,7 +636,8 @@ class _CampaignBoostActionSheetState
                       size: 18, color: AppColors.warning),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    '${_selectedDays * widget.pointsPerDay} SRV',
+                    l10n.pointCost(
+                        _selectedDays * widget.pointsPerDay),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -653,9 +662,9 @@ class _CampaignBoostActionSheetState
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                 ),
-                child: const Text(
-                  'Öne Çıkar',
-                  style: TextStyle(
+                child: Text(
+                  l10n.boostCampaign,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),

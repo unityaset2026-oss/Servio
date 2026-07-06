@@ -1,3 +1,4 @@
+import '../../../../l10n/generated/app_localizations.dart';
 import 'srv_transaction_type.dart';
 import 'srv_transaction_status.dart';
 
@@ -9,20 +10,20 @@ enum SrvTransactionFilter {
   pending,
   underReview;
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
       case SrvTransactionFilter.all:
-        return 'Tümü';
+        return l10n.allLabel;
       case SrvTransactionFilter.earned:
-        return 'Kazanılan';
+        return l10n.earnedLabel;
       case SrvTransactionFilter.sent:
-        return 'Gönderilen';
+        return l10n.sentLabel;
       case SrvTransactionFilter.spent:
-        return 'Harcama';
+        return l10n.spendLabel;
       case SrvTransactionFilter.pending:
-        return 'Bekleyen';
+        return l10n.walletSummaryPending;
       case SrvTransactionFilter.underReview:
-        return 'İncelemede';
+        return l10n.underReview;
     }
   }
 

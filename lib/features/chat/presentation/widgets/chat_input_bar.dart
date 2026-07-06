@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -45,7 +46,7 @@ class ChatInputBar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             IconButton(
-              tooltip: 'Görsel ekle',
+              tooltip: context.l10n.sendImage,
               icon: isUploading
                   ? const SizedBox(
                       width: 18,
@@ -84,8 +85,8 @@ class ChatInputBar extends StatelessWidget {
                   minLines: 1,
                   maxLines: 5,
                   enabled: !isSending && !isUploading,
-                  decoration: const InputDecoration(
-                    hintText: 'Mesaj yazın...',
+                  decoration: InputDecoration(
+                    hintText: context.l10n.writeMessage,
                     hintStyle: TextStyle(
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w500,
@@ -112,7 +113,7 @@ class ChatInputBar extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             IconButton(
-              tooltip: 'Gönder',
+              tooltip: context.l10n.send,
               icon: isSending
                   ? const SizedBox(
                       width: 16,

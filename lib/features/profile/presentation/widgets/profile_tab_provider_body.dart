@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -23,6 +24,7 @@ import 'profile_tab_buttons.dart';
 import 'profile_tab_helpers.dart';
 import 'provider_srv_section.dart';
 import 'provider_portfolio_section.dart';
+import 'profile_language_selector.dart';
 
 class ProviderBody extends ConsumerStatefulWidget {
   const ProviderBody({
@@ -82,6 +84,7 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = widget.pp;
     final rating = (p?.avgRating ?? 0).toStringAsFixed(1);
     final reviews = '${p?.totalReviews ?? 0}';
@@ -105,18 +108,21 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         avatarUrl: widget.profile.avatarUrl,
         pills: [
           if (p?.verificationStatus == ProviderVerificationStatus.approved)
-            const ProfilePill.green('Doğrulanmış Usta')
+            ProfilePill.green(l10n.verifiedProvider)
           else
-            ProfilePill.white(p?.verificationStatus.label ?? 'Başvuru yok'),
+            ProfilePill.white(
+              p?.verificationStatus.localizedLabel(context) ??
+                  l10n.noApplication,
+            ),
         ],
       ),
       onEntered: () => requestNotificationPermissionForCurrentUser(ref),
       children: [
         StatsRow(
-          items: const [
-            (Icons.star_rounded, '', 'Puan', AppColors.warning),
-            (Icons.work_rounded, '', 'İş', AppColors.primary),
-            (Icons.reviews_rounded, '', 'Yorum', AppColors.tertiary),
+          items: [
+            (Icons.star_rounded, '', l10n.rating, AppColors.warning),
+            (Icons.work_rounded, '', l10n.jobs, AppColors.primary),
+            (Icons.reviews_rounded, '', l10n.reviews, AppColors.tertiary),
           ],
           values: [rating, jobs, reviews],
         ),
@@ -137,15 +143,15 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           icon: Icons.business_rounded,
-          title: 'İşletme & Yetkinlik',
+          title: l10n.businessAndExpertise,
           children: [
-            const InfoRow(label: 'Kategoriler'),
+            InfoRow(label: l10n.categories),
             const SizedBox(height: AppSpacing.sm),
             ProfileSub(
               child: categoryLabels.isEmpty
-                  ? const Text(
-                      'Kategori belirtilmemiş',
-                      style: TextStyle(
+                  ? Text(
+                      l10n.categoryNotProvided,
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textSecondary,
@@ -160,13 +166,13 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
                     ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const InfoRow(label: 'Hizmet Bölgesi'),
+            InfoRow(label: l10n.serviceArea),
             const SizedBox(height: AppSpacing.xxs),
             ProfileSub(
               child: Text(
                 widget.profile.district != null && widget.profile.city != null
                     ? '${widget.profile.district}, ${widget.profile.city}'
-                    : 'Konum belirtilmemiş',
+                    : l10n.locationNotProvided,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -186,8 +192,10 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
                   const SizedBox(width: AppSpacing.xxs),
                   Text(
                     p?.emergencyService ?? false
-                        ? 'Acil Servis Yarıçapı: ${(p?.emergencyRadiusKm ?? 5).toStringAsFixed(0)} km'
-                        : 'Acil servis kapalı',
+                        ? l10n.emergencyServiceRadiusWithKm(
+                            (p?.emergencyRadiusKm ?? 5).toStringAsFixed(0),
+                          )
+                        : l10n.emergencyServiceClosed,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -202,13 +210,13 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         const SizedBox(height: AppSpacing.md),
         ProfileSection(
           icon: Icons.account_balance_wallet_rounded,
-          title: 'Finansal Bilgiler',
+          title: l10n.financialInfo,
           children: [
             InfoRow(
-              label: 'Alt Üye İşyeri',
+              label: l10n.subMerchant,
               trailing: p?.isVerified ?? false
-                  ? const ProfileBadge.green('Onaylı')
-                  : const ProfileBadge.orange('İncelemede'),
+                  ? ProfileBadge.green(l10n.approved)
+                  : ProfileBadge.orange(l10n.underReview),
             ),
             const ProfileDivider(),
             InfoRow(
@@ -216,7 +224,10 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
               trailing: Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.md),
                 child: Text(
-                  maskIban(widget.paymentDetails?.iban),
+                  maskIban(
+                    widget.paymentDetails?.iban,
+                    emptyLabel: l10n.ibanNotProvided,
+                  ),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -230,7 +241,7 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         const SizedBox(height: AppSpacing.md),
         ProfileSection(
           icon: Icons.photo_library_rounded,
-          title: 'Portfolyo',
+          title: l10n.portfolio,
           children: [
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -245,10 +256,10 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         const SizedBox(height: AppSpacing.md),
         ProfileSection(
           icon: Icons.stars_rounded,
-          title: 'SRV & Görünürlük',
+          title: l10n.srvAndVisibility,
           children: [
             MenuRow(
-              title: 'SRV Cüzdanım',
+              title: l10n.srvWallet,
               trailing: const Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
@@ -258,7 +269,7 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Profilimi Öne Çıkar',
+              title: l10n.promoteMyProfile,
               trailing: const Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
@@ -268,7 +279,7 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Kampanyalarım',
+              title: l10n.myCampaigns,
               trailing: const Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
@@ -278,7 +289,7 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
             ),
             const ProfileDivider(),
             MenuRow(
-              title: 'Gelen SRV İndirimleri',
+              title: l10n.incomingSrvDiscounts,
               trailing: const Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
@@ -287,6 +298,12 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
               onTap: () => context.push(RoutePaths.providerSrvDiscountRequests),
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ProfileSection(
+          icon: Icons.settings_rounded,
+          title: context.l10n.appSettings,
+          children: [ProfileLanguageSelector(profile: widget.profile)],
         ),
         const SizedBox(height: AppSpacing.xl),
         LogoutButton(onTap: widget.onLogout),
@@ -354,5 +371,11 @@ class DocRow extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+extension on ProviderVerificationStatus {
+  String localizedLabel(BuildContext context) {
+    return label(context.l10n);
   }
 }

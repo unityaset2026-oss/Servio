@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../features/srv_points/presentation/controllers/srv_providers.dart';
 import '../../../auth/domain/user_role.dart';
 import '../../../chat/presentation/controllers/conversation_bootstrap_controller.dart';
@@ -24,7 +25,9 @@ class OfferDetailActionsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole == UserRole.provider;
-    final label = isProvider ? 'Müşteriye Mesaj At' : 'Ustaya Mesaj At';
+    final label = isProvider
+        ? context.l10n.messageCustomer
+        : context.l10n.messageProvider;
     final bootstrapState = ref.watch(conversationBootstrapControllerProvider);
     final isOpening = bootstrapState.isLoading;
 
@@ -34,7 +37,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
         if (!isProvider) const SizedBox(height: AppSpacing.md),
         JobDetailSection(
           icon: Icons.chat_bubble_outline_rounded,
-          title: 'Mesajlaşma',
+          title: context.l10n.messaging,
           children: [
             SizedBox(
               width: double.infinity,
@@ -54,7 +57,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
                       )
                     : const Icon(Icons.chat_bubble_outline_rounded, size: 18),
                 label: Text(
-                  isOpening ? 'Açılıyor...' : label,
+                  isOpening ? context.l10n.opening : label,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
@@ -103,7 +106,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
 
     return JobDetailSection(
       icon: Icons.discount_rounded,
-      title: 'SRV Puan ile İndirim',
+      title: context.l10n.srvDiscountTitle,
       children: [
         discountRequestsAsync.when(
           loading: () => const SizedBox(
@@ -118,7 +121,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
           data: (requests) {
             final existingRequest = _findActiveRequest(requests);
             if (existingRequest != null) {
-              return _buildStatusCard(existingRequest);
+              return _buildStatusCard(context, existingRequest);
             }
             return _buildSrvDiscountCta(
               context,
@@ -158,10 +161,10 @@ class OfferDetailActionsSection extends ConsumerWidget {
       children: [
         Text(
           canRequest && hasBalance
-              ? '40 SRV puanınızla bu hizmetten %10 indirim talep edebilirsiniz.'
+              ? context.l10n.srvDiscountDescription
               : !canRequest
-              ? 'Bu teklif için indirim talebi şu anda yapılamaz.'
-              : 'İndirim talebi için 40 SRV puan gerekiyor. Bakiyeniz: $walletAvailable SRV',
+              ? context.l10n.srvDiscountUnavailable
+              : context.l10n.srvDiscountNotEnough(walletAvailable),
           style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -175,8 +178,8 @@ class OfferDetailActionsSection extends ConsumerWidget {
             icon: const Icon(Icons.stars_rounded, size: 18),
             label: Text(
               hasBalance
-                  ? 'SRV ile İndirim Talep Et'
-                  : 'Yetersiz Bakiye ($walletAvailable SRV)',
+                  ? context.l10n.srvDiscountRequestButton
+                  : 'Insufficient Balance ($walletAvailable SRV)',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
             style: OutlinedButton.styleFrom(
@@ -197,7 +200,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusCard(SrvDiscountRequest request) {
+  Widget _buildStatusCard(BuildContext context, SrvDiscountRequest request) {
     final statusColor = _statusColor(request.status);
 
     return Container(
@@ -222,7 +225,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  _statusLabel(request.status),
+                  _statusLabel(context, request.status),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -264,13 +267,13 @@ class OfferDetailActionsSection extends ConsumerWidget {
     };
   }
 
-  String _statusLabel(String status) {
+  String _statusLabel(BuildContext context, String status) {
     return switch (status) {
-      'pending' => 'Beklemede',
-      'accepted' => 'Kabul Edildi',
-      'rejected' => 'Reddedildi',
-      'released' => 'Hizmet tamamlanınca aktarılacak',
-      'refunded' => 'İade edildi',
+      'pending' => context.l10n.discountRequestPending,
+      'accepted' => context.l10n.discountRequestAccepted,
+      'rejected' => context.l10n.discountRequestRejected,
+      'released' => context.l10n.discountTransferRelease,
+      'refunded' => context.l10n.discountTransferRefund,
       _ => status,
     };
   }
@@ -288,7 +291,7 @@ class OfferDetailActionsSection extends ConsumerWidget {
       context.push(RoutePaths.chatDetail, extra: conversation.id);
     } else if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mesajlaşma başlatılamadı.')),
+        SnackBar(content: Text(context.l10n.messagingFailed)),
       );
     }
   }

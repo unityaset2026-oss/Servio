@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -54,6 +56,7 @@ class _AppointmentsListScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(appointmentControllerProvider);
     final profileState = ref.watch(profileSetupControllerProvider);
     final isProvider = profileState.selectedRole == UserRole.provider;
@@ -61,7 +64,7 @@ class _AppointmentsListScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Randevular'),
+        title: Text(l10n.appointmentsTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -82,6 +85,8 @@ class _AppointmentsListScreenState
     AsyncControllerState<List<Appointment>> state,
     bool isProvider,
   ) {
+    final l10n = context.l10n;
+
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -103,7 +108,7 @@ class _AppointmentsListScreenState
               const SizedBox(height: AppSpacing.lg),
               ElevatedButton(
                 onPressed: _load,
-                child: const Text('Tekrar Dene'),
+                child: Text(l10n.tryAgainLabel),
               ),
             ],
           ),
@@ -126,9 +131,9 @@ class _AppointmentsListScreenState
                 color: AppColors.textMuted,
               ),
               const SizedBox(height: AppSpacing.md),
-              const Text(
-                'Henüz bir randevunuz bulunmuyor.',
-                style: TextStyle(
+              Text(
+                l10n.noAppointmentsYet,
+                style: const TextStyle(
                   fontSize: 16,
                   color: AppColors.textSecondary,
                 ),
@@ -178,9 +183,10 @@ class _AppointmentListCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final counterpartInfo = isProvider
-        ? _resolveCustomerName(ref, appointment.customerId)
-        : _resolveProviderName(ref, appointment.providerId);
+        ? _resolveCustomerName(ref, l10n)
+        : _resolveProviderName(ref, l10n);
 
     return AppointmentCard(
       appointment: appointment,
@@ -189,14 +195,14 @@ class _AppointmentListCard extends ConsumerWidget {
     );
   }
 
-  String _resolveCustomerName(WidgetRef ref, String customerId) {
-    final profileView = ref.watch(profileViewProvider(customerId));
-    return profileView.valueOrNull?.profile?.fullName ?? 'Müşteri';
+  String _resolveCustomerName(WidgetRef ref, AppLocalizations l10n) {
+    final profileView = ref.watch(profileViewProvider(appointment.customerId));
+    return profileView.valueOrNull?.profile?.fullName ?? l10n.customerFallback;
   }
 
-  String _resolveProviderName(WidgetRef ref, String providerId) {
+  String _resolveProviderName(WidgetRef ref, AppLocalizations l10n) {
     final providerProfile =
-        ref.watch(providerProfileByIdProvider(providerId));
-    return providerProfile.valueOrNull?.title ?? 'Hizmet Veren';
+        ref.watch(providerProfileByIdProvider(appointment.providerId));
+    return providerProfile.valueOrNull?.title ?? l10n.providerFallback;
   }
 }

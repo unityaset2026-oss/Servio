@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -22,15 +23,15 @@ class ProfileEditCategories extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileEditSectionCard(
       icon: Icons.category_rounded,
-      title: 'Tercih Edilen Kategoriler',
+      title: context.l10n.preferredCategories,
       children: [
         const SizedBox(height: AppSpacing.md),
         categoriesAsync.when(
           data: (categories) {
             if (categories.isEmpty) {
-              return const Text(
-                'Gösterilecek hizmet alanı bulunamadı.',
-                style: TextStyle(
+              return Text(
+                context.l10n.noServiceAreasFound,
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),
@@ -69,9 +70,9 @@ class ProfileEditCategories extends StatelessWidget {
             );
           },
           loading: () => const LinearProgressIndicator(minHeight: 2),
-          error: (_, _) => const Text(
-            'Kategoriler yüklenemedi.',
-            style: TextStyle(fontSize: 13, color: AppColors.error),
+          error: (_, _) => Text(
+            context.l10n.categoriesLoadFailed,
+            style: const TextStyle(fontSize: 13, color: AppColors.error),
           ),
         ),
       ],

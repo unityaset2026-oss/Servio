@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../controllers/profile_setup_controller.dart';
 import 'package:servio/features/auth/presentation/widgets/consent_tile.dart';
 import '../widgets/profile_select_card.dart';
@@ -32,7 +33,10 @@ class _ProfileSetupSelectScreenState
     if (!_canContinue) return;
 
     final controller = ref.read(profileSetupControllerProvider.notifier);
-    controller.acceptConsents(kvkk: _acceptedKvkk, agreement: _acceptedAgreement);
+    controller.acceptConsents(
+      kvkk: _acceptedKvkk,
+      agreement: _acceptedAgreement,
+    );
     controller.selectAccountType(_selectedType!);
 
     if (_selectedType == AccountType.provider) {
@@ -44,6 +48,8 @@ class _ProfileSetupSelectScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return ProfileSetupShell(
       fallbackRoute: RoutePaths.welcome,
       showBackButton: false,
@@ -84,9 +90,9 @@ class _ProfileSetupSelectScreenState
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const Text(
-                  'Servio\'ya\nhoş geldiniz',
-                  style: TextStyle(
+                Text(
+                  l10n.welcomeToServio,
+                  style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     color: AppColors.surface,
@@ -96,7 +102,7 @@ class _ProfileSetupSelectScreenState
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Size en uygun deneyimi hazırlayabilmemiz için\nhesap tipinizi seçin.',
+                  l10n.chooseAccountTypeSubtitle,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
@@ -109,11 +115,11 @@ class _ProfileSetupSelectScreenState
           ),
           const SizedBox(height: AppSpacing.xl),
           // Section title
-          const Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
-              'Hesap Tipi Seçin',
-              style: TextStyle(
+              l10n.chooseAccountTypeTitle,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
@@ -123,20 +129,16 @@ class _ProfileSetupSelectScreenState
           ),
           // Cards
           ProfileSelectCard(
-            title: 'Bireysel Kullanıcı',
-            description:
-                'Ev, araç, elektronik, tesisat ve günlük teknik servis '
-                'ihtiyaçlarım için hizmet almak istiyorum.',
+            title: l10n.individualUser,
+            description: l10n.individualUserDescription,
             icon: Icons.person_rounded,
             isSelected: _selectedType == AccountType.individual,
             onTap: () => setState(() => _selectedType = AccountType.individual),
           ),
           const SizedBox(height: AppSpacing.sm + 4),
           ProfileSelectCard(
-            title: 'Hizmet Veren',
-            description:
-                'Servio üzerinden talep almak, teklif vermek ve hizmet '
-                'sunmak istiyorum.',
+            title: l10n.serviceProvider,
+            description: l10n.serviceProviderDescription,
             icon: Icons.build_rounded,
             isSelected: _selectedType == AccountType.provider,
             onTap: () => setState(() => _selectedType = AccountType.provider),
@@ -144,13 +146,13 @@ class _ProfileSetupSelectScreenState
           const SizedBox(height: AppSpacing.lg),
           ConsentTile(
             value: _acceptedKvkk,
-            text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
+            text: l10n.kvkkConsent,
             isRequired: true,
             onChanged: (v) => setState(() => _acceptedKvkk = v),
           ),
           ConsentTile(
             value: _acceptedAgreement,
-            text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
+            text: l10n.userAgreementConsent,
             isRequired: true,
             onChanged: (v) => setState(() => _acceptedAgreement = v),
           ),
@@ -174,9 +176,9 @@ class _ProfileSetupSelectScreenState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Devam Et',
-                    style: TextStyle(
+                  Text(
+                    l10n.continueAction,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,

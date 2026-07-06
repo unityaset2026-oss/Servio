@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/user_role.dart';
@@ -40,9 +41,9 @@ class _FavoriteProvidersScreenState
 
     if (user == null || user.role != UserRole.customer) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Favori Ustalarım')),
-        body: const Center(
-          child: Text('Bu özellik sadece müşteriler içindir.'),
+        appBar: AppBar(title: Text(context.l10n.myFavoriteProviders)),
+        body: Center(
+          child: Text(context.l10n.featureOnlyForCustomers),
         ),
       );
     }
@@ -51,13 +52,13 @@ class _FavoriteProvidersScreenState
     final uid = user.id;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Favori Ustalarım')),
+      appBar: AppBar(title: Text(context.l10n.myFavoriteProviders)),
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.failure != null
               ? Center(child: Text(state.failure!.message))
               : state.favorites.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(AppSpacing.xl),
                         child: Column(
@@ -66,7 +67,7 @@ class _FavoriteProvidersScreenState
                             Icon(Icons.favorite_outline_rounded,
                                 size: 64, color: AppColors.textMuted),
                             SizedBox(height: AppSpacing.md),
-                            Text('Henüz favori ustanız yok.'),
+                            Text(context.l10n.noFavoriteProviders),
                             SizedBox(height: AppSpacing.xs),
                             Text(
                               'Hizmet veren profillerinden favorilere ekleyebilirsiniz.',

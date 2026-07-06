@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../jobs/presentation/controllers/post_acceptance_controller.dart';
 import '../../../jobs/presentation/widgets/job_detail_info_row.dart';
@@ -16,13 +17,13 @@ class OfferDetailPaymentSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.transaction == null) {
-      return const JobDetailSection(
+      return JobDetailSection(
         icon: Icons.payments_outlined,
-        title: 'Ödeme Bilgisi',
+        title: context.l10n.paymentInfo,
         children: [
           Text(
-            'Henüz ödeme yapılmadı.',
-            style: TextStyle(
+            context.l10n.noPaymentYet,
+            style: const TextStyle(
               fontSize: 14,
               color: AppColors.textMuted,
               fontStyle: FontStyle.italic,
@@ -37,10 +38,10 @@ class OfferDetailPaymentSection extends StatelessWidget {
 
     return JobDetailSection(
       icon: Icons.payments_rounded,
-      title: 'Ödeme Bilgisi',
+      title: context.l10n.paymentInfo,
       children: [
         JobDetailInfoRow(
-          'Ödenen Tutar',
+          context.l10n.paidAmount,
           Text(
             currencyFormat.format(transaction.amount),
             style: const TextStyle(
@@ -51,9 +52,9 @@ class OfferDetailPaymentSection extends StatelessWidget {
           ),
         ),
         JobDetailInfoRow(
-          'Ödeme Durumu',
+          context.l10n.paymentStatus,
           Text(
-            formatTransactionStatus(transaction.paymentStatus),
+            formatTransactionStatus(transaction.paymentStatus, context.l10n),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,

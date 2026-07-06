@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,9 +22,9 @@ class ChatDayDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateDay = DateTime(date.year, date.month, date.day);
     final label = dateDay == today
-        ? 'Bugün'
+        ? context.l10n.today
         : dateDay == yesterday
-        ? 'Dün'
+        ? context.l10n.yesterday
         : DateFormat('d MMMM yyyy', 'tr').format(date);
 
     return Center(

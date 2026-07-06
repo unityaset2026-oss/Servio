@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../../core/validators/validators.dart';
@@ -78,6 +79,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     if (success) {
       _storeProfilePrefill(phone);
+      final session = ref.read(authControllerProvider).session;
+      if (session != null) {
+        ref.read(onboardingControllerProvider.notifier).complete();
+        context.go(RoutePaths.profileSetup);
+        return;
+      }
+
       final didRedirect = await AuthRedirector.goAfterAuth(
         context: context,
         ref: ref,
@@ -90,11 +98,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ref.read(onboardingControllerProvider.notifier).complete();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Hesabınız oluşturuldu. Devam etmek için e-posta doğrulamasını '
-              'tamamlayın.',
-            ),
+          SnackBar(
+            content: Text(context.l10n.accountCreatedVerifyEmail),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -137,6 +142,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     final authState = ref.watch(authControllerProvider);
+    final l10n = context.l10n;
 
     return AuthShell(
       showLogoInAppBar: true,
@@ -146,13 +152,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AuthScreenHeader(
-              title: 'Hesap Oluştur',
-              subtitle: 'Servio hesabınızı oluşturun.',
+            AuthScreenHeader(
+              title: l10n.createAccount,
+              subtitle: l10n.registerSubtitle,
             ),
             const SizedBox(height: AppSpacing.xl),
             AuthTextField(
-              label: 'Ad Soyad',
+              label: l10n.fullName,
               prefixIcon: Icons.person_rounded,
               controller: _nameController,
               focusNode: _nameFocus,
@@ -167,7 +173,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
-              label: 'Telefon',
+              label: l10n.phone,
               hintText: '5XX XXX XX XX',
               prefixIcon: Icons.phone_rounded,
               keyboardType: TextInputType.phone,
@@ -183,7 +189,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
-              label: 'E-posta',
+              label: l10n.email,
               hintText: 'ornek@servio.com',
               prefixIcon: Icons.mail_rounded,
               keyboardType: TextInputType.emailAddress,
@@ -198,8 +204,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
-              label: 'Şifre',
-              hintText: 'En az 8 karakter',
+              label: l10n.password,
+              hintText: l10n.passwordMinHint,
               prefixIcon: Icons.lock_rounded,
               obscureText: _obscurePassword,
               controller: _passwordController,
@@ -221,19 +227,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: AppSpacing.sm),
             ConsentTile(
               value: _acceptedKvkk,
-              text: 'KVKK Aydınlatma Metni\'ni okudum ve kabul ediyorum',
+              text: l10n.kvkkConsent,
               isRequired: true,
               onChanged: (v) => setState(() => _acceptedKvkk = v),
             ),
             ConsentTile(
               value: _acceptedAgreement,
-              text: 'Kullanıcı Sözleşmesi\'ni kabul ediyorum',
+              text: l10n.userAgreementConsent,
               isRequired: true,
               onChanged: (v) => setState(() => _acceptedAgreement = v),
             ),
             const SizedBox(height: AppSpacing.md),
             AuthLoadingButton(
-              label: 'Devam Et',
+              label: l10n.continueAction,
               isLoading: authState.isLoading,
               onPressed: _canContinue ? _handleSubmit : null,
             ),
@@ -241,7 +247,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             Center(
               child: TextButton(
                 onPressed: () => context.go(RoutePaths.login),
-                child: const Text('Zaten hesabınız var mı? Giriş Yap'),
+                child: Text(l10n.alreadyHaveAccountLogin),
               ),
             ),
           ],

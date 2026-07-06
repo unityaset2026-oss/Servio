@@ -6,6 +6,7 @@ import '../../../../core/constants/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/utils/phone_number.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../domain/profile_draft.dart';
@@ -166,9 +167,7 @@ class _CustomerProfileSetupScreenState
   @override
   Widget build(BuildContext context) {
     final setupState = ref.watch(profileSetupControllerProvider);
-    const title = 'Profilini Tamamla';
-    const subtitle =
-        'Size en uygun hizmetleri sunabilmemiz için\nbilgilerinizi tamamlayın.';
+    final l10n = context.l10n;
 
     return ProfileSetupShell(
       fallbackRoute: RoutePaths.profileSetup,
@@ -179,7 +178,7 @@ class _CustomerProfileSetupScreenState
           children: [
             const SizedBox(height: AppSpacing.md),
             Text(
-              title,
+              l10n.completeProfileTitle,
               style: const TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w700,
@@ -190,7 +189,7 @@ class _CustomerProfileSetupScreenState
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              subtitle,
+              l10n.completeProfileSubtitle,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w400,
@@ -199,7 +198,7 @@ class _CustomerProfileSetupScreenState
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            
+
             CustomerSetupPersonalInfoStep(
               nameCtrl: _nameCtrl,
               phoneCtrl: _phoneCtrl,
@@ -209,9 +208,9 @@ class _CustomerProfileSetupScreenState
               emailFocus: _emailFocus,
               nextFocus: _cityFocus,
             ),
-            
+
             const SizedBox(height: AppSpacing.lg),
-            
+
             CustomerSetupLocationStep(
               cityCtrl: _cityCtrl,
               districtCtrl: _districtCtrl,
@@ -226,16 +225,16 @@ class _CustomerProfileSetupScreenState
               districtFocus: _districtFocus,
               addressFocus: _addressFocus,
             ),
-            
+
             const SizedBox(height: AppSpacing.lg),
-            
+
             CustomerSetupSectionCard(
               icon: Icons.category_rounded,
-              title: 'Tercih ettiğiniz hizmet alanları',
+              title: l10n.preferredServiceAreas,
               children: [
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'İlgilendiğiniz kategorileri seçerek size özel teklifler alabilirsiniz.',
+                  l10n.preferredServiceAreasDescription,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
@@ -275,9 +274,9 @@ class _CustomerProfileSetupScreenState
                           color: AppColors.surface,
                         ),
                       )
-                    : const Text(
-                        'Profili Kaydet',
-                        style: TextStyle(
+                    : Text(
+                        l10n.saveProfile,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.2,
@@ -295,9 +294,12 @@ class _CustomerProfileSetupScreenState
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
                 ),
-                child: const Text(
-                  'Daha Sonra',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                child: Text(
+                  l10n.laterAction,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),

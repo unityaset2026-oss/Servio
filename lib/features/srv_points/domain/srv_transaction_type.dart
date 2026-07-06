@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+
 enum SrvTransactionType {
   @JsonValue('service_reward')
   serviceReward,
@@ -38,18 +40,18 @@ extension SrvTransactionTypeX on SrvTransactionType {
     };
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      SrvTransactionType.serviceReward => 'Hizmet Odulu',
-      SrvTransactionType.providerSatisfactionBonus => 'Memnuniyet Bonusu',
-      SrvTransactionType.providerDissatisfactionPenalty => 'Memnuniyetsizlik Cezasi',
-      SrvTransactionType.discountTransferHold => 'Indirim Transfer Beklemede',
-      SrvTransactionType.discountTransferRelease => 'Indirim Transfer Aktarildi',
-      SrvTransactionType.discountTransferRefund => 'Indirim Transfer Iade',
-      SrvTransactionType.adSpend => 'Reklam Harcamasi',
-      SrvTransactionType.campaignBoost => 'Kampanya One Cikarma',
-      SrvTransactionType.refund => 'Iade',
-      SrvTransactionType.adminAdjustment => 'Admin Duzenlemesi',
+      SrvTransactionType.serviceReward => l10n.txnTypeServiceReward,
+      SrvTransactionType.providerSatisfactionBonus => l10n.txnTypeSatisfactionBonus,
+      SrvTransactionType.providerDissatisfactionPenalty => l10n.txnTypeDissatisfactionPenalty,
+      SrvTransactionType.discountTransferHold => l10n.txnTypeDiscountHold,
+      SrvTransactionType.discountTransferRelease => l10n.txnTypeDiscountRelease,
+      SrvTransactionType.discountTransferRefund => l10n.txnTypeDiscountRefund,
+      SrvTransactionType.adSpend => l10n.txnTypeAdSpend,
+      SrvTransactionType.campaignBoost => l10n.txnTypeCampaignBoost,
+      SrvTransactionType.refund => l10n.txnTypeRefund,
+      SrvTransactionType.adminAdjustment => l10n.txnTypeAdminAdjustment,
     };
   }
 }

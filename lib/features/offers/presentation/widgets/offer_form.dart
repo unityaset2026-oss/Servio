@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/formatters/numeric_input_formatters.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -33,7 +34,7 @@ class OfferForm extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _OfferTextField(
-            label: 'Teklif Tutarı',
+            label: context.l10n.offerAmount,
             controller: priceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [NumericInputFormatters.moneyAmount()],
@@ -42,7 +43,7 @@ class OfferForm extends StatelessWidget {
               (value) {
                 final price = double.tryParse(value ?? '');
                 if (price == null || price <= 0) {
-                  return 'Lütfen geçerli bir tutar giriniz.';
+                  return context.l10n.enterValidAmount;
                 }
                 return null;
               },
@@ -59,9 +60,9 @@ class OfferForm extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           _OfferTextField(
-            label: 'Açıklama',
+            label: context.l10n.descriptionLabel,
             controller: descriptionController,
-            hintText: 'İş kapsamı, dahil olan hizmetler ve notlar...',
+            hintText: context.l10n.jobScopeHint,
             maxLines: 5,
             inputFormatters: [LengthLimitingTextInputFormatter(500)],
             textCapitalization: TextCapitalization.sentences,
@@ -75,13 +76,9 @@ class OfferForm extends StatelessWidget {
 }
 
 enum OfferDurationUnit {
-  day('gün'),
-  week('hafta'),
-  month('ay');
-
-  const OfferDurationUnit(this.label);
-
-  final String label;
+  day,
+  week,
+  month;
 }
 
 class _OfferDurationField extends StatelessWidget {
@@ -97,14 +94,21 @@ class _OfferDurationField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final unitLabels = {
+      OfferDurationUnit.day: l10n.dayUnit,
+      OfferDurationUnit.week: l10n.weekUnit,
+      OfferDurationUnit.month: l10n.monthUnit,
+    };
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _OfferTextField(
-            label: 'Tahmini Süre',
+            label: l10n.estimatedDuration,
             controller: controller,
-            hintText: 'Örn: 2',
+            hintText: context.l10n.durationExample(2),
             keyboardType: TextInputType.number,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -115,7 +119,7 @@ class _OfferDurationField extends StatelessWidget {
               if (trimmed.isEmpty) return null;
               final amount = int.tryParse(trimmed);
               if (amount == null || amount <= 0) {
-                return 'Geçerli bir süre girin.';
+                return l10n.enterValidDuration;
               }
               return null;
             },
@@ -129,7 +133,7 @@ class _OfferDurationField extends StatelessWidget {
           child: DropdownButtonFormField<OfferDurationUnit>(
             initialValue: unit,
             decoration: InputDecoration(
-              labelText: 'Birim',
+              labelText: l10n.unit,
               filled: true,
               fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
@@ -154,8 +158,10 @@ class _OfferDurationField extends StatelessWidget {
             ),
             items: OfferDurationUnit.values
                 .map(
-                  (unit) =>
-                      DropdownMenuItem(value: unit, child: Text(unit.label)),
+                  (unit) => DropdownMenuItem(
+                    value: unit,
+                    child: Text(unitLabels[unit]!),
+                  ),
                 )
                 .toList(),
             onChanged: (value) {

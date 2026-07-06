@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/route_paths.dart';
+import '../localization/l10n_extensions.dart';
 import '../../features/jobs/domain/job.dart';
 import '../../features/offers/domain/offer.dart';
 import '../../features/offers/presentation/screens/offer_create_screen.dart';
@@ -27,9 +28,7 @@ final List<GoRoute> offerRoutes = [
       if (extra is String) {
         return OfferDetailScreen(offerId: extra);
       }
-      return const Scaffold(
-        body: Center(child: Text('Teklif bulunamadı.')),
-      );
+      return Scaffold(body: Center(child: Text(context.l10n.offerNotFound)));
     },
   ),
 ];

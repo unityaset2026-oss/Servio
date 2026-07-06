@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/route_paths.dart';
+import '../../core/localization/l10n_extensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../domain/location_result.dart';
@@ -21,13 +22,12 @@ class LocationPickerTile extends StatelessWidget {
   final String? pickerRoute;
 
   bool get _hasLocation =>
-      selected != null &&
-      selected!.latitude != 0 &&
-      selected!.longitude != 0;
+      selected != null && selected!.latitude != 0 && selected!.longitude != 0;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -38,9 +38,9 @@ class LocationPickerTile extends StatelessWidget {
       title: Text(
         _hasLocation
             ? (selected!.fullAddress.isNotEmpty
-                ? selected!.fullAddress
-                : 'Konum Seçildi')
-            : (required ? 'Konum Seç (Zorunlu)' : 'Konum Seç'),
+                  ? selected!.fullAddress
+                  : l10n.locationSelected)
+            : (required ? l10n.selectLocationRequired : l10n.selectLocation),
         style: theme.textTheme.bodyLarge?.copyWith(
           color: _hasLocation ? AppColors.tertiary : AppColors.text,
         ),
@@ -48,9 +48,7 @@ class LocationPickerTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
-        _hasLocation
-            ? 'Haritadan konumu değiştirmek için dokunun'
-            : 'Haritadan konumunuzu seçin',
+        _hasLocation ? l10n.tapToChangeLocation : l10n.selectLocationFromMap,
       ),
       trailing: const Icon(Icons.chevron_right_rounded),
       shape: RoundedRectangleBorder(

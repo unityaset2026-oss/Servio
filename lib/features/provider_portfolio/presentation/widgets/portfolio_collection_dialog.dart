@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 
 class PortfolioCollectionDialog extends StatefulWidget {
   const PortfolioCollectionDialog({
@@ -77,7 +78,9 @@ class _PortfolioCollectionDialogState extends State<PortfolioCollectionDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  isEditing ? 'Koleksiyonu Düzenle' : 'Yeni Koleksiyon',
+                  isEditing
+                      ? context.l10n.editCollectionTitle
+                      : context.l10n.newCollectionTitle,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -87,8 +90,8 @@ class _PortfolioCollectionDialogState extends State<PortfolioCollectionDialog> {
                 const SizedBox(height: 2),
                 Text(
                   isEditing
-                      ? 'Başlık ve açıklamayı güncelleyin'
-                      : 'Çalışmanıza bir başlık verin',
+                      ? context.l10n.editCollectionHint
+                      : context.l10n.newCollectionHint,
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary.withValues(alpha: 0.8),
@@ -111,8 +114,8 @@ class _PortfolioCollectionDialogState extends State<PortfolioCollectionDialog> {
           TextField(
             controller: _titleController,
             decoration: InputDecoration(
-              labelText: 'Başlık',
-              hintText: 'örn. Salon tadilatı',
+              labelText: context.l10n.title,
+              hintText: context.l10n.titleExample,
               filled: true,
               fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
               border: OutlineInputBorder(
@@ -131,8 +134,8 @@ class _PortfolioCollectionDialogState extends State<PortfolioCollectionDialog> {
           TextField(
             controller: _descriptionController,
             decoration: InputDecoration(
-              labelText: 'Açıklama',
-              hintText: 'İsteğe bağlı kısa açıklama',
+              labelText: context.l10n.descriptionLabel,
+              hintText: context.l10n.optionalShortDescription,
               filled: true,
               fillColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
               border: OutlineInputBorder(
@@ -163,8 +166,8 @@ class _PortfolioCollectionDialogState extends State<PortfolioCollectionDialog> {
               final title = _titleController.text.trim();
               if (title.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Başlık zorunludur'),
+                  SnackBar(
+                    content: Text(context.l10n.titleRequired),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -183,7 +186,9 @@ class _PortfolioCollectionDialogState extends State<PortfolioCollectionDialog> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
             ),
-            child: Text(isEditing ? 'Güncelle' : 'Koleksiyon Oluştur'),
+            child: Text(isEditing
+                ? context.l10n.updateButton
+                : context.l10n.createCollectionButton),
           ),
         ),
       ],

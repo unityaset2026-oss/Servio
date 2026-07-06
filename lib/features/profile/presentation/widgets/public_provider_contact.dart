@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/phone_call_tile.dart';
@@ -23,6 +24,7 @@ class PublicProviderContact extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final wide = MediaQuery.of(context).size.width >= 380;
     final hPad = wide ? AppSpacing.lg : AppSpacing.md;
     final session = ref.watch(authControllerProvider).session;
@@ -32,7 +34,7 @@ class PublicProviderContact extends ConsumerWidget {
       padding: EdgeInsets.symmetric(horizontal: hPad),
       child: Column(
         children: [
-          PhoneCallTile(phone: phone, label: 'Ustayı ara'),
+          PhoneCallTile(phone: phone, label: l10n.callProvider),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,
@@ -54,15 +56,15 @@ class PublicProviderContact extends ConsumerWidget {
                         );
                       } else if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Sohbet başlatılamadı.'),
+                          SnackBar(
+                            content: Text(l10n.chatStartFailed),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       }
                     },
               icon: const Icon(Icons.chat_rounded, size: 20),
-              label: const Text('Mesaj Gönder'),
+              label: Text(l10n.sendMessage),
               style: FilledButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -57,8 +58,8 @@ class ProviderJobCard extends StatelessWidget {
                         color: AppColors.error.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
-                      child: const Text(
-                        'ACİL',
+                      child: Text(
+                        context.l10n.urgentBadge,
                         style: TextStyle(
                           color: AppColors.error,
                           fontSize: 10,
@@ -93,8 +94,8 @@ class ProviderJobCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Bütçe',
+                      Text(
+                        context.l10n.budgetLabel,
                         style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
@@ -103,7 +104,7 @@ class ProviderJobCard extends StatelessWidget {
                       Text(
                         job.budgetMin != null && job.budgetMax != null
                             ? '${currencyFormat.format(job.budgetMin)} - ${currencyFormat.format(job.budgetMax)}'
-                            : 'Fiyat Teklifi Bekleniyor',
+                            : context.l10n.awaitingPriceOffer,
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
@@ -116,8 +117,8 @@ class ProviderJobCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text(
-                          'Tercih Edilen Tarih',
+                        Text(
+                          context.l10n.preferredDateLabel,
                           style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,

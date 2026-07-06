@@ -21,7 +21,7 @@ class SupabaseErrorMapper {
       debugPrintStack(stackTrace: stackTrace);
       throw const RepositoryException(
         RepositoryFailureType.unknown,
-        'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
+        'Operation failed. Please try again.',
       );
     }
   }
@@ -34,7 +34,7 @@ class SupabaseErrorMapper {
     if (code == 'PGRST116' || normalized.contains('0 rows')) {
       return RepositoryException(
         RepositoryFailureType.notFound,
-        'Kayıt bulunamadı.',
+        'Record not found.',
         code: code,
       );
     }
@@ -45,7 +45,7 @@ class SupabaseErrorMapper {
         code == '42501') {
       return RepositoryException(
         RepositoryFailureType.permission,
-        'Bu işlem için yetkiniz yok.',
+        'Permission denied.',
         code: code,
       );
     }
@@ -56,14 +56,14 @@ class SupabaseErrorMapper {
         normalized.contains('violates check constraint')) {
       return RepositoryException(
         RepositoryFailureType.validation,
-        'Gönderilen bilgiler doğrulanamadı.',
+        'Data validation failed.',
         code: code,
       );
     }
 
     return RepositoryException(
       RepositoryFailureType.database,
-      'Veritabanı işlemi tamamlanamadı.',
+      'Database operation failed.',
       code: code,
     );
   }

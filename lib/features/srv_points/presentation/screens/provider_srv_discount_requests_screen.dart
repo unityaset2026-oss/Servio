@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -14,6 +15,7 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final requestsAsync = ref.watch(providerIncomingTransfersProvider);
     final actionState = ref.watch(srvPointsActionControllerProvider);
     final dateFormat = DateFormat('d MMMM yyyy, HH:mm', 'tr');
@@ -21,7 +23,7 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Gelen SRV İndirimleri'),
+        title: Text(l10n.incomingSrvDiscounts),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(
@@ -53,17 +55,17 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
               OutlinedButton(
                 onPressed: () =>
                     ref.invalidate(providerIncomingTransfersProvider),
-                child: const Text('Tekrar Dene'),
+                child: Text(l10n.tryAgainLabel),
               ),
             ],
           ),
         ),
         data: (requests) {
           if (requests.isEmpty) {
-            return const Center(
+            return Center(
               child: SrvEmptyState(
                 icon: Icons.inbox_outlined,
-                text: 'Henüz gelen bir SRV indirim talebi bulunmuyor.',
+                text: l10n.noIncomingDiscounts,
               ),
             );
           }
@@ -114,7 +116,7 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
                                 ),
                               ),
                               child: Text(
-                                _statusLabel(request.status),
+                                _statusLabel(request.status, l10n),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -144,7 +146,7 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: AppSpacing.xxs),
                             Text(
-                              'Müşteri: ${request.customerName ?? _shortId(request.customerId)}',
+                              l10n.customerPrefix(request.customerName ?? _shortId(request.customerId)),
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -163,7 +165,7 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: AppSpacing.xxs),
                             Text(
-                              'Talep: ${request.jobTitle ?? _shortId(request.jobId)}',
+                              l10n.requestPrefix(request.jobTitle ?? _shortId(request.jobId)),
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,
@@ -239,9 +241,9 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                  child: const Text(
-                                    'Reddet',
-                                    style: TextStyle(
+                                  child: Text(
+                                    l10n.rejectAction,
+                                    style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -274,9 +276,9 @@ class ProviderSrvDiscountRequestsScreen extends ConsumerWidget {
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Text(
-                                          'Kabul Et',
-                                          style: TextStyle(
+                                      : Text(
+                                          l10n.acceptAction,
+                                          style: const TextStyle(
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
@@ -324,13 +326,13 @@ Color _statusColor(String status) {
   };
 }
 
-String _statusLabel(String status) {
+String _statusLabel(String status, dynamic l10n) {
   return switch (status) {
-    'pending' => 'Beklemede',
-    'accepted' => 'Kabul Edildi',
-    'rejected' => 'Reddedildi',
-    'released' => 'Hizmet tamamlanınca aktarılacak',
-    'refunded' => 'İade edildi',
+    'pending' => l10n.discountRequestPending,
+    'accepted' => l10n.discountRequestAccepted,
+    'rejected' => l10n.discountRequestRejected,
+    'released' => l10n.discountStatusTransferred,
+    'refunded' => l10n.refundedStatus,
     _ => status,
   };
 }

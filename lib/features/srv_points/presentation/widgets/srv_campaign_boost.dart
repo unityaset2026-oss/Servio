@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -34,20 +35,20 @@ class CampaignBoostActionSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Kampanyayı Öne Çıkar',
+            Text(
+              context.l10n.boostCampaignTitle,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Kampanyanızı öne çıkararak daha fazla kullanıcıya ulaşın.',
+            Text(
+              context.l10n.boostCampaignDesc,
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.lg),
             _BoostOption(
-              label: '1 Gün',
+              label: context.l10n.oneDay,
               srvCost: 20,
               onTap: () {
                 Navigator.pop(context);
@@ -56,7 +57,7 @@ class CampaignBoostActionSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             _BoostOption(
-              label: '3 Gün',
+              label: context.l10n.threeDays,
               srvCost: 50,
               onTap: () {
                 Navigator.pop(context);
@@ -65,7 +66,7 @@ class CampaignBoostActionSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             _BoostOption(
-              label: '7 Gün',
+              label: context.l10n.sevenDays,
               srvCost: 100,
               onTap: () {
                 Navigator.pop(context);
@@ -75,7 +76,7 @@ class CampaignBoostActionSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             OutlinedButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('İptal'),
+              child: Text(context.l10n.cancel),
             ),
           ],
         ),

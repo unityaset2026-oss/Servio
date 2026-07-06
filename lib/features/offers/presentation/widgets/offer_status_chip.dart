@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -22,7 +23,12 @@ class OfferStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
       child: Text(
-        _label,
+        switch (status) {
+          OfferStatus.pending => context.l10n.waitingLabel,
+          OfferStatus.accepted => context.l10n.offerAccepted,
+          OfferStatus.rejected => context.l10n.offerRejected,
+          OfferStatus.cancelled => context.l10n.cancelled,
+        },
         style: TextStyle(
           color: _color,
           fontSize: 12,
@@ -38,15 +44,6 @@ class OfferStatusChip extends StatelessWidget {
       OfferStatus.accepted => AppColors.primary,
       OfferStatus.rejected => AppColors.error,
       OfferStatus.cancelled => AppColors.textSecondary,
-    };
-  }
-
-  String get _label {
-    return switch (status) {
-      OfferStatus.pending => 'Beklemede',
-      OfferStatus.accepted => 'Kabul Edildi',
-      OfferStatus.rejected => 'Reddedildi',
-      OfferStatus.cancelled => 'İptal Edildi',
     };
   }
 }

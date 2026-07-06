@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -40,6 +41,7 @@ class _ProviderSearchBarState extends State<ProviderSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       children: [
         Expanded(
@@ -47,7 +49,7 @@ class _ProviderSearchBarState extends State<ProviderSearchBar> {
             controller: _controller,
             onChanged: _onTextChanged,
             decoration: InputDecoration(
-              hintText: 'Hizmet veya usta ara...',
+              hintText: l10n.searchHintCatalog,
               prefixIcon: const Icon(Icons.search_rounded),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),

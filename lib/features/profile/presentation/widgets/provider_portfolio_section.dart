@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -26,10 +27,7 @@ class ProviderPortfolioSection extends StatelessWidget {
     return collections.isEmpty
         ? _PortfolioEmptyPlaceholder(
             onTap: () {
-              context.push(
-                RoutePaths.portfolioEdit,
-                extra: providerProfileId,
-              );
+              context.push(RoutePaths.portfolioEdit, extra: providerProfileId);
             },
           )
         : _PortfolioGallery(
@@ -41,10 +39,7 @@ class ProviderPortfolioSection extends StatelessWidget {
               }
             },
             onManage: () {
-              context.push(
-                RoutePaths.portfolioEdit,
-                extra: providerProfileId,
-              );
+              context.push(RoutePaths.portfolioEdit, extra: providerProfileId);
             },
           );
   }
@@ -87,7 +82,7 @@ class _PortfolioGallery extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: onManage,
             icon: const Icon(Icons.edit_rounded, size: 16),
-            label: const Text('Portfolyoyu Yönet'),
+            label: Text(context.l10n.managePortfolio),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: BorderSide(color: AppColors.primary.withValues(alpha: 0.2)),
@@ -284,9 +279,9 @@ class _PortfolioEmptyPlaceholder extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        const Text(
-          'Henüz portfolyo eklenmemiş',
-          style: TextStyle(
+        Text(
+          context.l10n.noPortfolioYet,
+          style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.text,
@@ -294,7 +289,7 @@ class _PortfolioEmptyPlaceholder extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Yaptığınız işleri görsellerle sergileyerek\nmüşterilerinize güven verin.',
+          context.l10n.portfolioEmptyDescription,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
@@ -309,7 +304,7 @@ class _PortfolioEmptyPlaceholder extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: onTap,
             icon: const Icon(Icons.add_photo_alternate_rounded, size: 18),
-            label: const Text('Portfolyo Oluştur'),
+            label: Text(context.l10n.createPortfolio),
             style: FilledButton.styleFrom(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),

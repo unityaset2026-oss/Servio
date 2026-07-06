@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -32,9 +33,12 @@ class _ProviderSetupCategoryGridState
     return categoriesAsync.when(
       data: (categories) {
         if (categories.isEmpty) {
-          return const Text(
-            'Gösterilecek hizmet alanı bulunamadı.',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          return Text(
+            context.l10n.noServiceAreasFound,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           );
         }
         return Column(
@@ -44,8 +48,9 @@ class _ProviderSetupCategoryGridState
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
               children: categories.map((category) {
-                final isSelected =
-                    widget.selectedCategories.contains(category.id);
+                final isSelected = widget.selectedCategories.contains(
+                  category.id,
+                );
                 return FilterChip(
                   label: Text(
                     category.name,
@@ -93,9 +98,9 @@ class _ProviderSetupCategoryGridState
         );
       },
       loading: () => const LinearProgressIndicator(minHeight: 2),
-      error: (_, _) => const Text(
-        'Kategoriler yüklenemedi. Daha sonra tekrar deneyin.',
-        style: TextStyle(fontSize: 13, color: AppColors.error),
+      error: (_, _) => Text(
+        context.l10n.categoriesLoadFailed,
+        style: const TextStyle(fontSize: 13, color: AppColors.error),
       ),
     );
   }
