@@ -38,6 +38,18 @@ VS Code üzerinden çalıştırmak için Run and Debug panelinden `Servio (dev)`
 konfigürasyonunu seçin. Bu konfigürasyon `.env.local` dosyasını
 `--dart-define-from-file` ile Flutter'a geçirir.
 
+Kapalı test veya mağaza release build'i alırken `dart-define` değerlerini
+manuel vermeyin. Windows için:
+
+```powershell
+./scripts/flutter_build_release.ps1
+```
+
+Bu script `.env.local` dosyasını okuyup `SUPABASE_URL`,
+`SUPABASE_ANON_KEY`, `R2_PUBLIC_URL` ve `GOOGLE_MAPS_API_KEY` değerlerini
+release AAB build'ine geçirir. `SERVIO_ENV_FILE` ortam değişkeni verilirse
+farklı bir env dosyası da kullanılabilir.
+
 ## Dokümantasyon
 
 | Dosya | İçerik |
