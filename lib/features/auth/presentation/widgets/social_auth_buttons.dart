@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -28,6 +29,7 @@ class SocialAuthButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final isLoading = ref.watch(authControllerProvider.select((s) => s.isSubmitting));
+    final showAppleButton = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
     return Column(
       children: [
@@ -57,19 +59,21 @@ class SocialAuthButtons extends ConsumerWidget {
             : const FaIcon(FontAwesomeIcons.google, color: Color(0xFF4285F4)),
           label: Text(l10n.continueWithGoogle),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        OutlinedButton.icon(
-          onPressed: isLoading ? null : () => _handleOAuth(ref, context, OAuthProvider.apple),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            foregroundColor: AppColors.text,
-            side: const BorderSide(color: AppColors.border),
+        if (showAppleButton) ...[
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: isLoading ? null : () => _handleOAuth(ref, context, OAuthProvider.apple),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: AppColors.text,
+              side: const BorderSide(color: AppColors.border),
+            ),
+            icon: isLoading
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const FaIcon(FontAwesomeIcons.apple, color: AppColors.text),
+            label: Text(l10n.continueWithApple),
           ),
-          icon: isLoading 
-            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-            : const FaIcon(FontAwesomeIcons.apple, color: AppColors.text),
-          label: Text(l10n.continueWithApple),
-        ),
+        ],
       ],
     );
   }
