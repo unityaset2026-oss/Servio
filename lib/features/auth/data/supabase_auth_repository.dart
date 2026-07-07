@@ -16,6 +16,7 @@ class SupabaseAuthRepository implements AuthRepository {
   final SupabaseClient _supabase;
 
   static const _oauthRoleKey = 'last_oauth_role';
+  static const _mobileAuthRedirectUrl = 'io.supabase.servio://login-callback/';
 
   Future<void> _persistOAuthRole(UserRole role) async {
     final prefs = await SharedPreferences.getInstance();
@@ -292,6 +293,7 @@ class SupabaseAuthRepository implements AuthRepository {
       final response = await _supabase.auth.signUp(
         email: email,
         password: password,
+        emailRedirectTo: kIsWeb ? null : _mobileAuthRedirectUrl,
         data: {
           'full_name': fullName,
           'phone': phone,
@@ -404,7 +406,7 @@ class SupabaseAuthRepository implements AuthRepository {
       await _persistOAuthRole(role);
       await _supabase.auth.signInWithOAuth(
         provider,
-        redirectTo: kIsWeb ? null : 'io.supabase.servio://login-callback/',
+        redirectTo: kIsWeb ? null : _mobileAuthRedirectUrl,
         queryParams: {'access_type': 'offline', 'prompt': 'consent'},
       );
       return const AuthResult.success(null);
@@ -418,7 +420,10 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<AuthResult<void>> requestPasswordReset({required String email}) async {
     try {
-      await _supabase.auth.resetPasswordForEmail(email);
+      await _supabase.auth.resetPasswordForEmail(
+        email,
+        redirectTo: kIsWeb ? null : _mobileAuthRedirectUrl,
+      );
       return const AuthResult.success(null);
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
