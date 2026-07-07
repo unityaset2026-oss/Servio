@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Servio Hesap Silme</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7fb;
+        --surface: #ffffff;
+        --text: #18202a;
+        --muted: #5b6675;
+        --border: #dde3ea;
+        --accent: #0f766e;
+        --danger: #b42318;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(180deg, #f6f7fb 0%, #eef3f8 100%);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      h1,
+      h2 {
+        margin-top: 0;
+        letter-spacing: -0.02em;
+      }
+
+      h1 {
+        font-size: 32px;
+        margin-bottom: 12px;
+      }
+
+      h2 {
+        font-size: 20px;
+        margin-top: 32px;
+        margin-bottom: 12px;
+      }
+
+      p,
+      li {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.65;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .lead {
+        font-size: 17px;
+      }
+
+      .note {
+        margin-top: 24px;
+        padding: 16px 18px;
+        border-radius: 14px;
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+        color: var(--danger);
+      }
+
+      .meta {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      strong {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="card">
+        <h1>Servio Hesap Silme</h1>
+        <p class="lead">
+          Servio kullanıcıları hesaplarını uygulama içinden kalıcı olarak
+          silebilir.
+        </p>
+
+        <h2>Uygulama Üzerinden Hesap Silme</h2>
+        <ol>
+          <li>Servio uygulamasını açın ve hesabınıza giriş yapın.</li>
+          <li>Profil ekranına gidin.</li>
+          <li>
+            <strong>Hesabımı Kalıcı Olarak Sil</strong> seçeneğine dokunun.
+          </li>
+          <li>Onay adımını tamamlayın.</li>
+        </ol>
+
+        <h2>Hesap Silme Sonrası</h2>
+        <ul>
+          <li>Hesabınız kapatılır.</li>
+          <li>
+            Profil bilgileriniz, bildirim kayıtlarınız ve hesapla ilişkili
+            temel kullanıcı verileriniz silinir veya anonimleştirilir.
+          </li>
+          <li>
+            Yüklediğiniz belge, medya ve benzeri hesap içerikleri silinir veya
+            anonimleştirilir.
+          </li>
+          <li>
+            Aktif oturumlar sonlandırılır ve uygulama erişiminiz kaldırılır.
+          </li>
+        </ul>
+
+        <h2>Saklanan Veriler</h2>
+        <p>
+          Yasal yükümlülükler, güvenlik, dolandırıcılık önleme, muhasebe veya
+          ödeme süreçleri nedeniyle saklanması zorunlu olan bazı kayıtlar
+          sınırlı süreyle tutulabilir.
+        </p>
+        <ul>
+          <li>
+            Ödeme, fatura, iade ve finansal işlem kayıtları ilgili mevzuat
+            kapsamında gerekli süre boyunca saklanabilir.
+          </li>
+          <li>
+            Güvenlik, log ve denetim kayıtları yasal veya operasyonel gerekçeyle
+            sınırlı süre boyunca tutulabilir.
+          </li>
+          <li>
+            Bu kayıtlar yalnızca gerekli amaçlar için saklanır ve süresi dolunca
+            silinir veya anonimleştirilir.
+          </li>
+        </ul>
+
+        <div class="note">
+          Bu işlem geri alınamaz. Hesabınızı sildikten sonra aynı hesapla
+          ilişkili bazı verilere tekrar erişemezsiniz.
+        </div>
+
+        <div class="meta">
+          <p>
+            Destek için:
+            <a href="mailto:support@servio.app">support@servio.app</a>
+          </p>
+          <p>Son güncelleme: 7 Temmuz 2026</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
