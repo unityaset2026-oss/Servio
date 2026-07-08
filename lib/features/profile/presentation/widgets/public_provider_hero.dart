@@ -38,14 +38,23 @@ class PublicProviderHero extends StatelessWidget {
       children: [
         Column(
           children: [
-            Container(height: 180 + top),
             Container(
-              height: 48,
+              height: 180 + top,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFF152640), AppColors.surface],
+                  colors: [Color(0xFF11243F), Color(0xFF314866)],
+                ),
+              ),
+            ),
+            Container(
+              height: 66,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF314866), AppColors.surface],
                 ),
               ),
             ),
@@ -124,18 +133,38 @@ class PublicProviderHero extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  if (verificationStatus == ProviderVerificationStatus.approved)
-                    _Pill.green(l10n.verifiedProvider),
-                  if (isAvailable)
-                    _Pill.green(l10n.openForRequests)
-                  else
-                    _Pill.muted(l10n.closed),
-                ],
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1B2E4A).withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF081427).withValues(alpha: 0.18),
+                      blurRadius: 18,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    if (verificationStatus == ProviderVerificationStatus.approved)
+                      _Pill.green(l10n.verifiedProvider),
+                    if (isAvailable)
+                      _Pill.green(l10n.openForRequests)
+                    else
+                      _Pill.muted(l10n.closed),
+                  ],
+                ),
               ),
             ],
           ),
@@ -176,15 +205,18 @@ class _AvatarFallback extends StatelessWidget {
 
 class _Pill extends StatelessWidget {
   const _Pill.green(this.text)
-    : bgColor = const Color(0xFF1A3D2A),
-      textColor = const Color(0xFF7DE3A4);
+    : bgColor = const Color(0xFF173724),
+      textColor = const Color(0xFFB8F5C8),
+      borderColor = const Color(0xFF28553A);
   const _Pill.muted(this.text)
-    : bgColor = const Color(0x1AFFFFFF),
-      textColor = const Color(0xCCFFFFFF);
+    : bgColor = const Color(0x21FFFFFF),
+      textColor = const Color(0xE5FFFFFF),
+      borderColor = const Color(0x2EFFFFFF);
 
   final String text;
   final Color bgColor;
   final Color textColor;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +228,7 @@ class _Pill extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: borderColor),
       ),
       child: Text(
         text,
