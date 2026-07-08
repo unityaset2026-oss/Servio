@@ -11,6 +11,16 @@
       ]
     },
     {
+      "name": "Servio Android (env)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554",
+      "toolArgs": [
+        "--dart-define-from-file=.env.local"
+      ]
+    },
+    {
       "name": "Servio (dev, Chrome)",
       "request": "launch",
       "type": "dart",
