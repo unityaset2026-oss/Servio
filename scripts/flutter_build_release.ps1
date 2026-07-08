@@ -56,6 +56,10 @@ $dartDefines = @(
   "--dart-define=GOOGLE_MAPS_API_KEY=$($envValues["GOOGLE_MAPS_API_KEY"])"
 )
 
+if (-not [string]::IsNullOrWhiteSpace($envValues["GOOGLE_MAPS_ANDROID_API_KEY"])) {
+  $dartDefines += "--dart-define=GOOGLE_MAPS_ANDROID_API_KEY=$($envValues["GOOGLE_MAPS_ANDROID_API_KEY"])"
+}
+
 if (-not [string]::IsNullOrWhiteSpace($envValues["FCM_ENABLED"])) {
   $dartDefines += "--dart-define=FCM_ENABLED=$($envValues["FCM_ENABLED"])"
 }

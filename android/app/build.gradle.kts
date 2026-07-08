@@ -23,9 +23,8 @@ val releaseKeystoreFile = if (keystorePropertiesFile.exists()) {
 
 val hasReleaseSigning = releaseKeystoreFile?.exists() == true
 
-// Extract Google Maps API key from --dart-define values.
-val googleMapsApiKey: String = run {
-    if (project.hasProperty("dart-defines")) {
+fun extractDartDefine(name: String): String? {
+    return if (project.hasProperty("dart-defines")) {
         project.property("dart-defines").toString()
             .split(",")
             .mapNotNull { encoded: String ->
@@ -33,10 +32,18 @@ val googleMapsApiKey: String = run {
                     String(Base64.getDecoder().decode(encoded)).split("=", limit = 2)
                 } catch (_: Exception) { null }
             }
-            .firstOrNull { it.size == 2 && it[0] == "GOOGLE_MAPS_API_KEY" }
-            ?.get(1) ?: ""
-    } else ""
+            .firstOrNull { it.size == 2 && it[0] == name }
+            ?.get(1)
+    } else {
+        null
+    }
 }
+
+// Prefer an Android-specific key when provided. Otherwise fall back to the
+// package-bound key generated from google-services.json so Android release
+// builds do not accidentally use a key restricted for another platform.
+val googleMapsApiKey: String = extractDartDefine("GOOGLE_MAPS_ANDROID_API_KEY")
+    ?: "@string/google_api_key"
 
 android {
     namespace = "com.servio.servio"

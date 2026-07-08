@@ -47,8 +47,11 @@ manuel vermeyin. Windows için:
 
 Bu script `.env.local` dosyasını okuyup `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `R2_PUBLIC_URL` ve `GOOGLE_MAPS_API_KEY` değerlerini
-release AAB build'ine geçirir. `SERVIO_ENV_FILE` ortam değişkeni verilirse
-farklı bir env dosyası da kullanılabilir.
+release AAB build'ine geçirir. `GOOGLE_MAPS_ANDROID_API_KEY` verilirse
+Android release build'inde bunu öncelikli kullanır; verilmezse Android
+`google-services.json` içindeki package-bound API key'e fallback eder.
+`SERVIO_ENV_FILE` ortam değişkeni verilirse farklı bir env dosyası da
+kullanılabilir.
 
 ## Dokümantasyon
 
