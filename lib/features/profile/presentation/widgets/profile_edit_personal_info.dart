@@ -49,7 +49,11 @@ class ProfileEditPersonalInfo extends StatelessWidget {
                   child: isUploadingAvatar
                       ? const Center(child: CircularProgressIndicator())
                       : avatarUrl != null
-                      ? AppCachedImage(imageUrl: avatarUrl, fit: BoxFit.cover)
+                      ? AppCachedImage(
+                          imageUrl: avatarUrl,
+                          fit: BoxFit.cover,
+                          isCircular: true,
+                        )
                       : Container(
                           color: AppColors.surfaceVariant,
                           child: const Icon(
@@ -93,7 +97,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
           label: context.l10n.phone,
           controller: phoneController,
           hintText: context.l10n.phoneHint,
-          keyboardType: TextInputType.phone,
+          keyboardType: TextInputType.text,
           inputFormatters: [PhoneFormatter()],
         ),
         const SizedBox(height: AppSpacing.md),

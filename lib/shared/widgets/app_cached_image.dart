@@ -13,6 +13,7 @@ class AppCachedImage extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.borderRadius,
+    this.isCircular = false,
     this.placeholder,
     this.errorWidget,
     this.usePlaceholder = true,
@@ -24,6 +25,7 @@ class AppCachedImage extends StatelessWidget {
   final double? height;
   final BoxFit fit;
   final BorderRadius? borderRadius;
+  final bool isCircular;
   final Widget Function(BuildContext, String)? placeholder;
   final Widget Function(BuildContext, String, dynamic)? errorWidget;
   final bool usePlaceholder;
@@ -54,9 +56,23 @@ class AppCachedImage extends StatelessWidget {
           : null,
       errorWidget: errorWidget ??
           (context, url, error) => _buildErrorWidget(context, url, error),
+      imageBuilder: (context, imageProvider) => Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          shape: isCircular ? BoxShape.circle : BoxShape.rectangle,
+          borderRadius: isCircular ? null : borderRadius,
+          image: DecorationImage(
+            image: imageProvider,
+            fit: fit,
+          ),
+        ),
+      ),
     );
 
-    if (borderRadius != null) {
+    if (isCircular) {
+      image = ClipOval(child: image);
+    } else if (borderRadius != null) {
       image = ClipRRect(
         borderRadius: borderRadius!,
         child: image,

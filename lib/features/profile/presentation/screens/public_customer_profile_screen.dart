@@ -139,7 +139,11 @@ class _Header extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: avatarUrl != null
-                ? AppCachedImage(imageUrl: avatarUrl!, fit: BoxFit.cover)
+                ? AppCachedImage(
+                    imageUrl: avatarUrl!,
+                    fit: BoxFit.cover,
+                    isCircular: true,
+                  )
                 : Center(
                     child: Text(
                       getInitials(fullName),

@@ -98,6 +98,7 @@ class PublicProviderHero extends StatelessWidget {
                       ? AppCachedImage(
                           imageUrl: avatarUrl,
                           fit: BoxFit.cover,
+                          isCircular: true,
                           usePlaceholder: true,
                           placeholder: (context, _) => _AvatarFallback(
                             initials: initials,

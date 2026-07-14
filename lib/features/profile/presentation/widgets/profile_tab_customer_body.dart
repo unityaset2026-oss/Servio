@@ -239,6 +239,7 @@ class CustomerHero extends StatelessWidget {
                           ? AppCachedImage(
                               imageUrl: avatarUrl,
                               fit: BoxFit.cover,
+                              isCircular: true,
                               usePlaceholder: true,
                               placeholder: (context, _) => Container(
                                 decoration: const BoxDecoration(
