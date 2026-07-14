@@ -64,6 +64,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: 'provider-search',
                 builder: (context, state) => ProviderSearchScreen(
                   initialCategoryId: state.uri.queryParameters['categoryId'],
+                  initialCity: state.uri.queryParameters['city'],
+                  initialDistrict: state.uri.queryParameters['district'],
                 ),
               ),
             ],

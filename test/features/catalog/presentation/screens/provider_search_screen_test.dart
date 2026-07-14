@@ -5,11 +5,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:servio/features/catalog/data/catalog_repository.dart';
 import 'package:servio/features/catalog/presentation/controllers/catalog_providers.dart';
 import 'package:servio/features/catalog/presentation/screens/provider_search_screen.dart';
+import 'package:servio/l10n/generated/app_localizations.dart';
 
 class MockCatalogRepository extends Mock implements CatalogRepository {}
 
 void main() {
-  testWidgets('ProviderSearchScreen applies initial category filter', (
+  testWidgets('ProviderSearchScreen applies initial filters', (
     tester,
   ) async {
     final repository = MockCatalogRepository();
@@ -28,8 +29,14 @@ void main() {
       ProviderScope(
         overrides: [catalogRepositoryProvider.overrideWithValue(repository)],
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: ProviderSearchScreen(initialCategoryId: 'cat-1'),
+            body: ProviderSearchScreen(
+              initialCategoryId: 'cat-1',
+              initialCity: 'Istanbul',
+              initialDistrict: 'Kadikoy',
+            ),
           ),
         ),
       ),
@@ -40,8 +47,8 @@ void main() {
       () => repository.searchProviders(
         query: null,
         categoryId: 'cat-1',
-        city: null,
-        district: null,
+        city: 'Istanbul',
+        district: 'Kadikoy',
         minRating: null,
         sortBy: 'rating',
       ),

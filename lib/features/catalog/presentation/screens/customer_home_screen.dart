@@ -23,6 +23,8 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeData = ref.watch(customerHomeDataProvider);
+    final nearbyCity = homeData.valueOrNull?.nearbyCity;
+    final nearbyDistrict = homeData.valueOrNull?.nearbyDistrict;
 
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(customerHomeDataProvider),
@@ -43,6 +45,12 @@ class CustomerHomeScreen extends ConsumerWidget {
             child: HomeSectionHeader(
               title: context.l10n.nearbyProviders,
               actionLabel: context.l10n.viewAllTitle,
+              onActionTap: () => context.go(
+                _buildNearbyProvidersRoute(
+                  city: nearbyCity,
+                  district: nearbyDistrict,
+                ),
+              ),
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
@@ -51,6 +59,22 @@ class CustomerHomeScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _buildNearbyProvidersRoute({String? city, String? district}) {
+    final query = <String, String>{};
+    if (city != null && city.trim().isNotEmpty) {
+      query['city'] = city.trim();
+    }
+    if (district != null && district.trim().isNotEmpty) {
+      query['district'] = district.trim();
+    }
+
+    if (query.isEmpty) return RoutePaths.providerSearch;
+    return Uri(
+      path: RoutePaths.providerSearch,
+      queryParameters: query,
+    ).toString();
   }
 }
 

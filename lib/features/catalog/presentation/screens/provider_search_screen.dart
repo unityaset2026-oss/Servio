@@ -13,9 +13,16 @@ import '../widgets/provider_search_empty_state.dart';
 import '../widgets/provider_search_result_card.dart';
 
 class ProviderSearchScreen extends ConsumerStatefulWidget {
-  const ProviderSearchScreen({super.key, this.initialCategoryId});
+  const ProviderSearchScreen({
+    super.key,
+    this.initialCategoryId,
+    this.initialCity,
+    this.initialDistrict,
+  });
 
   final String? initialCategoryId;
+  final String? initialCity;
+  final String? initialDistrict;
 
   @override
   ConsumerState<ProviderSearchScreen> createState() =>
@@ -24,6 +31,8 @@ class ProviderSearchScreen extends ConsumerStatefulWidget {
 
 class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
   String? _appliedInitialCategoryId;
+  String? _appliedInitialCity;
+  String? _appliedInitialDistrict;
   bool _hasAppliedInitialSearch = false;
 
   @override
@@ -37,7 +46,9 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
   @override
   void didUpdateWidget(covariant ProviderSearchScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialCategoryId != widget.initialCategoryId) {
+    if (oldWidget.initialCategoryId != widget.initialCategoryId ||
+        oldWidget.initialCity != widget.initialCity ||
+        oldWidget.initialDistrict != widget.initialDistrict) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _applyInitialSearch();
       });
@@ -47,15 +58,25 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
   void _applyInitialSearch() {
     if (!mounted ||
         (_hasAppliedInitialSearch &&
-            _appliedInitialCategoryId == widget.initialCategoryId)) {
+            _appliedInitialCategoryId == widget.initialCategoryId &&
+            _appliedInitialCity == widget.initialCity &&
+            _appliedInitialDistrict == widget.initialDistrict)) {
       return;
     }
 
     _appliedInitialCategoryId = widget.initialCategoryId;
+    _appliedInitialCity = widget.initialCity;
+    _appliedInitialDistrict = widget.initialDistrict;
     _hasAppliedInitialSearch = true;
     ref
         .read(providerSearchControllerProvider.notifier)
-        .search(ProviderSearchFilters(categoryId: widget.initialCategoryId));
+        .search(
+          ProviderSearchFilters(
+            categoryId: widget.initialCategoryId,
+            city: widget.initialCity,
+            district: widget.initialDistrict,
+          ),
+        );
   }
 
   void _openFilterSheet() {

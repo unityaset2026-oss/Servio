@@ -15,10 +15,14 @@ class CustomerHomeData {
   const CustomerHomeData({
     this.categories = const [],
     this.nearbyProviders = const [],
+    this.nearbyCity,
+    this.nearbyDistrict,
   });
 
   final List<Category> categories;
   final List<ProviderSearchResult> nearbyProviders;
+  final String? nearbyCity;
+  final String? nearbyDistrict;
 }
 
 final customerHomeDataProvider = FutureProvider.autoDispose<CustomerHomeData>((
@@ -61,5 +65,7 @@ final customerHomeDataProvider = FutureProvider.autoDispose<CustomerHomeData>((
   return CustomerHomeData(
     categories: categories,
     nearbyProviders: nearbyProviders,
+    nearbyCity: profile?.city,
+    nearbyDistrict: profile?.district,
   );
 });
