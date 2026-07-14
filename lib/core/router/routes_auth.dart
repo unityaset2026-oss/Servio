@@ -46,7 +46,7 @@ final List<GoRoute> authRoutes = [
     name: 'otp',
     builder: (context, state) {
       final phone = state.extra is String ? state.extra as String : null;
-      return OtpVerificationScreen(phoneNumber: phone ?? '5XX XXX XX XX');
+      return OtpVerificationScreen(phoneNumber: phone ?? '+1 555 123 4567');
     },
   ),
   GoRoute(

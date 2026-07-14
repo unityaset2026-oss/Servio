@@ -280,8 +280,7 @@ class SupabaseProfileRepository implements ProfileRepository {
     return {
       'id': draft.userId,
       'full_name': draft.fullName,
-      if (draft.phone != null)
-        'phone': normalizeTurkishMobileNumber(draft.phone!),
+      if (draft.phone != null) 'phone': normalizePhoneNumber(draft.phone!),
       if (draft.email != null) 'email': draft.email!.trim().toLowerCase(),
       if (draft.avatarUrl != null) 'avatar_url': draft.avatarUrl,
       if (draft.city != null) 'city': draft.city,

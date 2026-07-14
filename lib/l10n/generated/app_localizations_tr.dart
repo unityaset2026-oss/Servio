@@ -89,7 +89,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get phone => 'Telefon';
 
   @override
-  String get phoneHint => '5XX XXX XX XX';
+  String get phoneHint => 'Telefonu ülke koduyla girin';
 
   @override
   String get email => 'E-posta';
@@ -860,7 +860,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get phoneOrEmail => 'Telefon veya e-posta';
 
   @override
-  String get phoneOrEmailHint => '5XX XXX XX XX veya ornek@servio.com';
+  String get phoneOrEmailHint =>
+      'Telefonu ülke koduyla veya e-posta adresinizi girin';
 
   @override
   String get password => 'Şifre';
@@ -960,7 +961,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String verifyPhoneSubtitle(Object phoneNumber) {
-    return '+90 $phoneNumber numarasına gönderilen 6 haneli kodu girin.';
+    return '$phoneNumber numarasına gönderilen 6 haneli kodu girin.';
   }
 
   @override
@@ -2039,7 +2040,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get validationPhone =>
-      'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)';
+      'Geçerli bir telefon numarası giriniz. Türkiye dışı numaralarda ülke kodu kullanın.';
 
   @override
   String get validationEmail => 'Geçerli bir e-posta adresi giriniz';

@@ -49,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final identifier = _identifierController.text.trim();
     final isPhone = _isPhoneIdentifier(identifier);
     if (isPhone) {
-      final phone = normalizeTurkishMobileNumber(identifier);
+      final phone = normalizePhoneNumber(identifier);
       final success = await ref
           .read(authControllerProvider.notifier)
           .signInWithPhonePassword(
@@ -76,8 +76,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   bool _isPhoneIdentifier(String value) {
-    final normalizedPhone = normalizeTurkishMobileNumber(value);
-    return !value.contains('@') && normalizedPhone.length >= 10;
+    return !value.contains('@') && isValidPhoneNumber(value);
   }
 
   String? _identifierValidator(String? value) {
@@ -121,7 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               label: l10n.phoneOrEmail,
               hintText: l10n.phoneOrEmailHint,
               prefixIcon: Icons.person_rounded,
-              keyboardType: TextInputType.emailAddress,
+              keyboardType: TextInputType.text,
               controller: _identifierController,
               focusNode: _identifierFocus,
               autofocus: true,

@@ -114,7 +114,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
   }) async {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.signInWithPhonePassword(
-      phone: normalizeTurkishMobileNumber(phone),
+      phone: normalizePhoneNumber(phone),
       password: password,
       role: state.selectedRole,
     );
@@ -140,7 +140,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
       clearFailure: true,
     );
     final result = await _repository.requestPhoneOtp(
-      phone: normalizeTurkishMobileNumber(phone),
+      phone: normalizePhoneNumber(phone),
       role: state.selectedRole,
     );
     return result.when(
@@ -165,7 +165,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
   }) async {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.verifyPhoneOtp(
-      phone: normalizeTurkishMobileNumber(phone),
+      phone: normalizePhoneNumber(phone),
       token: token,
       role: state.selectedRole,
     );
@@ -194,7 +194,7 @@ class AuthController extends StateNotifier<AuthControllerState> {
     state = state.copyWith(isSubmitting: true, clearFailure: true);
     final result = await _repository.signUp(
       fullName: fullName,
-      phone: normalizeTurkishMobileNumber(phone),
+      phone: normalizePhoneNumber(phone),
       email: email,
       password: password,
       role: state.selectedRole,

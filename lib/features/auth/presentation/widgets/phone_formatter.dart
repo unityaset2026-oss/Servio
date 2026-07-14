@@ -1,7 +1,5 @@
 import 'package:flutter/services.dart';
 
-import '../../../../core/utils/phone_number.dart';
-
 class PhoneFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -10,29 +8,17 @@ class PhoneFormatter extends TextInputFormatter {
   ) {
     if (newValue.text.isEmpty) return newValue;
 
-    final digits = normalizeTurkishMobileNumber(newValue.text);
+    final trimmed = newValue.text.trimLeft();
+    final hasPlus = trimmed.startsWith('+');
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final maxDigits = hasPlus ? 15 : 15;
+    if (digits.length > maxDigits) return oldValue;
 
-    // Max 10 digits (5XXXXXXXXX).
-    if (digits.length > 10) return oldValue;
-
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i == 0) {
-        buffer.write(digits[i]);
-      } else if (i == 3 || i == 6 || i == 8) {
-        buffer.write(' ${digits[i]}');
-      } else {
-        buffer.write(digits[i]);
-      }
-    }
-
-    final formatted = buffer.toString();
-    final selectionIndex =
-        formatted.length -
-        (digits.length - newValue.selection.end).clamp(0, formatted.length);
+    final sanitized = hasPlus ? '+$digits' : digits;
+    final selectionIndex = sanitized.length.clamp(0, sanitized.length);
 
     return TextEditingValue(
-      text: formatted,
+      text: sanitized,
       selection: TextSelection.collapsed(offset: selectionIndex),
     );
   }

@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phone => 'Phone';
 
   @override
-  String get phoneHint => '5XX XXX XX XX';
+  String get phoneHint => 'Enter phone with country code';
 
   @override
   String get email => 'Email';
@@ -863,7 +863,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneOrEmail => 'Phone or email';
 
   @override
-  String get phoneOrEmailHint => '5XX XXX XX XX or example@servio.com';
+  String get phoneOrEmailHint => 'Enter phone with country code or email';
 
   @override
   String get password => 'Password';
@@ -963,7 +963,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String verifyPhoneSubtitle(Object phoneNumber) {
-    return 'Enter the 6-digit code sent to +90 $phoneNumber.';
+    return 'Enter the 6-digit code sent to $phoneNumber.';
   }
 
   @override
@@ -2042,7 +2042,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPhone =>
-      'Please enter a valid phone number (5xxxxxxxxx)';
+      'Please enter a valid phone number. Use the country code for non-Turkish numbers.';
 
   @override
   String get validationEmail => 'Please enter a valid email address';

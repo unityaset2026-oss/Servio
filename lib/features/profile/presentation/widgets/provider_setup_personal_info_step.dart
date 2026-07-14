@@ -147,7 +147,7 @@ class _ProviderSetupPersonalInfoStepState
                   ? _nameCtrl.text.trim()
                   : currentDraft?.fullName,
               phone: _phoneCtrl.text.isNotEmpty
-                  ? normalizeTurkishMobileNumber(_phoneCtrl.text)
+                  ? normalizePhoneNumber(_phoneCtrl.text)
                   : currentDraft?.phone,
               email:
                   currentDraft?.email ??
@@ -354,7 +354,7 @@ class _ProviderSetupPersonalInfoStepState
                 controller: _phoneCtrl,
                 focusNode: _phoneFocus,
                 hintText: l10n.phoneHint,
-                keyboardType: TextInputType.phone,
+                keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.next,
                 inputFormatters: [PhoneFormatter()],
                 validator: Validators.compose([

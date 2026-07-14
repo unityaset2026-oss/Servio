@@ -17,7 +17,10 @@ import '../widgets/auth_shell.dart';
 import '../widgets/otp_code_fields.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
-  const OtpVerificationScreen({super.key, this.phoneNumber = '5XX XXX XX XX'});
+  const OtpVerificationScreen({
+    super.key,
+    this.phoneNumber = '+1 555 123 4567',
+  });
 
   final String phoneNumber;
 
@@ -45,7 +48,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   bool get _canResend => _remainingSeconds == 0;
 
   String get _displayPhoneNumber {
-    return formatTurkishMobileNumber(widget.phoneNumber);
+    return formatPhoneNumberForDisplay(widget.phoneNumber);
   }
 
   String get _formattedTime {
@@ -116,7 +119,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     final success = await ref
         .read(authControllerProvider.notifier)
         .verifyPhoneOtp(
-          phone: normalizeTurkishMobileNumber(widget.phoneNumber),
+          phone: normalizePhoneNumber(widget.phoneNumber),
           token: code,
         );
     if (!mounted) return;
@@ -134,7 +137,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     final success = await ref
         .read(authControllerProvider.notifier)
         .requestPhoneOtp(
-          phone: normalizeTurkishMobileNumber(widget.phoneNumber),
+          phone: normalizePhoneNumber(widget.phoneNumber),
           isResend: true,
         );
     if (!mounted) return;

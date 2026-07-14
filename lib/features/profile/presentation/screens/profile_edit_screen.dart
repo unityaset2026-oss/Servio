@@ -117,7 +117,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final draft = ProfileDraft(
       userId: userId,
       fullName: _nameCtrl.text.trim(),
-      phone: normalizeTurkishMobileNumber(_phoneCtrl.text),
+      phone: normalizePhoneNumber(_phoneCtrl.text),
       email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
       avatarUrl: _avatarUrl,
       city: _cityCtrl.text.trim(),

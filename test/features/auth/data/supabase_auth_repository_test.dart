@@ -39,7 +39,7 @@ void main() {
       expect(payload, {
         'id': 'user-1',
         'full_name': 'Mehmet Akif',
-        'phone': '5321234567',
+        'phone': '+905321234567',
         'email': 'test@servio.com',
         'role': 'customer',
         'customer_type': null,
@@ -60,6 +60,7 @@ void main() {
       expect(payload['role'], 'provider');
       expect(payload['customer_type'], isNull);
       expect(payload['is_profile_completed'], isFalse);
+      expect(payload['phone'], '+905321234567');
     });
   });
 

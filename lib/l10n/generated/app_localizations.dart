@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneHint.
   ///
   /// In tr, this message translates to:
-  /// **'5XX XXX XX XX'**
+  /// **'Telefonu ülke koduyla girin'**
   String get phoneHint;
 
   /// No description provided for @email.
@@ -1673,7 +1673,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneOrEmailHint.
   ///
   /// In tr, this message translates to:
-  /// **'5XX XXX XX XX veya ornek@servio.com'**
+  /// **'Telefonu ülke koduyla veya e-posta adresinizi girin'**
   String get phoneOrEmailHint;
 
   /// No description provided for @password.
@@ -1859,7 +1859,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyPhoneSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'+90 {phoneNumber} numarasına gönderilen 6 haneli kodu girin.'**
+  /// **'{phoneNumber} numarasına gönderilen 6 haneli kodu girin.'**
   String verifyPhoneSubtitle(Object phoneNumber);
 
   /// No description provided for @requestNewCodeAvailable.
@@ -3845,7 +3845,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationPhone.
   ///
   /// In tr, this message translates to:
-  /// **'Geçerli bir telefon numarası giriniz (5xxxxxxxxx)'**
+  /// **'Geçerli bir telefon numarası giriniz. Türkiye dışı numaralarda ülke kodu kullanın.'**
   String get validationPhone;
 
   /// No description provided for @validationEmail.

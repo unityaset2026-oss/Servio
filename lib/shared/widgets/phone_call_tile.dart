@@ -21,12 +21,10 @@ class PhoneCallTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normalized = phone == null
-        ? ''
-        : normalizeTurkishMobileNumber(phone!);
+    final normalized = phone == null ? '' : normalizePhoneNumber(phone!);
     if (normalized.isEmpty) return const SizedBox.shrink();
 
-    final display = formatTurkishMobileNumber(normalized);
+    final display = formatPhoneNumberForDisplay(normalized);
     return InkWell(
       onTap: () => _call(context, normalized),
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -88,7 +86,7 @@ class PhoneCallTile extends StatelessWidget {
   }
 
   Future<void> _call(BuildContext context, String normalized) async {
-    final uri = Uri(scheme: 'tel', path: '+90$normalized');
+    final uri = Uri(scheme: 'tel', path: normalized);
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -63,7 +63,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final phone = normalizeTurkishMobileNumber(_phoneController.text);
+    final phone = normalizePhoneNumber(_phoneController.text);
     ref.read(authControllerProvider.notifier).selectRole(UserRole.customer);
     final success = await ref
         .read(authControllerProvider.notifier)
@@ -175,9 +175,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: AppSpacing.md),
             AuthTextField(
               label: l10n.phone,
-              hintText: '5XX XXX XX XX',
+              hintText: l10n.phoneHint,
               prefixIcon: Icons.phone_rounded,
-              keyboardType: TextInputType.phone,
+              keyboardType: TextInputType.text,
               controller: _phoneController,
               focusNode: _phoneFocus,
               textInputAction: TextInputAction.next,

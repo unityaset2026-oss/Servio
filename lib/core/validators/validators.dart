@@ -59,13 +59,12 @@ class Validators {
     return compose([minLength(min, label, l10n), maxLength(max, label, l10n)]);
   }
 
-  /// Turkey mobile phone number: 5xx xxx xx xx.
   static String? phone(String? value, [AppLocalizations? l10n]) {
     if (value == null || value.isEmpty) return null;
-    if (!isValidTurkishMobileNumber(value)) {
+    if (!isValidPhoneNumber(value)) {
       return l10n != null
           ? l10n.validationPhone
-          : 'Please enter a valid phone number (5xxxxxxxxx)';
+          : 'Please enter a valid phone number';
     }
     return null;
   }

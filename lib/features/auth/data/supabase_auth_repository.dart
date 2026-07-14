@@ -148,7 +148,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }) async {
     try {
       await _clearPersistedOAuthRole();
-      final normalizedPhone = normalizeTurkishMobileNumber(phone);
+      final normalizedPhone = normalizePhoneNumber(phone);
       final response = await _signInWithPhonePasswordFallback(
         normalizedPhone,
         password,
@@ -186,7 +186,7 @@ class SupabaseAuthRepository implements AuthRepository {
     }
 
     return _supabase.auth.signInWithPassword(
-      phone: '+90$normalizedPhone',
+      phone: normalizedPhone,
       password: password,
     );
   }
@@ -204,12 +204,22 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   Future<String?> _loginEmailForPhone(String normalizedPhone) async {
-    final response = await _supabase.rpc<Object?>(
-      'get_login_email_by_phone',
-      params: {'phone_number': normalizedPhone},
-    );
-    final email = _normalizeLookupEmailResponse(response);
-    return email.isEmpty ? null : email;
+    final candidates = <String>{
+      normalizedPhone,
+      if (turkishPhoneDigits(normalizedPhone) case final local?)
+        ...{local, '0$local'},
+    };
+
+    for (final candidate in candidates) {
+      final response = await _supabase.rpc<Object?>(
+        'get_login_email_by_phone',
+        params: {'phone_number': candidate},
+      );
+      final email = _normalizeLookupEmailResponse(response);
+      if (email.isNotEmpty) return email;
+    }
+
+    return null;
   }
 
   AuthFailure _mapProfilePersistenceFailure(PostgrestException error) {
@@ -226,8 +236,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }) async {
     try {
       await _clearPersistedOAuthRole();
-      final normalizedPhone = normalizeTurkishMobileNumber(phone);
-      await _supabase.auth.signInWithOtp(phone: '+90$normalizedPhone');
+      final normalizedPhone = normalizePhoneNumber(phone);
+      await _supabase.auth.signInWithOtp(phone: normalizedPhone);
       return const AuthResult.success(null);
     } on AuthException catch (error) {
       return AuthResult.failure(AuthFailure.fromAuthException(error.message));
@@ -245,7 +255,7 @@ class SupabaseAuthRepository implements AuthRepository {
     try {
       await _clearPersistedOAuthRole();
       final response = await _supabase.auth.verifyOTP(
-        phone: '+90${normalizeTurkishMobileNumber(phone)}',
+        phone: normalizePhoneNumber(phone),
         token: token,
         type: OtpType.sms,
       );
@@ -286,7 +296,16 @@ class SupabaseAuthRepository implements AuthRepository {
         'check_phone_exists',
         params: {'phone_number': phone},
       );
-      if (phoneCheck is bool && phoneCheck) {
+      final legacyTurkishPhone = turkishPhoneDigits(phone);
+      final legacyPhoneCheck = phoneCheck is bool && phoneCheck;
+      final legacyLocalCheck =
+          !legacyPhoneCheck && legacyTurkishPhone != null
+          ? await _supabase.rpc(
+              'check_phone_exists',
+              params: {'phone_number': legacyTurkishPhone},
+            )
+          : false;
+      if (legacyPhoneCheck || legacyLocalCheck == true) {
         return const AuthResult.failure(AuthFailure.phoneAlreadyExists());
       }
 
@@ -536,7 +555,7 @@ Map<String, dynamic> registrationProfilePayload({
   return {
     'id': userId,
     'full_name': fullName,
-    'phone': normalizeTurkishMobileNumber(phone),
+    'phone': normalizePhoneNumber(phone),
     'email': email.trim().toLowerCase(),
     'role': role.value,
     'customer_type': role == UserRole.provider ? null : customerType,

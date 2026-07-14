@@ -4,21 +4,21 @@ import 'package:servio/features/auth/presentation/widgets/phone_formatter.dart';
 
 void main() {
   group('PhoneFormatter', () {
-    test('formats local mobile number', () {
+    test('keeps a sanitized international number', () {
       final formatter = PhoneFormatter();
 
       final result = formatter.formatEditUpdate(
         TextEditingValue.empty,
         const TextEditingValue(
-          text: '5321234567',
-          selection: TextSelection.collapsed(offset: 10),
+          text: '+1 (415) 555-2671',
+          selection: TextSelection.collapsed(offset: 17),
         ),
       );
 
-      expect(result.text, '532 123 45 67');
+      expect(result.text, '+14155552671');
     });
 
-    test('drops leading zero while formatting', () {
+    test('keeps only digits for local input', () {
       final formatter = PhoneFormatter();
 
       final result = formatter.formatEditUpdate(
@@ -29,7 +29,7 @@ void main() {
         ),
       );
 
-      expect(result.text, '532 123 45 67');
+      expect(result.text, '05321234567');
     });
   });
 }

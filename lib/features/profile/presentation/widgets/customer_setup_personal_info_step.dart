@@ -55,7 +55,7 @@ class CustomerSetupPersonalInfoStep extends StatelessWidget {
           controller: phoneCtrl,
           focusNode: phoneFocus,
           hintText: l10n.phoneHint,
-          keyboardType: TextInputType.phone,
+          keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
           inputFormatters: [PhoneFormatter()],
           validator: Validators.compose([
