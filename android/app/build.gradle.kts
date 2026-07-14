@@ -1,5 +1,6 @@
 import java.util.Base64
 import java.util.Properties
+import org.gradle.api.tasks.compile.JavaCompile
 
 plugins {
     id("com.android.application")
@@ -36,6 +37,24 @@ fun extractDartDefine(name: String): String? {
             ?.get(1)
     } else {
         null
+    }
+}
+
+fun stripIntegrationTestRegistrant() {
+    val registrant = file("src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java")
+    if (!registrant.exists()) return
+
+    val integrationTestBlock = """
+    try {
+      flutterEngine.getPlugins().add(new dev.flutter.plugins.integration_test.IntegrationTestPlugin());
+    } catch (Exception e) {
+      Log.e(TAG, "Error registering plugin integration_test, dev.flutter.plugins.integration_test.IntegrationTestPlugin", e);
+    }
+"""
+
+    val updated = registrant.readText().replace(integrationTestBlock, "")
+    if (updated != registrant.readText()) {
+        registrant.writeText(updated)
     }
 }
 
@@ -102,4 +121,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    doFirst {
+        stripIntegrationTestRegistrant()
+    }
 }
