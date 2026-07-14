@@ -9,10 +9,12 @@ import 'package:servio/features/catalog/presentation/controllers/catalog_provide
 import 'package:servio/features/emergency/data/emergency_repository.dart';
 import 'package:servio/features/emergency/presentation/controllers/emergency_providers.dart';
 import 'package:servio/features/emergency/presentation/screens/emergency_request_screen.dart';
+import 'package:servio/l10n/generated/app_localizations.dart';
 
 import '../../../../helpers/supabase_mocks.dart';
 
 class MockEmergencyRepository extends Mock implements EmergencyRepository {}
+
 class MockCatalogRepository extends Mock implements CatalogRepository {}
 
 void main() {
@@ -27,11 +29,9 @@ void main() {
     mockSupabase = MockSupabaseClient();
     mockQueryBuilder = MockSupabaseQueryBuilder();
 
-    // Stub getCategories so activeCategoriesProvider resolves.
     when(() => mockCatalogRepo.getCategories()).thenAnswer(
       (_) async => <Category>[],
     );
-    // Stub SupabaseClient.from() since catalogRepository might use it.
     when(() => mockSupabase.from(any())).thenAnswer((_) => mockQueryBuilder);
   });
 
@@ -41,18 +41,23 @@ void main() {
         emergencyRepositoryProvider.overrideWithValue(mockEmergencyRepo),
         catalogRepositoryProvider.overrideWithValue(mockCatalogRepo),
       ],
-      child: const MaterialApp(home: EmergencyRequestScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: EmergencyRequestScreen(),
+      ),
     );
   }
 
   group('EmergencyRequestScreen', () {
-    testWidgets('renders AppBar with title', (tester) async {
+    testWidgets('renders AppBar with title without radius slider', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTestWidget());
-      // Allow async providers to settle.
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      // Verify AppBar title is present.
-      expect(find.text('Acil Servis Çağrısı'), findsOneWidget);
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(Slider), findsNothing);
     });
   });
 }

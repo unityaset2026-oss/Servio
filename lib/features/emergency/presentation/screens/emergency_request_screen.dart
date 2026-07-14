@@ -17,7 +17,6 @@ import '../controllers/emergency_request_controller.dart';
 import '../widgets/emergency_header.dart';
 import '../widgets/emergency_category_picker.dart';
 import '../widgets/emergency_location_picker.dart';
-import '../widgets/emergency_radius_selector.dart';
 import '../widgets/emergency_error_banner.dart';
 import '../widgets/emergency_voice_recorder.dart';
 import '../widgets/emergency_transcript_box.dart';
@@ -36,7 +35,6 @@ class _EmergencyRequestScreenState
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _budgetController = TextEditingController();
-  double _radiusKm = 5.0;
   String? _autoLocationTranscript;
 
   @override
@@ -191,16 +189,6 @@ class _EmergencyRequestScreenState
 
             const EmergencyLocationPicker(),
             const SizedBox(height: AppSpacing.md),
-
-            EmergencyRadiusSlider(
-              value: _radiusKm,
-              onChanged: (v) {
-                setState(() => _radiusKm = v);
-                ref
-                    .read(emergencyRequestControllerProvider.notifier)
-                    .setRadius(v);
-              },
-            ),
             const SizedBox(height: AppSpacing.xl),
 
             if (state.voiceTranscript != null &&
