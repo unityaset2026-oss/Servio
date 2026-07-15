@@ -27,6 +27,6 @@ RepositoryException repositoryExceptionFromObject(Object error) {
 
   return const RepositoryException(
     RepositoryFailureType.unknown,
-    'Operation failed. Please try again.',
+    'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
   );
 }

@@ -4,37 +4,37 @@ class AuthFailure {
   const AuthFailure.invalidCredentials()
     : this._(
         AuthFailureType.invalidCredentials,
-        'Invalid credentials. Please check your information.',
+        'Giriş bilgileri hatalı. Lütfen bilgilerinizi kontrol edin.',
       );
 
   const AuthFailure.network()
     : this._(
         AuthFailureType.network,
-        'Connection error. Please check your internet connection and try again.',
+        'Bağlantı hatası. İnternet bağlantınızı kontrol edip tekrar deneyin.',
       );
 
   const AuthFailure.otpExpired()
     : this._(
         AuthFailureType.otpExpired,
-        'Verification code expired. Request a new code and try again.',
+        'Doğrulama kodunun süresi doldu. Yeni kod isteyip tekrar deneyin.',
       );
 
   const AuthFailure.otpInvalid()
     : this._(
         AuthFailureType.otpInvalid,
-        'Invalid verification code. Check the code and try again.',
+        'Doğrulama kodu hatalı. Kodu kontrol edip tekrar deneyin.',
       );
 
   const AuthFailure.emailAlreadyExists()
     : this._(
         AuthFailureType.emailAlreadyExists,
-        'An account with this email already exists. You can log in or reset your password.',
+        'Bu e-posta ile kayıtlı bir hesap var. Giriş yapabilir veya şifrenizi sıfırlayabilirsiniz.',
       );
 
   const AuthFailure.phoneAlreadyExists()
     : this._(
         AuthFailureType.phoneAlreadyExists,
-        'This phone number is already in use. Try logging in or enter a different number.',
+        'Bu telefon numarası zaten kullanılıyor. Giriş yapmayı deneyin veya farklı bir numara girin.',
       );
 
   const AuthFailure.rateLimited()
