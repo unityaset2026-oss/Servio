@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import 'crash_reporting_service.dart';
+
 /// Background message handler — fires when app is terminated.
 /// Must be a top-level function with @pragma('vm:entry-point').
 /// The notification payload's `notification` field is auto-displayed
@@ -58,8 +60,13 @@ class FcmService {
       if (initialMessage != null) {
         _handleNotificationTap(initialMessage);
       }
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('FCM: Initialization error -- $e');
+      CrashReportingService.recordNonFatal(
+        e,
+        stack,
+        reason: 'FCM service initialization failed',
+      );
     }
   }
 
@@ -144,8 +151,13 @@ class FcmService {
     try {
       debugPrint('FCM: Token refreshed');
       await onToken(token);
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('FCM: Token refresh registration failed -- $e');
+      CrashReportingService.recordNonFatal(
+        e,
+        stack,
+        reason: 'FCM token refresh registration failed',
+      );
     }
   }
 

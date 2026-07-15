@@ -17,6 +17,7 @@ import '../../features/notifications/presentation/controllers/notification_provi
 import '../../features/auth/presentation/controllers/auth_providers.dart';
 import 'fcm_service.dart';
 import 'supabase_provider.dart';
+import 'crash_reporting_service.dart';
 
 final fcmServiceProvider = Provider<FcmService>((ref) => FcmService());
 
@@ -197,8 +198,13 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
             ),
           ),
         );
-      } catch (e) {
+      } catch (e, stack) {
         debugPrint('Local notifications init failed: $e');
+        CrashReportingService.recordNonFatal(
+          e,
+          stack,
+          reason: 'Local notifications init failed',
+        );
       }
     }
 
@@ -216,8 +222,13 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
           unawaited(_showForegroundNotification(message));
         },
       );
-    } catch (e) {
+    } catch (e, stack) {
       debugPrint('FCM Initializer: $e');
+      CrashReportingService.recordNonFatal(
+        e,
+        stack,
+        reason: 'FCM initializer failed',
+      );
     }
   }
 

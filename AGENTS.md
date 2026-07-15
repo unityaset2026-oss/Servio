@@ -146,7 +146,7 @@ Detay: `.claude/rules/style.md`
 - Supabase sorgusu **sadece repository katmanında**, UI asla direkt erişmez
 - RLS policylerine güvenilir, client-side ek filtreleme yapılmaz
 - Medya Cloudflare R2'de, upload signed URL ile, secret/access key client'ta bulunmaz
-- Firebase sadece FCM push notification için
+- Firebase client-side sadece FCM push notification ve Crashlytics crash/error tracking için; service role/secret client'a yazılmaz
 - `.env` asla commit edilmez, key'ler `--dart-define` ile gelir
 
 Detay: `.claude/rules/supabase.md`
@@ -201,6 +201,8 @@ flutter test --coverage                                   # Coverage %50 altına
 | `lib/core/config/supabase_config.dart` | Supabase başlatma |
 | `lib/core/services/supabase_provider.dart` | Supabase client provider'ı |
 | `lib/core/services/fcm_service.dart` | FCM push notification |
+| `lib/core/services/fcm_initializer.dart` | FCM ve local notification init |
+| `lib/core/services/crash_reporting_service.dart` | Crashlytics raporlama servisi |
 | `lib/core/services/r2_upload_service.dart` | Signed URL ile R2 upload |
 | `lib/core/errors/app_exception.dart` | Hata tipleri |
 | `lib/core/validators/validators.dart` | Input validator'ları |

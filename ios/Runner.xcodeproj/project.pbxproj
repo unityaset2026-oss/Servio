@@ -204,6 +204,7 @@
 				41D49727AA9DC4B47290FADD /* [CP] Embed Pods Frameworks */,
 				08364AE561627DD7232EB08B /* [CP] Copy Pods Resources */,
 				60C2AA91DEB2A5D831172B6A /* FlutterFire: "flutterfire bundle-service-file" */,
+				7C1B4EF22C3E4D7FA80C6F01 /* Firebase Crashlytics: Upload dSYMs */,
 				1F96A6FB5D886E7001E8E5C1 /* Patch objective_c Platform */,
 			);
 			buildRules = (
@@ -374,7 +375,31 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\n#!/bin/bash\nPATH=\"${PATH}:$FLUTTER_ROOT/bin:${PUB_CACHE}/bin:$HOME/.pub-cache/bin\"\nflutterfire bundle-service-file --plist-destination=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\" --build-configuration=${CONFIGURATION} --platform=ios --apple-project-path=\"${SRCROOT}\"\n";
+			shellScript = "\n#!/bin/bash\nset -e\nPATH=\"${PATH}:$FLUTTER_ROOT/bin:${PUB_CACHE}/bin:$HOME/.pub-cache/bin\"\nif command -v flutterfire >/dev/null 2>&1; then\n  flutterfire bundle-service-file --plist-destination=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\" --build-configuration=${CONFIGURATION} --platform=ios --apple-project-path=\"${SRCROOT}\"\nelse\n  PLIST_SOURCE=\"${SRCROOT}/Runner/GoogleService-Info.plist\"\n  PLIST_DEST=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/GoogleService-Info.plist\"\n  if [ ! -f \"${PLIST_SOURCE}\" ]; then\n    echo \"error: GoogleService-Info.plist not found at ${PLIST_SOURCE}\" >&2\n    exit 1\n  fi\n  mkdir -p \"$(dirname \"${PLIST_DEST}\")\"\n  cp \"${PLIST_SOURCE}\" \"${PLIST_DEST}\"\nfi\n";
+		};
+		7C1B4EF22C3E4D7FA80C6F01 /* Firebase Crashlytics: Upload dSYMs */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Firebase Crashlytics: Upload dSYMs";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/FirebaseCrashlytics/run\"\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
