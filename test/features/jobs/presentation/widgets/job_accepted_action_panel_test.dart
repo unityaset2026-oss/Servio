@@ -122,7 +122,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Usta iletişimi'), findsOneWidget);
-      expect(find.text('532 123 45 67'), findsOneWidget);
+      expect(find.text('+90 532 123 45 67'), findsOneWidget);
     });
 
     testWidgets('shows Randevu Detayı when appointment exists', (tester) async {

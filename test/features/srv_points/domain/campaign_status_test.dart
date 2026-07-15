@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/srv_points/domain/campaign_status.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   group('CampaignStatus', () {
     test('has 7 statuses in correct order', () {
       expect(CampaignStatus.values.length, 7);
@@ -30,18 +33,21 @@ void main() {
     });
 
     test('label returns Turkish label for each status', () {
-      expect(CampaignStatus.draft.label, 'Taslak');
-      expect(CampaignStatus.pendingReview.label, 'Onay Bekliyor');
-      expect(CampaignStatus.active.label, 'Aktif');
-      expect(CampaignStatus.rejected.label, 'Reddedildi');
-      expect(CampaignStatus.paused.label, 'Duraklatildi');
-      expect(CampaignStatus.expired.label, 'Suresi Doldu');
-      expect(CampaignStatus.removed.label, 'Kaldirildi');
+      expect(CampaignStatus.draft.label(l10n), l10n.draftLabel);
+      expect(
+        CampaignStatus.pendingReview.label(l10n),
+        l10n.pendingApprovalLabel,
+      );
+      expect(CampaignStatus.active.label(l10n), l10n.active);
+      expect(CampaignStatus.rejected.label(l10n), l10n.rejectedLabel);
+      expect(CampaignStatus.paused.label(l10n), l10n.pausedLabel);
+      expect(CampaignStatus.expired.label(l10n), l10n.expiredLabel);
+      expect(CampaignStatus.removed.label(l10n), l10n.removedLabel);
     });
 
     test('all statuses have non-empty label', () {
       for (final status in CampaignStatus.values) {
-        expect(status.label, isNotEmpty);
+        expect(status.label(l10n), isNotEmpty);
       }
     });
 

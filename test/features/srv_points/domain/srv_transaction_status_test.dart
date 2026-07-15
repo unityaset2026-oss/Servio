@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/srv_points/domain/srv_transaction_status.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   group('SrvTransactionStatus', () {
     test('has 5 statuses', () {
       expect(SrvTransactionStatus.values.length, 5);
@@ -16,17 +19,20 @@ void main() {
     });
 
     test('label returns Turkish label for each status', () {
-      expect(SrvTransactionStatus.approved.label, 'Onaylandi');
-      expect(SrvTransactionStatus.pending.label, 'Bekliyor');
-      expect(SrvTransactionStatus.underReview.label, 'Incelemede');
-      expect(SrvTransactionStatus.cancelled.label, 'Iptal Edildi');
-      expect(SrvTransactionStatus.refunded.label, 'Iade Edildi');
+      expect(SrvTransactionStatus.approved.label(l10n), l10n.txnApproved);
+      expect(SrvTransactionStatus.pending.label(l10n), l10n.txnPending);
+      expect(
+        SrvTransactionStatus.underReview.label(l10n),
+        l10n.txnUnderReview,
+      );
+      expect(SrvTransactionStatus.cancelled.label(l10n), l10n.txnCancelled);
+      expect(SrvTransactionStatus.refunded.label(l10n), l10n.txnRefunded);
     });
 
     test('all statuses have non-empty value and label', () {
       for (final status in SrvTransactionStatus.values) {
         expect(status.value, isNotEmpty);
-        expect(status.label, isNotEmpty);
+        expect(status.label(l10n), isNotEmpty);
       }
     });
   });

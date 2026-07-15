@@ -1,19 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/srv_points/domain/srv_transaction_filter.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   group('SrvTransactionFilter', () {
     test('has 6 filters', () {
       expect(SrvTransactionFilter.values.length, 6);
     });
 
     test('label returns correct Turkish label', () {
-      expect(SrvTransactionFilter.all.label, 'Tümü');
-      expect(SrvTransactionFilter.earned.label, 'Kazanılan');
-      expect(SrvTransactionFilter.sent.label, 'Gönderilen');
-      expect(SrvTransactionFilter.spent.label, 'Harcama');
-      expect(SrvTransactionFilter.pending.label, 'Bekleyen');
-      expect(SrvTransactionFilter.underReview.label, 'İncelemede');
+      expect(SrvTransactionFilter.all.label(l10n), l10n.allLabel);
+      expect(SrvTransactionFilter.earned.label(l10n), l10n.earnedLabel);
+      expect(SrvTransactionFilter.sent.label(l10n), l10n.sentLabel);
+      expect(SrvTransactionFilter.spent.label(l10n), l10n.spendLabel);
+      expect(
+        SrvTransactionFilter.pending.label(l10n),
+        l10n.walletSummaryPending,
+      );
+      expect(SrvTransactionFilter.underReview.label(l10n), l10n.underReview);
     });
 
     test('customerTypeList returns correct types for earned', () {

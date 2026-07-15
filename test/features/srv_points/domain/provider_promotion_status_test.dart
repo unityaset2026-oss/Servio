@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/srv_points/domain/provider_promotion_status.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   group('ProviderPromotionStatus', () {
     test('has 4 statuses in correct order', () {
       expect(ProviderPromotionStatus.values.length, 4);
@@ -24,15 +27,24 @@ void main() {
     });
 
     test('label returns Turkish label for each status', () {
-      expect(ProviderPromotionStatus.active.label, 'Aktif');
-      expect(ProviderPromotionStatus.expired.label, 'Suresi Doldu');
-      expect(ProviderPromotionStatus.cancelled.label, 'Iptal Edildi');
-      expect(ProviderPromotionStatus.underReview.label, 'Incelemede');
+      expect(ProviderPromotionStatus.active.label(l10n), l10n.promotionActive);
+      expect(
+        ProviderPromotionStatus.expired.label(l10n),
+        l10n.promotionExpired,
+      );
+      expect(
+        ProviderPromotionStatus.cancelled.label(l10n),
+        l10n.promotionCancelled,
+      );
+      expect(
+        ProviderPromotionStatus.underReview.label(l10n),
+        l10n.promotionUnderReview,
+      );
     });
 
     test('all statuses have non-empty label', () {
       for (final status in ProviderPromotionStatus.values) {
-        expect(status.label, isNotEmpty);
+        expect(status.label(l10n), isNotEmpty);
       }
     });
 
