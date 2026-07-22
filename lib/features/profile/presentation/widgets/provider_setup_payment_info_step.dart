@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/route_paths.dart';
-import '../../../../core/formatters/iban_input_formatters.dart';
 import '../../../../core/formatters/numeric_input_formatters.dart';
 import '../../../../core/localization/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -26,9 +25,7 @@ class ProviderSetupPaymentInfoStep extends ConsumerStatefulWidget {
 class _ProviderSetupPaymentInfoStepState
     extends ConsumerState<ProviderSetupPaymentInfoStep> {
   final _formKey = GlobalKey<FormState>();
-  final _ibanCtrl = TextEditingController();
   final _tcknCtrl = TextEditingController();
-  final _accountNameCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -38,30 +35,23 @@ class _ProviderSetupPaymentInfoStepState
 
   @override
   void dispose() {
-    _ibanCtrl.dispose();
     _tcknCtrl.dispose();
-    _accountNameCtrl.dispose();
     super.dispose();
   }
 
   void _prefillFromDraft() {
     final draft = ref.read(profileSetupControllerProvider).providerDraft;
     if (draft != null) {
-      _ibanCtrl.text = draft.iban?.isNotEmpty == true ? draft.iban! : 'TR';
       _tcknCtrl.text = draft.tckn ?? '';
-      _accountNameCtrl.text = draft.accountHolderName ?? '';
-    } else {
-      _ibanCtrl.text = 'TR';
     }
   }
 
-  String? _validateIdentityOrTaxNumber(BuildContext context, String? value) {
+  String? _validateTckn(BuildContext context, String? value) {
     final l10n = context.l10n;
     if (value == null || value.trim().isEmpty) {
       return l10n.identityOrTaxNumberRequired;
     }
     final cleaned = value.replaceAll(RegExp(r'\s+'), '');
-    if (cleaned.length == 10) return Validators.taxNumber(cleaned);
     if (cleaned.length == 11) return Validators.tckn(cleaned);
     return l10n.identityOrTaxNumberLengthError;
   }
@@ -79,9 +69,9 @@ class _ProviderSetupPaymentInfoStepState
 
     if (currentDraft != null) {
       final draft = currentDraft.copyWith(
-        iban: _ibanCtrl.text.trim(),
+        iban: '',
         tckn: _tcknCtrl.text.trim(),
-        accountHolderName: _accountNameCtrl.text.trim(),
+        accountHolderName: '',
       );
       controller.updateProviderDraft(draft);
     }
@@ -127,44 +117,9 @@ class _ProviderSetupPaymentInfoStepState
           ),
           const SizedBox(height: AppSpacing.lg),
           ProviderSetupSectionCard(
-            icon: Icons.account_balance_outlined,
+            icon: Icons.badge_outlined,
             title: l10n.bankAccountInfo,
             children: [
-              const SizedBox(height: AppSpacing.md),
-              AuthTextField(
-                label: l10n.accountHolderName,
-                controller: _accountNameCtrl,
-                hintText: l10n.fullNameHint,
-                textCapitalization: TextCapitalization.words,
-                validator: Validators.compose([
-                  Validators.required,
-                  Validators.minLength(
-                    3,
-                    l10n.accountHolderNameValidationLabel,
-                  ),
-                ]),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                l10n.paymentInfoUsageNotice,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.textSecondary.withValues(alpha: 0.8),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AuthTextField(
-                label: l10n.ibanNumber,
-                controller: _ibanCtrl,
-                hintText: l10n.ibanHint,
-                textCapitalization: TextCapitalization.none,
-                inputFormatters: [IbanInputFormatters.trIban()],
-                validator: Validators.compose([
-                  Validators.required,
-                  Validators.iban,
-                ]),
-              ),
               const SizedBox(height: AppSpacing.md),
               AuthTextField(
                 label: l10n.identityOrTaxNumber,
@@ -174,8 +129,7 @@ class _ProviderSetupPaymentInfoStepState
                 inputFormatters: [
                   NumericInputFormatters.digitsOnly(maxLength: 11),
                 ],
-                validator: (value) =>
-                    _validateIdentityOrTaxNumber(context, value),
+                validator: (value) => _validateTckn(context, value),
               ),
             ],
           ),

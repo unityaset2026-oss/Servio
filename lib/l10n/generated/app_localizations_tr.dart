@@ -304,14 +304,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentRejected => 'Reddedildi';
 
   @override
-  String get paymentBankInfoTitle => 'Ödeme ve Banka\nBilgileri';
+  String get paymentBankInfoTitle => 'Kimlik\nBilgileri';
 
   @override
   String get paymentBankInfoSubtitle =>
-      'Başvuruyu tamamlamak için ödeme bilgilerinizi girin.';
+      'Başvuruyu tamamlamak için TCKN bilginizi girin.';
 
   @override
-  String get bankAccountInfo => 'Banka Hesap Bilgileri';
+  String get bankAccountInfo => 'Kimlik Bilgileri';
 
   @override
   String get accountHolderName => 'Hesap Sahibi Adı Soyadı';
@@ -330,22 +330,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ibanHint => 'TR00 0000 0000 0000 0000 0000 00';
 
   @override
-  String get identityOrTaxNumber => 'TCKN veya Vergi Numarası';
+  String get identityOrTaxNumber => 'TCKN';
 
   @override
-  String get identityOrTaxNumberHint => '11 Haneli TCKN veya Vergi No';
+  String get identityOrTaxNumberHint => '11 Haneli TCKN';
 
   @override
-  String get identityOrTaxNumberRequired =>
-      'TCKN veya vergi numarası zorunludur';
+  String get identityOrTaxNumberRequired => 'TCKN zorunludur';
 
   @override
-  String get identityOrTaxNumberLengthError =>
-      'TCKN 11 haneli, vergi numarası 10 haneli olmalıdır';
+  String get identityOrTaxNumberLengthError => 'TCKN 11 haneli olmalıdır';
 
   @override
   String get iyzicoVerificationNotice =>
-      'Ödeme ve alt işletme bilgileri bu başvurudan sonra Iyzico tarafında ayrıca doğrulanacaktır.';
+      'Kimlik bilginiz başvuru doğrulaması için kullanılacaktır.';
 
   @override
   String get submitApplication => 'Başvuruyu Gönder';

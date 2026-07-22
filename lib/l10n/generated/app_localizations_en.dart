@@ -307,14 +307,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentRejected => 'Rejected';
 
   @override
-  String get paymentBankInfoTitle => 'Payment and Bank\nInformation';
+  String get paymentBankInfoTitle => 'Identity\nInformation';
 
   @override
   String get paymentBankInfoSubtitle =>
-      'Enter your payment information to complete the application.';
+      'Enter your Turkish ID number to complete the application.';
 
   @override
-  String get bankAccountInfo => 'Bank Account Information';
+  String get bankAccountInfo => 'Identity Information';
 
   @override
   String get accountHolderName => 'Account Holder Full Name';
@@ -333,22 +333,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ibanHint => 'TR00 0000 0000 0000 0000 0000 00';
 
   @override
-  String get identityOrTaxNumber => 'Turkish ID or Tax Number';
+  String get identityOrTaxNumber => 'TCKN';
 
   @override
-  String get identityOrTaxNumberHint => '11-digit Turkish ID or Tax Number';
+  String get identityOrTaxNumberHint => '11-digit TCKN';
 
   @override
-  String get identityOrTaxNumberRequired =>
-      'Turkish ID or tax number is required';
+  String get identityOrTaxNumberRequired => 'TCKN is required';
 
   @override
-  String get identityOrTaxNumberLengthError =>
-      'Turkish ID must be 11 digits, tax number must be 10 digits';
+  String get identityOrTaxNumberLengthError => 'TCKN must be 11 digits';
 
   @override
   String get iyzicoVerificationNotice =>
-      'Payment and sub-merchant information will be verified separately by Iyzico after this application.';
+      'Your identity information will be used for application verification.';
 
   @override
   String get submitApplication => 'Submit Application';

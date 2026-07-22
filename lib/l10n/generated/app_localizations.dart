@@ -641,19 +641,19 @@ abstract class AppLocalizations {
   /// No description provided for @paymentBankInfoTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Ödeme ve Banka\nBilgileri'**
+  /// **'Kimlik\nBilgileri'**
   String get paymentBankInfoTitle;
 
   /// No description provided for @paymentBankInfoSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Başvuruyu tamamlamak için ödeme bilgilerinizi girin.'**
+  /// **'Başvuruyu tamamlamak için TCKN bilginizi girin.'**
   String get paymentBankInfoSubtitle;
 
   /// No description provided for @bankAccountInfo.
   ///
   /// In tr, this message translates to:
-  /// **'Banka Hesap Bilgileri'**
+  /// **'Kimlik Bilgileri'**
   String get bankAccountInfo;
 
   /// No description provided for @accountHolderName.
@@ -689,31 +689,31 @@ abstract class AppLocalizations {
   /// No description provided for @identityOrTaxNumber.
   ///
   /// In tr, this message translates to:
-  /// **'TCKN veya Vergi Numarası'**
+  /// **'TCKN'**
   String get identityOrTaxNumber;
 
   /// No description provided for @identityOrTaxNumberHint.
   ///
   /// In tr, this message translates to:
-  /// **'11 Haneli TCKN veya Vergi No'**
+  /// **'11 Haneli TCKN'**
   String get identityOrTaxNumberHint;
 
   /// No description provided for @identityOrTaxNumberRequired.
   ///
   /// In tr, this message translates to:
-  /// **'TCKN veya vergi numarası zorunludur'**
+  /// **'TCKN zorunludur'**
   String get identityOrTaxNumberRequired;
 
   /// No description provided for @identityOrTaxNumberLengthError.
   ///
   /// In tr, this message translates to:
-  /// **'TCKN 11 haneli, vergi numarası 10 haneli olmalıdır'**
+  /// **'TCKN 11 haneli olmalıdır'**
   String get identityOrTaxNumberLengthError;
 
   /// No description provided for @iyzicoVerificationNotice.
   ///
   /// In tr, this message translates to:
-  /// **'Ödeme ve alt işletme bilgileri bu başvurudan sonra Iyzico tarafında ayrıca doğrulanacaktır.'**
+  /// **'Kimlik bilginiz başvuru doğrulaması için kullanılacaktır.'**
   String get iyzicoVerificationNotice;
 
   /// No description provided for @submitApplication.
