@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/config/supabase_config.dart';
 import 'core/cache/hive_cache_store.dart';
+import 'core/services/crash_reporting_service.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -15,19 +16,28 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   await Hive.openBox<String>(HiveCacheStore.boxName);
-  HiveCacheStore.cleanExpired(); // fire-and-forget stale entry cleanup
+  HiveCacheStore.cleanExpired();
 
   await SupabaseConfig.initialize();
 
-  // Firebase must complete before FcmInitializer starts.
-  if (!kIsWeb && AppConfig.fcmEnabled) {
+  final firebaseNeeded =
+      !kIsWeb && (AppConfig.fcmEnabled || AppConfig.crashlyticsEnabled);
+  bool firebaseInitialized = false;
+
+  if (firebaseNeeded) {
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+      firebaseInitialized = true;
     } catch (e) {
       debugPrint('Firebase init failed: $e');
     }
+  }
+
+  if (firebaseInitialized && AppConfig.crashlyticsEnabled) {
+    await CrashReportingService.setCollectionEnabled();
+    CrashReportingService.setupGlobalErrorHandlers();
   }
 
   runApp(const ProviderScope(child: ServioApp()));

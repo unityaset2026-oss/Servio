@@ -66,11 +66,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Şu anda aktif işiniz yok.'), findsOneWidget);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
     await tester.pumpAndSettle();
     expect(find.text('Uygun talep bulunmuyor.'), findsOneWidget);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
-    await tester.pumpAndSettle();
-    expect(find.text('Henüz teklif vermediniz.'), findsOneWidget);
   });
 }

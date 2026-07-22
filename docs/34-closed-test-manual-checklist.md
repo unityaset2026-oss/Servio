@@ -48,6 +48,7 @@ Checklist:
 - [ ] Admin server-side env değerleri deploy ortamında tanımlı.
 - [ ] R2 upload ve signed URL akışı çalışıyor.
 - [ ] Firebase FCM/APNs ayarları staging build için geçerli.
+- [ ] Firebase Crashlytics aktif ve raporlama çalışıyor.
 - [ ] Google Maps API key Android ve iOS bundle/package için geçerli.
 - [ ] Iyzico sandbox veya test ortamı hazır.
 - [ ] Supabase migrations güncel.
@@ -1066,6 +1067,11 @@ Checklist:
 - [ ] Acil çağrı -> provider kabul -> canlı takip uçtan uca tamamlandı.
 - [ ] SRV wallet/kampanya/promotion smoke test tamamlandı.
 - [ ] TestFlight/Play Console kapalı test build notları hazır.
+- [ ] Crashlytics Android crash report geldi.
+- [ ] Crashlytics iOS crash report geldi.
+- [ ] dSYM uyarısı yok.
+- [ ] PII crash loglarında görünmüyor.
+- [ ] Crashlytics app version ve build number doğru.
 - [ ] Gizlilik politikası, hesap silme ve destek bilgileri mağaza gerekliliklerine uygun.
 
 ## Açık Hata Takibi

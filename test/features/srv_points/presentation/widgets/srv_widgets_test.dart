@@ -5,8 +5,11 @@ import 'package:servio/features/srv_points/domain/srv_transaction.dart';
 import 'package:servio/features/srv_points/domain/srv_transaction_type.dart';
 import 'package:servio/features/srv_points/domain/srv_transaction_status.dart';
 import 'package:servio/features/srv_points/presentation/widgets/srv_widgets.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   Widget wrap(Widget widget) => MaterialApp(
         home: Scaffold(body: widget),
       );
@@ -97,7 +100,7 @@ void main() {
 
       await tester.pumpWidget(wrap(SrvTransactionTile(transaction: tx)));
 
-      expect(find.text('Hizmet Odulu'), findsOneWidget);
+      expect(find.text(l10n.txnTypeServiceReward), findsOneWidget);
     });
   });
 
@@ -111,7 +114,7 @@ void main() {
 
       final container = tester.widget<Container>(
         find.ancestor(
-          of: find.text('Onaylandi'),
+          of: find.text(l10n.txnApproved),
           matching: find.byType(Container),
         ).first,
       );
@@ -124,11 +127,11 @@ void main() {
         status: SrvTransactionStatus.pending,
       )));
 
-      expect(find.text('Bekliyor'), findsOneWidget);
+      expect(find.text(l10n.txnPending), findsOneWidget);
 
       final container = tester.widget<Container>(
         find.ancestor(
-          of: find.text('Bekliyor'),
+          of: find.text(l10n.txnPending),
           matching: find.byType(Container),
         ).first,
       );
@@ -141,11 +144,11 @@ void main() {
         status: SrvTransactionStatus.cancelled,
       )));
 
-      expect(find.text('Iptal Edildi'), findsOneWidget);
+      expect(find.text(l10n.txnCancelled), findsOneWidget);
 
       final container = tester.widget<Container>(
         find.ancestor(
-          of: find.text('Iptal Edildi'),
+          of: find.text(l10n.txnCancelled),
           matching: find.byType(Container),
         ).first,
       );

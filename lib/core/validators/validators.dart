@@ -9,7 +9,10 @@ class Validators {
   static String? required(String? value,
       [String label = 'This field', AppLocalizations? l10n]) {
     if (value == null || value.trim().isEmpty) {
-      return l10n != null ? l10n.validationRequired(label) : '$label is required';
+      if (l10n != null) return l10n.validationRequired(label);
+      return label == 'This field'
+          ? 'Bu alan zorunludur'
+          : '$label zorunludur';
     }
     return null;
   }

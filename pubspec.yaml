@@ -1,7 +1,7 @@
 name: servio
 description: Servio - teknik servis pazaryeri mobil uygulamasi ve admin web paneli.
 publish_to: 'none'
-version: 1.0.0+15
+version: 1.0.0+20
 
 environment:
   sdk: ^3.11.0
@@ -58,6 +58,7 @@ dependencies:
   record: ^6.2.1
   hive: ^2.2.3
   hive_flutter: ^1.1.0
+  firebase_crashlytics: ^5.2.6
 
 dev_dependencies:
   flutter_test:

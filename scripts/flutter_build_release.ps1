@@ -64,6 +64,14 @@ if (-not [string]::IsNullOrWhiteSpace($envValues["FCM_ENABLED"])) {
   $dartDefines += "--dart-define=FCM_ENABLED=$($envValues["FCM_ENABLED"])"
 }
 
+if (-not [string]::IsNullOrWhiteSpace($envValues["CRASHLYTICS_ENABLED"])) {
+  $dartDefines += "--dart-define=CRASHLYTICS_ENABLED=$($envValues["CRASHLYTICS_ENABLED"])"
+}
+
+if (-not [string]::IsNullOrWhiteSpace($envValues["CRASHLYTICS_TEST_ENABLED"])) {
+  $dartDefines += "--dart-define=CRASHLYTICS_TEST_ENABLED=$($envValues["CRASHLYTICS_TEST_ENABLED"])"
+}
+
 Push-Location $RootDir
 try {
   flutter build appbundle --release @dartDefines @args

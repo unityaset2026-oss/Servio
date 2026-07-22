@@ -154,7 +154,7 @@ void main() {
 
     verify(
       () => mockAuthRepo.signInWithPhonePassword(
-        phone: '5449721371',
+        phone: '+905449721371',
         password: 'password123',
         role: any(named: 'role'),
       ),

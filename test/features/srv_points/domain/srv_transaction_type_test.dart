@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/srv_points/domain/srv_transaction_type.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   group('SrvTransactionType', () {
     test('has 10 transaction types', () {
       expect(SrvTransactionType.values.length, 10);
@@ -36,37 +39,46 @@ void main() {
     });
 
     test('label returns Turkish label for each type', () {
-      expect(SrvTransactionType.serviceReward.label, 'Hizmet Odulu');
       expect(
-        SrvTransactionType.providerSatisfactionBonus.label,
-        'Memnuniyet Bonusu',
+        SrvTransactionType.serviceReward.label(l10n),
+        l10n.txnTypeServiceReward,
       );
       expect(
-        SrvTransactionType.providerDissatisfactionPenalty.label,
-        'Memnuniyetsizlik Cezasi',
+        SrvTransactionType.providerSatisfactionBonus.label(l10n),
+        l10n.txnTypeSatisfactionBonus,
       );
       expect(
-        SrvTransactionType.discountTransferHold.label,
-        'Indirim Transfer Beklemede',
+        SrvTransactionType.providerDissatisfactionPenalty.label(l10n),
+        l10n.txnTypeDissatisfactionPenalty,
       );
       expect(
-        SrvTransactionType.discountTransferRelease.label,
-        'Indirim Transfer Aktarildi',
+        SrvTransactionType.discountTransferHold.label(l10n),
+        l10n.txnTypeDiscountHold,
       );
       expect(
-        SrvTransactionType.discountTransferRefund.label,
-        'Indirim Transfer Iade',
+        SrvTransactionType.discountTransferRelease.label(l10n),
+        l10n.txnTypeDiscountRelease,
       );
-      expect(SrvTransactionType.adSpend.label, 'Reklam Harcamasi');
-      expect(SrvTransactionType.campaignBoost.label, 'Kampanya One Cikarma');
-      expect(SrvTransactionType.refund.label, 'Iade');
-      expect(SrvTransactionType.adminAdjustment.label, 'Admin Duzenlemesi');
+      expect(
+        SrvTransactionType.discountTransferRefund.label(l10n),
+        l10n.txnTypeDiscountRefund,
+      );
+      expect(SrvTransactionType.adSpend.label(l10n), l10n.txnTypeAdSpend);
+      expect(
+        SrvTransactionType.campaignBoost.label(l10n),
+        l10n.txnTypeCampaignBoost,
+      );
+      expect(SrvTransactionType.refund.label(l10n), l10n.txnTypeRefund);
+      expect(
+        SrvTransactionType.adminAdjustment.label(l10n),
+        l10n.txnTypeAdminAdjustment,
+      );
     });
 
     test('all types have non-empty value and label', () {
       for (final type in SrvTransactionType.values) {
         expect(type.value, isNotEmpty);
-        expect(type.label, isNotEmpty);
+        expect(type.label(l10n), isNotEmpty);
       }
     });
   });

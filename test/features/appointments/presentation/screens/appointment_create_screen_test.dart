@@ -36,6 +36,10 @@ void main() {
     address: 'Kadıköy, İstanbul',
   );
 
+  Job jobWithFuturePreferredDate() => testJob.copyWith(
+        preferredDate: DateTime.now().add(const Duration(days: 2)),
+      );
+
   final testOffer = Offer(
     id: 'offer-1',
     jobId: 'job-1',
@@ -70,6 +74,18 @@ void main() {
         routerConfig: router,
       ),
     );
+  }
+
+  Future<void> pickDefaultTime(WidgetTester tester) async {
+    await tester.tap(find.text('Saat Seç'));
+    await tester.pumpAndSettle();
+
+    final okButton = find.text('OK');
+    final confirmButton = okButton.evaluate().isNotEmpty
+        ? okButton.last
+        : find.text('TAMAM').last;
+    await tester.tap(confirmButton);
+    await tester.pumpAndSettle();
   }
 
   group('AppointmentCreateScreen', () {
@@ -231,38 +247,16 @@ void main() {
       ).thenAnswer((_) async => createdAppointment);
 
       await tester.pumpWidget(
-        wrap(AppointmentCreateScreen(job: testJob, offer: testOffer)),
+        wrap(
+          AppointmentCreateScreen(
+            job: jobWithFuturePreferredDate(),
+            offer: testOffer,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
-      // Open date picker and select a future date
-      await tester.tap(find.text('Tarih Seç'));
-      await tester.pumpAndSettle();
-
-      // Look for a day number cell in the date picker and tap it
-      // The Material DatePicker shows a calendar grid
-      final day15 = find.text('15');
-      if (day15.evaluate().isNotEmpty) {
-        await tester.tap(day15.first);
-        await tester.pumpAndSettle();
-      }
-
-      // Confirm date selection
-      final dateOkButton = find.text('OK');
-      if (dateOkButton.evaluate().isNotEmpty) {
-        await tester.tap(dateOkButton.first);
-        await tester.pumpAndSettle();
-      }
-
-      // Open time picker and confirm
-      await tester.tap(find.text('Saat Seç'));
-      await tester.pumpAndSettle();
-
-      final timeOkButton = find.text('OK');
-      if (timeOkButton.evaluate().isNotEmpty) {
-        await tester.tap(timeOkButton.last);
-        await tester.pumpAndSettle();
-      }
+      await pickDefaultTime(tester);
 
       // Submit the form
       await tester.tap(find.text('Randevuyu Kesinleştir'));
@@ -292,36 +286,16 @@ void main() {
       ).thenThrow(Exception('DB error'));
 
       await tester.pumpWidget(
-        wrap(AppointmentCreateScreen(job: testJob, offer: testOffer)),
+        wrap(
+          AppointmentCreateScreen(
+            job: jobWithFuturePreferredDate(),
+            offer: testOffer,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
-      // Open date picker and select any date
-      await tester.tap(find.text('Tarih Seç'));
-      await tester.pumpAndSettle();
-
-      // Tap any available day
-      final day15 = find.text('15');
-      if (day15.evaluate().isNotEmpty) {
-        await tester.tap(day15.first);
-        await tester.pumpAndSettle();
-      }
-
-      final dateOkButton = find.text('OK');
-      if (dateOkButton.evaluate().isNotEmpty) {
-        await tester.tap(dateOkButton.first);
-        await tester.pumpAndSettle();
-      }
-
-      // Open time picker
-      await tester.tap(find.text('Saat Seç'));
-      await tester.pumpAndSettle();
-
-      final timeOkButton = find.text('OK');
-      if (timeOkButton.evaluate().isNotEmpty) {
-        await tester.tap(timeOkButton.last);
-        await tester.pumpAndSettle();
-      }
+      await pickDefaultTime(tester);
 
       // Submit
       await tester.tap(find.text('Randevuyu Kesinleştir'));
@@ -350,35 +324,16 @@ void main() {
       ).thenAnswer((_) => completer.future);
 
       await tester.pumpWidget(
-        wrap(AppointmentCreateScreen(job: testJob, offer: testOffer)),
+        wrap(
+          AppointmentCreateScreen(
+            job: jobWithFuturePreferredDate(),
+            offer: testOffer,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
-      // Open date picker, select date
-      await tester.tap(find.text('Tarih Seç'));
-      await tester.pumpAndSettle();
-
-      final day15 = find.text('15');
-      if (day15.evaluate().isNotEmpty) {
-        await tester.tap(day15.first);
-        await tester.pumpAndSettle();
-      }
-
-      final dateOkButton = find.text('OK');
-      if (dateOkButton.evaluate().isNotEmpty) {
-        await tester.tap(dateOkButton.first);
-        await tester.pumpAndSettle();
-      }
-
-      // Open time picker
-      await tester.tap(find.text('Saat Seç'));
-      await tester.pumpAndSettle();
-
-      final timeOkButton = find.text('OK');
-      if (timeOkButton.evaluate().isNotEmpty) {
-        await tester.tap(timeOkButton.last);
-        await tester.pumpAndSettle();
-      }
+      await pickDefaultTime(tester);
 
       // Submit — button should be disabled and show loading indicator
       await tester.tap(find.text('Randevuyu Kesinleştir'));

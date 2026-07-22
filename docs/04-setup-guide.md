@@ -108,11 +108,13 @@ PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdı
 3. `GoogleService-Info.plist` dosyasını indir
 4. `ios/Runner/` dizinine kopyala
 
-### 3.4 Cloud Messaging
+### 3.4 Cloud Messaging ve Crashlytics
 
 1. Firebase Console → Cloud Messaging
 2. Cloud Messaging API'sinin aktif olduğundan emin ol
-3. **iOS özel:** Apple Developer hesabından APNs key oluştur ve Firebase'e yükle
+3. Firebase Console → Crashlytics
+4. Crashlytics dashboard'unun aktif olduğundan emin ol
+5. **iOS özel:** Apple Developer hesabından APNs key oluştur ve Firebase'e yükle
 
 ### 3.5 Google / Apple Sign-In
 
@@ -311,6 +313,10 @@ SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 
 # Maps / third-party
 GOOGLE_MAPS_API_KEY=...
+
+# Firebase flags
+FCM_ENABLED=true
+CRASHLYTICS_ENABLED=true
 
 # Admin web
 ADMIN_BASE_URL=https://admin.domain.com

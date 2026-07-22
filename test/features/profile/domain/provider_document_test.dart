@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio/features/profile/domain/provider_document.dart';
+import 'package:servio/l10n/generated/app_localizations_tr.dart';
 
 void main() {
+  final l10n = AppLocalizationsTr();
+
   group('ProviderDocument', () {
     final fullJson = {
       'id': 'doc-1',
@@ -84,9 +87,9 @@ void main() {
     });
 
     test('label returns Turkish labels', () {
-      expect(ProviderDocumentStatus.pending.label, 'İncelemede');
-      expect(ProviderDocumentStatus.approved.label, 'Onaylı');
-      expect(ProviderDocumentStatus.rejected.label, 'Reddedildi');
+      expect(ProviderDocumentStatus.pending.label(l10n), l10n.underReview);
+      expect(ProviderDocumentStatus.approved.label(l10n), l10n.approved);
+      expect(ProviderDocumentStatus.rejected.label(l10n), l10n.rejectedLabel);
     });
   });
 }
