@@ -9,13 +9,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/customer_home_provider.dart';
+import '../widgets/category_icon_resolver.dart';
 import '../widgets/home_category_chips.dart';
 import '../widgets/home_identity_widgets.dart';
 import '../widgets/home_section_header.dart';
 import '../widgets/home_service_card.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
-import '../../domain/category.dart';
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
@@ -133,7 +133,7 @@ class _CustomerGreeting extends ConsumerWidget {
               children: [
                 const HomeRolePill(label: 'Bireysel'),
                 IconButton(
-                   tooltip: context.l10n.notifications,
+                  tooltip: context.l10n.notifications,
                   color: AppColors.surface,
                   icon: const Icon(Icons.notifications_outlined),
                   onPressed: () => context.push(RoutePaths.notifications),
@@ -143,7 +143,7 @@ class _CustomerGreeting extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Text.rich(
               TextSpan(
-                  text: name.isNotEmpty ? context.l10n.helloNamePrefix : '',
+                text: name.isNotEmpty ? context.l10n.helloNamePrefix : '',
                 children: [
                   if (name.isNotEmpty)
                     TextSpan(
@@ -275,7 +275,7 @@ class _CategorySection extends ConsumerWidget {
             .map(
               (c) => HomeCategoryChip(
                 label: c.name,
-                icon: _categoryIcon(c),
+                icon: categoryIconFor(c),
                 onTap: () => context.go(
                   '${RoutePaths.providerSearch}?categoryId=${Uri.encodeComponent(c.id)}',
                 ),
@@ -342,40 +342,6 @@ class _NearbyProviders extends ConsumerWidget {
       },
     );
   }
-}
-
-IconData _categoryIcon(Category category) {
-  final text = '${category.slug} ${category.name} ${category.icon ?? ''}'
-      .toLowerCase();
-
-  if (text.contains('temiz')) return Icons.cleaning_services_rounded;
-  if (text.contains('elektr')) return Icons.electrical_services_rounded;
-  if (text.contains('tesisat') || text.contains('su')) {
-    return Icons.plumbing_rounded;
-  }
-  if (text.contains('klima') || text.contains('kombi')) {
-    return Icons.ac_unit_rounded;
-  }
-  if (text.contains('boya')) return Icons.format_paint_rounded;
-  if (text.contains('nakliye') ||
-      text.contains('tasima') ||
-      text.contains('taşıma')) {
-    return Icons.local_shipping_rounded;
-  }
-  if (text.contains('tamir') || text.contains('onar')) {
-    return Icons.handyman_rounded;
-  }
-  if (text.contains('oto') || text.contains('arac') || text.contains('araç')) {
-    return Icons.car_repair_rounded;
-  }
-  if (text.contains('bahce') || text.contains('bahçe')) {
-    return Icons.yard_rounded;
-  }
-  if (text.contains('guven') || text.contains('güven')) {
-    return Icons.security_rounded;
-  }
-
-  return Icons.home_repair_service_rounded;
 }
 
 class _CampaignBanner extends StatelessWidget {

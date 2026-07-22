@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../catalog/domain/category.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
+import '../../../catalog/presentation/widgets/category_icon_resolver.dart';
 
 class EmergencyCategoryPicker extends ConsumerWidget {
   const EmergencyCategoryPicker({
@@ -72,31 +73,6 @@ class _EmergencyCategoryDialog extends StatelessWidget {
 
   final List<Category> categories;
 
-  IconData _iconForCategory(String name, String slug) {
-    final lower = '$name$slug'.toLowerCase();
-    if (lower.contains('tesisat') || lower.contains('plumbing')) {
-      return Icons.plumbing_rounded;
-    }
-    if (lower.contains('elektrik') || lower.contains('electrical')) {
-      return Icons.bolt_rounded;
-    }
-    if (lower.contains('boya') || lower.contains('paint')) {
-      return Icons.format_paint_rounded;
-    }
-    if (lower.contains('temizlik') || lower.contains('clean')) {
-      return Icons.cleaning_services_rounded;
-    }
-    if (lower.contains('mobilya') || lower.contains('furniture')) {
-      return Icons.chair_rounded;
-    }
-    if (lower.contains('kilit') ||
-        lower.contains('çilingir') ||
-        lower.contains('locksmith')) {
-      return Icons.vpn_key_rounded;
-    }
-    return Icons.handyman_rounded;
-  }
-
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -109,10 +85,7 @@ class _EmergencyCategoryDialog extends StatelessWidget {
           itemBuilder: (context, index) {
             final cat = categories[index];
             return ListTile(
-              leading: Icon(
-                _iconForCategory(cat.name, cat.slug),
-                color: AppColors.secondary,
-              ),
+              leading: Icon(categoryIconFor(cat), color: AppColors.secondary),
               title: Text(cat.name),
               onTap: () {
                 Navigator.of(context).pop((id: cat.id, name: cat.name));

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../catalog/domain/category.dart';
+import '../../../catalog/presentation/widgets/category_icon_resolver.dart';
 import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../controllers/job_create_controller.dart';
 
@@ -14,9 +15,7 @@ class JobCategorySelection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = ref.watch(
-      jobCreateControllerProvider.select((s) => s.draft),
-    );
+    final draft = ref.watch(jobCreateControllerProvider.select((s) => s.draft));
     final selectedCategoryId = draft?.categoryId;
     final categoriesAsync = ref.watch(activeCategoriesProvider);
 
@@ -141,11 +140,9 @@ class _CategoryCard extends StatelessWidget {
               ),
               child: Center(
                 child: Icon(
-                  _iconForCategory(category.slug),
+                  categoryIconFor(category),
                   size: 20,
-                  color: isSelected
-                      ? AppColors.secondary
-                      : AppColors.primary,
+                  color: isSelected ? AppColors.secondary : AppColors.primary,
                 ),
               ),
             ),
@@ -158,9 +155,7 @@ class _CategoryCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.1,
-                  fontWeight: isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected ? AppColors.secondary : AppColors.text,
                 ),
               ),
@@ -174,47 +169,12 @@ class _CategoryCard extends StatelessWidget {
                   color: AppColors.secondary,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  size: 12,
-                  color: Colors.white,
-                ),
+                child: const Icon(Icons.check, size: 12, color: Colors.white),
               ),
             ],
           ],
         ),
       ),
     );
-  }
-
-  IconData _iconForCategory(String slug) {
-    return switch (slug) {
-      'temizlik' => Icons.cleaning_services_rounded,
-      'tadilat' => Icons.handyman_rounded,
-      'nakliyat' => Icons.local_shipping_rounded,
-      'elektrik' => Icons.electrical_services_rounded,
-      'tesisat' => Icons.plumbing_rounded,
-      'boya' => Icons.format_paint_rounded,
-      'mobilya' => Icons.chair_rounded,
-      'klima' => Icons.ac_unit_rounded,
-      'televizyon' => Icons.tv_rounded,
-      'bilgisayar' => Icons.computer_rounded,
-      'beyaz-esya' || 'beyaz_esya' => Icons.kitchen_rounded,
-      'camasir-makinesi' ||
-      'camasir_makinesi' => Icons.local_laundry_service_rounded,
-      'bulasik-makinesi' || 'bulasik_makinesi' => Icons.local_cafe_rounded,
-      'kombi' => Icons.whatshot_rounded,
-      'bahce' => Icons.yard_rounded,
-      'cati' => Icons.roofing_rounded,
-      'kamera' => Icons.videocam_rounded,
-      'otomobil' || 'araba' => Icons.directions_car_rounded,
-      'cep-telefonu' || 'telefon' => Icons.phone_android_rounded,
-      'fotograf' || 'fotografci' => Icons.camera_alt_rounded,
-      'evcil-hayvan' || 'pet' => Icons.pets_rounded,
-      'ozel-ders' || 'egitim' => Icons.school_rounded,
-      'saglik' => Icons.medical_services_rounded,
-      'guvenlik' => Icons.security_rounded,
-      _ => Icons.build_circle_rounded,
-    };
   }
 }
