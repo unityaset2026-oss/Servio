@@ -24,9 +24,27 @@ class ServioApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
+      builder: (context, child) {
+        return _KeyboardDismissOnTap(child: child ?? const SizedBox.shrink());
+      },
     );
 
     if (kIsWeb) return app;
     return FcmInitializer(child: app);
+  }
+}
+
+class _KeyboardDismissOnTap extends StatelessWidget {
+  const _KeyboardDismissOnTap({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: child,
+    );
   }
 }
