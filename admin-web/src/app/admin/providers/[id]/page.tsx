@@ -147,7 +147,7 @@ export default async function ProviderDetailPage({
                             href={doc.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-[var(--color-brand)] hover:underline"
+                            className="mt-2 inline-flex items-center rounded-full bg-[var(--color-brand)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--color-brand-strong)]"
                           >
                             Goruntule
                           </a>
@@ -169,14 +169,18 @@ export default async function ProviderDetailPage({
                           ? "text-[var(--color-success)]"
                           : doc.status === "pending"
                             ? "text-[var(--color-warning)]"
-                            : "text-[var(--color-copy)]"
+                            : doc.status === "rejected"
+                              ? "text-[var(--color-danger)]"
+                              : "text-[var(--color-copy)]"
                       }`}
                     >
                       {doc.status === "uploaded"
                         ? "Onaylandi"
                         : doc.status === "pending"
                           ? "Incelemede"
-                          : "Eksik"}
+                          : doc.status === "rejected"
+                            ? "Reddedildi"
+                            : "Eksik"}
                     </span>
                   </div>
                 ))}

@@ -157,9 +157,24 @@ export type ProviderDoc = {
   id: string;
   title: string;
   code: string;
-  status: "uploaded" | "missing" | "pending";
+  status: "uploaded" | "missing" | "pending" | "rejected";
   fileUrl?: string;
   uploadedAt?: string;
+};
+
+type ProviderDocumentRow = {
+  id: string;
+  document_type_id: string | null;
+  document_type: string | null;
+  status: string | null;
+  file_url: string | null;
+  created_at: string | null;
+};
+
+type ProviderDocumentTypeRow = {
+  id: string;
+  title: string;
+  code: string;
 };
 
 export async function getProviderDocuments(
@@ -171,37 +186,74 @@ export async function getProviderDocuments(
   const [docsRes, docTypesRes] = await Promise.all([
     adminClient
       .from("provider_documents")
-      .select("id, document_type_id, status, file_url, created_at")
-      .eq("provider_id", providerId),
+      .select("id, document_type_id, document_type, status, file_url, created_at")
+      .eq("provider_id", providerId)
+      .order("created_at", { ascending: false }),
     adminClient
       .from("provider_document_types")
-      .select("*")
-      .eq("is_active", true)
+      .select("id, title, code")
       .order("sort_order"),
   ]);
 
-  const docTypes = docTypesRes.data || [];
-  if (docTypes.length === 0) return [];
+  if (docsRes.error) {
+    console.warn("provider_documents query failed", docsRes.error);
+  }
+  if (docTypesRes.error) {
+    console.warn("provider_document_types query failed", docTypesRes.error);
+  }
 
-  const uploadedDocs = (docsRes.data || []) as Array<Record<string, unknown>>;
+  const docTypes = (docTypesRes.data || []) as ProviderDocumentTypeRow[];
+  const uploadedDocs = (docsRes.data || []) as ProviderDocumentRow[];
+  const docsByTypeId = new Map<string, ProviderDocumentRow>();
+  for (const doc of uploadedDocs) {
+    if (doc.document_type_id && !docsByTypeId.has(doc.document_type_id)) {
+      docsByTypeId.set(doc.document_type_id, doc);
+    }
+  }
 
-  return docTypes.map((dt: Record<string, unknown>) => {
-    const uploaded = uploadedDocs.find(
-      (ud) => ud.document_type_id === dt.id,
-    );
+  const rows: ProviderDoc[] = docTypes.map((dt) => {
+    const uploaded = docsByTypeId.get(dt.id);
+
     return {
-      id: dt.id as string,
-      title: dt.title as string,
-      code: dt.code as string,
-      status: uploaded
-        ? ((uploaded.status as string) === "approved"
-          ? "uploaded"
-          : "pending") as ProviderDoc["status"]
-        : "missing",
+      id: uploaded?.id ?? dt.id,
+      title: dt.title,
+      code: dt.code,
+      status: uploaded ? mapDocumentStatus(uploaded.status) : "missing",
       fileUrl: getSafeDocumentUrl(uploaded?.file_url),
-      uploadedAt: uploaded?.created_at as string | undefined,
+      uploadedAt: uploaded?.created_at ?? undefined,
     };
   });
+
+  const knownTypeIds = new Set(docTypes.map((dt) => dt.id));
+  for (const doc of uploadedDocs) {
+    if (doc.document_type_id && knownTypeIds.has(doc.document_type_id)) {
+      continue;
+    }
+
+    rows.push({
+      id: doc.id,
+      title: documentTitleFromRow(doc),
+      code: doc.document_type || "uploaded_document",
+      status: mapDocumentStatus(doc.status),
+      fileUrl: getSafeDocumentUrl(doc.file_url),
+      uploadedAt: doc.created_at ?? undefined,
+    });
+  }
+
+  return rows;
+}
+
+function mapDocumentStatus(status: string | null): ProviderDoc["status"] {
+  if (status === "approved") return "uploaded";
+  if (status === "rejected") return "rejected";
+  return "pending";
+}
+
+function documentTitleFromRow(doc: ProviderDocumentRow): string {
+  if (doc.document_type && doc.document_type.trim() !== "") {
+    return doc.document_type;
+  }
+  return "Yuklenen belge";
 }
 
 export const getProviderById = cache(
