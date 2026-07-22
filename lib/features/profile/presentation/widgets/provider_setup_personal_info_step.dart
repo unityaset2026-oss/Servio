@@ -203,7 +203,7 @@ class _ProviderSetupPersonalInfoStepState
       if (failure != null) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(failure.message)));
+        ).showSnackBar(SnackBar(content: Text(failure.localizedMessage(context.l10n))));
       }
     }
   }

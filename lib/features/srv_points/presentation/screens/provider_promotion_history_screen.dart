@@ -42,7 +42,7 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
             if ((history.isEmpty) &&
                 (active == null ||
                     active.status != ProviderPromotionStatus.active)) {
-              return _buildEmpty();
+              return _buildEmpty(context);
             }
 
             return ListView(
@@ -67,8 +67,8 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
                       left: AppSpacing.xxs,
                       bottom: AppSpacing.sm,
                     ),
-                    child: const Text(
-                      'Geçmiş',
+                    child: Text(
+                      context.l10n.pastSection,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -77,27 +77,24 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
                     ),
                   ),
                 ...history
-                    .where(
-                        (p) => p.status != ProviderPromotionStatus.active)
+                    .where((p) => p.status != ProviderPromotionStatus.active)
                     .map(
                       (promo) => Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _PromotionHistoryTile(
-                            promotion: promo),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: _PromotionHistoryTile(promotion: promo),
                       ),
                     ),
                 if (history
-                    .where(
-                        (p) => p.status != ProviderPromotionStatus.active)
+                    .where((p) => p.status != ProviderPromotionStatus.active)
                     .isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.xl),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xl,
+                    ),
                     child: Center(
                       child: Text(
-                        'Geçmiş öne çıkarma bulunmuyor.',
-                        style: TextStyle(color: AppColors.textMuted),
+                        context.l10n.boostHistoryEmpty,
+                        style: const TextStyle(color: AppColors.textMuted),
                       ),
                     ),
                   ),
@@ -111,12 +108,17 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.error_outline_rounded,
-                      size: 48, color: AppColors.error),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 48,
+                    color: AppColors.error,
+                  ),
                   const SizedBox(height: AppSpacing.md),
-                  Text(err.toString(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.error)),
+                  Text(
+                    err.toString(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.error),
+                  ),
                 ],
               ),
             ),
@@ -126,7 +128,7 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmpty() {
+  Widget _buildEmpty(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -140,27 +142,26 @@ class ProviderPromotionHistoryScreen extends ConsumerWidget {
                 color: AppColors.secondary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.trending_up_rounded,
-                  size: 40,
-                  color: AppColors.secondary.withValues(alpha: 0.6)),
+              child: Icon(
+                Icons.trending_up_rounded,
+                size: 40,
+                color: AppColors.secondary.withValues(alpha: 0.6),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Henüz öne çıkarma yok',
-              style: TextStyle(
+            Text(
+              context.l10n.noBoostYet,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'SRV puanlarınızla profilinizi öne çıkarın, daha fazla müşteriye ulaşın.',
+            Text(
+              context.l10n.noBoostYetDesc,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -193,8 +194,7 @@ class _ActivePromotionStatusCard extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border:
-            Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,13 +208,16 @@ class _ActivePromotionStatusCard extends StatelessWidget {
                   color: AppColors.secondary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
-                child: const Icon(Icons.auto_awesome_rounded,
-                    size: 18, color: AppColors.secondary),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 18,
+                  color: AppColors.secondary,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Aktif Öne Çıkarma',
+                  context.l10n.activePromotionLabel,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -231,8 +234,8 @@ class _ActivePromotionStatusCard extends StatelessWidget {
                   color: AppColors.success.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: const Text(
-                  'Aktif',
+                child: Text(
+                  context.l10n.active,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -245,13 +248,19 @@ class _ActivePromotionStatusCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              const Icon(Icons.timer_outlined,
-                  size: 18, color: AppColors.textSecondary),
+              const Icon(
+                Icons.timer_outlined,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: AppSpacing.xxs),
               Text(
                 days > 0
-                    ? '$days gün $hours saat kaldı'
-                    : '$hours saat kaldı',
+                    ? context.l10n.boostRemainingShort(
+                        days.toString(),
+                        hours.toString(),
+                      )
+                    : context.l10n.hoursLeftShort(hours.toString()),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -272,11 +281,14 @@ class _ActivePromotionStatusCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 14, color: AppColors.textMuted),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(width: AppSpacing.xxs),
               Text(
-                '${DateFormat('d MMM yyyy', 'tr').format(promotion.startTime)} - ${DateFormat('d MMM yyyy', 'tr').format(promotion.endTime)}',
+                '${DateFormat('d MMM yyyy', Localizations.localeOf(context).languageCode).format(promotion.startTime)} - ${DateFormat('d MMM yyyy', Localizations.localeOf(context).languageCode).format(promotion.endTime)}',
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textMuted,
@@ -321,7 +333,7 @@ class _PromotionHistoryTile extends StatelessWidget {
             children: [
               Text(
                 promotion.promotionType == 'profile_boost'
-                    ? 'Profil Öne Çıkarma'
+                    ? context.l10n.boostHistoryInfo
                     : promotion.promotionType,
                 style: const TextStyle(
                   fontSize: 15,
@@ -352,20 +364,28 @@ class _PromotionHistoryTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 14, color: AppColors.textMuted),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(width: AppSpacing.xxs),
               Text(
-                DateFormat('d MMM yyyy', 'tr')
-                    .format(promotion.startTime),
+                DateFormat(
+                  'd MMM yyyy',
+                  Localizations.localeOf(context).languageCode,
+                ).format(promotion.startTime),
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              const Icon(Icons.monetization_on_outlined,
-                  size: 14, color: AppColors.textMuted),
+              const Icon(
+                Icons.monetization_on_outlined,
+                size: 14,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(width: AppSpacing.xxs),
               Text(
                 '${promotion.pointsSpent} SRV',

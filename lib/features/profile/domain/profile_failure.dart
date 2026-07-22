@@ -1,3 +1,5 @@
+import '../../../l10n/generated/app_localizations.dart';
+
 class ProfileFailure {
   const ProfileFailure._(this.type, this.message);
 
@@ -27,6 +29,16 @@ class ProfileFailure {
 
   final ProfileFailureType type;
   final String message;
+
+  String localizedMessage(AppLocalizations l10n) {
+    return switch (type) {
+      ProfileFailureType.notConfigured => l10n.operationFailed,
+      ProfileFailureType.network => l10n.authNetworkError,
+      ProfileFailureType.unknown => l10n.operationFailed,
+      ProfileFailureType.validation => message,
+      ProfileFailureType.database => message,
+    };
+  }
 }
 
 enum ProfileFailureType {

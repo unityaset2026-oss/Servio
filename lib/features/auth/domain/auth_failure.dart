@@ -1,3 +1,5 @@
+import '../../../../l10n/generated/app_localizations.dart';
+
 class AuthFailure {
   const AuthFailure._(this.type, this.message);
 
@@ -69,6 +71,22 @@ class AuthFailure {
 
   final AuthFailureType type;
   final String message;
+
+  String localizedMessage(AppLocalizations l10n) {
+    return switch (type) {
+      AuthFailureType.invalidCredentials => l10n.authInvalidCredentials,
+      AuthFailureType.network => l10n.authNetworkError,
+      AuthFailureType.otpExpired => l10n.authOtpExpired,
+      AuthFailureType.otpInvalid => l10n.authOtpInvalid,
+      AuthFailureType.emailAlreadyExists => l10n.authEmailInUse,
+      AuthFailureType.phoneAlreadyExists => l10n.authPhoneInUse,
+      AuthFailureType.rateLimited => l10n.tooManyAttempts,
+      AuthFailureType.phoneNotRegistered => message,
+      AuthFailureType.smsProviderUnavailable => l10n.operationFailed,
+      AuthFailureType.notConfigured => l10n.operationFailed,
+      AuthFailureType.unknown => l10n.operationFailed,
+    };
+  }
 
   static AuthFailure fromAuthException(String message) {
     final normalized = message.toLowerCase();

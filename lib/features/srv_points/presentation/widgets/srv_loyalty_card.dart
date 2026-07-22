@@ -115,10 +115,10 @@ class SrvLoyaltyProgressCard extends StatelessWidget {
                         color: AppColors.tertiary,
                       ),
                       const SizedBox(width: AppSpacing.xxs),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          '6. hizmette %10 indirim kazanacaksınız.',
-                          style: TextStyle(
+                          context.l10n.loyaltyDiscountSixthService,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.tertiary,
                             fontWeight: FontWeight.w500,

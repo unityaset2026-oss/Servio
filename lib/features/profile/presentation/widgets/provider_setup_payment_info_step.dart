@@ -94,7 +94,7 @@ class _ProviderSetupPaymentInfoStepState
     if (!success && failure != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(failure.message),
+          content: Text(failure.localizedMessage(context.l10n)),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

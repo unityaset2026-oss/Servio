@@ -3895,6 +3895,54 @@ class AppLocalizationsTr extends AppLocalizations {
   String get categoryNotFoundLabel => 'Kategori bulunamadı';
 
   @override
+  String get loyaltyDiscountSixthService =>
+      '6. hizmette %10 indirim kazanacaksınız.';
+
+  @override
+  String get providerCategoryNotFound => 'Hizmet kategoriniz bulunamadı';
+
+  @override
+  String get campaignCategoryRequired => 'Kampanya kategorisi zorunlu';
+
+  @override
+  String get campaignTermPlaceholder => 'Kampanya şartı ekle';
+
+  @override
+  String get addTermTooltip => 'Şart ekle';
+
+  @override
+  String get removeTermTooltip => 'Şartı kaldır';
+
+  @override
+  String get mVPFixedLabel => 'MVP Sabit';
+
+  @override
+  String get activePromotionLabel => 'Aktif Öne Çıkarma';
+
+  @override
+  String get customerProfileTitle => 'Müşteri Profili';
+
+  @override
+  String appointmentStatusUpdatedBody(Object status) {
+    return 'Randevu durumu \"$status\" olarak güncellendi.';
+  }
+
+  @override
+  String get statusScheduled => 'planlandı';
+
+  @override
+  String get statusEnRoute => 'yola çıktı';
+
+  @override
+  String get statusInProgress => 'devam ediyor';
+
+  @override
+  String get statusCompleted => 'tamamlandı';
+
+  @override
+  String get statusCancelled => 'iptal edildi';
+
+  @override
   String profileLoadFailedWithError(Object err) {
     return 'Profil yüklenemedi: $err';
   }

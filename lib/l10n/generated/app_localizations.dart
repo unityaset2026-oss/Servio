@@ -7238,6 +7238,96 @@ abstract class AppLocalizations {
   /// **'Kategori bulunamadı'**
   String get categoryNotFoundLabel;
 
+  /// No description provided for @loyaltyDiscountSixthService.
+  ///
+  /// In tr, this message translates to:
+  /// **'6. hizmette %10 indirim kazanacaksınız.'**
+  String get loyaltyDiscountSixthService;
+
+  /// No description provided for @providerCategoryNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet kategoriniz bulunamadı'**
+  String get providerCategoryNotFound;
+
+  /// No description provided for @campaignCategoryRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya kategorisi zorunlu'**
+  String get campaignCategoryRequired;
+
+  /// No description provided for @campaignTermPlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kampanya şartı ekle'**
+  String get campaignTermPlaceholder;
+
+  /// No description provided for @addTermTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şart ekle'**
+  String get addTermTooltip;
+
+  /// No description provided for @removeTermTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şartı kaldır'**
+  String get removeTermTooltip;
+
+  /// No description provided for @mVPFixedLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'MVP Sabit'**
+  String get mVPFixedLabel;
+
+  /// No description provided for @activePromotionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Öne Çıkarma'**
+  String get activePromotionLabel;
+
+  /// No description provided for @customerProfileTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müşteri Profili'**
+  String get customerProfileTitle;
+
+  /// No description provided for @appointmentStatusUpdatedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Randevu durumu \"{status}\" olarak güncellendi.'**
+  String appointmentStatusUpdatedBody(Object status);
+
+  /// No description provided for @statusScheduled.
+  ///
+  /// In tr, this message translates to:
+  /// **'planlandı'**
+  String get statusScheduled;
+
+  /// No description provided for @statusEnRoute.
+  ///
+  /// In tr, this message translates to:
+  /// **'yola çıktı'**
+  String get statusEnRoute;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'devam ediyor'**
+  String get statusInProgress;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'tamamlandı'**
+  String get statusCompleted;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'iptal edildi'**
+  String get statusCancelled;
+
   /// No description provided for @profileLoadFailedWithError.
   ///
   /// In tr, this message translates to:

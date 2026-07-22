@@ -324,8 +324,10 @@ class _CampaignCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
     final dateRange =
-        '${DateFormat('d MMM', 'tr').format(campaign.startDate)} - ${DateFormat('d MMM yyyy', 'tr').format(campaign.endDate)}';
+        '${DateFormat('d MMM', locale.languageCode).format(campaign.startDate)} - ${DateFormat('d MMM yyyy', locale.languageCode).format(campaign.endDate)}';
 
     return GestureDetector(
       onTap: () {
@@ -415,8 +417,9 @@ class _CampaignCard extends StatelessWidget {
                   Row(
                     children: [
                       _Badge(
-                        label:
-                            '%${campaign.discountRate.toStringAsFixed(0)} İndirim',
+                        label: l10n.discountPercent(
+                          campaign.discountRate.toStringAsFixed(0),
+                        ),
                         color: AppColors.success,
                       ),
                       const SizedBox(width: AppSpacing.xs),

@@ -107,7 +107,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (failure == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(failure.message),
+        content: Text(failure.localizedMessage(context.l10n)),
         behavior: SnackBarBehavior.floating,
       ),
     );

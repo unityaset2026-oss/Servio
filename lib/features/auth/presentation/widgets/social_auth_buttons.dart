@@ -19,7 +19,7 @@ class SocialAuthButtons extends ConsumerWidget {
       final failure = ref.read(authControllerProvider).failure;
       if (failure != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(failure.message)),
+          SnackBar(content: Text(failure.localizedMessage(context.l10n))),
         );
       }
     }

@@ -3902,6 +3902,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryNotFoundLabel => 'Category not found';
 
   @override
+  String get loyaltyDiscountSixthService =>
+      'Earn 10% discount on your 6th service.';
+
+  @override
+  String get providerCategoryNotFound =>
+      'Your service category could not be found';
+
+  @override
+  String get campaignCategoryRequired => 'Campaign category is required';
+
+  @override
+  String get campaignTermPlaceholder => 'Add campaign term';
+
+  @override
+  String get addTermTooltip => 'Add term';
+
+  @override
+  String get removeTermTooltip => 'Remove term';
+
+  @override
+  String get mVPFixedLabel => 'MVP Fixed';
+
+  @override
+  String get activePromotionLabel => 'Active Promotion';
+
+  @override
+  String get customerProfileTitle => 'Customer Profile';
+
+  @override
+  String appointmentStatusUpdatedBody(Object status) {
+    return 'Appointment status updated to \"$status\".';
+  }
+
+  @override
+  String get statusScheduled => 'scheduled';
+
+  @override
+  String get statusEnRoute => 'on the way';
+
+  @override
+  String get statusInProgress => 'in progress';
+
+  @override
+  String get statusCompleted => 'completed';
+
+  @override
+  String get statusCancelled => 'cancelled';
+
+  @override
   String profileLoadFailedWithError(Object err) {
     return 'Profile could not be loaded: $err';
   }

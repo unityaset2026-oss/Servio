@@ -135,7 +135,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (next.failure != null && next.failure != previous?.failure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.failure!.message),
+            content: Text(next.failure!.localizedMessage(context.l10n)),
             behavior: SnackBarBehavior.floating,
           ),
         );

@@ -1299,6 +1299,21 @@
   ,"srvHoldNotice": "Your SRV points are on hold until the provider confirms. They will be added to your available balance after confirmation."
   ,"boostedBadge": "Boosted"
   ,"categoryNotFoundLabel": "Category not found"
+  ,"loyaltyDiscountSixthService": "Earn 10% discount on your 6th service."
+  ,"providerCategoryNotFound": "Your service category could not be found"
+  ,"campaignCategoryRequired": "Campaign category is required"
+  ,"campaignTermPlaceholder": "Add campaign term"
+  ,"addTermTooltip": "Add term"
+  ,"removeTermTooltip": "Remove term"
+  ,"mVPFixedLabel": "MVP Fixed"
+  ,"activePromotionLabel": "Active Promotion"
+  ,"customerProfileTitle": "Customer Profile"
+  ,"appointmentStatusUpdatedBody": "Appointment status updated to \"{status}\"."
+  ,"statusScheduled": "scheduled"
+  ,"statusEnRoute": "on the way"
+  ,"statusInProgress": "in progress"
+  ,"statusCompleted": "completed"
+  ,"statusCancelled": "cancelled"
   ,"profileLoadFailedWithError": "Profile could not be loaded: {err}"
   ,"durationExample": "e.g. {count}"
   ,"earnedLabel": "Earned"
@@ -1366,4 +1381,5 @@
   ,"@chatImageSendFailed": {"placeholders": {"error": {}}}
   ,"@deleteConversationFailed": {"placeholders": {"error": {}}}
   ,"@errorWithMessage": {"placeholders": {"message": {}}}
+  ,"@appointmentStatusUpdatedBody": {"placeholders": {"status": {}}}
 }

@@ -1298,6 +1298,21 @@
   ,"srvHoldNotice": "SRV puanlarınız hizmet veren onayına kadar bekletilmektedir. Hizmet veren onayladıktan sonra kullanılabilir bakiyenize eklenecektir."
   ,"boostedBadge": "Öne Çıkarıldı"
   ,"categoryNotFoundLabel": "Kategori bulunamadı"
+  ,"loyaltyDiscountSixthService": "6. hizmette %10 indirim kazanacaksınız."
+  ,"providerCategoryNotFound": "Hizmet kategoriniz bulunamadı"
+  ,"campaignCategoryRequired": "Kampanya kategorisi zorunlu"
+  ,"campaignTermPlaceholder": "Kampanya şartı ekle"
+  ,"addTermTooltip": "Şart ekle"
+  ,"removeTermTooltip": "Şartı kaldır"
+  ,"mVPFixedLabel": "MVP Sabit"
+  ,"activePromotionLabel": "Aktif Öne Çıkarma"
+  ,"customerProfileTitle": "Müşteri Profili"
+  ,"appointmentStatusUpdatedBody": "Randevu durumu \"{status}\" olarak güncellendi."
+  ,"statusScheduled": "planlandı"
+  ,"statusEnRoute": "yola çıktı"
+  ,"statusInProgress": "devam ediyor"
+  ,"statusCompleted": "tamamlandı"
+  ,"statusCancelled": "iptal edildi"
   ,"profileLoadFailedWithError": "Profil yüklenemedi: {err}"
   ,"durationExample": "Örn: {count}"
   ,"earnedLabel": "Kazanılan"
@@ -1365,4 +1380,5 @@
   ,"@chatImageSendFailed": {"placeholders": {"error": {}}}
   ,"@deleteConversationFailed": {"placeholders": {"error": {}}}
   ,"@errorWithMessage": {"placeholders": {"message": {}}}
+  ,"@appointmentStatusUpdatedBody": {"placeholders": {"status": {}}}
 }

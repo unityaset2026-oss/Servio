@@ -31,7 +31,7 @@ class PublicCustomerProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Müşteri Profili'),
+        title: Text(context.l10n.customerProfileTitle),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         titleTextStyle: const TextStyle(

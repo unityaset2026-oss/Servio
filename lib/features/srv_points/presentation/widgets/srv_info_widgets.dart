@@ -17,19 +17,22 @@ class SrvDisclosureBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.infoBorder),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
-          SizedBox(width: AppSpacing.sm),
+          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Text(
-              'SRV Puan nakde çevrilemez, yalnızca Servio içinde '
-              'indirim ve avantajlar için kullanılır.',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.primary,
-                height: 1.4,
-              ),
+            child: Builder(
+              builder: (context) {
+                return Text(
+                  context.l10n.srvNonCashNotice,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -102,10 +105,9 @@ class SrvNonCashDisclosure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
-      'SRV Puan nakde çevrilemez, yalnızca Servio içinde indirim ve '
-      'avantajlar için kullanılır.',
-      style: TextStyle(
+    return Text(
+      context.l10n.srvNonCashNotice,
+      style: const TextStyle(
         fontSize: 11,
         color: AppColors.textMuted,
         fontStyle: FontStyle.italic,

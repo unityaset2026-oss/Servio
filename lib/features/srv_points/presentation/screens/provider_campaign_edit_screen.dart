@@ -100,7 +100,7 @@ class _ProviderCampaignEditScreenState
       initialDate: initial,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      locale: const Locale('tr'),
+      locale: Localizations.localeOf(context),
     );
 
     if (picked != null) {
@@ -498,11 +498,11 @@ class _ProviderCampaignEditScreenState
                           : (v) => setState(() => _selectedCategory = v),
                       hint: Text(
                         allowedCategories.isEmpty
-                            ? 'Hizmet kategoriniz bulunamadı'
+                            ? l10n.providerCategoryNotFound
                             : l10n.categorySelectHint,
                       ),
                       validator: (v) =>
-                          v == null ? 'Kampanya kategorisi zorunlu' : null,
+                          v == null ? l10n.campaignCategoryRequired : null,
                     );
                   },
                   loading: () => const SizedBox(
@@ -527,7 +527,7 @@ class _ProviderCampaignEditScreenState
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _buildTermsEditor(),
+                _buildTermsEditor(context),
               ],
             ),
           ),
@@ -612,7 +612,7 @@ class _ProviderCampaignEditScreenState
     );
   }
 
-  Widget _buildTermsEditor() {
+  Widget _buildTermsEditor(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -630,14 +630,16 @@ class _ProviderCampaignEditScreenState
             Expanded(
               child: TextFormField(
                 controller: _termCtrl,
-                decoration: _inputDecoration('Kampanya şartı ekle'),
+                decoration: _inputDecoration(
+                  context.l10n.campaignTermPlaceholder,
+                ),
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _addTerm(),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             IconButton.filled(
-              tooltip: 'Şart ekle',
+              tooltip: context.l10n.addTermTooltip,
               onPressed: _addTerm,
               icon: const Icon(Icons.add_rounded),
             ),
@@ -666,7 +668,7 @@ class _ProviderCampaignEditScreenState
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Şartı kaldır',
+                    tooltip: context.l10n.removeTermTooltip,
                     onPressed: () => _removeTerm(entry.key),
                     icon: const Icon(Icons.close_rounded, size: 18),
                   ),
@@ -726,7 +728,10 @@ class _DatePickerButton extends StatelessWidget {
                 Expanded(
                   child: Text(
                     date != null
-                        ? DateFormat('d MMM yyyy', 'tr').format(date!)
+                        ? DateFormat(
+                            'd MMM yyyy',
+                            Localizations.localeOf(context).languageCode,
+                          ).format(date!)
                         : l10n.notSelected,
                     style: TextStyle(
                       fontSize: 15,

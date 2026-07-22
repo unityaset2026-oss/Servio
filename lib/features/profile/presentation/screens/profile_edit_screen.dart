@@ -103,7 +103,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       if (error != null) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        ).showSnackBar(SnackBar(content: Text(error.localizedMessage(context.l10n))));
       }
     }
   }
@@ -152,7 +152,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.message),
+            content: Text(error.localizedMessage(context.l10n)),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
