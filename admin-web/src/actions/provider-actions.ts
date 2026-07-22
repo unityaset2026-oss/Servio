@@ -2,12 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 import { verifyAdminAccess } from "@/lib/auth/admin-access";
 import {
   combineActionWarnings,
   recordAdminAuditLog,
 } from "@/lib/data/admin-audit";
 import type { ActionResult } from "@/types/admin";
+import type { Json } from "@/lib/supabase/database.types";
 
 async function sendProviderStatusNotification(
   providerId: string,
@@ -17,6 +19,9 @@ async function sendProviderStatusNotification(
 ): Promise<string | null> {
   const adminClient = await getSupabaseAdminClient();
   if (!adminClient) return "Bildirim servisine baglanilamadi.";
+  const env = getSupabaseEnv();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!env || !serviceRoleKey) return "Bildirim servisine baglanilamadi.";
 
   const statusLabels: Record<typeof status, { title: string; body: string }> = {
     approved: {
@@ -43,11 +48,16 @@ async function sendProviderStatusNotification(
     : `provider_${status}`;
 
   try {
-    const { error: fnErr } = await adminClient.functions.invoke(
-      "send-notification",
+    const response = await fetch(
+      `${env.supabaseUrl}/functions/v1/send-notification`,
       {
         method: "POST",
-        body: {
+        headers: {
+          "Content-Type": "application/json",
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+        },
+        body: JSON.stringify({
           recipient_profile_id: profileId,
           title,
           body,
@@ -56,18 +66,52 @@ async function sendProviderStatusNotification(
             provider_profile_id: providerId,
             verification_status: status,
           },
-        },
+        }),
       },
     );
-    if (fnErr) {
-      console.warn("Failed to dispatch provider notification:", fnErr.message);
-      return `Bildirim gonderilemedi: ${fnErr.message}`;
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.warn("Failed to dispatch provider notification:", errorText);
+      return insertProviderStatusNotificationFallback(adminClient, {
+        profileId,
+        title,
+        body,
+        data: {
+          type: eventType,
+          provider_profile_id: providerId,
+          verification_status: status,
+        },
+      });
     }
     return null;
   } catch (e) {
     console.warn("Provider notification dispatch error:", e);
     return `Bildirim gonderilemedi.`;
   }
+}
+
+async function insertProviderStatusNotificationFallback(
+  adminClient: NonNullable<Awaited<ReturnType<typeof getSupabaseAdminClient>>>,
+  notification: {
+    profileId: string;
+    title: string;
+    body: string;
+    data: Json;
+  },
+): Promise<string | null> {
+  const { error } = await adminClient.from("notifications").insert({
+    profile_id: notification.profileId,
+    title: notification.title,
+    body: notification.body,
+    data: notification.data,
+  });
+
+  if (error) {
+    console.warn("Provider notification fallback insert failed:", error.message);
+    return `Bildirim kaydi olusturulamadi: ${error.message}`;
+  }
+
+  return null;
 }
 
 export async function approveProvider(id: string): Promise<ActionResult> {

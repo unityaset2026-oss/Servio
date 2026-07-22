@@ -176,6 +176,13 @@ function getJwtRole(authHeader: string): string | null {
   }
 }
 
+function isServiceRoleRequest(authHeader: string): boolean {
+  if (getJwtRole(authHeader) === 'service_role') return true;
+
+  const token = authHeader.replace(/^Bearer\s+/i, '');
+  return token === supabaseServiceKey;
+}
+
 serve(async (req: Request) => {
   try {
     // ---- Auth check ----
@@ -204,7 +211,7 @@ serve(async (req: Request) => {
     let callerId: string | null = null;
 
     if (isAdminEvent) {
-      if (getJwtRole(authHeader) !== 'service_role') {
+      if (!isServiceRoleRequest(authHeader)) {
         return new Response(
           JSON.stringify({ error: 'Invalid admin authentication' }),
           { status: 401, headers: { 'Content-Type': 'application/json' } },
