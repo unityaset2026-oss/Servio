@@ -17,6 +17,8 @@ class ProviderSearchResult with _$ProviderSearchResult {
     String? categoryName,
     String? city,
     String? district,
+    double? latitude,
+    double? longitude,
     double? avgRating,
     int? totalReviews,
     int? totalJobs,

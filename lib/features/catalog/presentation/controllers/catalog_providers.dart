@@ -9,11 +9,16 @@ import '../../../../core/errors/repository_exception.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../../../core/state/async_controller_state.dart';
 import '../../data/catalog_repository.dart';
+import '../../data/nearby_places_repository.dart';
 import '../../domain/category.dart';
 import '../../domain/provider_search_result.dart';
 
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return CatalogRepository(ref.watch(supabaseClientProvider));
+});
+
+final nearbyPlacesRepositoryProvider = Provider<NearbyPlacesRepository>((ref) {
+  return NearbyPlacesRepository();
 });
 
 final activeCategoriesProvider = FutureProvider<List<Category>>((ref) async {
@@ -142,10 +147,13 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
 
   final CatalogRepository _repository;
 
-  Future<void> search(ProviderSearchFilters filters) async {
+  Future<void> search(
+    ProviderSearchFilters filters, {
+    PageRequest page = const PageRequest(),
+  }) async {
     state = ProviderSearchState(isLoading: true, filters: filters);
 
-    final cacheKey = _cacheKeyForFilters(filters);
+    final cacheKey = _cacheKeyForFilters(filters, page);
     final cached = await HiveCacheStore.readList<ProviderSearchResult>(
       key: cacheKey,
       fromJson: ProviderSearchResult.fromJson,
@@ -163,6 +171,7 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
         district: filters.district,
         minRating: filters.minRating,
         sortBy: filters.sortBy,
+        page: page,
       );
       state = ProviderSearchState(results: results, filters: filters);
       await HiveCacheStore.writeList(
@@ -180,7 +189,7 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
     }
   }
 
-  String _cacheKeyForFilters(ProviderSearchFilters filters) {
+  String _cacheKeyForFilters(ProviderSearchFilters filters, PageRequest page) {
     return [
       CachePolicy.prefixCatalog,
       'search',
@@ -190,6 +199,8 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
       filters.district ?? '',
       filters.minRating?.toStringAsFixed(1) ?? '',
       filters.sortBy,
+      page.from,
+      page.effectivePageSize,
     ].join(':');
   }
 }

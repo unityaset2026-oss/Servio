@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/localization/l10n_extensions.dart';
@@ -9,11 +11,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../controllers/customer_home_provider.dart';
+import '../../domain/provider_search_result.dart';
 import '../widgets/category_icon_resolver.dart';
 import '../widgets/home_category_chips.dart';
 import '../widgets/home_identity_widgets.dart';
-import '../widgets/home_section_header.dart';
-import '../widgets/home_service_card.dart';
 import '../../../auth/presentation/controllers/auth_providers.dart';
 import '../../../profile/presentation/controllers/profile_view_providers.dart';
 
@@ -23,9 +24,6 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeData = ref.watch(customerHomeDataProvider);
-    final nearbyCity = homeData.valueOrNull?.nearbyCity;
-    final nearbyDistrict = homeData.valueOrNull?.nearbyDistrict;
-
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(customerHomeDataProvider),
       child: CustomScrollView(
@@ -35,46 +33,15 @@ class CustomerHomeScreen extends ConsumerWidget {
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
           const SliverToBoxAdapter(child: _SearchEntry()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-          const SliverToBoxAdapter(child: _EmergencyBanner()),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-          const SliverToBoxAdapter(child: _CampaignBanner()),
+          const SliverToBoxAdapter(child: _QuickActionsRow()),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           SliverToBoxAdapter(child: _CategorySection(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-          SliverToBoxAdapter(
-            child: HomeSectionHeader(
-              title: context.l10n.nearbyProviders,
-              actionLabel: context.l10n.viewAllTitle,
-              onActionTap: () => context.go(
-                _buildNearbyProvidersRoute(
-                  city: nearbyCity,
-                  district: nearbyDistrict,
-                ),
-              ),
-            ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-          SliverToBoxAdapter(child: _NearbyProviders(homeData: homeData)),
+          SliverToBoxAdapter(child: _NearbyMapSection(homeData: homeData)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         ],
       ),
     );
-  }
-
-  String _buildNearbyProvidersRoute({String? city, String? district}) {
-    final query = <String, String>{};
-    if (city != null && city.trim().isNotEmpty) {
-      query['city'] = city.trim();
-    }
-    if (district != null && district.trim().isNotEmpty) {
-      query['district'] = district.trim();
-    }
-
-    if (query.isEmpty) return RoutePaths.providerSearch;
-    return Uri(
-      path: RoutePaths.providerSearch,
-      queryParameters: query,
-    ).toString();
   }
 }
 
@@ -132,11 +99,21 @@ class _CustomerGreeting extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const HomeRolePill(label: 'Bireysel'),
-                IconButton(
-                  tooltip: context.l10n.notifications,
-                  color: AppColors.surface,
-                  icon: const Icon(Icons.notifications_outlined),
-                  onPressed: () => context.push(RoutePaths.notifications),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Harita',
+                      color: AppColors.surface,
+                      icon: const Icon(Icons.map_outlined),
+                      onPressed: () => context.push(RoutePaths.providerMap),
+                    ),
+                    IconButton(
+                      tooltip: context.l10n.notifications,
+                      color: AppColors.surface,
+                      icon: const Icon(Icons.notifications_outlined),
+                      onPressed: () => context.push(RoutePaths.notifications),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -203,52 +180,115 @@ class _SearchEntry extends StatelessWidget {
   }
 }
 
-class _EmergencyBanner extends StatelessWidget {
-  const _EmergencyBanner();
+class _QuickActionsRow extends StatelessWidget {
+  const _QuickActionsRow();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Material(
-        color: AppColors.secondary,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () => context.push(RoutePaths.emergencyRequest),
+      child: const Row(
+        children: [
+          Expanded(
+            child: _QuickActionCard(
+              title: 'Acil Servis',
+              subtitle: 'En yakını çağır',
+              icon: Icons.bolt_rounded,
+              route: RoutePaths.emergencyRequest,
+              filled: true,
+            ),
+          ),
+          SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _QuickActionCard(
+              title: 'Kampanyalar',
+              subtitle: 'Fırsatları keşfet',
+              icon: Icons.campaign_rounded,
+              route: RoutePaths.campaigns,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.route,
+    this.filled = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final String route;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = filled
+        ? AppColors.secondary
+        : AppColors.secondary.withValues(alpha: 0.08);
+    final foreground = filled ? AppColors.surface : AppColors.text;
+    final secondaryText = filled
+        ? AppColors.surface.withValues(alpha: 0.88)
+        : AppColors.textSecondary;
+    final iconBackground = filled
+        ? AppColors.surface
+        : AppColors.secondary.withValues(alpha: 0.12);
+
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(route),
+        child: SizedBox(
+          height: 118,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const CircleAvatar(
-                  backgroundColor: AppColors.surface,
-                  child: Icon(Icons.bolt_rounded, color: AppColors.secondary),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: iconBackground,
+                      child: Icon(icon, color: AppColors.secondary, size: 20),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: filled ? AppColors.surface : AppColors.secondary,
+                      size: 22,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.needEmergencyServiceTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: AppColors.surface,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.callNearestProvider,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.surface.withValues(alpha: 0.9),
-                        ),
-                      ),
-                    ],
+                const Spacer(),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0,
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.surface,
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: secondaryText,
+                    height: 1.15,
+                  ),
                 ),
               ],
             ),
@@ -288,114 +328,315 @@ class _CategorySection extends ConsumerWidget {
   }
 }
 
-class _NearbyProviders extends ConsumerWidget {
-  const _NearbyProviders({required this.homeData});
+class _NearbyMapSection extends StatelessWidget {
+  const _NearbyMapSection({required this.homeData});
 
   final AsyncValue<CustomerHomeData> homeData;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return homeData.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
+  Widget build(BuildContext context) {
+    final data = homeData.valueOrNull;
+    final providers = data?.nearbyProviders ?? const <ProviderSearchResult>[];
+    final route = _mapRoute(data);
+
+    return Container(
+      color: AppColors.primary,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xl,
       ),
-      error: (_, _) => const SizedBox.shrink(),
-      data: (data) {
-        if (data.nearbyProviders.isEmpty) {
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Text(
-              context.l10n.noProvidersNearby,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-            ),
-          );
-        }
-        return SizedBox(
-          height: 200,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            itemCount: data.nearbyProviders.take(4).length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              final p = data.nearbyProviders[index];
-              return SizedBox(
-                width: 240,
-                child: HomeServiceCard(
-                  title: p.title ?? p.fullName ?? context.l10n.providerFallback,
-                  category: p.categoryName ?? '',
-                  price: '',
-                  rating: p.avgRating ?? 0,
-                  reviewCount: p.totalReviews ?? 0,
-                  imageUrl: p.portfolioImageUrl ?? p.avatarUrl,
-                  isBoosted: p.isBoosted,
-                  onTap: () => context.push(
-                    RoutePaths.providerPublicProfile,
-                    extra: p.id,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.map_outlined,
+                color: AppColors.secondary,
+                size: 28,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  'Yakınındakiler',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: AppColors.surface,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0,
                   ),
                 ),
-              );
-            },
+              ),
+              TextButton(
+                onPressed: () => context.push(route),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.secondary,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0,
+                  ),
+                ),
+                child: const Text('Haritayı Aç'),
+              ),
+            ],
           ),
-        );
-      },
+          const SizedBox(height: AppSpacing.lg),
+          _NearbyMapPreview(
+            providers: providers,
+            isLoading: homeData.isLoading,
+            onTap: () => context.push(route),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _mapRoute(CustomerHomeData? data) {
+    final query = <String, String>{};
+    final city = data?.nearbyCity?.trim();
+    final district = data?.nearbyDistrict?.trim();
+    if (city != null && city.isNotEmpty) query['city'] = city;
+    if (district != null && district.isNotEmpty) query['district'] = district;
+    if (query.isEmpty) return RoutePaths.providerMap;
+    return Uri(path: RoutePaths.providerMap, queryParameters: query).toString();
+  }
+}
+
+class _NearbyMapPreview extends StatelessWidget {
+  const _NearbyMapPreview({
+    required this.providers,
+    required this.isLoading,
+    required this.onTap,
+  });
+
+  static const _fallbackCenter = LatLng(41.0215, 29.032);
+  static const _fallbackPoints = [
+    LatLng(41.031, 29.015),
+    LatLng(41.029, 29.025),
+    LatLng(41.033, 29.039),
+    LatLng(41.025, 29.047),
+    LatLng(41.018, 29.048),
+    LatLng(41.014, 29.039),
+    LatLng(41.012, 29.026),
+    LatLng(41.016, 29.017),
+    LatLng(41.022, 29.021),
+    LatLng(41.026, 29.032),
+    LatLng(41.018, 29.031),
+    LatLng(41.008, 29.051),
+    LatLng(41.036, 29.052),
+    LatLng(41.006, 29.014),
+    LatLng(41.039, 29.028),
+    LatLng(41.020, 29.057),
+  ];
+
+  final List<ProviderSearchResult> providers;
+  final bool isLoading;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final points = _providerPoints();
+    final center = points.isEmpty ? _fallbackCenter : _centerOf(points);
+    final markerPoints = points.length < 6
+        ? [...points, ..._fallbackPoints].take(16)
+        : points.take(16);
+
+    return Material(
+      color: AppColors.primarySwatch.first,
+      elevation: 0,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: AspectRatio(
+          aspectRatio: 2.28,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              IgnorePointer(
+                child: FlutterMap(
+                  options: MapOptions(
+                    initialCenter: center,
+                    initialZoom: points.isEmpty ? 12 : 11.5,
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.none,
+                    ),
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate:
+                          'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+                      subdomains: const ['a', 'b', 'c', 'd'],
+                      userAgentPackageName: 'com.servio.app',
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: center,
+                          width: 70,
+                          height: 70,
+                          child: const _PreviewLocationMarker(),
+                        ),
+                        ...markerPoints.map(
+                          (point) => Marker(
+                            point: point,
+                            width: 46,
+                            height: 46,
+                            child: const _PreviewPlaceMarker(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.primary.withValues(alpha: 0.10),
+                      AppColors.primary.withValues(alpha: 0.24),
+                    ],
+                  ),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: AppColors.surface.withValues(alpha: 0.08),
+                    width: 1.2,
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.45),
+                          blurRadius: 26,
+                          spreadRadius: -18,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (isLoading)
+                const Center(
+                  child: CircularProgressIndicator(color: AppColors.secondary),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<LatLng> _providerPoints() {
+    return providers
+        .where((p) => p.latitude != null && p.longitude != null)
+        .map((p) => LatLng(p.latitude!, p.longitude!))
+        .toList();
+  }
+
+  LatLng _centerOf(List<LatLng> points) {
+    var latitude = 0.0;
+    var longitude = 0.0;
+    for (final point in points) {
+      latitude += point.latitude;
+      longitude += point.longitude;
+    }
+    return LatLng(latitude / points.length, longitude / points.length);
+  }
+}
+
+class _PreviewPlaceMarker extends StatelessWidget {
+  const _PreviewPlaceMarker();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.secondary, width: 3.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: const Icon(
+        Icons.local_cafe_rounded,
+        color: AppColors.secondary,
+        size: 21,
+      ),
     );
   }
 }
 
-class _CampaignBanner extends StatelessWidget {
-  const _CampaignBanner();
+class _PreviewLocationMarker extends StatelessWidget {
+  const _PreviewLocationMarker();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Material(
-        color: AppColors.secondary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () => context.push(RoutePaths.campaigns),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                const CircleAvatar(
-                  backgroundColor: AppColors.secondary,
-                  child: Icon(Icons.campaign_rounded, color: AppColors.surface),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kampanyalar',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: AppColors.text,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.discoverCampaigns,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.textSecondary,
-                ),
-              ],
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.secondary.withValues(alpha: 0.18),
+            shape: BoxShape.circle,
+          ),
+          child: const SizedBox.expand(),
+        ),
+        Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.secondary, width: 4),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x4D000000),
+                blurRadius: 16,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: const Center(
+            child: Text(
+              'T',
+              style: TextStyle(
+                color: AppColors.surface,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),
-      ),
+        Container(
+          width: 18,
+          height: 18,
+          margin: const EdgeInsets.only(top: 46),
+          decoration: BoxDecoration(
+            color: AppColors.secondary,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.primary, width: 3),
+          ),
+        ),
+      ],
     );
   }
 }

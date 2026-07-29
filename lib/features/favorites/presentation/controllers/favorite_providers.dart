@@ -135,10 +135,14 @@ class FavoriteToggleController extends StateNotifier<bool?> {
   }
 
   Future<void> check() async {
-    state = await _repository.isFavorite(
-      customerId: _customerId,
-      providerId: _providerId,
-    );
+    try {
+      state = await _repository.isFavorite(
+        customerId: _customerId,
+        providerId: _providerId,
+      );
+    } on RepositoryException {
+      state = false;
+    }
   }
 }
 

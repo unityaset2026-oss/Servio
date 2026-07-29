@@ -14,6 +14,8 @@ void main() {
       'category_name': 'Tesisat',
       'city': 'İstanbul',
       'district': 'Kadıköy',
+      'latitude': 40.9903,
+      'longitude': 29.0292,
       'avg_rating': 4.5,
       'total_reviews': 120,
       'total_jobs': 350,
@@ -36,6 +38,8 @@ void main() {
       expect(result.categoryName, 'Tesisat');
       expect(result.city, 'İstanbul');
       expect(result.district, 'Kadıköy');
+      expect(result.latitude, 40.9903);
+      expect(result.longitude, 29.0292);
       expect(result.avgRating, 4.5);
       expect(result.totalReviews, 120);
       expect(result.totalJobs, 350);
@@ -72,6 +76,8 @@ void main() {
         id: 'prov-4',
         title: 'Test',
         city: 'Ankara',
+        latitude: 39.9334,
+        longitude: 32.8597,
         avgRating: 3.8,
         totalReviews: 50,
         isBoosted: true,
@@ -81,6 +87,8 @@ void main() {
       expect(json['id'], 'prov-4');
       expect(json['title'], 'Test');
       expect(json['city'], 'Ankara');
+      expect(json['latitude'], 39.9334);
+      expect(json['longitude'], 32.8597);
       expect(json['avg_rating'], 3.8);
       expect(json['total_reviews'], 50);
       expect(json['is_boosted'], true);

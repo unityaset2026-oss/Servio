@@ -16,6 +16,18 @@ IconData categoryIconFor(Category category) {
   }
 
   final text = _normalize('${category.slug} ${category.name}') ?? '';
+  if (_containsAny(text, const ['arac_yardim', 'oto_yardim', 'yol_yardim'])) {
+    return Icons.car_crash_rounded;
+  }
+  if (_containsAny(text, const ['arac_muayene', 'oto_muayene', 'muayene'])) {
+    return Icons.fact_check_rounded;
+  }
+  if (_containsAny(text, const ['arac_servis', 'oto_servis', 'oto_tamir'])) {
+    return Icons.car_repair_rounded;
+  }
+  if (_containsAny(text, const ['arac', 'oto', 'otomobil', 'vehicle'])) {
+    return Icons.directions_car_rounded;
+  }
   if (text.contains('elektr')) return Icons.electrical_services_rounded;
   if (text.contains('tesisat') || text.contains('plumb')) {
     return Icons.plumbing_rounded;
@@ -108,7 +120,42 @@ const _iconByKey = <String, IconData>{
   'bilgisayar': Icons.computer_rounded,
   'bilgisayar_it': Icons.computer_rounded,
   'bilgisayar-it': Icons.computer_rounded,
+  'arac': Icons.directions_car_rounded,
+  'araç': Icons.directions_car_rounded,
+  'oto': Icons.directions_car_rounded,
+  'otomobil': Icons.directions_car_rounded,
+  'vehicle': Icons.directions_car_rounded,
+  'arac_yardim': Icons.car_crash_rounded,
+  'arac-yardim': Icons.car_crash_rounded,
+  'araç_yardım': Icons.car_crash_rounded,
+  'araç-yardım': Icons.car_crash_rounded,
+  'oto_yardim': Icons.car_crash_rounded,
+  'oto-yardim': Icons.car_crash_rounded,
+  'yol_yardim': Icons.car_crash_rounded,
+  'yol-yardim': Icons.car_crash_rounded,
+  'arac_servis': Icons.car_repair_rounded,
+  'arac-servis': Icons.car_repair_rounded,
+  'araç_servis': Icons.car_repair_rounded,
+  'araç-servis': Icons.car_repair_rounded,
+  'oto_servis': Icons.car_repair_rounded,
+  'oto-servis': Icons.car_repair_rounded,
+  'car_repair': Icons.car_repair_rounded,
+  'car-repair': Icons.car_repair_rounded,
+  'arac_muayene': Icons.fact_check_rounded,
+  'arac-muayene': Icons.fact_check_rounded,
+  'araç_muayene': Icons.fact_check_rounded,
+  'araç-muayene': Icons.fact_check_rounded,
+  'oto_muayene': Icons.fact_check_rounded,
+  'oto-muayene': Icons.fact_check_rounded,
+  'muayene': Icons.fact_check_rounded,
 };
+
+bool _containsAny(String text, List<String> needles) {
+  for (final needle in needles) {
+    if (text.contains(needle)) return true;
+  }
+  return false;
+}
 
 String? _normalize(String? value) {
   final text = value?.trim().toLowerCase();

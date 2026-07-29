@@ -31,6 +31,8 @@ mixin _$ProviderSearchResult {
   String? get categoryName => throw _privateConstructorUsedError;
   String? get city => throw _privateConstructorUsedError;
   String? get district => throw _privateConstructorUsedError;
+  double? get latitude => throw _privateConstructorUsedError;
+  double? get longitude => throw _privateConstructorUsedError;
   double? get avgRating => throw _privateConstructorUsedError;
   int? get totalReviews => throw _privateConstructorUsedError;
   int? get totalJobs => throw _privateConstructorUsedError;
@@ -67,6 +69,8 @@ abstract class $ProviderSearchResultCopyWith<$Res> {
     String? categoryName,
     String? city,
     String? district,
+    double? latitude,
+    double? longitude,
     double? avgRating,
     int? totalReviews,
     int? totalJobs,
@@ -105,6 +109,8 @@ class _$ProviderSearchResultCopyWithImpl<
     Object? categoryName = freezed,
     Object? city = freezed,
     Object? district = freezed,
+    Object? latitude = freezed,
+    Object? longitude = freezed,
     Object? avgRating = freezed,
     Object? totalReviews = freezed,
     Object? totalJobs = freezed,
@@ -155,6 +161,14 @@ class _$ProviderSearchResultCopyWithImpl<
                 ? _value.district
                 : district // ignore: cast_nullable_to_non_nullable
                       as String?,
+            latitude: freezed == latitude
+                ? _value.latitude
+                : latitude // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            longitude: freezed == longitude
+                ? _value.longitude
+                : longitude // ignore: cast_nullable_to_non_nullable
+                      as double?,
             avgRating: freezed == avgRating
                 ? _value.avgRating
                 : avgRating // ignore: cast_nullable_to_non_nullable
@@ -209,6 +223,8 @@ abstract class _$$ProviderSearchResultImplCopyWith<$Res>
     String? categoryName,
     String? city,
     String? district,
+    double? latitude,
+    double? longitude,
     double? avgRating,
     int? totalReviews,
     int? totalJobs,
@@ -243,6 +259,8 @@ class __$$ProviderSearchResultImplCopyWithImpl<$Res>
     Object? categoryName = freezed,
     Object? city = freezed,
     Object? district = freezed,
+    Object? latitude = freezed,
+    Object? longitude = freezed,
     Object? avgRating = freezed,
     Object? totalReviews = freezed,
     Object? totalJobs = freezed,
@@ -293,6 +311,14 @@ class __$$ProviderSearchResultImplCopyWithImpl<$Res>
             ? _value.district
             : district // ignore: cast_nullable_to_non_nullable
                   as String?,
+        latitude: freezed == latitude
+            ? _value.latitude
+            : latitude // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        longitude: freezed == longitude
+            ? _value.longitude
+            : longitude // ignore: cast_nullable_to_non_nullable
+                  as double?,
         avgRating: freezed == avgRating
             ? _value.avgRating
             : avgRating // ignore: cast_nullable_to_non_nullable
@@ -341,6 +367,8 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     this.categoryName,
     this.city,
     this.district,
+    this.latitude,
+    this.longitude,
     this.avgRating,
     this.totalReviews,
     this.totalJobs,
@@ -374,6 +402,10 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
   @override
   final String? district;
   @override
+  final double? latitude;
+  @override
+  final double? longitude;
+  @override
   final double? avgRating;
   @override
   final int? totalReviews;
@@ -391,7 +423,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
 
   @override
   String toString() {
-    return 'ProviderSearchResult(id: $id, profileId: $profileId, title: $title, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, portfolioImageUrl: $portfolioImageUrl, categoryName: $categoryName, city: $city, district: $district, avgRating: $avgRating, totalReviews: $totalReviews, totalJobs: $totalJobs, isAvailable: $isAvailable, description: $description, isBoosted: $isBoosted, boostEnd: $boostEnd)';
+    return 'ProviderSearchResult(id: $id, profileId: $profileId, title: $title, fullName: $fullName, phone: $phone, avatarUrl: $avatarUrl, portfolioImageUrl: $portfolioImageUrl, categoryName: $categoryName, city: $city, district: $district, latitude: $latitude, longitude: $longitude, avgRating: $avgRating, totalReviews: $totalReviews, totalJobs: $totalJobs, isAvailable: $isAvailable, description: $description, isBoosted: $isBoosted, boostEnd: $boostEnd)';
   }
 
   @override
@@ -415,6 +447,10 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
             (identical(other.city, city) || other.city == city) &&
             (identical(other.district, district) ||
                 other.district == district) &&
+            (identical(other.latitude, latitude) ||
+                other.latitude == latitude) &&
+            (identical(other.longitude, longitude) ||
+                other.longitude == longitude) &&
             (identical(other.avgRating, avgRating) ||
                 other.avgRating == avgRating) &&
             (identical(other.totalReviews, totalReviews) ||
@@ -433,7 +469,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     profileId,
@@ -445,6 +481,8 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     categoryName,
     city,
     district,
+    latitude,
+    longitude,
     avgRating,
     totalReviews,
     totalJobs,
@@ -452,7 +490,7 @@ class _$ProviderSearchResultImpl implements _ProviderSearchResult {
     description,
     isBoosted,
     boostEnd,
-  );
+  ]);
 
   /// Create a copy of ProviderSearchResult
   /// with the given fields replaced by the non-null parameter values.
@@ -484,6 +522,8 @@ abstract class _ProviderSearchResult implements ProviderSearchResult {
     final String? categoryName,
     final String? city,
     final String? district,
+    final double? latitude,
+    final double? longitude,
     final double? avgRating,
     final int? totalReviews,
     final int? totalJobs,
@@ -516,6 +556,10 @@ abstract class _ProviderSearchResult implements ProviderSearchResult {
   String? get city;
   @override
   String? get district;
+  @override
+  double? get latitude;
+  @override
+  double? get longitude;
   @override
   double? get avgRating;
   @override

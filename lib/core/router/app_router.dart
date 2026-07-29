@@ -17,6 +17,7 @@ import '../../features/profile/presentation/controllers/profile_setup_controller
 import '../../features/auth/presentation/navigation/auth_redirector.dart';
 
 import '../../features/catalog/presentation/screens/customer_home_screen.dart';
+import '../../features/catalog/presentation/screens/provider_map_screen.dart';
 import '../../features/catalog/presentation/screens/provider_home_screen.dart';
 import '../../features/catalog/presentation/screens/provider_search_screen.dart';
 import '../../features/jobs/presentation/screens/my_jobs_screen.dart';
@@ -63,6 +64,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: RoutePaths.providerSearch,
                 name: 'provider-search',
                 builder: (context, state) => ProviderSearchScreen(
+                  initialCategoryId: state.uri.queryParameters['categoryId'],
+                  initialCity: state.uri.queryParameters['city'],
+                  initialDistrict: state.uri.queryParameters['district'],
+                ),
+              ),
+              GoRoute(
+                path: RoutePaths.providerMap,
+                name: 'provider-map',
+                builder: (context, state) => ProviderMapScreen(
                   initialCategoryId: state.uri.queryParameters['categoryId'],
                   initialCity: state.uri.queryParameters['city'],
                   initialDistrict: state.uri.queryParameters['district'],

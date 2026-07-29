@@ -13,11 +13,7 @@ void main() {
 
   setUp(() {
     mockRepository = MockFavoriteProviderRepository();
-    controller = FavoriteToggleController(
-      mockRepository,
-      'cust-1',
-      'prov-1',
-    );
+    controller = FavoriteToggleController(mockRepository, 'cust-1', 'prov-1');
   });
 
   group('FavoriteToggleController', () {
@@ -45,6 +41,21 @@ void main() {
           providerId: 'prov-1',
         ),
       ).thenAnswer((_) async => false);
+
+      await controller.check();
+
+      expect(controller.state, isFalse);
+    });
+
+    test('check sets state to false when repository fails', () async {
+      when(
+        () => mockRepository.isFavorite(
+          customerId: 'cust-1',
+          providerId: 'prov-1',
+        ),
+      ).thenThrow(
+        const RepositoryException(RepositoryFailureType.permission, 'Denied'),
+      );
 
       await controller.check();
 
@@ -122,10 +133,9 @@ void main() {
           customerId: 'cust-1',
           providerId: 'prov-1',
         ),
-      ).thenThrow(const RepositoryException(
-        RepositoryFailureType.database,
-        'Error',
-      ));
+      ).thenThrow(
+        const RepositoryException(RepositoryFailureType.database, 'Error'),
+      );
 
       await controller.toggle();
 

@@ -104,7 +104,16 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
     final state = ref.watch(providerSearchControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.searchProvider)),
+      appBar: AppBar(
+        title: Text(l10n.searchProvider),
+        actions: [
+          IconButton(
+            tooltip: 'Haritada gör',
+            onPressed: () => context.push(_buildMapRoute(state.filters)),
+            icon: const Icon(Icons.map_outlined),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -143,6 +152,22 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
         ],
       ),
     );
+  }
+
+  String _buildMapRoute(ProviderSearchFilters filters) {
+    final query = <String, String>{};
+    if (filters.categoryId != null) {
+      query['categoryId'] = filters.categoryId!;
+    }
+    if (filters.city != null && filters.city!.trim().isNotEmpty) {
+      query['city'] = filters.city!.trim();
+    }
+    if (filters.district != null && filters.district!.trim().isNotEmpty) {
+      query['district'] = filters.district!.trim();
+    }
+
+    if (query.isEmpty) return RoutePaths.providerMap;
+    return Uri(path: RoutePaths.providerMap, queryParameters: query).toString();
   }
 
   Widget _buildBody(ProviderSearchState state) {

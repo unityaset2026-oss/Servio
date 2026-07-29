@@ -50,6 +50,7 @@ class RouteGuards {
     RoutePaths.reviewCreate,
     RoutePaths.providerPublicProfile,
     RoutePaths.providerSearch,
+    RoutePaths.providerMap,
     RoutePaths.favorites,
     RoutePaths.emergencyRequest,
     RoutePaths.emergencyLocationPicker,

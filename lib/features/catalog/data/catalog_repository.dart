@@ -141,7 +141,7 @@ class CatalogRepository {
         'id, profile_id, title, description, avg_rating, total_reviews, '
         'total_jobs, is_available, '
         'profile:profiles!inner('
-        'full_name, phone, avatar_url, city, district), '
+        'full_name, phone, avatar_url, city, district, latitude, longitude), '
         'categories!inner(name)';
 
     var filtered = _supabase.from('provider_profiles').select(selectClause);
@@ -318,6 +318,8 @@ class CatalogRepository {
       portfolioImageUrl: portfolioImageUrl,
       city: profiles?['city'] as String?,
       district: profiles?['district'] as String?,
+      latitude: (profiles?['latitude'] as num?)?.toDouble(),
+      longitude: (profiles?['longitude'] as num?)?.toDouble(),
       categoryName: categories?['name'] as String?,
       isBoosted: isBoosted,
       boostEnd: boostEnd,

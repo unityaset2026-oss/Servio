@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +14,7 @@ import 'package:servio/l10n/generated/app_localizations.dart';
 import '../../../../helpers/test_helpers.dart';
 
 void main() {
-  testWidgets('view all opens provider search with nearby filters', (
+  testWidgets('map action opens provider map with nearby filters', (
     tester,
   ) async {
     final router = GoRouter(
@@ -26,7 +26,7 @@ void main() {
               const Scaffold(body: CustomerHomeScreen()),
         ),
         GoRoute(
-          path: RoutePaths.providerSearch,
+          path: RoutePaths.providerMap,
           builder: (context, state) => Scaffold(
             body: Text(state.uri.toString(), textDirection: TextDirection.ltr),
           ),
@@ -69,15 +69,15 @@ void main() {
 
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Tümünü Gör'),
+      find.text('Haritayı Aç'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Tümünü Gör'));
+    await tester.tap(find.text('Haritayı Aç'));
     await tester.pumpAndSettle();
 
     expect(
-      find.text('/providers/search?city=Istanbul&district=Kadikoy'),
+      find.text('/providers/map?city=Istanbul&district=Kadikoy'),
       findsOneWidget,
     );
   });

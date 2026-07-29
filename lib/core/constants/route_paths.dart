@@ -37,6 +37,7 @@ class RoutePaths {
   static const providerPublicProfile = '/providers/detail';
   static const customerPublicProfile = '/customers/detail';
   static const providerSearch = '/providers/search';
+  static const providerMap = '/providers/map';
   static const favorites = '/favorites/providers';
   static const emergencyRequest = '/emergency/request';
   static const emergencyLocationPicker = '/emergency/location';

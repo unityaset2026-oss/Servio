@@ -41,6 +41,7 @@ class CustomerNavigationShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isHomeTab = navigationShell.currentIndex == 0;
+    final currentPath = GoRouterState.of(context).uri.path;
     final navItems = [
       _NavItem(Icons.home_rounded, Icons.home_filled, context.l10n.home),
       _NavItem(Icons.search_rounded, Icons.search, context.l10n.discover),
@@ -68,7 +69,7 @@ class CustomerNavigationShell extends StatelessWidget {
         navigationShell: navigationShell,
         child: navigationShell,
       ),
-      floatingActionButton: isHomeTab
+      floatingActionButton: isHomeTab && currentPath == RoutePaths.home
           ? FloatingActionButton(
               onPressed: () => context.go(RoutePaths.jobCreate),
               backgroundColor: AppColors.secondary,

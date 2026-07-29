@@ -40,6 +40,8 @@ void main() {
       'avatar_url': null,
       'city': 'Istanbul',
       'district': 'Kadikoy',
+      'latitude': 40.9903,
+      'longitude': 29.0292,
     },
     'categories': {'name': 'Elektrik'},
     'is_boosted': true,
@@ -118,6 +120,9 @@ void main() {
       expect(captured['p_offset'], 0);
       expect(result.single.id, 'provider-1');
       expect(result.single.isBoosted, isTrue);
+      expect(result.single.latitude, 40.9903);
+      expect(result.single.longitude, 29.0292);
     });
+
   });
 }
