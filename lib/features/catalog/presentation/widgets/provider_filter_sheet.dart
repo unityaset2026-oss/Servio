@@ -58,11 +58,17 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(context.l10n.filterTitle, style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            context.l10n.filterTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.lg),
 
           // Category dropdown
-          Text(context.l10n.category, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.category,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String?>(
             initialValue: _categoryId,
@@ -74,12 +80,12 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
               ),
             ),
             items: [
-              DropdownMenuItem<String?>(value: null, child: Text(context.l10n.allFilter)),
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(context.l10n.allFilter),
+              ),
               ...categories.map(
-                (cat) => DropdownMenuItem(
-                  value: cat.id,
-                  child: Text(cat.name),
-                ),
+                (cat) => DropdownMenuItem(value: cat.id, child: Text(cat.name)),
               ),
             ],
             onChanged: (value) => setState(() => _categoryId = value),
@@ -87,7 +93,10 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // City
-          Text(context.l10n.cityFilter, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.cityFilter,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.xs),
           TextFormField(
             initialValue: _city,
@@ -105,7 +114,10 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // District
-          Text(context.l10n.districtFilter, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.districtFilter,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.xs),
           TextFormField(
             initialValue: _district,
@@ -123,21 +135,29 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
           const SizedBox(height: AppSpacing.md),
 
           // Min rating
-          Text(context.l10n.minRatingFilter, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.minRatingFilter,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.xs),
           Slider(
             value: _minRating ?? 0,
             min: 0,
             max: 5,
             divisions: 5,
-            label: _minRating != null ? '${_minRating!.toInt()}+' : context.l10n.allFilter,
+            label: _minRating != null
+                ? '${_minRating!.toInt()}+'
+                : context.l10n.allFilter,
             onChanged: (value) =>
                 setState(() => _minRating = value == 0 ? null : value),
           ),
           const SizedBox(height: AppSpacing.md),
 
           // Sort
-          Text(context.l10n.sortBy, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.l10n.sortBy,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _sortBy,
@@ -149,9 +169,18 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
               ),
             ),
             items: [
-              DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortByRating)),
-              DropdownMenuItem(value: 'reviews', child: Text(context.l10n.sortByReviews)),
-              DropdownMenuItem(value: 'jobs', child: Text(context.l10n.sortByJobs)),
+              DropdownMenuItem(
+                value: 'rating',
+                child: Text(context.l10n.sortByRating),
+              ),
+              DropdownMenuItem(
+                value: 'reviews',
+                child: Text(context.l10n.sortByReviews),
+              ),
+              DropdownMenuItem(
+                value: 'jobs',
+                child: Text(context.l10n.sortByJobs),
+              ),
             ],
             onChanged: (value) {
               if (value != null) setState(() => _sortBy = value);
@@ -166,6 +195,7 @@ class _ProviderFilterSheetState extends ConsumerState<ProviderFilterSheet> {
               onPressed: () {
                 widget.onApply(
                   ProviderSearchFilters(
+                    query: widget.filters.query,
                     categoryId: _categoryId,
                     city: _city,
                     district: _district,

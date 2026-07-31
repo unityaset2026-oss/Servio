@@ -8,6 +8,8 @@ import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../reviews/domain/received_reviews_args.dart';
+import '../../../reviews/domain/review.dart';
 import '../../domain/profile.dart';
 import '../../domain/provider_document.dart';
 import '../../domain/provider_payment_details.dart';
@@ -94,7 +96,8 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
     final previous = _emergencyService;
     setState(() => _emergencyService = value);
 
-    final didUpdate = await widget.onEmergencyServiceChanged?.call(value) ?? false;
+    final didUpdate =
+        await widget.onEmergencyServiceChanged?.call(value) ?? false;
     if (!didUpdate && mounted) {
       setState(() => _emergencyService = previous);
     }
@@ -143,6 +146,44 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
             (Icons.reviews_rounded, '', l10n.reviews, AppColors.tertiary),
           ],
           values: [rating, jobs, reviews],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ProfileSection(
+          icon: Icons.rate_review_rounded,
+          title: l10n.review,
+          children: [
+            MenuRow(
+              title: 'Bana yapılan değerlendirmeler',
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    p != null && p.totalReviews > 0
+                        ? '${p.avgRating.toStringAsFixed(1)} (${p.totalReviews})'
+                        : l10n.noneYet,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+              onTap: () => context.push(
+                RoutePaths.receivedReviews,
+                extra: ReceivedReviewsArgs(
+                  revieweeId: widget.profile.id,
+                  targetType: ReviewTargetType.provider,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
         AvailabilityCard(
@@ -328,7 +369,14 @@ class ProviderBodyState extends ConsumerState<ProviderBody> {
         ProfileSection(
           icon: Icons.settings_rounded,
           title: context.l10n.appSettings,
-          children: [ProfileLanguageSelector(profile: widget.profile)],
+          children: [
+            ProfileLanguageSelector(profile: widget.profile),
+            const ProfileDivider(),
+            MenuRow(
+              title: l10n.notificationSettings,
+              onTap: () => context.push(RoutePaths.notificationSettings),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.xl),
         LogoutButton(onTap: widget.onLogout),

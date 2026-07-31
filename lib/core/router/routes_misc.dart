@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 import '../constants/route_paths.dart';
 import '../localization/l10n_extensions.dart';
 import '../../features/chat/domain/conversation_summary.dart';
+import '../../features/reviews/domain/received_reviews_args.dart';
 import '../../features/reviews/domain/review_create_args.dart';
 import '../../features/chat/presentation/screens/chat_detail_screen.dart';
+import '../../features/reviews/presentation/screens/received_reviews_screen.dart';
 import '../../features/reviews/presentation/screens/review_create_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
 import '../../shared/domain/location_view_extra.dart';
 import '../../shared/widgets/location_picker_screen.dart';
 
@@ -16,6 +19,11 @@ final List<GoRoute> miscRoutes = [
     path: RoutePaths.notifications,
     name: 'notifications',
     builder: (context, state) => const NotificationsScreen(),
+  ),
+  GoRoute(
+    path: RoutePaths.notificationSettings,
+    name: 'notification-settings',
+    builder: (context, state) => const NotificationSettingsScreen(),
   ),
   GoRoute(
     path: RoutePaths.chatDetail,
@@ -79,6 +87,20 @@ final List<GoRoute> miscRoutes = [
         revieweeName: extra.revieweeName,
         providerId: extra.providerId,
         appointmentId: extra.appointmentId,
+      );
+    },
+  ),
+  GoRoute(
+    path: RoutePaths.receivedReviews,
+    name: 'received-reviews',
+    builder: (context, state) {
+      final extra = state.extra;
+      if (extra is! ReceivedReviewsArgs) {
+        return Scaffold(body: Center(child: Text(context.l10n.reviewNotFound)));
+      }
+      return ReceivedReviewsScreen(
+        revieweeId: extra.revieweeId,
+        targetType: extra.targetType,
       );
     },
   ),

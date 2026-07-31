@@ -12,12 +12,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_number.dart';
-import '../../../catalog/presentation/controllers/catalog_providers.dart';
 import '../../domain/profile.dart';
 import '../../domain/profile_draft.dart';
 import '../controllers/profile_edit_controller.dart';
 import '../controllers/profile_view_providers.dart';
-import '../widgets/profile_edit_categories.dart';
 import '../widgets/profile_edit_location.dart';
 import '../widgets/profile_edit_personal_info.dart';
 
@@ -40,7 +38,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   final _districtCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
 
-  final _selectedCategories = <String>{};
   double? _latitude;
   double? _longitude;
   String? _avatarUrl;
@@ -57,7 +54,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     _addressCtrl.text = p.address ?? '';
     _latitude = p.latitude;
     _longitude = p.longitude;
-    _selectedCategories.addAll(p.preferredCategoryIds);
     _avatarUrl = p.avatarUrl;
   }
 
@@ -101,9 +97,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     } else if (mounted) {
       final error = ref.read(profileEditControllerProvider).error;
       if (error != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.localizedMessage(context.l10n))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.localizedMessage(context.l10n))),
+        );
       }
     }
   }
@@ -118,7 +114,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       userId: userId,
       fullName: _nameCtrl.text.trim(),
       phone: normalizePhoneNumber(_phoneCtrl.text),
-      email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
+      email: profile.email?.trim().isEmpty ?? true
+          ? null
+          : profile.email!.trim(),
       avatarUrl: _avatarUrl,
       city: _cityCtrl.text.trim(),
       district: _districtCtrl.text.trim(),
@@ -129,7 +127,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       longitude: _longitude,
       customerType: 'individual',
       role: profile.role,
-      preferredCategories: _selectedCategories.toList(),
+      preferredCategories: profile.preferredCategoryIds,
     );
 
     final result = await ref
@@ -165,7 +163,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final categoriesAsync = ref.watch(activeCategoriesProvider);
     final editState = ref.watch(profileEditControllerProvider);
     final l10n = context.l10n;
 
@@ -204,20 +201,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
-              ProfileEditCategories(
-                categoriesAsync: categoriesAsync,
-                selectedCategories: _selectedCategories,
-                onCategorySelected: (categoryId, selected) {
-                  setState(() {
-                    if (selected) {
-                      _selectedCategories.add(categoryId);
-                    } else {
-                      _selectedCategories.remove(categoryId);
-                    }
-                  });
-                },
-              ),
-              const SizedBox(height: AppSpacing.xl),
               SizedBox(
                 width: double.infinity,
                 height: 52,

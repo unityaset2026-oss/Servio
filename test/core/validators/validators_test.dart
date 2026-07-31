@@ -181,6 +181,32 @@ void main() {
     });
   });
 
+  group('identityOrTaxNumber', () {
+    test('accepts valid TCKN', () {
+      expect(Validators.identityOrTaxNumber('10000000146'), isNull);
+    });
+
+    test('accepts foreign identity number starting with 9', () {
+      expect(Validators.identityOrTaxNumber('99000000000'), isNull);
+    });
+
+    test('accepts passport number', () {
+      expect(Validators.identityOrTaxNumber('U1234567'), isNull);
+    });
+
+    test('accepts valid tax number', () {
+      expect(Validators.identityOrTaxNumber('4540536920'), isNull);
+    });
+
+    test('rejects invalid short values', () {
+      expect(Validators.identityOrTaxNumber('1234'), isNotNull);
+    });
+
+    test('rejects invalid TCKN checksum', () {
+      expect(Validators.identityOrTaxNumber('10000000147'), isNotNull);
+    });
+  });
+
   // ---------------------------------------------------------------------------
   // SayÄ±sal validasyonlar
   // ---------------------------------------------------------------------------

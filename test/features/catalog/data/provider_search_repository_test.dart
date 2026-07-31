@@ -43,9 +43,24 @@ void main() {
   });
 
   group('searchProviders', () {
-    test('applies text query filter using or', () async {
+    test('filters fallback results by text query across searchable fields', () async {
       final state = BuilderState();
-      final fakeBuilder = FakePostgrestBuilder([tSearchResultMap], state);
+      final fakeBuilder = FakePostgrestBuilder([
+        tSearchResultMap,
+        {
+          ...tSearchResultMap,
+          'id': 'prov-2',
+          'title': 'Boyacı',
+          'description': 'Duvar boya hizmeti',
+          'profile': {
+            'full_name': 'Mehmet Usta',
+            'avatar_url': null,
+            'city': 'Ankara',
+            'district': 'Çankaya',
+          },
+          'categories': {'name': 'Boya'},
+        },
+      ], state);
       when(
         () => mockSupabase.from('provider_profiles'),
       ).thenAnswer((_) => mockSupabaseQueryBuilder);
@@ -53,12 +68,11 @@ void main() {
         () => mockSupabaseQueryBuilder.select(any()),
       ).thenAnswer((_) => fakeBuilder);
 
-      await repository.searchProviders(query: 'elektrik');
+      final result = await repository.searchProviders(query: 'elektrik');
 
-      expect(
-        state.orFilter,
-        'title.ilike.%elektrik%,description.ilike.%elektrik%',
-      );
+      expect(state.orFilter, isNull);
+      expect(result, hasLength(1));
+      expect(result.single.id, 'prov-1');
     });
 
     test('applies category filter', () async {

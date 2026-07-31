@@ -12,13 +12,36 @@ import '../../../../shared/widgets/app_cached_image.dart';
 import '../controllers/profile_setup_controller.dart';
 import '../controllers/profile_setup_metadata_providers.dart';
 import '../../domain/provider_document.dart';
+import '../../domain/profile_setup_metadata.dart';
 import 'profile_step_header.dart';
 import 'provider_setup_helpers.dart';
 
 class ProviderSetupDocumentsStep extends ConsumerWidget {
   const ProviderSetupDocumentsStep({super.key});
 
-  void _onNext(WidgetRef ref) async {
+  void _onNext(
+    BuildContext context,
+    WidgetRef ref,
+    List<ProviderDocumentType> documentTypes,
+  ) async {
+    final setupState = ref.read(profileSetupControllerProvider);
+    final missingRequired = documentTypes.where((type) {
+      final isRequired = _isRequiredDocument(type);
+      final document = setupState.uploadedDocuments[type.id];
+      return isRequired && document == null;
+    }).toList();
+
+    if (missingRequired.isNotEmpty) {
+      final firstMissing = missingRequired.first.title;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$firstMissing yüklenmeden devam edemezsiniz.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     await ref.read(profileSetupControllerProvider.notifier).nextStep();
   }
 
@@ -125,6 +148,7 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
               children: documentTypes.map((documentType) {
                 final doc = setupState.uploadedDocuments[documentType.id];
                 final isUploading = setupState.isUploadingDocument;
+                final isRequired = _isRequiredDocument(documentType);
 
                 return _buildDocTile(
                   context: context,
@@ -133,7 +157,8 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                   subtitle: documentType.description ?? '',
                   status: _statusLabel(context, doc),
                   imageUrl: doc?.fileUrl,
-                  isOptional: !documentType.isRequired,
+                  isOptional: !isRequired,
+                  isRequired: isRequired,
                   isUploading: isUploading,
                   onTap: () => _pickAndUpload(context, ref, documentType.id),
                 );
@@ -173,7 +198,19 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
             Expanded(
               child: ProviderSetupNextButton(
                 label: l10n.continueAction,
-                onPressed: () => _onNext(ref),
+                onPressed: () {
+                  final documentTypes = documentTypesAsync.valueOrNull;
+                  if (documentTypes == null || documentTypes.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.documentTypesLoadFailedRetry),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                    return;
+                  }
+                  _onNext(context, ref, documentTypes);
+                },
               ),
             ),
           ],
@@ -194,6 +231,10 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
     };
   }
 
+  bool _isRequiredDocument(ProviderDocumentType documentType) {
+    return documentType.isRequired || documentType.code == 'identity';
+  }
+
   Widget _buildDocTile({
     required BuildContext context,
     required IconData icon,
@@ -202,6 +243,7 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
     required String status,
     String? imageUrl,
     bool isOptional = false,
+    bool isRequired = false,
     bool isUploading = false,
     VoidCallback? onTap,
   }) {
@@ -270,6 +312,26 @@ class ProviderSetupDocumentsStep extends ConsumerWidget {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textMuted,
+                              ),
+                            ),
+                          ),
+                        ] else if (isRequired) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
+                            ),
+                            child: const Text(
+                              'Zorunlu',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.secondary,
                               ),
                             ),
                           ),

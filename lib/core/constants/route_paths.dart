@@ -33,7 +33,9 @@ class RoutePaths {
   static const conversations = '/chat';
   static const chatDetail = '/chat/detail';
   static const notifications = '/notifications';
+  static const notificationSettings = '/notifications/settings';
   static const reviewCreate = '/reviews/create';
+  static const receivedReviews = '/reviews/received';
   static const providerPublicProfile = '/providers/detail';
   static const customerPublicProfile = '/customers/detail';
   static const providerSearch = '/providers/search';

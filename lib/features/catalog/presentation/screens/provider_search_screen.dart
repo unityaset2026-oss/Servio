@@ -119,6 +119,7 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: ProviderSearchBar(
+              value: state.filters.query ?? '',
               onChanged: (query) {
                 final filters = state.filters.copyWith(query: query);
                 ref
@@ -133,12 +134,23 @@ class _ProviderSearchScreenState extends ConsumerState<ProviderSearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
                 children: [
-                  Text(l10n.filtersActive, style: const TextStyle(fontSize: 12)),
+                  Text(
+                    l10n.filtersActive,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   TextButton(
                     onPressed: () {
                       ref
                           .read(providerSearchControllerProvider.notifier)
-                          .search(const ProviderSearchFilters());
+                          .search(
+                            state.filters.copyWith(
+                              sortBy: 'rating',
+                              clearCategory: true,
+                              clearCity: true,
+                              clearDistrict: true,
+                              clearMinRating: true,
+                            ),
+                          );
                     },
                     child: Text(
                       l10n.clearFilters,

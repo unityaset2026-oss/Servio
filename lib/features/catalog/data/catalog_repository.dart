@@ -60,12 +60,15 @@ class CatalogRepository {
     return SupabaseErrorMapper.guard(
       'CatalogRepository.searchProviders',
       () async {
+        final normalizedQuery = _blankToNull(query);
+        final normalizedCity = _blankToNull(city);
+        final normalizedDistrict = _blankToNull(district);
         try {
           return await _searchProvidersRanked(
-            query: query,
+            query: normalizedQuery,
             categoryId: categoryId,
-            city: city,
-            district: district,
+            city: normalizedCity,
+            district: normalizedDistrict,
             minRating: minRating,
             sortBy: sortBy,
             page: page,
@@ -77,10 +80,10 @@ class CatalogRepository {
             'falling back to direct query',
           );
           return _searchProvidersFallback(
-            query: query,
+            query: normalizedQuery,
             categoryId: categoryId,
-            city: city,
-            district: district,
+            city: normalizedCity,
+            district: normalizedDistrict,
             minRating: minRating,
             sortBy: sortBy,
             page: page,
@@ -146,21 +149,16 @@ class CatalogRepository {
 
     var filtered = _supabase.from('provider_profiles').select(selectClause);
 
-    if (query != null && query.trim().isNotEmpty) {
-      final q = query.trim();
-      filtered = filtered.or('title.ilike.%$q%,description.ilike.%$q%');
-    }
-
     if (categoryId != null) {
       filtered = filtered.eq('category_id', categoryId);
     }
 
-    if (city != null && city.trim().isNotEmpty) {
-      filtered = filtered.eq('profile.city', city.trim());
+    if (city != null) {
+      filtered = filtered.eq('profile.city', city);
     }
 
-    if (district != null && district.trim().isNotEmpty) {
-      filtered = filtered.eq('profile.district', district.trim());
+    if (district != null) {
+      filtered = filtered.eq('profile.district', district);
     }
 
     if (minRating != null) {
@@ -172,9 +170,12 @@ class CatalogRepository {
     final sortColumn = _sortColumn(sortBy);
     final ascending =
         sortBy == 'rating' || sortBy == 'reviews' || sortBy == 'jobs';
+    final fallbackPage = query == null
+        ? page
+        : PageRequest(page: page.page, pageSize: PageRequest.maxPageSize);
     final data = await filtered
         .order(sortColumn, ascending: !ascending)
-        .range(page.from, page.to);
+        .range(fallbackPage.from, fallbackPage.to);
     final portfolioCovers = await _tryGetPortfolioCoverUrls(
       data.map((row) => row['id'] as String),
     );
@@ -191,6 +192,9 @@ class CatalogRepository {
           ),
         )
         .toList();
+    if (query != null) {
+      results.removeWhere((result) => !_matchesQuery(result, query));
+    }
 
     results.sort((a, b) {
       final availability = _compareBoolDesc(a.isAvailable, b.isAvailable);
@@ -201,6 +205,24 @@ class CatalogRepository {
     });
 
     return results;
+  }
+
+  String? _blankToNull(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  bool _matchesQuery(ProviderSearchResult result, String query) {
+    final normalizedQuery = query.toLowerCase();
+    final searchable = [
+      result.fullName,
+      result.title,
+      result.description,
+      result.categoryName,
+      result.city,
+      result.district,
+    ].whereType<String>().join(' ').toLowerCase();
+    return searchable.contains(normalizedQuery);
   }
 
   String _sortColumn(String sortBy) {

@@ -9,6 +9,8 @@ import '../../../../core/services/fcm_initializer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../features/reviews/domain/received_reviews_args.dart';
+import '../../../../features/reviews/domain/review.dart';
 import '../../../../shared/widgets/app_cached_image.dart';
 import '../../../../features/srv_points/presentation/controllers/srv_providers.dart';
 import '../../domain/profile.dart';
@@ -71,15 +73,33 @@ class CustomerBody extends ConsumerWidget {
           title: l10n.review,
           children: [
             MenuRow(
-              title: l10n.customerRating,
-              trailing: Text(
-                stats.totalReviews > 0
-                    ? '${stats.avgRating.toStringAsFixed(1)} (${l10n.reviewCount(stats.totalReviews)})'
-                    : l10n.noneYet,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
+              title: 'Bana yapılan değerlendirmeler',
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    stats.totalReviews > 0
+                        ? '${stats.avgRating.toStringAsFixed(1)} (${l10n.reviewCount(stats.totalReviews)})'
+                        : l10n.noneYet,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+              onTap: () => context.push(
+                RoutePaths.receivedReviews,
+                extra: ReceivedReviewsArgs(
+                  revieweeId: profile.id,
+                  targetType: ReviewTargetType.customer,
                 ),
               ),
             ),
@@ -105,16 +125,6 @@ class CustomerBody extends ConsumerWidget {
             ),
             const ProfileDivider(),
             MenuRow(
-              title: l10n.myPayments,
-              onTap: () => openPlaceholder(context, l10n.myPayments),
-            ),
-            const ProfileDivider(),
-            MenuRow(
-              title: l10n.myFavorites,
-              onTap: () => openPlaceholder(context, l10n.myFavorites),
-            ),
-            const ProfileDivider(),
-            MenuRow(
               title: l10n.srvWallet,
               trailing: const Icon(
                 Icons.chevron_right_rounded,
@@ -134,12 +144,7 @@ class CustomerBody extends ConsumerWidget {
             const ProfileDivider(),
             MenuRow(
               title: l10n.notificationSettings,
-              onTap: () => openPlaceholder(context, l10n.notificationSettings),
-            ),
-            const ProfileDivider(),
-            MenuRow(
-              title: l10n.agreements,
-              onTap: () => openPlaceholder(context, l10n.agreements),
+              onTap: () => context.push(RoutePaths.notificationSettings),
             ),
             const ProfileDivider(),
             MenuRow(

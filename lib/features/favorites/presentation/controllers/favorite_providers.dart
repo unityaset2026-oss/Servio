@@ -130,17 +130,21 @@ class FavoriteToggleController extends StateNotifier<bool?> {
       }
       await HiveCacheStore.clearByPrefix(CachePolicy.prefixFavorites);
     } on RepositoryException {
+      if (!mounted) return;
       state = wasFavorite; // Revert on failure
     }
   }
 
   Future<void> check() async {
     try {
-      state = await _repository.isFavorite(
+      final isFavorite = await _repository.isFavorite(
         customerId: _customerId,
         providerId: _providerId,
       );
+      if (!mounted) return;
+      state = isFavorite;
     } on RepositoryException {
+      if (!mounted) return;
       state = false;
     }
   }

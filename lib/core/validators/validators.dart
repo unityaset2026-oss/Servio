@@ -6,13 +6,14 @@ typedef ValidatorFn = String? Function(String? value);
 class Validators {
   const Validators._();
 
-  static String? required(String? value,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static String? required(
+    String? value, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     if (value == null || value.trim().isEmpty) {
       if (l10n != null) return l10n.validationRequired(label);
-      return label == 'This field'
-          ? 'Bu alan zorunludur'
-          : '$label zorunludur';
+      return label == 'This field' ? 'Bu alan zorunludur' : '$label zorunludur';
     }
     return null;
   }
@@ -27,8 +28,11 @@ class Validators {
     };
   }
 
-  static ValidatorFn minLength(int min,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static ValidatorFn minLength(
+    int min, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     return (value) {
       if (value == null || value.isEmpty) return null;
       if (value.length < min) {
@@ -40,8 +44,11 @@ class Validators {
     };
   }
 
-  static ValidatorFn maxLength(int max,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static ValidatorFn maxLength(
+    int max, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     return (value) {
       if (value == null || value.isEmpty) return null;
       if (value.length > max) {
@@ -185,8 +192,37 @@ class Validators {
     return null;
   }
 
-  static String? positiveNumber(String? value,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static String? identityOrTaxNumber(String? value, [AppLocalizations? l10n]) {
+    if (value == null || value.isEmpty) return null;
+    final cleaned = value
+        .replaceAll(RegExp(r'[\s-]+'), '')
+        .trim()
+        .toUpperCase();
+
+    if (RegExp(r'^\d{11}$').hasMatch(cleaned)) {
+      if (cleaned.startsWith('9')) return null;
+      return tckn(cleaned, l10n);
+    }
+
+    if (RegExp(r'^\d{10}$').hasMatch(cleaned)) {
+      return taxNumber(cleaned, l10n);
+    }
+
+    if (RegExp(r'^[A-Z0-9]{5,20}$').hasMatch(cleaned) &&
+        RegExp(r'[A-Z]').hasMatch(cleaned)) {
+      return null;
+    }
+
+    return l10n != null
+        ? l10n.identityOrTaxNumberLengthError
+        : 'Enter a valid TCKN, YKN, passport number, or tax number';
+  }
+
+  static String? positiveNumber(
+    String? value, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     if (value == null || value.isEmpty) return null;
     final number = double.tryParse(value);
     if (number == null) {
@@ -202,8 +238,11 @@ class Validators {
     return null;
   }
 
-  static ValidatorFn minValue(num min,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static ValidatorFn minValue(
+    num min, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     return (value) {
       if (value == null || value.isEmpty) return null;
       final number = double.tryParse(value);
@@ -221,8 +260,11 @@ class Validators {
     };
   }
 
-  static ValidatorFn maxValue(num max,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static ValidatorFn maxValue(
+    num max, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     return (value) {
       if (value == null || value.isEmpty) return null;
       final number = double.tryParse(value);
@@ -240,13 +282,20 @@ class Validators {
     };
   }
 
-  static ValidatorFn rangeValue(num min, num max,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static ValidatorFn rangeValue(
+    num min,
+    num max, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     return compose([minValue(min, label, l10n), maxValue(max, label, l10n)]);
   }
 
-  static String? integer(String? value,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static String? integer(
+    String? value, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     if (value == null || value.isEmpty) return null;
     if (int.tryParse(value) == null) {
       return l10n != null
@@ -272,8 +321,11 @@ class Validators {
     return null;
   }
 
-  static String? futureDate(DateTime? value,
-      [String label = 'This field', AppLocalizations? l10n]) {
+  static String? futureDate(
+    DateTime? value, [
+    String label = 'This field',
+    AppLocalizations? l10n,
+  ]) {
     if (value == null) return null;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -286,8 +338,11 @@ class Validators {
     return null;
   }
 
-  static String? budgetRange(String? minStr, String? maxStr,
-      [AppLocalizations? l10n]) {
+  static String? budgetRange(
+    String? minStr,
+    String? maxStr, [
+    AppLocalizations? l10n,
+  ]) {
     if (minStr == null || maxStr == null || minStr.isEmpty || maxStr.isEmpty) {
       return null;
     }

@@ -15,6 +15,22 @@ class NumericInputFormatters {
     return _CompositeFormatter(formatters);
   }
 
+  static TextInputFormatter identityOrTaxNumber({int maxLength = 20}) {
+    return TextInputFormatter.withFunction((oldValue, newValue) {
+      final text = newValue.text.toUpperCase().replaceAll(
+        RegExp(r'[^A-Z0-9]'),
+        '',
+      );
+      final limited = text.length > maxLength
+          ? text.substring(0, maxLength)
+          : text;
+      return TextEditingValue(
+        text: limited,
+        selection: TextSelection.collapsed(offset: limited.length),
+      );
+    });
+  }
+
   /// Ondalıklı sayı girişine izin verir (virgül veya nokta destekli, noktaya çevirir).
   static TextInputFormatter decimalNumber({int maxDecimalDigits = 2}) {
     return TextInputFormatter.withFunction((oldValue, newValue) {
@@ -38,8 +54,10 @@ class NumericInputFormatters {
       // Ondalık basamak sınırını kontrol et
       if (text.contains('.')) {
         final decimalParts = text.split('.');
-        if (decimalParts.length > 1 && decimalParts[1].length > maxDecimalDigits) {
-          text = '${decimalParts[0]}.${decimalParts[1].substring(0, maxDecimalDigits)}';
+        if (decimalParts.length > 1 &&
+            decimalParts[1].length > maxDecimalDigits) {
+          text =
+              '${decimalParts[0]}.${decimalParts[1].substring(0, maxDecimalDigits)}';
         }
       }
 

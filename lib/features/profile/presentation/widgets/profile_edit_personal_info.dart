@@ -106,6 +106,7 @@ class ProfileEditPersonalInfo extends StatelessWidget {
           controller: emailController,
           hintText: context.l10n.emailHint,
           keyboardType: TextInputType.emailAddress,
+          enabled: false,
         ),
       ],
     );

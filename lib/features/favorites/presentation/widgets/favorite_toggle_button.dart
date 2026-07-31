@@ -30,6 +30,7 @@ class _FavoriteToggleButtonState extends ConsumerState<FavoriteToggleButton> {
   }
 
   void _init() {
+    if (!mounted) return;
     final uid = ref.read(authControllerProvider).session?.user.id;
     if (uid != null) {
       ref
@@ -77,7 +78,9 @@ class _FavoriteToggleButtonState extends ConsumerState<FavoriteToggleButton> {
             )
             .toggle();
       },
-      tooltip: toggleState ? context.l10n.removeFromFavorites : context.l10n.addToFavorites,
+      tooltip: toggleState
+          ? context.l10n.removeFromFavorites
+          : context.l10n.addToFavorites,
     );
   }
 }

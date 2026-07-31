@@ -146,11 +146,13 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
     : super(const ProviderSearchState());
 
   final CatalogRepository _repository;
+  int _searchRequestId = 0;
 
   Future<void> search(
     ProviderSearchFilters filters, {
     PageRequest page = const PageRequest(),
   }) async {
+    final requestId = ++_searchRequestId;
     state = ProviderSearchState(isLoading: true, filters: filters);
 
     final cacheKey = _cacheKeyForFilters(filters, page);
@@ -160,6 +162,7 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
       ttl: CachePolicy.ttlCatalog,
     );
     if (cached != null && !cached.isExpired(CachePolicy.ttlCatalog)) {
+      if (requestId != _searchRequestId) return;
       state = ProviderSearchState(results: cached.data, filters: filters);
     }
 
@@ -173,6 +176,7 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
         sortBy: filters.sortBy,
         page: page,
       );
+      if (requestId != _searchRequestId) return;
       state = ProviderSearchState(results: results, filters: filters);
       await HiveCacheStore.writeList(
         key: cacheKey,
@@ -180,6 +184,7 @@ class ProviderSearchController extends StateNotifier<ProviderSearchState> {
         data: results,
       );
     } on RepositoryException catch (e) {
+      if (requestId != _searchRequestId) return;
       if (state.results.isNotEmpty) return;
       if (cached != null) {
         state = ProviderSearchState(results: cached.data, filters: filters);

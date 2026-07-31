@@ -333,16 +333,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ibanHint => 'TR00 0000 0000 0000 0000 0000 00';
 
   @override
-  String get identityOrTaxNumber => 'TCKN';
+  String get identityOrTaxNumber => 'TCKN / YKN / Passport No';
 
   @override
-  String get identityOrTaxNumberHint => '11-digit TCKN';
+  String get identityOrTaxNumberHint =>
+      'TCKN, foreign ID number, or passport number';
 
   @override
-  String get identityOrTaxNumberRequired => 'TCKN is required';
+  String get identityOrTaxNumberRequired => 'Identity information is required';
 
   @override
-  String get identityOrTaxNumberLengthError => 'TCKN must be 11 digits';
+  String get identityOrTaxNumberLengthError =>
+      'Enter a valid TCKN, YKN, passport number, or tax number';
 
   @override
   String get iyzicoVerificationNotice =>

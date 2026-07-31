@@ -11,10 +11,12 @@ class ProviderSearchBar extends StatefulWidget {
   const ProviderSearchBar({
     super.key,
     required this.onChanged,
+    this.value = '',
     this.onFilterTap,
   });
 
   final ValueChanged<String> onChanged;
+  final String value;
   final VoidCallback? onFilterTap;
 
   @override
@@ -24,6 +26,23 @@ class ProviderSearchBar extends StatefulWidget {
 class _ProviderSearchBarState extends State<ProviderSearchBar> {
   final _controller = TextEditingController();
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.text = widget.value;
+  }
+
+  @override
+  void didUpdateWidget(covariant ProviderSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value && _controller.text != widget.value) {
+      _controller.text = widget.value;
+      _controller.selection = TextSelection.collapsed(
+        offset: _controller.text.length,
+      );
+    }
+  }
 
   @override
   void dispose() {

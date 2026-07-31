@@ -51,9 +51,7 @@ class _ProviderSetupPaymentInfoStepState
     if (value == null || value.trim().isEmpty) {
       return l10n.identityOrTaxNumberRequired;
     }
-    final cleaned = value.replaceAll(RegExp(r'\s+'), '');
-    if (cleaned.length == 11) return Validators.tckn(cleaned);
-    return l10n.identityOrTaxNumberLengthError;
+    return Validators.identityOrTaxNumber(value, l10n);
   }
 
   void _onBack() {
@@ -125,10 +123,9 @@ class _ProviderSetupPaymentInfoStepState
                 label: l10n.identityOrTaxNumber,
                 controller: _tcknCtrl,
                 hintText: l10n.identityOrTaxNumberHint,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  NumericInputFormatters.digitsOnly(maxLength: 11),
-                ],
+                keyboardType: TextInputType.visiblePassword,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: [NumericInputFormatters.identityOrTaxNumber()],
                 validator: (value) => _validateTckn(context, value),
               ),
             ],

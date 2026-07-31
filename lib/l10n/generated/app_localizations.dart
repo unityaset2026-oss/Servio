@@ -689,25 +689,25 @@ abstract class AppLocalizations {
   /// No description provided for @identityOrTaxNumber.
   ///
   /// In tr, this message translates to:
-  /// **'TCKN'**
+  /// **'TCKN / YKN / Pasaport No'**
   String get identityOrTaxNumber;
 
   /// No description provided for @identityOrTaxNumberHint.
   ///
   /// In tr, this message translates to:
-  /// **'11 Haneli TCKN'**
+  /// **'TCKN, yabancı kimlik no veya pasaport no'**
   String get identityOrTaxNumberHint;
 
   /// No description provided for @identityOrTaxNumberRequired.
   ///
   /// In tr, this message translates to:
-  /// **'TCKN zorunludur'**
+  /// **'Kimlik bilgisi zorunludur'**
   String get identityOrTaxNumberRequired;
 
   /// No description provided for @identityOrTaxNumberLengthError.
   ///
   /// In tr, this message translates to:
-  /// **'TCKN 11 haneli olmalıdır'**
+  /// **'Geçerli bir TCKN, YKN, pasaport no veya vergi no girin'**
   String get identityOrTaxNumberLengthError;
 
   /// No description provided for @iyzicoVerificationNotice.

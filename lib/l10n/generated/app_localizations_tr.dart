@@ -330,16 +330,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ibanHint => 'TR00 0000 0000 0000 0000 0000 00';
 
   @override
-  String get identityOrTaxNumber => 'TCKN';
+  String get identityOrTaxNumber => 'TCKN / YKN / Pasaport No';
 
   @override
-  String get identityOrTaxNumberHint => '11 Haneli TCKN';
+  String get identityOrTaxNumberHint =>
+      'TCKN, yabancı kimlik no veya pasaport no';
 
   @override
-  String get identityOrTaxNumberRequired => 'TCKN zorunludur';
+  String get identityOrTaxNumberRequired => 'Kimlik bilgisi zorunludur';
 
   @override
-  String get identityOrTaxNumberLengthError => 'TCKN 11 haneli olmalıdır';
+  String get identityOrTaxNumberLengthError =>
+      'Geçerli bir TCKN, YKN, pasaport no veya vergi no girin';
 
   @override
   String get iyzicoVerificationNotice =>

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
 import '../router/app_router.dart';
@@ -14,6 +15,7 @@ import '../../features/notifications/domain/notification_platform.dart';
 import '../../features/notifications/domain/notification_token.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/notifications/presentation/controllers/notification_providers.dart';
+import '../../features/notifications/presentation/controllers/notification_settings_providers.dart';
 import '../../features/auth/presentation/controllers/auth_providers.dart';
 import 'fcm_service.dart';
 import 'supabase_provider.dart';
@@ -238,11 +240,21 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
 
     final id = DateTime.now().microsecondsSinceEpoch % 100000;
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final inAppEnabled = prefs.getBool(notificationInAppEnabledKey) ?? true;
+      if (!inAppEnabled || !_isNotificationTypeEnabled(message.data, prefs)) {
+        debugPrint('Foreground notification skipped by local settings');
+        return;
+      }
+      final soundEnabled = prefs.getBool(notificationSoundEnabledKey) ?? true;
+      final vibrationEnabled =
+          prefs.getBool(notificationVibrationEnabledKey) ?? true;
+
       await _foregroundNotificationPlugin.show(
         id,
         notif.title,
         notif.body,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'servio_general',
             'Servio',
@@ -250,11 +262,13 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
             icon: '@drawable/ic_notification',
             importance: Importance.high,
             priority: Priority.high,
+            playSound: soundEnabled,
+            enableVibration: vibrationEnabled,
           ),
           iOS: DarwinNotificationDetails(
             presentAlert: true,
             presentBadge: true,
-            presentSound: true,
+            presentSound: soundEnabled,
             presentBanner: true,
             presentList: true,
           ),
@@ -264,6 +278,26 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
     } catch (e) {
       debugPrint('Foreground notification show failed: $e');
     }
+  }
+
+  bool _isNotificationTypeEnabled(
+    Map<String, dynamic> data,
+    SharedPreferences prefs,
+  ) {
+    final type = '${data['type'] ?? ''}'.toLowerCase();
+    if (type.contains('message') || type.contains('chat')) {
+      return prefs.getBool(notificationMessagesEnabledKey) ?? true;
+    }
+    if (type.contains('campaign') || type.contains('promotion')) {
+      return prefs.getBool(notificationCampaignsEnabledKey) ?? true;
+    }
+    if (type.contains('offer') ||
+        type.contains('appointment') ||
+        type.contains('job') ||
+        type.contains('payment')) {
+      return prefs.getBool(notificationOffersEnabledKey) ?? true;
+    }
+    return true;
   }
 
   Future<void> _tryRegisterToken(

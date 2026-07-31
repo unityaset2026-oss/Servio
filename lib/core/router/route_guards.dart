@@ -47,7 +47,9 @@ class RouteGuards {
     RoutePaths.appointmentsList,
     RoutePaths.conversations,
     RoutePaths.chatDetail,
+    RoutePaths.notificationSettings,
     RoutePaths.reviewCreate,
+    RoutePaths.receivedReviews,
     RoutePaths.providerPublicProfile,
     RoutePaths.providerSearch,
     RoutePaths.providerMap,
@@ -90,29 +92,32 @@ class RouteGuards {
   }
 
   static bool isProfileSetupRoute(String location) {
-    return _normalizedProfileSetupRoutes
-        .contains(_normalizeDynamicPath(location));
+    return _normalizedProfileSetupRoutes.contains(
+      _normalizeDynamicPath(location),
+    );
   }
 
   static bool isAllowedWhenProviderPending(String location) {
-    return _normalizedProviderPendingRoutes
-        .contains(_normalizeDynamicPath(location));
+    return _normalizedProviderPendingRoutes.contains(
+      _normalizeDynamicPath(location),
+    );
   }
 
   /// Normalizes both template params (:jobId, :offerId ...) and runtime values
   /// (UUIDs, integers) to `:param` so dynamic paths match their templates.
   static String _normalizeDynamicPath(String location) {
     final segments = location.split('/');
-    return segments.map((seg) {
-      if (_isUuid(seg) || _isInt(seg) || _isTemplateParam(seg)) {
-        return ':param';
-      }
-      return seg;
-    }).join('/');
+    return segments
+        .map((seg) {
+          if (_isUuid(seg) || _isInt(seg) || _isTemplateParam(seg)) {
+            return ':param';
+          }
+          return seg;
+        })
+        .join('/');
   }
 
-  static bool _isTemplateParam(String segment) =>
-      segment.startsWith(':');
+  static bool _isTemplateParam(String segment) => segment.startsWith(':');
 
   static final _uuidRegex = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
@@ -137,8 +142,9 @@ class RouteGuards {
       .map(_normalizeDynamicPath)
       .toSet();
 
-  static final _normalizedProviderPendingRoutes =
-      _providerPendingAllowedRoutes.map(_normalizeDynamicPath).toSet();
+  static final _normalizedProviderPendingRoutes = _providerPendingAllowedRoutes
+      .map(_normalizeDynamicPath)
+      .toSet();
 
   static const customerShellPaths = {
     RoutePaths.home,
