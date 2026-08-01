@@ -58,29 +58,36 @@ kullanılabilir.
 Tüm teknik ve ürün dokümanlarının genel dizini için
 [docs/README.md](docs/README.md) dosyasına bakın.
 
-### Geliştirici Dokümanları
+### Sonraki Geliştiriciler İçin
+
+Projeyi devralan geliştiricilerin aşağıdaki belgeleri tabloda verilen sırayla
+incelemesi önerilir. Gerçek anahtarları içeren `.env.local` ve benzeri dosyalar
+Git'e eklenmemelidir.
+
+| Sıra | Dosya | Amaç |
+|---:|---|---|
+| 1 | [AGENTS.md](AGENTS.md) | Kodlama, mimari, test, Git ve güvenlik kuralları |
+| 2 | [docs/04-setup-guide.md](docs/04-setup-guide.md) | Lokal geliştirme, servis ve ortam kurulumu |
+| 3 | [.env.example](.env.example) | Gizli bilgi içermeyen ortam değişkeni şablonu |
+| 4 | [docs/03-project-structure.md](docs/03-project-structure.md) | Flutter mimarisi ve proje dizin yapısı |
+| 5 | [docs/01-database-schema.md](docs/01-database-schema.md) | PostgreSQL veritabanı şeması |
+| 6 | [docs/02-rls-policies.md](docs/02-rls-policies.md) | Supabase Row Level Security politikaları |
+| 7 | [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions mimarisi ve kullanımı |
+| 8 | [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository ve API sözleşmeleri |
+| 9 | [docs/18-app-improvements-manual-test-scenarios.md](docs/18-app-improvements-manual-test-scenarios.md) | Mobil uygulama manuel regresyon senaryoları |
+| 10 | [admin-web/README.md](admin-web/README.md) | Admin web kurulumu, geliştirme ve doğrulama komutları |
+
+### Müşteri ve Operasyon Ekibi İçin
+
+Bu belgeler ürün kapsamının doğrulanması, admin panelinin kullanılması ve
+Android sürümlerinin yönetilmesi için hazırlanmıştır.
 
 | Dosya | İçerik |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Kodlama, mimari, test, Git ve güvenlik kuralları |
-| [.env.example](.env.example) | Ortam değişkenleri için gizli bilgi içermeyen şablon |
-| [docs/03-project-structure.md](docs/03-project-structure.md) | Flutter mimarisi ve proje dizin yapısı |
-| [docs/04-setup-guide.md](docs/04-setup-guide.md) | Lokal geliştirme, servis ve ortam yapılandırması |
-| [docs/01-database-schema.md](docs/01-database-schema.md) | PostgreSQL veritabanı şeması |
-| [docs/02-rls-policies.md](docs/02-rls-policies.md) | Supabase Row Level Security politikaları |
-| [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions mimarisi ve kullanımı |
-| [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository ve API sözleşmeleri |
-| [docs/09-iyzico-payment.md](docs/09-iyzico-payment.md) | İyzico Marketplace ödeme entegrasyonu |
-| [docs/34-closed-test-manual-checklist.md](docs/34-closed-test-manual-checklist.md) | Kapalı test ve production öncesi manuel kontrol listesi |
-| [admin-web/README.md](admin-web/README.md) | Admin web uygulaması kurulum ve geliştirme notları |
-
-### Müşteri ve Operasyon Dokümanları
-
-| Dosya | İçerik |
-|---|---|
+| [docs/37-admin-panel-user-guide.md](docs/37-admin-panel-user-guide.md) | Admin paneli kullanım ve operasyon kılavuzu |
+| [docs/36-shorebird-release-patch-guide.md](docs/36-shorebird-release-patch-guide.md) | Android release, Shorebird patch ve rollback kılavuzu |
 | [docs/06-mvp-requirements.md](docs/06-mvp-requirements.md) | MVP kapsamı, roller ve kabul kriterleri |
 | [docs/00-prd-alignment.md](docs/00-prd-alignment.md) | Müşteri gereksinimleri ile proje kapsamının uyumu |
-| [docs/36-shorebird-release-patch-guide.md](docs/36-shorebird-release-patch-guide.md) | Android release, Shorebird patch, rollback ve kontrol adımları |
-| [docs/37-admin-panel-user-guide.md](docs/37-admin-panel-user-guide.md) | Admin paneli kullanım ve operasyon kılavuzu |
-| [docs/34-closed-test-manual-checklist.md](docs/34-closed-test-manual-checklist.md) | Kapalı test ve production kabul kontrol listesi |
 | [docs/prd.pdf](docs/prd.pdf) | Müşteri tarafından sağlanan ürün gereksinimleri |
+| [docs/Servio Puan Sistemi SRV.docx](<docs/Servio Puan Sistemi SRV.docx>) | SRV puan sistemi iş kuralları ve müşteri gereksinimleri |
+| [docs/account-deletion.html](docs/account-deletion.html) | Kullanıcı hesabı silme bilgilendirme sayfası |
