@@ -38,7 +38,7 @@ teknik detayların uygulanabilir hali bu klasördeki diğer dokümanlarda tutulu
 | Hizmet veren başvuru/onay yaşam döngüsü | `06-mvp-requirements.md`, `08-api-specifications.md` |
 | Dinamik komisyon | `01-database-schema.md`, `08-api-specifications.md`, `09-iyzico-payment.md` |
 | Dispute/itiraz | `01-database-schema.md`, `02-rls-policies.md`, `08-api-specifications.md`, `09-iyzico-payment.md` |
-| UAT ve mağaza yayın sorumluluğu | `04-setup-guide.md`, `05-development-plan.md`, `06-mvp-requirements.md` |
+| UAT ve mağaza yayın sorumluluğu | `04-setup-guide.md`, `06-mvp-requirements.md`, `34-closed-test-manual-checklist.md` |
 | Tasarım referansları | `README.md`, `docs/design/` |
 
 ## Açık Teknik Etkiler

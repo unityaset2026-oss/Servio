@@ -2,7 +2,7 @@
 
 Branch: `refactor/app-improvements`
 
-Bu doküman, `docs/17-app-improvements-integration-plan.md` tamamlanmış kabul edilerek gerçek Android/iOS cihazlarda uygulanacak manuel test senaryolarını içerir.
+Bu doküman, uygulama iyileştirmeleri için gerçek Android/iOS cihazlarda uygulanacak manuel test senaryolarını içerir.
 
 ## Test Ortamı
 
