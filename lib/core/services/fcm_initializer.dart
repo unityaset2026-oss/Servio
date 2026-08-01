@@ -134,11 +134,24 @@ class FcmInitializer extends ConsumerStatefulWidget {
 class _FcmInitializerState extends ConsumerState<FcmInitializer> {
   bool _initialized = false;
   String? _pendingToken;
+  Timer? _startupTimer;
+  Completer<void>? _startupDelayCompleter;
 
   @override
   void initState() {
     super.initState();
-    _initFcm();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_initFcm());
+    });
+  }
+
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    final completer = _startupDelayCompleter;
+    if (completer != null && !completer.isCompleted) completer.complete();
+    super.dispose();
   }
 
   Future<void> _initFcm() async {
@@ -149,6 +162,9 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
       debugPrint('FCM: disabled via FCM_ENABLED=false');
       return;
     }
+
+    await _waitForStartupDelay();
+    if (!mounted) return;
 
     // Initialize local notifications for foreground FCM display
     if (!_foregroundPluginInitialized) {
@@ -210,6 +226,8 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
       }
     }
 
+    if (!mounted) return;
+
     try {
       final fcmService = ref.read(fcmServiceProvider);
       final notificationRepo = ref.read(notificationRepositoryProvider);
@@ -232,6 +250,16 @@ class _FcmInitializerState extends ConsumerState<FcmInitializer> {
         reason: 'FCM initializer failed',
       );
     }
+  }
+
+  Future<void> _waitForStartupDelay() {
+    final completer = Completer<void>();
+    _startupDelayCompleter = completer;
+    _startupTimer = Timer(const Duration(milliseconds: 1200), () {
+      _startupTimer = null;
+      if (!completer.isCompleted) completer.complete();
+    });
+    return completer.future;
   }
 
   Future<void> _showForegroundNotification(RemoteMessage message) async {

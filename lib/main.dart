@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -16,7 +18,7 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   await Hive.openBox<String>(HiveCacheStore.boxName);
-  HiveCacheStore.cleanExpired();
+  unawaited(HiveCacheStore.cleanExpired());
 
   await SupabaseConfig.initialize();
 
