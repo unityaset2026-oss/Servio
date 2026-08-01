@@ -17,8 +17,7 @@ teknik_servis_pazaryeri/
 │   │   ├── config/
 │   │   │   ├── app_config.dart         # Ortam değişkenleri
 │   │   │   ├── supabase_config.dart
-│   │   │   ├── r2_config.dart
-│   │   │   └── firebase_config.dart
+│   │   │   └── r2_config.dart
 │   │   ├── constants/
 │   │   │   ├── app_constants.dart
 │   │   │   └── route_paths.dart
@@ -427,8 +426,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'app.dart';
-import 'core/config/firebase_config.dart';
 import 'core/config/supabase_config.dart';
+import 'core/services/fcm_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -439,7 +438,7 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onBackgroundMessage(fcmBackgroundHandler);
 
   runApp(const ProviderScope(child: MyApp()));
 }

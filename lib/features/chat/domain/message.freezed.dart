@@ -28,6 +28,9 @@ mixin _$Message {
   String? get imageUrl => throw _privateConstructorUsedError;
   bool get isRead => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
+  DateTime? get editedAt => throw _privateConstructorUsedError;
+  DateTime? get deletedAt => throw _privateConstructorUsedError;
+  String? get deletedBy => throw _privateConstructorUsedError;
 
   /// Serializes this Message to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -51,6 +54,9 @@ abstract class $MessageCopyWith<$Res> {
     String? imageUrl,
     bool isRead,
     DateTime? createdAt,
+    DateTime? editedAt,
+    DateTime? deletedAt,
+    String? deletedBy,
   });
 }
 
@@ -76,6 +82,9 @@ class _$MessageCopyWithImpl<$Res, $Val extends Message>
     Object? imageUrl = freezed,
     Object? isRead = null,
     Object? createdAt = freezed,
+    Object? editedAt = freezed,
+    Object? deletedAt = freezed,
+    Object? deletedBy = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -107,6 +116,18 @@ class _$MessageCopyWithImpl<$Res, $Val extends Message>
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
+            editedAt: freezed == editedAt
+                ? _value.editedAt
+                : editedAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            deletedAt: freezed == deletedAt
+                ? _value.deletedAt
+                : deletedAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            deletedBy: freezed == deletedBy
+                ? _value.deletedBy
+                : deletedBy // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -129,6 +150,9 @@ abstract class _$$MessageImplCopyWith<$Res> implements $MessageCopyWith<$Res> {
     String? imageUrl,
     bool isRead,
     DateTime? createdAt,
+    DateTime? editedAt,
+    DateTime? deletedAt,
+    String? deletedBy,
   });
 }
 
@@ -153,6 +177,9 @@ class __$$MessageImplCopyWithImpl<$Res>
     Object? imageUrl = freezed,
     Object? isRead = null,
     Object? createdAt = freezed,
+    Object? editedAt = freezed,
+    Object? deletedAt = freezed,
+    Object? deletedBy = freezed,
   }) {
     return _then(
       _$MessageImpl(
@@ -184,6 +211,18 @@ class __$$MessageImplCopyWithImpl<$Res>
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        editedAt: freezed == editedAt
+            ? _value.editedAt
+            : editedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        deletedAt: freezed == deletedAt
+            ? _value.deletedAt
+            : deletedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        deletedBy: freezed == deletedBy
+            ? _value.deletedBy
+            : deletedBy // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -201,6 +240,9 @@ class _$MessageImpl implements _Message {
     this.imageUrl,
     this.isRead = false,
     this.createdAt,
+    this.editedAt,
+    this.deletedAt,
+    this.deletedBy,
   });
 
   factory _$MessageImpl.fromJson(Map<String, dynamic> json) =>
@@ -221,10 +263,16 @@ class _$MessageImpl implements _Message {
   final bool isRead;
   @override
   final DateTime? createdAt;
+  @override
+  final DateTime? editedAt;
+  @override
+  final DateTime? deletedAt;
+  @override
+  final String? deletedBy;
 
   @override
   String toString() {
-    return 'Message(id: $id, conversationId: $conversationId, senderId: $senderId, text: $text, imageUrl: $imageUrl, isRead: $isRead, createdAt: $createdAt)';
+    return 'Message(id: $id, conversationId: $conversationId, senderId: $senderId, text: $text, imageUrl: $imageUrl, isRead: $isRead, createdAt: $createdAt, editedAt: $editedAt, deletedAt: $deletedAt, deletedBy: $deletedBy)';
   }
 
   @override
@@ -242,7 +290,13 @@ class _$MessageImpl implements _Message {
                 other.imageUrl == imageUrl) &&
             (identical(other.isRead, isRead) || other.isRead == isRead) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            (identical(other.editedAt, editedAt) ||
+                other.editedAt == editedAt) &&
+            (identical(other.deletedAt, deletedAt) ||
+                other.deletedAt == deletedAt) &&
+            (identical(other.deletedBy, deletedBy) ||
+                other.deletedBy == deletedBy));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -256,6 +310,9 @@ class _$MessageImpl implements _Message {
     imageUrl,
     isRead,
     createdAt,
+    editedAt,
+    deletedAt,
+    deletedBy,
   );
 
   /// Create a copy of Message
@@ -281,6 +338,9 @@ abstract class _Message implements Message {
     final String? imageUrl,
     final bool isRead,
     final DateTime? createdAt,
+    final DateTime? editedAt,
+    final DateTime? deletedAt,
+    final String? deletedBy,
   }) = _$MessageImpl;
 
   factory _Message.fromJson(Map<String, dynamic> json) = _$MessageImpl.fromJson;
@@ -299,6 +359,12 @@ abstract class _Message implements Message {
   bool get isRead;
   @override
   DateTime? get createdAt;
+  @override
+  DateTime? get editedAt;
+  @override
+  DateTime? get deletedAt;
+  @override
+  String? get deletedBy;
 
   /// Create a copy of Message
   /// with the given fields replaced by the non-null parameter values.

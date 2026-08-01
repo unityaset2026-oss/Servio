@@ -69,12 +69,17 @@ PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdı
 
 1. R2 → Manage R2 API Tokens
 2. Upload/delete için sınırlı yetkili token oluştur
-3. Aşağıdaki değerleri `.env` ve Supabase Edge Function secrets tarafında sakla:
+3. Aşağıdaki değerleri `server-secrets.example` şablonuna göre Supabase Edge Function secrets tarafında sakla:
    - `R2_ACCOUNT_ID`
    - `R2_ACCESS_KEY_ID`
    - `R2_SECRET_ACCESS_KEY`
-   - `R2_BUCKET`
-   - `R2_PUBLIC_BASE_URL`
+   - `R2_BUCKET_NAME`
+4. Flutter client tarafında sadece public medya adresini kullan:
+   - `R2_PUBLIC_URL`
+
+> **Not:** `pub-*.r2.dev` bazı ağlarda TLS/middlebox sorunları çıkarabiliyor.
+> Production için Cloudflare R2 custom domain önerilir. Custom domain yoksa
+> uygulama `r2-public-object` Edge Function proxy'si üzerinden medya gösterir.
 
 > **Not:** R2 secret değerleri Flutter client'a konmaz. Client, Supabase Edge Function'dan kısa süreli signed upload URL alır ve dosyayı doğrudan R2'ye yükler.
 
@@ -103,11 +108,13 @@ PRD kapsamındaki dış hesap ve maliyetler ŞİRKET tarafından sağlanmalıdı
 3. `GoogleService-Info.plist` dosyasını indir
 4. `ios/Runner/` dizinine kopyala
 
-### 3.4 Cloud Messaging
+### 3.4 Cloud Messaging ve Crashlytics
 
 1. Firebase Console → Cloud Messaging
 2. Cloud Messaging API'sinin aktif olduğundan emin ol
-3. **iOS özel:** Apple Developer hesabından APNs key oluştur ve Firebase'e yükle
+3. Firebase Console → Crashlytics
+4. Crashlytics dashboard'unun aktif olduğundan emin ol
+5. **iOS özel:** Apple Developer hesabından APNs key oluştur ve Firebase'e yükle
 
 ### 3.5 Google / Apple Sign-In
 
@@ -159,43 +166,48 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseConfig {
   static Future<void> initialize() async {
     await Supabase.initialize(
-      url: 'SUPABASE_URL',           // Supabase Dashboard → Settings → API → Project URL
-      anonKey: 'SUPABASE_ANON_KEY',  // Supabase Dashboard → Settings → API → anon public key
+      url: AppConfig.supabaseUrl,           // Supabase Dashboard → Settings → API → Project URL
+      anonKey: AppConfig.supabaseAnonKey,   // Supabase Dashboard → Settings → API → anon public key
     );
   }
 }
 ```
 
-> **Not:** Hassas değerleri `.env` dosyasından okumak için `flutter_dotenv` paketi eklenebilir. MVP'de direkt yazmak kabul edilebilir.
+> **Not:** Flutter client sadece `SUPABASE_URL` ve `SUPABASE_ANON_KEY` alır.
+> `SUPABASE_SERVICE_ROLE_KEY` asla client build'e girmez; sadece Edge Function
+> veya CI secret tarafında `server-secrets.example` şablonuyla yönetilir.
 
 ---
 
-## 6. Firebase Yapılandırması (Flutter)
+## 6. Firebase Bildirim Servisi (Flutter)
 
 ```dart
-// lib/core/config/firebase_config.dart
+// lib/core/services/fcm_service.dart
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 @pragma('vm:entry-point')
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+Future<void> fcmBackgroundHandler(RemoteMessage message) async {
   // Arka planda gelen bildirimi işle
   // Supabase notifications tablosuna kaydet
 }
 
-class FirebaseConfig {
-  static Future<String?> getFCMToken() async {
-    final messaging = FirebaseMessaging.instance;
-    final token = await messaging.getToken();
-    return token;
-  }
-
-  static Future<void> requestPermission() async {
+class FcmService {
+  Future<void> initialize({
+    required Future<void> Function(String token) onToken,
+  }) async {
     final messaging = FirebaseMessaging.instance;
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
+
+    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      final token = await messaging.getToken();
+      if (token != null) {
+        await onToken(token);
+      }
+    }
   }
 }
 ```
@@ -296,12 +308,15 @@ Admin erişim akışı:
 # .env (bu dosya .gitignore'a eklenmeli)
 SUPABASE_URL=https://XXXXX.supabase.co
 SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIs...
 
 # Firebase config dosyaları projeye eklenir (google-services.json, GoogleService-Info.plist)
 
 # Maps / third-party
 GOOGLE_MAPS_API_KEY=...
+
+# Firebase flags
+FCM_ENABLED=true
+CRASHLYTICS_ENABLED=true
 
 # Admin web
 ADMIN_BASE_URL=https://admin.domain.com

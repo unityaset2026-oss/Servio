@@ -23,10 +23,15 @@
 | 17 | media_files | Cloudflare R2 medya metadata kayıtları |
 | 18 | legal_consents | KVKK ve sözleşme onay kayıtları |
 | 19 | corporate_profiles | Kurumsal kullanıcı firma profilleri |
-| 20 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
-| 21 | live_locations | Acil servis/canlı konum paylaşımı |
-| 22 | disputes | İtiraz/anlaşmazlık yönetimi |
-| 23 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
+| 20 | provider_payment_details | Opsiyonel hassas ödeme bilgileri |
+| 21 | provider_documents | Hizmet veren evrak/onboarding kayıtları |
+| 22 | live_locations | Acil servis/canlı konum paylaşımı |
+| 23 | disputes | İtiraz/anlaşmazlık yönetimi |
+| 24 | commission_rules | Kategori/kullanıcı bazlı komisyon kuralları |
+| 25 | cities | Hizmet verilen şehir referansları |
+| 26 | districts | Şehre bağlı ilçe referansları |
+| 27 | service_regions | Aktif servis bölgesi tanımları |
+| 28 | provider_document_types | Hizmet veren belge türü referansları |
 
 ---
 
@@ -45,14 +50,23 @@ CREATE TABLE public.profiles (
   avatar_url TEXT,
   role TEXT NOT NULL CHECK (role IN ('customer', 'provider', 'admin')) DEFAULT 'customer',
   customer_type TEXT CHECK (customer_type IN ('individual', 'corporate')),
+  address TEXT,
+  preferred_category_ids UUID[] DEFAULT '{}',
   district TEXT,
   city TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  preferred_language TEXT NOT NULL DEFAULT 'tr' CHECK (preferred_language IN ('tr', 'en')),
+  is_profile_completed BOOLEAN DEFAULT false,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_profiles_role ON public.profiles(role);
+CREATE UNIQUE INDEX idx_profiles_email_unique
+  ON public.profiles(LOWER(email))
+  WHERE email IS NOT NULL;
 
 -- ============================================================
 -- 2. CATEGORIES (Hizmet Kategorileri)
@@ -82,8 +96,13 @@ CREATE TABLE public.provider_profiles (
   title TEXT NOT NULL,
   description TEXT,
   experience_years INT DEFAULT 0,
+  emergency_service BOOLEAN DEFAULT false,
   emergency_radius_km NUMERIC(5,2) DEFAULT 5.00,
   is_verified BOOLEAN DEFAULT false,
+  verification_status TEXT NOT NULL CHECK (verification_status IN ('pending', 'approved', 'needs_revision', 'rejected')) DEFAULT 'pending',
+  verification_note TEXT,
+  verified_at TIMESTAMPTZ,
+  verified_by UUID REFERENCES public.profiles(id),
   avg_rating NUMERIC(3,2) DEFAULT 0,
   total_jobs INT DEFAULT 0,
   total_reviews INT DEFAULT 0,
@@ -92,6 +111,8 @@ CREATE TABLE public.provider_profiles (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX idx_provider_profiles_category_id ON public.provider_profiles(category_id);
 
 -- ============================================================
 -- 4. PORTFOLIO_ITEMS (Hizmet Veren Portfolyo)
@@ -381,13 +402,14 @@ CREATE INDEX idx_media_files_created_at ON public.media_files(created_at DESC);
 -- ============================================================
 CREATE TABLE public.legal_consents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'privacy_policy', 'commercial_electronic_message')),
-  document_version TEXT NOT NULL,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  consent_type TEXT NOT NULL CHECK (consent_type IN ('kvkk', 'user_agreement', 'marketing')),
+  accepted BOOLEAN NOT NULL DEFAULT false,
+  document_version TEXT NOT NULL DEFAULT '1.0',
   accepted_at TIMESTAMPTZ DEFAULT NOW(),
-  ip_address INET,
-  user_agent TEXT,
-  UNIQUE(profile_id, consent_type, document_version)
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, consent_type)
 );
 
 -- ============================================================
@@ -411,22 +433,96 @@ CREATE TABLE public.corporate_profiles (
 );
 
 -- ============================================================
--- 20. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
+-- 20. PROVIDER_PAYMENT_DETAILS (Opsiyonel Ödeme Bilgileri)
+-- Hassas alanlar public profil tablolarında tutulmaz.
+-- ============================================================
+CREATE TABLE public.provider_payment_details (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID UNIQUE NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  provider_profile_id UUID UNIQUE REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
+  account_holder_name TEXT,
+  iban TEXT,
+  identity_number TEXT,
+  tax_number TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21A. PROVIDER_DOCUMENT_TYPES (Hizmet Veren Belge Türleri)
+-- Admin tarafından yönetilir, client tarafından okunur.
+-- ============================================================
+CREATE TABLE public.provider_document_types (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  icon TEXT,
+  is_required BOOLEAN DEFAULT true,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 21B. PROVIDER_DOCUMENTS (Hizmet Veren Evrakları)
 -- ============================================================
 CREATE TABLE public.provider_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id UUID NOT NULL REFERENCES public.provider_profiles(id) ON DELETE CASCADE,
-  document_type TEXT NOT NULL CHECK (document_type IN ('identity', 'tax_certificate', 'trade_registry', 'professional_certificate', 'vehicle_license', 'insurance', 'other')),
+  document_type_id UUID REFERENCES public.provider_document_types(id) ON DELETE SET NULL,
+  document_type TEXT,
   file_url TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')) DEFAULT 'pending',
   admin_note TEXT,
   reviewed_by UUID REFERENCES public.profiles(id),
   reviewed_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CHECK (document_type_id IS NOT NULL OR document_type IS NOT NULL)
 );
 
 -- ============================================================
--- 21. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
+-- 21C. SERVICE GEOGRAPHY (Şehir / İlçe / Servis Bölgeleri)
+-- Admin tarafından yönetilir, client tarafından okunur.
+-- ============================================================
+CREATE TABLE public.cities (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  plate_code TEXT,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE public.districts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  city_id UUID NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(city_id, slug)
+);
+
+CREATE TABLE public.service_regions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  city_id UUID NOT NULL REFERENCES public.cities(id) ON DELETE CASCADE,
+  district_id UUID REFERENCES public.districts(id) ON DELETE CASCADE,
+  sort_order INT DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(city_id, district_id)
+);
+
+-- ============================================================
+-- 22. LIVE_LOCATIONS (Acil Servis / Canlı Konum)
 -- ============================================================
 CREATE TABLE public.live_locations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

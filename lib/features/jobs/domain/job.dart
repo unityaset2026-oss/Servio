@@ -7,7 +7,7 @@ part 'job.g.dart';
 
 @freezed
 class Job with _$Job {
-  @JsonSerializable(fieldRename: FieldRename.snake)
+  @JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
   const factory Job({
     required String id,
     required String customerId,
@@ -25,6 +25,9 @@ class Job with _$Job {
     double? budgetMin,
     double? budgetMax,
     @Default(false) bool isUrgent,
+    @Default(5.0) double emergencyRadiusKm,
+    @Default(false) bool liveLocationEnabled,
+    String? campaignId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _Job;

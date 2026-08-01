@@ -17,6 +17,13 @@ _$MessageImpl _$$MessageImplFromJson(Map<String, dynamic> json) =>
       createdAt: json['created_at'] == null
           ? null
           : DateTime.parse(json['created_at'] as String),
+      editedAt: json['edited_at'] == null
+          ? null
+          : DateTime.parse(json['edited_at'] as String),
+      deletedAt: json['deleted_at'] == null
+          ? null
+          : DateTime.parse(json['deleted_at'] as String),
+      deletedBy: json['deleted_by'] as String?,
     );
 
 Map<String, dynamic> _$$MessageImplToJson(_$MessageImpl instance) =>
@@ -28,4 +35,7 @@ Map<String, dynamic> _$$MessageImplToJson(_$MessageImpl instance) =>
       'image_url': instance.imageUrl,
       'is_read': instance.isRead,
       'created_at': instance.createdAt?.toIso8601String(),
+      'edited_at': instance.editedAt?.toIso8601String(),
+      'deleted_at': instance.deletedAt?.toIso8601String(),
+      'deleted_by': instance.deletedBy,
     };
