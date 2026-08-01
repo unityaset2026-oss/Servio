@@ -54,11 +54,12 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [06-mvp-requirements.md](./06-mvp-requirements.md) | MVP gereksinimleri ve doğrulama |
 | [07-edge-functions.md](./07-edge-functions.md) | Supabase Edge Functions |
 | [08-api-specifications.md](./08-api-specifications.md) | Servis katmanı API spesifikasyonları |
-| [09-iyzico-payment.md](./09-iyzico-payment.md) | İyzico pazaryeri ödeme entegrasyonu |
+| [18-app-improvements-manual-test-scenarios.md](./18-app-improvements-manual-test-scenarios.md) | Mobil uygulama manuel regresyon senaryoları |
 | [36-shorebird-release-patch-guide.md](./36-shorebird-release-patch-guide.md) | Shorebird Android release, patch, staging ve rollback rehberi |
 | [37-admin-panel-user-guide.md](./37-admin-panel-user-guide.md) | Servio admin paneli müşteri kullanım ve operasyon kılavuzu |
+| [account-deletion.html](./account-deletion.html) | Kullanıcı hesabı silme bilgilendirme sayfası |
 | [prd.pdf](./prd.pdf) | Müşteri tarafından gönderilen teknik ve fonksiyonel şartname |
-| [design/](./design/) | PRD vizyonunu destekleyen ekran/akış görsel referansları |
+| [Servio Puan Sistemi SRV.docx](<./Servio Puan Sistemi SRV.docx>) | SRV puan sistemi müşteri gereksinimleri |
 
 ## MVP Akışı
 

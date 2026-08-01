@@ -223,7 +223,6 @@ flutter test --coverage                                   # Coverage %50 altına
 | MVP kapsamı | `docs/06-mvp-requirements.md` |
 | Edge Function planı | `docs/07-edge-functions.md` |
 | API sözleşmeleri | `docs/08-api-specifications.md` |
-| Iyzico ödeme | `docs/09-iyzico-payment.md` |
 
 ---
 
