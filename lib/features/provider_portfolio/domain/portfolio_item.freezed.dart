@@ -24,6 +24,7 @@ mixin _$PortfolioItem {
   String get id => throw _privateConstructorUsedError;
   String get providerId => throw _privateConstructorUsedError;
   String get imageUrl => throw _privateConstructorUsedError;
+  String? get collectionId => throw _privateConstructorUsedError;
   String? get title => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   int get sortOrder => throw _privateConstructorUsedError;
@@ -50,6 +51,7 @@ abstract class $PortfolioItemCopyWith<$Res> {
     String id,
     String providerId,
     String imageUrl,
+    String? collectionId,
     String? title,
     String? description,
     int sortOrder,
@@ -75,6 +77,7 @@ class _$PortfolioItemCopyWithImpl<$Res, $Val extends PortfolioItem>
     Object? id = null,
     Object? providerId = null,
     Object? imageUrl = null,
+    Object? collectionId = freezed,
     Object? title = freezed,
     Object? description = freezed,
     Object? sortOrder = null,
@@ -94,6 +97,10 @@ class _$PortfolioItemCopyWithImpl<$Res, $Val extends PortfolioItem>
                 ? _value.imageUrl
                 : imageUrl // ignore: cast_nullable_to_non_nullable
                       as String,
+            collectionId: freezed == collectionId
+                ? _value.collectionId
+                : collectionId // ignore: cast_nullable_to_non_nullable
+                      as String?,
             title: freezed == title
                 ? _value.title
                 : title // ignore: cast_nullable_to_non_nullable
@@ -129,6 +136,7 @@ abstract class _$$PortfolioItemImplCopyWith<$Res>
     String id,
     String providerId,
     String imageUrl,
+    String? collectionId,
     String? title,
     String? description,
     int sortOrder,
@@ -153,6 +161,7 @@ class __$$PortfolioItemImplCopyWithImpl<$Res>
     Object? id = null,
     Object? providerId = null,
     Object? imageUrl = null,
+    Object? collectionId = freezed,
     Object? title = freezed,
     Object? description = freezed,
     Object? sortOrder = null,
@@ -172,6 +181,10 @@ class __$$PortfolioItemImplCopyWithImpl<$Res>
             ? _value.imageUrl
             : imageUrl // ignore: cast_nullable_to_non_nullable
                   as String,
+        collectionId: freezed == collectionId
+            ? _value.collectionId
+            : collectionId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         title: freezed == title
             ? _value.title
             : title // ignore: cast_nullable_to_non_nullable
@@ -201,6 +214,7 @@ class _$PortfolioItemImpl implements _PortfolioItem {
     required this.id,
     required this.providerId,
     required this.imageUrl,
+    this.collectionId,
     this.title,
     this.description,
     this.sortOrder = 0,
@@ -217,6 +231,8 @@ class _$PortfolioItemImpl implements _PortfolioItem {
   @override
   final String imageUrl;
   @override
+  final String? collectionId;
+  @override
   final String? title;
   @override
   final String? description;
@@ -228,7 +244,7 @@ class _$PortfolioItemImpl implements _PortfolioItem {
 
   @override
   String toString() {
-    return 'PortfolioItem(id: $id, providerId: $providerId, imageUrl: $imageUrl, title: $title, description: $description, sortOrder: $sortOrder, createdAt: $createdAt)';
+    return 'PortfolioItem(id: $id, providerId: $providerId, imageUrl: $imageUrl, collectionId: $collectionId, title: $title, description: $description, sortOrder: $sortOrder, createdAt: $createdAt)';
   }
 
   @override
@@ -241,6 +257,8 @@ class _$PortfolioItemImpl implements _PortfolioItem {
                 other.providerId == providerId) &&
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
+            (identical(other.collectionId, collectionId) ||
+                other.collectionId == collectionId) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.description, description) ||
                 other.description == description) &&
@@ -257,6 +275,7 @@ class _$PortfolioItemImpl implements _PortfolioItem {
     id,
     providerId,
     imageUrl,
+    collectionId,
     title,
     description,
     sortOrder,
@@ -282,6 +301,7 @@ abstract class _PortfolioItem implements PortfolioItem {
     required final String id,
     required final String providerId,
     required final String imageUrl,
+    final String? collectionId,
     final String? title,
     final String? description,
     final int sortOrder,
@@ -297,6 +317,8 @@ abstract class _PortfolioItem implements PortfolioItem {
   String get providerId;
   @override
   String get imageUrl;
+  @override
+  String? get collectionId;
   @override
   String? get title;
   @override

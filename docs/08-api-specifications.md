@@ -87,6 +87,12 @@ class ProfileService {
   /// Hizmet veren profilini günceller
   Future<ProviderProfile> updateProviderProfile(String providerId, Map<String, dynamic> updates);
 
+  /// Profil kurulumu ve hizmet veren başvuru durumunu getirir
+  Future<ProfileSetupStatus> loadProfileSetupStatus(String profileId);
+
+  /// Revizyon istenen hizmet veren başvurusunu tekrar admin incelemesine gönderir
+  Future<ProviderProfile> resubmitProviderApplication(String providerId);
+
   /// Kurumsal profil oluşturur
   Future<CorporateProfile> createCorporateProfile(CorporateProfile profile);
 
@@ -104,6 +110,46 @@ class ProfileService {
   });
 }
 ```
+
+---
+
+### Hizmet Veren Başvuru Sözleşmesi
+
+Hizmet veren profil kurulumu tamamlandıktan sonra kullanıcı admin onayı bekleyen bir
+başvuru durumuna alınır. Client bu duruma göre ekran ve yetki davranışını belirler;
+nihai yetki kontrolü Supabase RLS ve güvenli Edge Function/RPC kontrollerinde kalır.
+
+```dart
+enum ProviderVerificationStatus {
+  pending,
+  approved,
+  needsRevision,
+  rejected,
+}
+
+class ProfileSetupStatus {
+  final bool hasProfile;
+  final bool hasProviderProfile;
+  final bool hasCorporateProfile;
+  final ProviderVerificationStatus? providerVerificationStatus;
+  final String? verificationNote;
+}
+```
+
+| Durum | Route Davranışı | Yetki Davranışı |
+|---|---|---|
+| `pending` | Hizmet veren durum ekranı | Teklif verme, public liste görünürlüğü ve acil çağrı kabulü kapalı |
+| `approved` | Hizmet veren ana sayfası | Hizmet veren işlevleri açık |
+| `needsRevision` | Profil kurulum/düzenleme ekranı | Eksik alanlar düzeltilip tekrar gönderilebilir |
+| `rejected` | Red/destek yönlendirme ekranı | Hizmet veren işlevleri kapalı |
+
+Mevcut şemada yalnızca `provider_profiles.is_verified` varsa geçici eşleme:
+
+- `is_verified = false` -> `pending`
+- `is_verified = true` -> `approved`
+
+`needsRevision` ve `rejected` için hedef şema `provider_profiles.verification_status`,
+`verification_note`, `verified_at` ve `verified_by` alanlarını içermelidir.
 
 ---
 
@@ -155,12 +201,14 @@ class JobService {
   /// Müşterinin geçmiş taleplerini getirir
   Future<List<Job>> getCompletedCustomerJobs(String customerId);
 
-  /// Hizmet veren için açık talepleri getirir (kategori + lokasyon filtreli)
+  /// Hizmet veren için açık talepler getirir (kategori + lokasyon filtreli)
   Future<List<Job>> getAvailableJobs({
     required String categoryId,
     String? city,
     List<String>? districts,
+    bool urgentOnly = false,
   });
+
 
   /// Talep detayını getirir
   Future<Job> getJobById(String jobId);
@@ -245,8 +293,20 @@ class OfferService {
   final SupabaseClient _supabase;
   OfferService(this._supabase);
 
-  /// Teklif verir
+  /// Teklif verir (legacy/model tabanlı kullanım)
   Future<Offer> createOffer(Offer offer);
+
+  /// Teklif verir (Map üzerinden, server-generated ID için; RPC olmayan kullanımda dikkatli kullanılmalı)
+  Future<Offer> createOfferFromMap(Map<String, dynamic> data);
+
+  /// Teklif verir (Atomic RPC: offer insert + gerekirse job status update)
+  Future<Offer> createOfferForJob({
+    required String jobId,
+    required String providerId,
+    required double price,
+    String? description,
+    String? estimatedDuration,
+  });
 
   /// Talebe gelen teklifleri getirir
   Future<List<Offer>> getOffersForJob(String jobId);
@@ -254,14 +314,17 @@ class OfferService {
   /// Hizmet verenin tekliflerini getirir
   Future<List<Offer>> getProviderOffers(String providerId);
 
+  /// Belirli bir iş için hizmet verenin teklifini getirir
+  Future<Offer?> getProviderOfferForJob({required String jobId, required String providerId});
+
   /// Teklif detayını getirir
   Future<Offer> getOfferById(String offerId);
 
-  /// Teklif durumunu günceller (accept/reject/cancel)
+  /// Teklif durumunu günceller (reject/cancel)
   Future<void> updateOfferStatus(String offerId, OfferStatus status);
 
-  /// Teklifi kabul et → randevu oluştur
-  Future<Appointment> acceptOffer(String offerId, DateTime scheduledAt);
+  /// Teklifi kabul eder (Atomic RPC: diğer teklifleri reddeder, iş durumunu günceller)
+  Future<Offer> acceptOffer(String offerId);
 }
 ```
 
@@ -560,6 +623,10 @@ class AdminService {
 
   /// Hizmet veren doğrulama
   Future<List<ProviderProfile>> getPendingProviders();
+  Future<ProviderApplicationDetail> getProviderApplicationDetail(String providerId);
+  Future<void> approveProviderApplication(String providerId, {String? note});
+  Future<void> rejectProviderApplication(String providerId, {required String note});
+  Future<void> requestProviderRevision(String providerId, {required String note});
   Future<void> verifyProvider(String providerId, bool isVerified);
   Future<List<ProviderDocument>> getProviderDocuments(String providerId);
   Future<void> reviewProviderDocument(String documentId, bool isApproved, {String? note});

@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/formatters/numeric_input_formatters.dart';
+import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/validators/validators.dart';
+import '../../../auth/presentation/widgets/auth_text_field.dart';
+import '../controllers/profile_setup_controller.dart';
+import 'profile_step_header.dart';
+import 'provider_setup_helpers.dart';
+
+class ProviderSetupPaymentInfoStep extends ConsumerStatefulWidget {
+  const ProviderSetupPaymentInfoStep({super.key});
+
+  @override
+  ConsumerState<ProviderSetupPaymentInfoStep> createState() =>
+      _ProviderSetupPaymentInfoStepState();
+}
+
+class _ProviderSetupPaymentInfoStepState
+    extends ConsumerState<ProviderSetupPaymentInfoStep> {
+  final _formKey = GlobalKey<FormState>();
+  final _tcknCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _prefillFromDraft();
+  }
+
+  @override
+  void dispose() {
+    _tcknCtrl.dispose();
+    super.dispose();
+  }
+
+  void _prefillFromDraft() {
+    final draft = ref.read(profileSetupControllerProvider).providerDraft;
+    if (draft != null) {
+      _tcknCtrl.text = draft.tckn ?? '';
+    }
+  }
+
+  String? _validateTckn(BuildContext context, String? value) {
+    final l10n = context.l10n;
+    if (value == null || value.trim().isEmpty) {
+      return l10n.identityOrTaxNumberRequired;
+    }
+    return Validators.identityOrTaxNumber(value, l10n);
+  }
+
+  void _onBack() {
+    ref.read(profileSetupControllerProvider.notifier).previousStep();
+  }
+
+  Future<void> _onSubmit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final controller = ref.read(profileSetupControllerProvider.notifier);
+    final setupState = ref.read(profileSetupControllerProvider);
+    final currentDraft = setupState.providerDraft;
+
+    if (currentDraft != null) {
+      final draft = currentDraft.copyWith(
+        iban: '',
+        tckn: _tcknCtrl.text.trim(),
+        accountHolderName: '',
+      );
+      controller.updateProviderDraft(draft);
+    }
+
+    final success = await controller.submitProviderProfile();
+
+    if (!mounted) return;
+
+    final failure = ref.read(profileSetupControllerProvider).failure;
+    if (!success && failure != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(failure.localizedMessage(context.l10n)),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (success && mounted) {
+      context.go(RoutePaths.applicationSuccess);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: AppSpacing.md),
+          ProfileStepHeader(
+            currentStep: 4,
+            totalSteps: 4,
+            title: l10n.paymentBankInfoTitle,
+            subtitle: l10n.paymentBankInfoSubtitle,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          ProviderSetupSectionCard(
+            icon: Icons.badge_outlined,
+            title: l10n.bankAccountInfo,
+            children: [
+              const SizedBox(height: AppSpacing.md),
+              AuthTextField(
+                label: l10n.identityOrTaxNumber,
+                controller: _tcknCtrl,
+                hintText: l10n.identityOrTaxNumberHint,
+                keyboardType: TextInputType.visiblePassword,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: [NumericInputFormatters.identityOrTaxNumber()],
+                validator: (value) => _validateTckn(context, value),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: AppColors.tertiary.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.tertiary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: const Icon(
+                    Icons.lock_outline,
+                    color: AppColors.tertiary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.iyzicoVerificationNotice,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _onBack,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    side: const BorderSide(color: AppColors.border),
+                    minimumSize: const Size(0, 52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                    ),
+                  ),
+                  child: Text(
+                    l10n.backAction,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Consumer(
+                  builder: (context, ref, child) {
+                    final isSubmitting = ref
+                        .watch(profileSetupControllerProvider)
+                        .isSubmitting;
+                    return ProviderSetupSubmitButton(
+                      onPressed: _onSubmit,
+                      isSubmitting: isSubmitting,
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+      ),
+    );
+  }
+}

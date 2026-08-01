@@ -30,6 +30,12 @@ mixin _$Offer {
   OfferStatus get status => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
+  Job? get job => throw _privateConstructorUsedError;
+  @JsonKey(name: 'customer_profile', includeToJson: false)
+  Profile? get customerProfile => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
+  OfferProviderInfo? get providerInfo => throw _privateConstructorUsedError;
 
   /// Serializes this Offer to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -55,7 +61,14 @@ abstract class $OfferCopyWith<$Res> {
     OfferStatus status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    @JsonKey(includeToJson: false) Job? job,
+    @JsonKey(name: 'customer_profile', includeToJson: false)
+    Profile? customerProfile,
+    @JsonKey(includeToJson: false) OfferProviderInfo? providerInfo,
   });
+
+  $JobCopyWith<$Res>? get job;
+  $ProfileCopyWith<$Res>? get customerProfile;
 }
 
 /// @nodoc
@@ -82,6 +95,9 @@ class _$OfferCopyWithImpl<$Res, $Val extends Offer>
     Object? status = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? job = freezed,
+    Object? customerProfile = freezed,
+    Object? providerInfo = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -121,9 +137,49 @@ class _$OfferCopyWithImpl<$Res, $Val extends Offer>
                 ? _value.updatedAt
                 : updatedAt // ignore: cast_nullable_to_non_nullable
                       as DateTime?,
+            job: freezed == job
+                ? _value.job
+                : job // ignore: cast_nullable_to_non_nullable
+                      as Job?,
+            customerProfile: freezed == customerProfile
+                ? _value.customerProfile
+                : customerProfile // ignore: cast_nullable_to_non_nullable
+                      as Profile?,
+            providerInfo: freezed == providerInfo
+                ? _value.providerInfo
+                : providerInfo // ignore: cast_nullable_to_non_nullable
+                      as OfferProviderInfo?,
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of Offer
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $JobCopyWith<$Res>? get job {
+    if (_value.job == null) {
+      return null;
+    }
+
+    return $JobCopyWith<$Res>(_value.job!, (value) {
+      return _then(_value.copyWith(job: value) as $Val);
+    });
+  }
+
+  /// Create a copy of Offer
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ProfileCopyWith<$Res>? get customerProfile {
+    if (_value.customerProfile == null) {
+      return null;
+    }
+
+    return $ProfileCopyWith<$Res>(_value.customerProfile!, (value) {
+      return _then(_value.copyWith(customerProfile: value) as $Val);
+    });
   }
 }
 
@@ -145,7 +201,16 @@ abstract class _$$OfferImplCopyWith<$Res> implements $OfferCopyWith<$Res> {
     OfferStatus status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    @JsonKey(includeToJson: false) Job? job,
+    @JsonKey(name: 'customer_profile', includeToJson: false)
+    Profile? customerProfile,
+    @JsonKey(includeToJson: false) OfferProviderInfo? providerInfo,
   });
+
+  @override
+  $JobCopyWith<$Res>? get job;
+  @override
+  $ProfileCopyWith<$Res>? get customerProfile;
 }
 
 /// @nodoc
@@ -171,6 +236,9 @@ class __$$OfferImplCopyWithImpl<$Res>
     Object? status = null,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? job = freezed,
+    Object? customerProfile = freezed,
+    Object? providerInfo = freezed,
   }) {
     return _then(
       _$OfferImpl(
@@ -210,6 +278,18 @@ class __$$OfferImplCopyWithImpl<$Res>
             ? _value.updatedAt
             : updatedAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        job: freezed == job
+            ? _value.job
+            : job // ignore: cast_nullable_to_non_nullable
+                  as Job?,
+        customerProfile: freezed == customerProfile
+            ? _value.customerProfile
+            : customerProfile // ignore: cast_nullable_to_non_nullable
+                  as Profile?,
+        providerInfo: freezed == providerInfo
+            ? _value.providerInfo
+            : providerInfo // ignore: cast_nullable_to_non_nullable
+                  as OfferProviderInfo?,
       ),
     );
   }
@@ -229,6 +309,10 @@ class _$OfferImpl implements _Offer {
     this.status = OfferStatus.pending,
     this.createdAt,
     this.updatedAt,
+    @JsonKey(includeToJson: false) this.job,
+    @JsonKey(name: 'customer_profile', includeToJson: false)
+    this.customerProfile,
+    @JsonKey(includeToJson: false) this.providerInfo,
   });
 
   factory _$OfferImpl.fromJson(Map<String, dynamic> json) =>
@@ -253,10 +337,19 @@ class _$OfferImpl implements _Offer {
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
+  @override
+  @JsonKey(includeToJson: false)
+  final Job? job;
+  @override
+  @JsonKey(name: 'customer_profile', includeToJson: false)
+  final Profile? customerProfile;
+  @override
+  @JsonKey(includeToJson: false)
+  final OfferProviderInfo? providerInfo;
 
   @override
   String toString() {
-    return 'Offer(id: $id, jobId: $jobId, providerId: $providerId, price: $price, description: $description, estimatedDuration: $estimatedDuration, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Offer(id: $id, jobId: $jobId, providerId: $providerId, price: $price, description: $description, estimatedDuration: $estimatedDuration, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, job: $job, customerProfile: $customerProfile, providerInfo: $providerInfo)';
   }
 
   @override
@@ -277,7 +370,12 @@ class _$OfferImpl implements _Offer {
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.updatedAt == updatedAt) &&
+            (identical(other.job, job) || other.job == job) &&
+            (identical(other.customerProfile, customerProfile) ||
+                other.customerProfile == customerProfile) &&
+            (identical(other.providerInfo, providerInfo) ||
+                other.providerInfo == providerInfo));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -293,6 +391,9 @@ class _$OfferImpl implements _Offer {
     status,
     createdAt,
     updatedAt,
+    job,
+    customerProfile,
+    providerInfo,
   );
 
   /// Create a copy of Offer
@@ -320,6 +421,10 @@ abstract class _Offer implements Offer {
     final OfferStatus status,
     final DateTime? createdAt,
     final DateTime? updatedAt,
+    @JsonKey(includeToJson: false) final Job? job,
+    @JsonKey(name: 'customer_profile', includeToJson: false)
+    final Profile? customerProfile,
+    @JsonKey(includeToJson: false) final OfferProviderInfo? providerInfo,
   }) = _$OfferImpl;
 
   factory _Offer.fromJson(Map<String, dynamic> json) = _$OfferImpl.fromJson;
@@ -342,6 +447,15 @@ abstract class _Offer implements Offer {
   DateTime? get createdAt;
   @override
   DateTime? get updatedAt;
+  @override
+  @JsonKey(includeToJson: false)
+  Job? get job;
+  @override
+  @JsonKey(name: 'customer_profile', includeToJson: false)
+  Profile? get customerProfile;
+  @override
+  @JsonKey(includeToJson: false)
+  OfferProviderInfo? get providerInfo;
 
   /// Create a copy of Offer
   /// with the given fields replaced by the non-null parameter values.

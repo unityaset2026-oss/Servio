@@ -1,5 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../jobs/domain/job.dart';
+import '../../profile/domain/profile.dart';
+import 'offer_provider_info.dart';
 import 'offer_status.dart';
 
 part 'offer.freezed.dart';
@@ -18,6 +21,10 @@ class Offer with _$Offer {
     @Default(OfferStatus.pending) OfferStatus status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    @JsonKey(includeToJson: false) Job? job,
+    @JsonKey(name: 'customer_profile', includeToJson: false)
+    Profile? customerProfile,
+    @JsonKey(includeToJson: false) OfferProviderInfo? providerInfo,
   }) = _Offer;
 
   factory Offer.fromJson(Map<String, dynamic> json) => _$OfferFromJson(json);

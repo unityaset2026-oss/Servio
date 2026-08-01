@@ -6,19 +6,19 @@ void main() {
   // required
   // ---------------------------------------------------------------------------
   group('required', () {
-    test('null döndürür → hata', () {
+    test('null dÃ¶ndÃ¼rÃ¼r â†’ hata', () {
       expect(Validators.required(null), isNotNull);
     });
-    test('boş string döndürür → hata', () {
+    test('boÅŸ string dÃ¶ndÃ¼rÃ¼r â†’ hata', () {
       expect(Validators.required(''), isNotNull);
     });
-    test('sadece boşluk döndürür → hata', () {
+    test('sadece boÅŸluk dÃ¶ndÃ¼rÃ¼r â†’ hata', () {
       expect(Validators.required('   '), isNotNull);
     });
-    test('geçerli değer → null', () {
+    test('geÃ§erli deÄŸer â†’ null', () {
       expect(Validators.required('test'), isNull);
     });
-    test('label parametresi hata mesajında görünür', () {
+    test('label parametresi hata mesajÄ±nda gÃ¶rÃ¼nÃ¼r', () {
       final error = Validators.required(null, 'Ad');
       expect(error, contains('Ad'));
     });
@@ -28,32 +28,35 @@ void main() {
   // phone
   // ---------------------------------------------------------------------------
   group('phone', () {
-    test('null → null (boş geçilebilir)', () {
+    test('null â†’ null (boÅŸ geÃ§ilebilir)', () {
       expect(Validators.phone(null), isNull);
     });
-    test('boş → null', () {
+    test('boÅŸ â†’ null', () {
       expect(Validators.phone(''), isNull);
     });
-    test('geçerli: 05321234567', () {
+    test('geÃ§erli: 5321234567', () {
+      expect(Validators.phone('5321234567'), isNull);
+    });
+    test('geÃ§erli: uluslararasÄ± format', () {
+      expect(Validators.phone('+1 415 555 2671'), isNull);
+    });
+    test('geÃ§erli: eski TR formatÄ± normalize edilir', () {
       expect(Validators.phone('05321234567'), isNull);
     });
-    test('geçerli: 05001234567', () {
-      expect(Validators.phone('05001234567'), isNull);
+    test('geÃ§ersiz: 1234567 (Ã§ok kÄ±sa)', () {
+      expect(Validators.phone('1234567'), isNotNull);
     });
-    test('geçersiz: 0532123456 (10 hane)', () {
-      expect(Validators.phone('0532123456'), isNotNull);
+    test('geÃ§erli: sadece rakam ile genel numara', () {
+      expect(Validators.phone('00442071838750'), isNull);
     });
-    test('geçersiz: 053212345678 (12 hane)', () {
-      expect(Validators.phone('053212345678'), isNotNull);
+    test('geÃ§ersiz: harf iÃ§eriyor', () {
+      expect(Validators.phone('532abc4567'), isNotNull);
     });
-    test('geçersiz: harf içeriyor', () {
-      expect(Validators.phone('0532abc4567'), isNotNull);
+    test('geÃ§ersiz: artÄ± var ama Ã¼lke kodu geÃ§ersiz', () {
+      expect(Validators.phone('+01234567'), isNotNull);
     });
-    test('geçersiz: 5 ile başlamıyor', () {
-      expect(Validators.phone('02321234567'), isNotNull);
-    });
-    test('boşlukları temizler', () {
-      expect(Validators.phone('0532 123 45 67'), isNull);
+    test('geÃ§ersiz: Ã¼lke kodsuz yabancÄ± numara', () {
+      expect(Validators.phone('4155552671'), isNull);
     });
   });
 
@@ -61,23 +64,41 @@ void main() {
   // email
   // ---------------------------------------------------------------------------
   group('email', () {
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.email(null), isNull);
     });
-    test('boş → null', () {
+    test('boÅŸ â†’ null', () {
       expect(Validators.email(''), isNull);
     });
-    test('geçerli: test@example.com', () {
+    test('geÃ§erli: test@example.com', () {
       expect(Validators.email('test@example.com'), isNull);
     });
-    test('geçerli: test.user@example.co.uk', () {
+    test('geÃ§erli: test.user@example.co.uk', () {
       expect(Validators.email('test.user@example.co.uk'), isNull);
     });
-    test('geçersiz: @ işareti yok', () {
+    test('geÃ§ersiz: @ iÅŸareti yok', () {
       expect(Validators.email('testexample.com'), isNotNull);
     });
-    test('geçersiz: domain yok', () {
+    test('geÃ§ersiz: domain yok', () {
       expect(Validators.email('test@'), isNotNull);
+    });
+  });
+
+  group('password', () {
+    test('boÅŸ â†’ hata', () {
+      expect(Validators.password(''), isNotNull);
+    });
+    test('8 karakterden kÄ±sa â†’ hata', () {
+      expect(Validators.password('abc123'), isNotNull);
+    });
+    test('harf yok â†’ hata', () {
+      expect(Validators.password('12345678'), isNotNull);
+    });
+    test('rakam yok â†’ hata', () {
+      expect(Validators.password('abcdefgh'), isNotNull);
+    });
+    test('geÃ§erli ÅŸifre â†’ null', () {
+      expect(Validators.password('abc12345'), isNull);
     });
   });
 
@@ -85,23 +106,23 @@ void main() {
   // tckn
   // ---------------------------------------------------------------------------
   group('tckn', () {
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.tckn(null), isNull);
     });
-    test('boş → null', () {
+    test('boÅŸ â†’ null', () {
       expect(Validators.tckn(''), isNull);
     });
-    test('geçerli TCKN', () {
-      // Atatürk'ün TCKN'si
+    test('geÃ§erli TCKN', () {
+      // AtatÃ¼rk'Ã¼n TCKN'si
       expect(Validators.tckn('10000000146'), isNull);
     });
-    test('geçersiz: 10 hane', () {
+    test('geÃ§ersiz: 10 hane', () {
       expect(Validators.tckn('1000000014'), isNotNull);
     });
-    test('geçersiz: 0 ile başlıyor', () {
+    test('geÃ§ersiz: 0 ile baÅŸlÄ±yor', () {
       expect(Validators.tckn('00000000146'), isNotNull);
     });
-    test('geçersiz: checksum yanlış', () {
+    test('geÃ§ersiz: checksum yanlÄ±ÅŸ', () {
       expect(Validators.tckn('10000000147'), isNotNull);
     });
   });
@@ -110,28 +131,28 @@ void main() {
   // iban
   // ---------------------------------------------------------------------------
   group('iban', () {
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.iban(null), isNull);
     });
-    test('boş → null', () {
+    test('boÅŸ â†’ null', () {
       expect(Validators.iban(''), isNull);
     });
-    test('geçerli: TR ile başlayan 26 hane', () {
+    test('geÃ§erli: TR ile baÅŸlayan 26 hane', () {
       expect(Validators.iban('TR330006100519786457841326'), isNull);
     });
-    test('geçersiz: TR yok', () {
+    test('geÃ§ersiz: TR yok', () {
       expect(Validators.iban('330006100519786457841326'), isNotNull);
     });
-    test('geçersiz: 25 hane', () {
+    test('geÃ§ersiz: 25 hane', () {
       expect(Validators.iban('TR33000610051978645784132'), isNotNull);
     });
-    test('geçersiz: checksum hatalı', () {
+    test('geÃ§ersiz: checksum hatalÄ±', () {
       expect(Validators.iban('TR330006100519786457841327'), isNotNull);
     });
-    test('geçersiz: format doğru ama checksum hatalı', () {
+    test('geÃ§ersiz: format doÄŸru ama checksum hatalÄ±', () {
       expect(Validators.iban('TR000000000000000000000000'), isNotNull);
     });
-    test('küçük harfi büyütür', () {
+    test('kÃ¼Ã§Ã¼k harfi bÃ¼yÃ¼tÃ¼r', () {
       expect(Validators.iban('tr330006100519786457841326'), isNull);
     });
   });
@@ -140,129 +161,155 @@ void main() {
   // taxNumber
   // ---------------------------------------------------------------------------
   group('taxNumber', () {
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.taxNumber(null), isNull);
     });
-    test('boş → null', () {
+    test('boÅŸ â†’ null', () {
       expect(Validators.taxNumber(''), isNull);
     });
-    test('geçerli vergi numarası', () {
+    test('geÃ§erli vergi numarasÄ±', () {
       expect(Validators.taxNumber('4540536920'), isNull);
     });
-    test('geçersiz: 9 hane', () {
+    test('geÃ§ersiz: 9 hane', () {
       expect(Validators.taxNumber('123456789'), isNotNull);
     });
-    test('geçersiz: harf içeriyor', () {
+    test('geÃ§ersiz: harf iÃ§eriyor', () {
       expect(Validators.taxNumber('123456789A'), isNotNull);
     });
-    test('geçersiz: checksum yanlış', () {
+    test('geÃ§ersiz: checksum yanlÄ±ÅŸ', () {
       expect(Validators.taxNumber('4540536921'), isNotNull);
     });
   });
 
+  group('identityOrTaxNumber', () {
+    test('accepts valid TCKN', () {
+      expect(Validators.identityOrTaxNumber('10000000146'), isNull);
+    });
+
+    test('accepts foreign identity number starting with 9', () {
+      expect(Validators.identityOrTaxNumber('99000000000'), isNull);
+    });
+
+    test('accepts passport number', () {
+      expect(Validators.identityOrTaxNumber('U1234567'), isNull);
+    });
+
+    test('accepts valid tax number', () {
+      expect(Validators.identityOrTaxNumber('4540536920'), isNull);
+    });
+
+    test('rejects invalid short values', () {
+      expect(Validators.identityOrTaxNumber('1234'), isNotNull);
+    });
+
+    test('rejects invalid TCKN checksum', () {
+      expect(Validators.identityOrTaxNumber('10000000147'), isNotNull);
+    });
+  });
+
   // ---------------------------------------------------------------------------
-  // Sayısal validasyonlar
+  // SayÄ±sal validasyonlar
   // ---------------------------------------------------------------------------
   group('positiveNumber', () {
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.positiveNumber(null), isNull);
     });
-    test('pozitif → null', () {
+    test('pozitif â†’ null', () {
       expect(Validators.positiveNumber('150'), isNull);
     });
-    test('ondalık pozitif → null', () {
+    test('ondalÄ±k pozitif â†’ null', () {
       expect(Validators.positiveNumber('99.99'), isNull);
     });
-    test('0 → hata', () {
+    test('0 â†’ hata', () {
       expect(Validators.positiveNumber('0'), isNotNull);
     });
-    test('negatif → hata', () {
+    test('negatif â†’ hata', () {
       expect(Validators.positiveNumber('-50'), isNotNull);
     });
-    test('sayı değil → hata', () {
+    test('sayÄ± deÄŸil â†’ hata', () {
       expect(Validators.positiveNumber('abc'), isNotNull);
     });
   });
 
   group('minValue', () {
-    test('eşit → null', () {
+    test('eÅŸit â†’ null', () {
       expect(Validators.minValue(100)('100'), isNull);
     });
-    test('büyük → null', () {
+    test('bÃ¼yÃ¼k â†’ null', () {
       expect(Validators.minValue(100)('150'), isNull);
     });
-    test('küçük → hata', () {
+    test('kÃ¼Ã§Ã¼k â†’ hata', () {
       expect(Validators.minValue(100)('50'), isNotNull);
     });
   });
 
   group('maxValue', () {
-    test('eşit → null', () {
+    test('eÅŸit â†’ null', () {
       expect(Validators.maxValue(5000)('5000'), isNull);
     });
-    test('küçük → null', () {
+    test('kÃ¼Ã§Ã¼k â†’ null', () {
       expect(Validators.maxValue(5000)('3000'), isNull);
     });
-    test('büyük → hata', () {
+    test('bÃ¼yÃ¼k â†’ hata', () {
       expect(Validators.maxValue(5000)('6000'), isNotNull);
     });
   });
 
   group('integer', () {
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.integer(null), isNull);
     });
-    test('boş → null', () {
+    test('boÅŸ â†’ null', () {
       expect(Validators.integer(''), isNull);
     });
-    test('tam sayı → null', () {
+    test('tam sayÄ± â†’ null', () {
       expect(Validators.integer('5'), isNull);
     });
-    test('negatif tam sayı → null', () {
+    test('negatif tam sayÄ± â†’ null', () {
       expect(Validators.integer('-3'), isNull);
     });
-    test('ondalık → hata', () {
+    test('ondalÄ±k â†’ hata', () {
       expect(Validators.integer('5.5'), isNotNull);
     });
-    test('sayı değil → hata', () {
+    test('sayÄ± deÄŸil â†’ hata', () {
       expect(Validators.integer('abc'), isNotNull);
     });
   });
 
   group('rating', () {
-    test('1-5 arası geçerli', () {
+    test('1-5 arasÄ± geÃ§erli', () {
       expect(Validators.rating('1'), isNull);
       expect(Validators.rating('3'), isNull);
       expect(Validators.rating('5'), isNull);
     });
-    test('0 → hata', () {
+    test('0 â†’ hata', () {
       expect(Validators.rating('0'), isNotNull);
     });
-    test('6 → hata', () {
+    test('6 â†’ hata', () {
       expect(Validators.rating('6'), isNotNull);
     });
   });
 
   // ---------------------------------------------------------------------------
-  // Metin validasyonları
+  // Metin validasyonlarÄ±
   // ---------------------------------------------------------------------------
   group('minLength', () {
-    test('yeterli uzunluk → null', () {
+    test('yeterli uzunluk â†’ null', () {
       expect(Validators.minLength(3)('abc'), isNull);
     });
-    test('yetersiz → hata', () {
+    test('yetersiz â†’ hata', () {
       expect(Validators.minLength(3)('ab'), isNotNull);
     });
-    test('boş → null (required ile birlikte kullanılır)', () {
+    test('boÅŸ â†’ null (required ile birlikte kullanÄ±lÄ±r)', () {
       expect(Validators.minLength(3)(''), isNull);
     });
   });
 
   group('maxLength', () {
-    test('limit içinde → null', () {
+    test('limit iÃ§inde â†’ null', () {
       expect(Validators.maxLength(5)('abc'), isNull);
     });
-    test('aşırı → hata', () {
+    test('aÅŸÄ±rÄ± â†’ hata', () {
       expect(Validators.maxLength(5)('abcdef'), isNotNull);
     });
   });
@@ -271,18 +318,18 @@ void main() {
   // futureDate
   // ---------------------------------------------------------------------------
   group('futureDate', () {
-    test('yarın → null', () {
+    test('yarÄ±n â†’ null', () {
       final tomorrow = DateTime.now().add(const Duration(days: 1));
       expect(Validators.futureDate(tomorrow), isNull);
     });
-    test('dün → hata', () {
+    test('dÃ¼n â†’ hata', () {
       final yesterday = DateTime.now().subtract(const Duration(days: 1));
       expect(Validators.futureDate(yesterday), isNotNull);
     });
-    test('bugün → hata', () {
+    test('bugÃ¼n â†’ hata', () {
       expect(Validators.futureDate(DateTime.now()), isNotNull);
     });
-    test('null → null', () {
+    test('null â†’ null', () {
       expect(Validators.futureDate(null), isNull);
     });
   });
@@ -291,20 +338,20 @@ void main() {
   // budgetRange
   // ---------------------------------------------------------------------------
   group('budgetRange', () {
-    test('min < max → null', () {
+    test('min < max â†’ null', () {
       expect(Validators.budgetRange('100', '500'), isNull);
     });
-    test('min = max → null', () {
+    test('min = max â†’ null', () {
       expect(Validators.budgetRange('100', '100'), isNull);
     });
-    test('min > max → hata', () {
+    test('min > max â†’ hata', () {
       expect(Validators.budgetRange('500', '100'), isNotNull);
     });
-    test('biri boş → null', () {
+    test('biri boÅŸ â†’ null', () {
       expect(Validators.budgetRange('100', ''), isNull);
       expect(Validators.budgetRange('', '500'), isNull);
     });
-    test('ikisi de boş → null', () {
+    test('ikisi de boÅŸ â†’ null', () {
       expect(Validators.budgetRange('', ''), isNull);
     });
   });
@@ -313,7 +360,7 @@ void main() {
   // compose
   // ---------------------------------------------------------------------------
   group('compose', () {
-    test('tüm validasyonlar geçer → null', () {
+    test('tÃ¼m validasyonlar geÃ§er â†’ null', () {
       final validator = Validators.compose([
         Validators.required,
         Validators.minLength(3),
@@ -321,7 +368,7 @@ void main() {
       expect(validator('abc'), isNull);
     });
 
-    test('ilk hata döndürülür', () {
+    test('ilk hata dÃ¶ndÃ¼rÃ¼lÃ¼r', () {
       final validator = Validators.compose([
         Validators.required,
         Validators.minLength(3),

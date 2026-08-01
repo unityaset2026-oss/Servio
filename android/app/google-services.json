@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "76488028338",
+    "project_id": "servio-5f8ae",
+    "storage_bucket": "servio-5f8ae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:76488028338:android:42c73ae48ec4da900019ab",
+        "android_client_info": {
+          "package_name": "com.servio.servio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHCycshrTJxy5QRQSWPFufAzK8Xnji1bI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

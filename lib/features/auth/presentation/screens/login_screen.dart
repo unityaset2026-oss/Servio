@@ -1,13 +1,183 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class LoginScreen extends StatelessWidget {
+import '../../../../core/constants/route_paths.dart';
+import '../../../../core/localization/l10n_extensions.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/phone_number.dart';
+import '../../../../core/validators/validators.dart';
+import '../controllers/auth_providers.dart';
+import '../controllers/auth_controller.dart';
+import '../navigation/auth_redirector.dart';
+import '../widgets/auth_loading_button.dart';
+import '../widgets/auth_screen_header.dart';
+import '../widgets/auth_shell.dart';
+import '../widgets/auth_text_field.dart';
+import '../widgets/login_hint_card.dart';
+import '../widgets/social_auth_buttons.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _identifierFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+
+  final _identifierController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  var _obscurePassword = true;
+
+  @override
+  void dispose() {
+    _identifierFocus.dispose();
+    _passwordFocus.dispose();
+    _identifierController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSubmit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final identifier = _identifierController.text.trim();
+    final isPhone = _isPhoneIdentifier(identifier);
+    if (isPhone) {
+      final phone = normalizePhoneNumber(identifier);
+      final success = await ref
+          .read(authControllerProvider.notifier)
+          .signInWithPhonePassword(
+            phone: phone,
+            password: _passwordController.text,
+          );
+      if (!mounted) return;
+
+      if (success) {
+        await AuthRedirector.goAfterAuth(context: context, ref: ref);
+      }
+      return;
+    }
+
+    final success = await ref
+        .read(authControllerProvider.notifier)
+        .signInWithEmail(email: identifier, password: _passwordController.text);
+    if (!mounted) return;
+
+    if (success) {
+      await AuthRedirector.goAfterAuth(context: context, ref: ref);
+      return;
+    }
+  }
+
+  bool _isPhoneIdentifier(String value) {
+    return !value.contains('@') && isValidPhoneNumber(value);
+  }
+
+  String? _identifierValidator(String? value) {
+    final input = value?.trim() ?? '';
+    final requiredError = Validators.required(input);
+    if (requiredError != null) return requiredError;
+
+    if (_isPhoneIdentifier(input)) {
+      return Validators.phone(input);
+    }
+    return Validators.email(input);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Servio')),
-      body: const Center(child: Text('Giris ekrani tasarim sonrasi eklenecek')),
+    ref.listen<AuthControllerState>(authControllerProvider, (previous, next) {
+      if (next.failure != null && next.failure != previous?.failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.failure!.localizedMessage(context.l10n)),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
+
+    final authState = ref.watch(authControllerProvider);
+    final l10n = context.l10n;
+
+    return AuthShell(
+      showLogoInAppBar: true,
+      fallbackRoute: RoutePaths.welcome,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AuthScreenHeader(title: l10n.login, subtitle: l10n.loginSubtitle),
+            const SizedBox(height: AppSpacing.xl),
+            AuthTextField(
+              label: l10n.phoneOrEmail,
+              hintText: l10n.phoneOrEmailHint,
+              prefixIcon: Icons.person_rounded,
+              keyboardType: TextInputType.text,
+              controller: _identifierController,
+              focusNode: _identifierFocus,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              validator: _identifierValidator,
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AuthTextField(
+              label: l10n.password,
+              hintText: l10n.passwordHint,
+              prefixIcon: Icons.lock_rounded,
+              obscureText: _obscurePassword,
+              controller: _passwordController,
+              focusNode: _passwordFocus,
+              textInputAction: TextInputAction.done,
+              validator: Validators.required,
+              onSubmitted: (_) => _handleSubmit(),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_rounded,
+                ),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.forgotPassword),
+                child: Text(l10n.forgotPassword),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AuthLoadingButton(
+              label: l10n.login,
+              isLoading: authState.isLoading,
+              onPressed: _handleSubmit,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            const SocialAuthButtons(),
+            const SizedBox(height: AppSpacing.lg),
+            const LoginHintCard(),
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: TextButton(
+                onPressed: () => context.go(RoutePaths.register),
+                child: Text(l10n.noAccountCreate),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

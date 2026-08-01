@@ -37,6 +37,9 @@ mixin _$Job {
   double? get budgetMin => throw _privateConstructorUsedError;
   double? get budgetMax => throw _privateConstructorUsedError;
   bool get isUrgent => throw _privateConstructorUsedError;
+  double get emergencyRadiusKm => throw _privateConstructorUsedError;
+  bool get liveLocationEnabled => throw _privateConstructorUsedError;
+  String? get campaignId => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -71,6 +74,9 @@ abstract class $JobCopyWith<$Res> {
     double? budgetMin,
     double? budgetMax,
     bool isUrgent,
+    double emergencyRadiusKm,
+    bool liveLocationEnabled,
+    String? campaignId,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -106,6 +112,9 @@ class _$JobCopyWithImpl<$Res, $Val extends Job> implements $JobCopyWith<$Res> {
     Object? budgetMin = freezed,
     Object? budgetMax = freezed,
     Object? isUrgent = null,
+    Object? emergencyRadiusKm = null,
+    Object? liveLocationEnabled = null,
+    Object? campaignId = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -175,6 +184,18 @@ class _$JobCopyWithImpl<$Res, $Val extends Job> implements $JobCopyWith<$Res> {
                 ? _value.isUrgent
                 : isUrgent // ignore: cast_nullable_to_non_nullable
                       as bool,
+            emergencyRadiusKm: null == emergencyRadiusKm
+                ? _value.emergencyRadiusKm
+                : emergencyRadiusKm // ignore: cast_nullable_to_non_nullable
+                      as double,
+            liveLocationEnabled: null == liveLocationEnabled
+                ? _value.liveLocationEnabled
+                : liveLocationEnabled // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            campaignId: freezed == campaignId
+                ? _value.campaignId
+                : campaignId // ignore: cast_nullable_to_non_nullable
+                      as String?,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -212,6 +233,9 @@ abstract class _$$JobImplCopyWith<$Res> implements $JobCopyWith<$Res> {
     double? budgetMin,
     double? budgetMax,
     bool isUrgent,
+    double emergencyRadiusKm,
+    bool liveLocationEnabled,
+    String? campaignId,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -244,6 +268,9 @@ class __$$JobImplCopyWithImpl<$Res> extends _$JobCopyWithImpl<$Res, _$JobImpl>
     Object? budgetMin = freezed,
     Object? budgetMax = freezed,
     Object? isUrgent = null,
+    Object? emergencyRadiusKm = null,
+    Object? liveLocationEnabled = null,
+    Object? campaignId = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -313,6 +340,18 @@ class __$$JobImplCopyWithImpl<$Res> extends _$JobCopyWithImpl<$Res, _$JobImpl>
             ? _value.isUrgent
             : isUrgent // ignore: cast_nullable_to_non_nullable
                   as bool,
+        emergencyRadiusKm: null == emergencyRadiusKm
+            ? _value.emergencyRadiusKm
+            : emergencyRadiusKm // ignore: cast_nullable_to_non_nullable
+                  as double,
+        liveLocationEnabled: null == liveLocationEnabled
+            ? _value.liveLocationEnabled
+            : liveLocationEnabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        campaignId: freezed == campaignId
+            ? _value.campaignId
+            : campaignId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -328,7 +367,7 @@ class __$$JobImplCopyWithImpl<$Res> extends _$JobCopyWithImpl<$Res, _$JobImpl>
 
 /// @nodoc
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class _$JobImpl implements _Job {
   const _$JobImpl({
     required this.id,
@@ -347,6 +386,9 @@ class _$JobImpl implements _Job {
     this.budgetMin,
     this.budgetMax,
     this.isUrgent = false,
+    this.emergencyRadiusKm = 5.0,
+    this.liveLocationEnabled = false,
+    this.campaignId,
     this.createdAt,
     this.updatedAt,
   }) : _imageUrls = imageUrls;
@@ -396,13 +438,21 @@ class _$JobImpl implements _Job {
   @JsonKey()
   final bool isUrgent;
   @override
+  @JsonKey()
+  final double emergencyRadiusKm;
+  @override
+  @JsonKey()
+  final bool liveLocationEnabled;
+  @override
+  final String? campaignId;
+  @override
   final DateTime? createdAt;
   @override
   final DateTime? updatedAt;
 
   @override
   String toString() {
-    return 'Job(id: $id, customerId: $customerId, categoryId: $categoryId, title: $title, description: $description, imageUrls: $imageUrls, district: $district, city: $city, address: $address, latitude: $latitude, longitude: $longitude, status: $status, preferredDate: $preferredDate, budgetMin: $budgetMin, budgetMax: $budgetMax, isUrgent: $isUrgent, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Job(id: $id, customerId: $customerId, categoryId: $categoryId, title: $title, description: $description, imageUrls: $imageUrls, district: $district, city: $city, address: $address, latitude: $latitude, longitude: $longitude, status: $status, preferredDate: $preferredDate, budgetMin: $budgetMin, budgetMax: $budgetMax, isUrgent: $isUrgent, emergencyRadiusKm: $emergencyRadiusKm, liveLocationEnabled: $liveLocationEnabled, campaignId: $campaignId, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -439,6 +489,12 @@ class _$JobImpl implements _Job {
                 other.budgetMax == budgetMax) &&
             (identical(other.isUrgent, isUrgent) ||
                 other.isUrgent == isUrgent) &&
+            (identical(other.emergencyRadiusKm, emergencyRadiusKm) ||
+                other.emergencyRadiusKm == emergencyRadiusKm) &&
+            (identical(other.liveLocationEnabled, liveLocationEnabled) ||
+                other.liveLocationEnabled == liveLocationEnabled) &&
+            (identical(other.campaignId, campaignId) ||
+                other.campaignId == campaignId) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -447,7 +503,7 @@ class _$JobImpl implements _Job {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     customerId,
@@ -465,9 +521,12 @@ class _$JobImpl implements _Job {
     budgetMin,
     budgetMax,
     isUrgent,
+    emergencyRadiusKm,
+    liveLocationEnabled,
+    campaignId,
     createdAt,
     updatedAt,
-  );
+  ]);
 
   /// Create a copy of Job
   /// with the given fields replaced by the non-null parameter values.
@@ -501,6 +560,9 @@ abstract class _Job implements Job {
     final double? budgetMin,
     final double? budgetMax,
     final bool isUrgent,
+    final double emergencyRadiusKm,
+    final bool liveLocationEnabled,
+    final String? campaignId,
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$JobImpl;
@@ -539,6 +601,12 @@ abstract class _Job implements Job {
   double? get budgetMax;
   @override
   bool get isUrgent;
+  @override
+  double get emergencyRadiusKm;
+  @override
+  bool get liveLocationEnabled;
+  @override
+  String? get campaignId;
   @override
   DateTime? get createdAt;
   @override

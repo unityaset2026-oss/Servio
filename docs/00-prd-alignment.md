@@ -21,6 +21,7 @@ teknik detayların uygulanabilir hali bu klasördeki diğer dokümanlarda tutulu
 - Ödeme modeli escrow/split payment yapısındadır; 3D Secure zorunlu kabul edilir.
 - Komisyon oranları kategori veya kullanıcı bazlı admin panelden yönetilebilir olmalıdır.
 - Admin panel kullanıcı, evrak/onay, kategori, finans, iade ve dispute süreçlerini yönetmelidir.
+- Hizmet veren başvurusu admin onayı tamamlanmadan pazaryerinde aktif olmamalıdır.
 - Beta/UAT onayı alınmadan proje tamamlanmış sayılmaz.
 - Apple App Store ve Google Play yayın süreci, mağaza redlerinin giderilmesi dahil teslimat
   kapsamındadır.
@@ -34,6 +35,7 @@ teknik detayların uygulanabilir hali bu klasördeki diğer dokümanlarda tutulu
 | Acil servis ve canlı konum | `06-mvp-requirements.md`, `01-database-schema.md`, `07-edge-functions.md`, `08-api-specifications.md` |
 | Kurumsal profil | `06-mvp-requirements.md`, `01-database-schema.md`, `08-api-specifications.md` |
 | Hizmet veren evrak/onboarding | `06-mvp-requirements.md`, `01-database-schema.md`, `08-api-specifications.md` |
+| Hizmet veren başvuru/onay yaşam döngüsü | `06-mvp-requirements.md`, `08-api-specifications.md` |
 | Dinamik komisyon | `01-database-schema.md`, `08-api-specifications.md`, `09-iyzico-payment.md` |
 | Dispute/itiraz | `01-database-schema.md`, `02-rls-policies.md`, `08-api-specifications.md`, `09-iyzico-payment.md` |
 | UAT ve mağaza yayın sorumluluğu | `04-setup-guide.md`, `05-development-plan.md`, `06-mvp-requirements.md` |
@@ -47,5 +49,8 @@ teknik detayların uygulanabilir hali bu klasördeki diğer dokümanlarda tutulu
   `customer_type = individual/corporate` alanı kullanılabilir.
 - Acil servis dispatch, komisyon hesaplama ve dispute çözümleme client tarafında yapılmamalı;
   Supabase Edge Function veya güvenli RPC üzerinden yürütülmelidir.
+- Hizmet veren başvuru süreci için `is_verified` tek başına yeterli değildir. Admin revizyonu,
+  red gerekçesi ve karar geçmişi için `verification_status`, `verification_note`, `verified_at`
+  ve `verified_by` alanlarını ekleyen migration planlanmalıdır.
 - Store yayın ve UAT maddeleri geliştirme dışı operasyonel bağımlılıklar içerir; hesap, API ve
   üçüncü parti ücretleri müşteri/şirket tarafından sağlanmalıdır.

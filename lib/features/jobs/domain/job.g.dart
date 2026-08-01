@@ -31,6 +31,9 @@ _$JobImpl _$$JobImplFromJson(Map<String, dynamic> json) => _$JobImpl(
   budgetMin: (json['budget_min'] as num?)?.toDouble(),
   budgetMax: (json['budget_max'] as num?)?.toDouble(),
   isUrgent: json['is_urgent'] as bool? ?? false,
+  emergencyRadiusKm: (json['emergency_radius_km'] as num?)?.toDouble() ?? 5.0,
+  liveLocationEnabled: json['live_location_enabled'] as bool? ?? false,
+  campaignId: json['campaign_id'] as String?,
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),
@@ -44,20 +47,26 @@ Map<String, dynamic> _$$JobImplToJson(_$JobImpl instance) => <String, dynamic>{
   'customer_id': instance.customerId,
   'category_id': instance.categoryId,
   'title': instance.title,
-  'description': instance.description,
+  if (instance.description case final value?) 'description': value,
   'image_urls': instance.imageUrls,
-  'district': instance.district,
-  'city': instance.city,
-  'address': instance.address,
-  'latitude': instance.latitude,
-  'longitude': instance.longitude,
+  if (instance.district case final value?) 'district': value,
+  if (instance.city case final value?) 'city': value,
+  if (instance.address case final value?) 'address': value,
+  if (instance.latitude case final value?) 'latitude': value,
+  if (instance.longitude case final value?) 'longitude': value,
   'status': _$JobStatusEnumMap[instance.status]!,
-  'preferred_date': instance.preferredDate?.toIso8601String(),
-  'budget_min': instance.budgetMin,
-  'budget_max': instance.budgetMax,
+  if (instance.preferredDate?.toIso8601String() case final value?)
+    'preferred_date': value,
+  if (instance.budgetMin case final value?) 'budget_min': value,
+  if (instance.budgetMax case final value?) 'budget_max': value,
   'is_urgent': instance.isUrgent,
-  'created_at': instance.createdAt?.toIso8601String(),
-  'updated_at': instance.updatedAt?.toIso8601String(),
+  'emergency_radius_km': instance.emergencyRadiusKm,
+  'live_location_enabled': instance.liveLocationEnabled,
+  if (instance.campaignId case final value?) 'campaign_id': value,
+  if (instance.createdAt?.toIso8601String() case final value?)
+    'created_at': value,
+  if (instance.updatedAt?.toIso8601String() case final value?)
+    'updated_at': value,
 };
 
 const _$JobStatusEnumMap = {

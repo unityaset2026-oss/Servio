@@ -1,81 +1,68 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../domain/profile.dart';
+import '../domain/profile_draft.dart';
+import '../domain/profile_result.dart';
+import '../domain/profile_stats.dart';
+import '../domain/provider_document.dart';
+import '../domain/provider_payment_details.dart';
 import '../domain/provider_profile.dart';
+import '../domain/provider_profile_draft.dart';
+import '../../provider_portfolio/domain/portfolio_collection.dart';
+import '../../provider_portfolio/domain/portfolio_item.dart';
 
-class ProfileRepository {
-  const ProfileRepository(this._supabase);
-
-  final SupabaseClient _supabase;
-
-  Future<Profile> createProfile(Profile profile) async {
-    final response = await _supabase
-        .from('profiles')
-        .insert(profile.toJson())
-        .select()
-        .single();
-    return Profile.fromJson(response);
-  }
-
-  Future<Profile?> getProfile(String userId) async {
-    final response = await _supabase
-        .from('profiles')
-        .select()
-        .eq('id', userId)
-        .maybeSingle();
-    return response == null ? null : Profile.fromJson(response);
-  }
-
-  Future<Profile> updateProfile(
+abstract class ProfileRepository {
+  Future<ProfileResult<Profile?>> getCurrentProfile(String userId);
+  Future<ProfileResult<ProfileStats>> getCustomerProfileStats(String userId);
+  Future<ProfileResult<Profile>> upsertProfile(ProfileDraft draft);
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileByUserId(
     String userId,
-    Map<String, dynamic> updates,
-  ) async {
-    final response = await _supabase
-        .from('profiles')
-        .update(updates)
-        .eq('id', userId)
-        .select()
-        .single();
-    return Profile.fromJson(response);
-  }
-
-  Future<ProviderProfile> createProviderProfile(ProviderProfile profile) async {
-    final response = await _supabase
-        .from('provider_profiles')
-        .insert(profile.toJson())
-        .select()
-        .single();
-    return ProviderProfile.fromJson(response);
-  }
-
-  Future<ProviderProfile?> getProviderProfile(String providerId) async {
-    final response = await _supabase
-        .from('provider_profiles')
-        .select()
-        .eq('id', providerId)
-        .maybeSingle();
-    return response == null ? null : ProviderProfile.fromJson(response);
-  }
-
-  Future<ProviderProfile?> getProviderProfileByUserId(String userId) async {
-    final response = await _supabase
-        .from('provider_profiles')
-        .select()
-        .eq('profile_id', userId)
-        .maybeSingle();
-    return response == null ? null : ProviderProfile.fromJson(response);
-  }
-
-  Future<ProviderProfile> updateProviderProfile(
+  );
+  Future<ProfileResult<ProviderProfile?>> getProviderProfileById(
     String providerId,
-    Map<String, dynamic> updates,
-  ) async {
-    final response = await _supabase
-        .from('provider_profiles')
-        .update(updates)
-        .eq('id', providerId)
-        .select()
-        .single();
-    return ProviderProfile.fromJson(response);
-  }
+  );
+  Future<ProfileResult<ProviderPaymentDetails?>>
+  getProviderPaymentDetailsByUserId(String userId);
+  Future<ProfileResult<List<ProviderDocument>>> getProviderDocuments(
+    String providerId,
+  );
+  Future<ProfileResult<List<PortfolioItem>>> getProviderPortfolioItems(
+    String providerId,
+  );
+  Future<ProfileResult<List<PortfolioCollection>>>
+  getProviderPortfolioCollections(String providerId);
+  Future<ProfileResult<String?>> getCategoryName(String categoryId);
+  Future<ProfileResult<ProviderProfile>> updateProviderAvailability({
+    required String providerProfileId,
+    required bool isAvailable,
+  });
+  Future<ProfileResult<ProviderProfile>> updateProviderEmergencyService({
+    required String providerProfileId,
+    required bool emergencyService,
+  });
+  Future<ProfileResult<Profile>> updatePreferredLanguage({
+    required String userId,
+    required String languageCode,
+  });
+  Future<ProfileResult<ProviderProfile>> upsertProviderProfile(
+    ProviderProfileDraft draft, {
+    bool isCompleted = true,
+  });
+  Future<ProfileResult<ProviderDocument>> uploadProviderDocument({
+    required String providerId,
+    required String documentTypeId,
+    required String fileUrl,
+  });
+  Future<ProfileResult<void>> addPortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  });
+  Future<ProfileResult<void>> deletePortfolioItem({
+    required String providerId,
+    required String imageUrl,
+  });
+  Future<ProfileResult<void>> saveLegalConsents({
+    required String userId,
+    required bool acceptedKvkk,
+    required bool acceptedAgreement,
+    required bool acceptedMarketing,
+  });
 }

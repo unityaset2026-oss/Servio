@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>GoogleMapsApiKey</key>
+	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Servio</string>
 	<key>CFBundleExecutable</key>
@@ -24,6 +26,29 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>io.supabase.servio</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Servio, servis taleplerine fotoğraf ekleyebilmeniz için kamerayı kullanır.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Servio, konumunuzu harita ve hizmet eşleştirme özellikleri için kullanır.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Servio, konumunuzu haritada servis alanlarını göstermek için kullanır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Acil talebinizi sesli olarak oluşturmak için mikrofon erişimi gerekir.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Servio, seçtiğiniz fotoğrafları kaydetmek için fotoğraf arşivinize erişebilir.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Servio, servis taleplerine fotoğraf ekleyebilmeniz için fotoğraflarınıza erişir.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -49,6 +74,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
