@@ -51,19 +51,12 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [02-rls-policies.md](./02-rls-policies.md) | Row Level Security politikaları |
 | [03-project-structure.md](./03-project-structure.md) | Flutter proje dizin yapısı |
 | [04-setup-guide.md](./04-setup-guide.md) | Kurulum ve yapılandırma rehberi |
-| [05-development-plan.md](./05-development-plan.md) | Gün gün geliştirme planı (7 faz) |
 | [06-mvp-requirements.md](./06-mvp-requirements.md) | MVP gereksinimleri ve doğrulama |
 | [07-edge-functions.md](./07-edge-functions.md) | Supabase Edge Functions |
 | [08-api-specifications.md](./08-api-specifications.md) | Servis katmanı API spesifikasyonları |
 | [09-iyzico-payment.md](./09-iyzico-payment.md) | İyzico pazaryeri ödeme entegrasyonu |
-| [../admin-web/docs/admin-panel-action-plan.md](../admin-web/docs/admin-panel-action-plan.md) | Admin panel production hazırlık planı |
-| [14-chat-e2e-integration-plan.md](./14-chat-e2e-integration-plan.md) | Chat uçtan uca entegrasyon planı |
-| [20-ai-voice-emergency-request-plan.md](./20-ai-voice-emergency-request-plan.md) | AI ile sesli acil talep oluşturma planı |
-| [21-chat-ui-and-actions-plan.md](./21-chat-ui-and-actions-plan.md) | Mesajlar UI ve sohbet aksiyonları iyileştirme planı |
 | [36-shorebird-release-patch-guide.md](./36-shorebird-release-patch-guide.md) | Shorebird Android release, patch, staging ve rollback rehberi |
 | [37-admin-panel-user-guide.md](./37-admin-panel-user-guide.md) | Servio admin paneli müşteri kullanım ve operasyon kılavuzu |
-| [manual-test-mvp.md](./manual-test-mvp.md) | MVP manuel uçtan uca test planı |
-| [manual-test-maps.md](./manual-test-maps.md) | Harita ve canlı konum manuel testleri |
 | [prd.pdf](./prd.pdf) | Müşteri tarafından gönderilen teknik ve fonksiyonel şartname |
 | [design/](./design/) | PRD vizyonunu destekleyen ekran/akış görsel referansları |
 

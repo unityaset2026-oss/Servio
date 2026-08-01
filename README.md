@@ -55,18 +55,32 @@ kullanılabilir.
 
 ## Dokümantasyon
 
+Tüm teknik ve ürün dokümanlarının genel dizini için
+[docs/README.md](docs/README.md) dosyasına bakın.
+
+### Geliştirici Dokümanları
+
 | Dosya | İçerik |
 |---|---|
-| [docs/README.md](docs/README.md) | Ürün ve teknik genel bakış |
+| [AGENTS.md](AGENTS.md) | Kodlama, mimari, test, Git ve güvenlik kuralları |
+| [.env.example](.env.example) | Ortam değişkenleri için gizli bilgi içermeyen şablon |
+| [docs/03-project-structure.md](docs/03-project-structure.md) | Flutter mimarisi ve proje dizin yapısı |
+| [docs/04-setup-guide.md](docs/04-setup-guide.md) | Lokal geliştirme, servis ve ortam yapılandırması |
 | [docs/01-database-schema.md](docs/01-database-schema.md) | PostgreSQL veritabanı şeması |
-| [docs/02-rls-policies.md](docs/02-rls-policies.md) | Supabase RLS politikaları |
-| [docs/03-project-structure.md](docs/03-project-structure.md) | Flutter mimari ve klasör yapısı |
-| [docs/04-setup-guide.md](docs/04-setup-guide.md) | Kurulum ve yapılandırma |
-| [docs/05-development-plan.md](docs/05-development-plan.md) | Geliştirme planı |
-| [docs/06-mvp-requirements.md](docs/06-mvp-requirements.md) | MVP kapsamı |
-| [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions |
-| [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository/API sözleşmeleri |
-| [docs/09-iyzico-payment.md](docs/09-iyzico-payment.md) | İyzico ödeme entegrasyonu |
-| [admin-web/docs/admin-panel-action-plan.md](admin-web/docs/admin-panel-action-plan.md) | Admin panel production hazırlık planı |
-| [docs/manual-test-mvp.md](docs/manual-test-mvp.md) | MVP manuel uçtan uca test planı |
-| [docs/manual-test-maps.md](docs/manual-test-maps.md) | Harita ve canlı konum manuel testleri |
+| [docs/02-rls-policies.md](docs/02-rls-policies.md) | Supabase Row Level Security politikaları |
+| [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions mimarisi ve kullanımı |
+| [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository ve API sözleşmeleri |
+| [docs/09-iyzico-payment.md](docs/09-iyzico-payment.md) | İyzico Marketplace ödeme entegrasyonu |
+| [docs/34-closed-test-manual-checklist.md](docs/34-closed-test-manual-checklist.md) | Kapalı test ve production öncesi manuel kontrol listesi |
+| [admin-web/README.md](admin-web/README.md) | Admin web uygulaması kurulum ve geliştirme notları |
+
+### Müşteri ve Operasyon Dokümanları
+
+| Dosya | İçerik |
+|---|---|
+| [docs/06-mvp-requirements.md](docs/06-mvp-requirements.md) | MVP kapsamı, roller ve kabul kriterleri |
+| [docs/00-prd-alignment.md](docs/00-prd-alignment.md) | Müşteri gereksinimleri ile proje kapsamının uyumu |
+| [docs/36-shorebird-release-patch-guide.md](docs/36-shorebird-release-patch-guide.md) | Android release, Shorebird patch, rollback ve kontrol adımları |
+| [docs/37-admin-panel-user-guide.md](docs/37-admin-panel-user-guide.md) | Admin paneli kullanım ve operasyon kılavuzu |
+| [docs/34-closed-test-manual-checklist.md](docs/34-closed-test-manual-checklist.md) | Kapalı test ve production kabul kontrol listesi |
+| [docs/prd.pdf](docs/prd.pdf) | Müşteri tarafından sağlanan ürün gereksinimleri |

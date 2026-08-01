@@ -31,12 +31,9 @@ NEXT_PUBLIC_APP_ENV=local
 
 ## Dokümantasyon
 
-- [Admin Panel Action Plan](docs/admin-panel-action-plan.md) — production öncesi kritik riskler, öncelikler ve kabul kriterleri
-- [Analysis Action Plan](docs/analysis-action-plan.md) — eski analiz ve teknik borç notları
-- [Phase 3 Plan](docs/phase-3-plan.md) — önceki faz kapsam ve görevleri
+- [Admin Panel Kullanım Kılavuzu](../docs/37-admin-panel-user-guide.md) — müşteri ve operasyon ekibi için panel kullanım rehberi
 
-## Sonraki Adımlar
+## Doğrulama
 
-1. `docs/admin-panel-action-plan.md` içindeki kalan P1/P2 maddelerini tamamla.
-2. Her faz sonunda `npm run lint`, `npm run typecheck` ve `npm run build` çalıştır.
-3. Supabase/RPC değişikliği varsa migration ve smoke test adımlarını plana göre doğrula.
+1. Her değişiklikten sonra `npm run lint`, `npm run typecheck` ve `npm run build` çalıştır.
+2. Supabase/RPC değişikliği varsa migration ve smoke test adımlarını doğrula.
