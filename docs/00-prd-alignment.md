@@ -36,10 +36,10 @@ teknik detayların uygulanabilir hali bu klasördeki diğer dokümanlarda tutulu
 | Kurumsal profil | `06-mvp-requirements.md`, `01-database-schema.md`, `08-api-specifications.md` |
 | Hizmet veren evrak/onboarding | `06-mvp-requirements.md`, `01-database-schema.md`, `08-api-specifications.md` |
 | Hizmet veren başvuru/onay yaşam döngüsü | `06-mvp-requirements.md`, `08-api-specifications.md` |
-| Dinamik komisyon | `01-database-schema.md`, `08-api-specifications.md`, `09-iyzico-payment.md` |
-| Dispute/itiraz | `01-database-schema.md`, `02-rls-policies.md`, `08-api-specifications.md`, `09-iyzico-payment.md` |
-| UAT ve mağaza yayın sorumluluğu | `04-setup-guide.md`, `05-development-plan.md`, `06-mvp-requirements.md` |
-| Tasarım referansları | `README.md`, `docs/design/` |
+| Dinamik komisyon | `01-database-schema.md`, `08-api-specifications.md` |
+| Dispute/itiraz | `01-database-schema.md`, `02-rls-policies.md`, `08-api-specifications.md` |
+| UAT ve mağaza yayın sorumluluğu | `04-setup-guide.md`, `06-mvp-requirements.md`, `36-shorebird-release-patch-guide.md` |
+| Tasarım ve ürün referansları | `README.md`, `docs/prd.pdf` |
 
 ## Açık Teknik Etkiler
 

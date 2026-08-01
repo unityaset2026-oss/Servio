@@ -55,18 +55,39 @@ kullanılabilir.
 
 ## Dokümantasyon
 
+Tüm teknik ve ürün dokümanlarının genel dizini için
+[docs/README.md](docs/README.md) dosyasına bakın.
+
+### Sonraki Geliştiriciler İçin
+
+Projeyi devralan geliştiricilerin aşağıdaki belgeleri tabloda verilen sırayla
+incelemesi önerilir. Gerçek anahtarları içeren `.env.local` ve benzeri dosyalar
+Git'e eklenmemelidir.
+
+| Sıra | Dosya | Amaç |
+|---:|---|---|
+| 1 | [AGENTS.md](AGENTS.md) | Kodlama, mimari, test, Git ve güvenlik kuralları |
+| 2 | [docs/04-setup-guide.md](docs/04-setup-guide.md) | Lokal geliştirme, servis ve ortam kurulumu |
+| 3 | [.env.example](.env.example) | Gizli bilgi içermeyen ortam değişkeni şablonu |
+| 4 | [docs/03-project-structure.md](docs/03-project-structure.md) | Flutter mimarisi ve proje dizin yapısı |
+| 5 | [docs/01-database-schema.md](docs/01-database-schema.md) | PostgreSQL veritabanı şeması |
+| 6 | [docs/02-rls-policies.md](docs/02-rls-policies.md) | Supabase Row Level Security politikaları |
+| 7 | [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions mimarisi ve kullanımı |
+| 8 | [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository ve API sözleşmeleri |
+| 9 | [docs/18-app-improvements-manual-test-scenarios.md](docs/18-app-improvements-manual-test-scenarios.md) | Mobil uygulama manuel regresyon senaryoları |
+| 10 | [admin-web/README.md](admin-web/README.md) | Admin web kurulumu, geliştirme ve doğrulama komutları |
+
+### Müşteri ve Operasyon Ekibi İçin
+
+Bu belgeler ürün kapsamının doğrulanması, admin panelinin kullanılması ve
+Android sürümlerinin yönetilmesi için hazırlanmıştır.
+
 | Dosya | İçerik |
 |---|---|
-| [docs/README.md](docs/README.md) | Ürün ve teknik genel bakış |
-| [docs/01-database-schema.md](docs/01-database-schema.md) | PostgreSQL veritabanı şeması |
-| [docs/02-rls-policies.md](docs/02-rls-policies.md) | Supabase RLS politikaları |
-| [docs/03-project-structure.md](docs/03-project-structure.md) | Flutter mimari ve klasör yapısı |
-| [docs/04-setup-guide.md](docs/04-setup-guide.md) | Kurulum ve yapılandırma |
-| [docs/05-development-plan.md](docs/05-development-plan.md) | Geliştirme planı |
-| [docs/06-mvp-requirements.md](docs/06-mvp-requirements.md) | MVP kapsamı |
-| [docs/07-edge-functions.md](docs/07-edge-functions.md) | Supabase Edge Functions |
-| [docs/08-api-specifications.md](docs/08-api-specifications.md) | Repository/API sözleşmeleri |
-| [docs/09-iyzico-payment.md](docs/09-iyzico-payment.md) | İyzico ödeme entegrasyonu |
-| [admin-web/docs/admin-panel-action-plan.md](admin-web/docs/admin-panel-action-plan.md) | Admin panel production hazırlık planı |
-| [docs/manual-test-mvp.md](docs/manual-test-mvp.md) | MVP manuel uçtan uca test planı |
-| [docs/manual-test-maps.md](docs/manual-test-maps.md) | Harita ve canlı konum manuel testleri |
+| [docs/37-admin-panel-user-guide.md](docs/37-admin-panel-user-guide.md) | Admin paneli kullanım ve operasyon kılavuzu |
+| [docs/36-shorebird-release-patch-guide.md](docs/36-shorebird-release-patch-guide.md) | Android release, Shorebird patch ve rollback kılavuzu |
+| [docs/06-mvp-requirements.md](docs/06-mvp-requirements.md) | MVP kapsamı, roller ve kabul kriterleri |
+| [docs/00-prd-alignment.md](docs/00-prd-alignment.md) | Müşteri gereksinimleri ile proje kapsamının uyumu |
+| [docs/prd.pdf](docs/prd.pdf) | Müşteri tarafından sağlanan ürün gereksinimleri |
+| [docs/Servio Puan Sistemi SRV.docx](<docs/Servio Puan Sistemi SRV.docx>) | SRV puan sistemi iş kuralları ve müşteri gereksinimleri |
+| [docs/account-deletion.html](docs/account-deletion.html) | Kullanıcı hesabı silme bilgilendirme sayfası |
