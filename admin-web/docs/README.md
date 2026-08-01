@@ -4,6 +4,7 @@ Bu klasör admin web panelinin analiz, faz ve aksiyon planlarını tutar.
 
 ## Planlar
 
+- [Admin Panel Kullanım Kılavuzu](../../docs/37-admin-panel-user-guide.md) — müşteri ve operasyon ekibi için panel kullanım rehberi
 - [Admin Panel Action Plan](admin-panel-action-plan.md) — güncel production hazırlık planı
 - [Analysis Action Plan](analysis-action-plan.md) — ilk teknik analiz ve borç listesi
 - [Phase 3 Plan](phase-3-plan.md) — önceki faz uygulama planı

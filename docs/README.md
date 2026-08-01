@@ -60,6 +60,8 @@ Günlük 3-4 saat, haftada 5 gün çalışma ile **18-24 hafta** (90 iş günü)
 | [14-chat-e2e-integration-plan.md](./14-chat-e2e-integration-plan.md) | Chat uçtan uca entegrasyon planı |
 | [20-ai-voice-emergency-request-plan.md](./20-ai-voice-emergency-request-plan.md) | AI ile sesli acil talep oluşturma planı |
 | [21-chat-ui-and-actions-plan.md](./21-chat-ui-and-actions-plan.md) | Mesajlar UI ve sohbet aksiyonları iyileştirme planı |
+| [36-shorebird-release-patch-guide.md](./36-shorebird-release-patch-guide.md) | Shorebird Android release, patch, staging ve rollback rehberi |
+| [37-admin-panel-user-guide.md](./37-admin-panel-user-guide.md) | Servio admin paneli müşteri kullanım ve operasyon kılavuzu |
 | [manual-test-mvp.md](./manual-test-mvp.md) | MVP manuel uçtan uca test planı |
 | [manual-test-maps.md](./manual-test-maps.md) | Harita ve canlı konum manuel testleri |
 | [prd.pdf](./prd.pdf) | Müşteri tarafından gönderilen teknik ve fonksiyonel şartname |
