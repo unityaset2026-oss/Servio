@@ -62,6 +62,16 @@ Proje kökündeki `shorebird.yaml`, Servio uygulamasını Shorebird hesabındaki
 uygulamayla eşleştirir. Dosyadaki `app_id` gizli bilgi değildir ve Git'te
 tutulmalıdır.
 
+Servio'nun mevcut Shorebird uygulama kimliği:
+
+```yaml
+app_id: 23dc0d00-f697-4538-b81a-da7aa16551ec
+```
+
+Bu değer production uygulamasının Shorebird release geçmişini belirler.
+Yeni bir Shorebird uygulamasına geçilmesi kararlaştırılmadıkça
+değiştirilmemeli ve proje için tekrar `shorebird init` çalıştırılmamalıdır.
+
 `shorebird.yaml`, `pubspec.yaml` içindeki assets listesinde bulunmalıdır.
 Android uygulamasında internet izni de tanımlı olmalıdır.
 
@@ -97,31 +107,135 @@ Hesap ve mevcut release kontrolü:
 shorebird releases list
 ```
 
-## 5. Ortam Değerleri ve Güvenlik
+## 5. Release ve Patch Anahtarları
 
-Servio release ve patch derlemeleri aşağıdaki değerleri `.env.local` üzerinden
-alır:
+### 5.1 Mobil Ortam Değerleri
 
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `R2_PUBLIC_URL`
-- `GOOGLE_MAPS_API_KEY`
-- `GOOGLE_MAPS_ANDROID_API_KEY` (tanımlıysa)
-- `FCM_ENABLED`
-- `CRASHLYTICS_ENABLED`
-- `CRASHLYTICS_TEST_ENABLED`
+Servio release ve patch derlemeleri proje kökündeki `.env.local` dosyasını
+kullanır. Dosya `.env.example` şablonundan oluşturulur, gerçek production
+değerleriyle doldurulur ve Git'e eklenmez.
 
-Kurallar:
+| Değişken | Durum | Kaynak | Kullanım |
+|---|---|---|---|
+| `SUPABASE_URL` | Zorunlu | Supabase Dashboard → Project Settings → API | Production Supabase proje URL'si |
+| `SUPABASE_ANON_KEY` | Zorunlu | Supabase Dashboard → Project Settings → API | Mobil istemcide kullanılabilen production anon/publishable key |
+| `R2_PUBLIC_URL` | Zorunlu | Cloudflare R2 custom domain/CDN ayarı | Uygulamadaki herkese açık medya dosyalarının base URL'si |
+| `GOOGLE_MAPS_API_KEY` | Zorunlu | Google Cloud Console → APIs & Services → Credentials | Mevcut uygulamadaki doğrudan Maps Static API HTTP istekleri için ayrı key |
+| `GOOGLE_MAPS_ANDROID_API_KEY` | Önerilen | Google Cloud Console → APIs & Services → Credentials | Native Android Maps SDK key'i; yoksa paketle eşleşen Firebase key'ine fallback edilir |
+| `FCM_ENABLED` | Opsiyonel | Servio release kararı | Push bildirimlerini açar; production için `true` |
+| `CRASHLYTICS_ENABLED` | Opsiyonel | Servio release kararı | Crashlytics raporlamasını açar; production için `true` |
+| `CRASHLYTICS_TEST_ENABLED` | Opsiyonel | Yalnızca kontrollü test kararı | Bilinçli test crash'ini açar; normal release ve patch için `false` |
 
-- `.env.local`, keystore şifreleri ve `android/key.properties` Git'e
+Production `.env.local` şablonu:
+
+```env
+SUPABASE_URL=https://<production-project-ref>.supabase.co
+SUPABASE_ANON_KEY=<production-anon-or-publishable-key>
+R2_PUBLIC_URL=https://<production-media-domain>
+GOOGLE_MAPS_API_KEY=<maps-static-api-key>
+GOOGLE_MAPS_ANDROID_API_KEY=<android-maps-sdk-key>
+FCM_ENABLED=true
+CRASHLYTICS_ENABLED=true
+CRASHLYTICS_TEST_ENABLED=false
+```
+
+`GOOGLE_MAPS_ANDROID_API_KEY`, Google Cloud tarafında Android uygulamasına
+kısıtlanmalıdır:
+
+- Package name: `com.servio.servio`
+- Production upload/app-signing sertifikasının SHA-1 ve SHA-256 değerleri
+- API restriction: yalnızca Maps SDK for Android
+
+`GOOGLE_MAPS_API_KEY` mevcut kodda `Image.network` ile Maps Static API'ye
+doğrudan gönderilir. Bu nedenle native Android SDK key'iyle aynı key
+kullanılmamalıdır. En azından Maps Static API ile sınırlandırılmalı, kota ve
+faturalandırma uyarıları tanımlanmalıdır. Uzun vadede statik harita URL'leri
+backend tarafında imzalanarak üretilmelidir; URL signing secret mobil uygulamaya
+kesinlikle eklenmez.
+
+### 5.2 Android Release Signing
+
+Google Play'e gönderilecek AAB, mevcut Servio upload keystore'u ile
+imzalanmalıdır. Yayınlanmış uygulama için rastgele yeni keystore
+oluşturulmamalıdır.
+
+Gerekli dosyalar:
+
+| Dosya | Konum | Git Durumu |
+|---|---|---|
+| Upload keystore | Tercihen `android/app/upload-keystore.jks` | Commit edilmez |
+| Signing ayarları | `android/key.properties` | Commit edilmez |
+
+`android/key.properties` şablonu:
+
+```properties
+storePassword=<upload-keystore-password>
+keyPassword=<upload-key-password>
+keyAlias=<upload-key-alias>
+storeFile=app/upload-keystore.jks
+```
+
+`storeFile` yolu `android/` klasörüne göre çözülür. Keystore farklı
+konumdaysa yol buna göre değiştirilir. Keystore dosyası ile parolalar aynı
+depolama alanında tutulmamalı; keystore şifreli yedekte, parolalar kurumsal
+parola yöneticisinde saklanmalıdır.
+
+Keystore doğrulaması:
+
+```powershell
+keytool -list -v -keystore android/app/upload-keystore.jks
+```
+
+Bu komut parola ister. Parola komut satırına parametre olarak yazılmamalıdır.
+
+### 5.3 Firebase Yapılandırması
+
+Android release için `android/app/google-services.json` bulunmalıdır. Dosya
+Firebase Console'da package name'i `com.servio.servio` olan production Android
+uygulamasından indirilir. Firebase client yapılandırması service-account
+secret'i değildir; yine de yalnızca doğru Firebase projesinden alınmalı ve
+Google API key kısıtları uygulanmalıdır.
+
+FCM veya Crashlytics için mobil `.env.local` dosyasına Firebase Admin SDK,
+FCM server key veya service-account JSON değeri yazılmaz.
+
+### 5.4 Shorebird ve Google Play Yetkileri
+
+- Shorebird için ayrı bir key dosyası kullanılmaz. Yetkili hesap
+  `shorebird login` ile oturum açar.
+- `shorebird.yaml` içindeki `app_id` public uygulama kimliğidir; secret
+  değildir.
+- Google Play'e manuel AAB yüklemesinde Play Console yetkili kullanıcı hesabı
+  gerekir.
+- Otomatik CI yayını kurulursa Play service-account JSON yalnızca CI secret
+  kasasında saklanır; repoya, `.env.local` dosyasına veya mobil uygulamaya
   eklenmez.
-- Supabase `service_role` key mobil uygulamaya hiçbir koşulda verilmez.
-- Release ve ona atılacak patch aynı production ortam değerleriyle
-  derlenmelidir.
-- Terminal çıktısı, ekran görüntüsü veya destek kaydı paylaşılırken key'ler
-  gizlenmelidir.
-- `.env.local` içindeki production değerleri patch öncesinde yanlışlıkla test
-  ortamı değerleriyle değiştirilmemelidir.
+
+### 5.5 Mobil Uygulamaya Eklenmeyecek Secret'lar
+
+Aşağıdaki değerler release veya patch `dart-define` değeri değildir:
+
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `R2_ACCESS_KEY_ID`
+- `R2_SECRET_ACCESS_KEY`
+- Firebase Admin SDK private key
+- FCM server key
+- Google Play service-account JSON/private key
+- Keystore parolaları
+
+Bu değerler yalnızca ilgili backend, Edge Function, CI veya parola yöneticisi
+ortamında saklanır.
+
+### 5.6 Derleme ve Patch Tutarlılığı
+
+- Release ve ona atılacak patch aynı production `.env.local`, Firebase
+  projesi, package name ve Shorebird `app_id` değerini kullanmalıdır.
+- `.env.local`, keystore, `android/key.properties` ve service-account dosyaları
+  Git'e eklenmemelidir.
+- Terminal çıktısı, ekran görüntüsü veya destek kaydı paylaşılırken
+  gerçek değerler gizlenmelidir.
+- Production değerlerinin staging/test değerleriyle değiştirilmediği patch
+  öncesinde kontrol edilmelidir.
 
 Normal Flutter AAB kontrolü için projedeki script kullanılabilir:
 
@@ -479,10 +593,20 @@ Her release ve patch için aşağıdaki bilgiler kayıt altında tutulmalıdır:
 | Patch number | Patch yoksa boş |
 | Track | `staging` veya `stable` |
 | Ortam | Production |
+| ENV SHA-256 | Gerçek değerleri kaydetmeden kullanılan `.env.local` dosyasının hash'i |
+| Shorebird app ID | `23dc0d00-f697-4538-b81a-da7aa16551ec` |
 | Test cihazı | Model ve Android sürümü |
 | Test sonucu | Pass / Fail / Rollback |
 | Play Console durumu | Internal / Closed / Production |
 | Not | Bilinen riskler ve değişiklik özeti |
+
+ENV dosyasının içeriğini kayda geçirmeden parmak izini almak için:
+
+```powershell
+(Get-FileHash .env.local -Algorithm SHA256).Hash
+```
+
+Patch kaydındaki hash, hedef release kaydındaki hash ile aynı olmalıdır.
 
 ## 12. Hızlı Kontrol Listeleri
 
@@ -490,8 +614,16 @@ Her release ve patch için aşağıdaki bilgiler kayıt altında tutulmalıdır:
 
 - [ ] Doğru branch ve onaylı PR kullanıldı.
 - [ ] `pubspec.yaml` sürümü artırıldı.
-- [ ] `.env.local` production değerleri doğrulandı.
-- [ ] Release keystore doğrulandı.
+- [ ] `.env.local` içinde dört zorunlu production değeri boş değil.
+- [ ] `FCM_ENABLED=true`, `CRASHLYTICS_ENABLED=true` ve `CRASHLYTICS_TEST_ENABLED=false`.
+- [ ] `.env.local` SHA-256 değeri operasyon kaydına yazıldı.
+- [ ] `android/key.properties` içindeki dört signing alanı doğrulandı.
+- [ ] Mevcut upload keystore ve alias `keytool` ile doğrulandı.
+- [ ] Keystore'un şifreli yedeği ve parolaların parola yöneticisi kaydı mevcut.
+- [ ] `google-services.json`, Firebase production projesine ve `com.servio.servio` paketine ait.
+- [ ] Native Maps key package/SHA ile, Static Maps key ise API/kota ile kısıtlı.
+- [ ] `shorebird.yaml` app ID değeri değiştirilmedi.
+- [ ] Yetkili Shorebird ve Play Console hesaplarına erişim doğrulandı.
 - [ ] `flutter analyze` geçti.
 - [ ] `flutter test` geçti.
 - [ ] Shorebird release sürümü doğru göründü.
@@ -504,7 +636,9 @@ Her release ve patch için aşağıdaki bilgiler kayıt altında tutulmalıdır:
 
 - [ ] Değişiklik yalnızca patch ile desteklenen dosyalarda.
 - [ ] Doğru release tag'inden branch açıldı.
-- [ ] Release ile aynı `.env.local` kullanıldı.
+- [ ] `.env.local` SHA-256 değeri hedef release kaydıyla aynı.
+- [ ] `shorebird.yaml` app ID hedef release ile aynı.
+- [ ] Firebase production dosyası ve `com.servio.servio` package name değişmedi.
 - [ ] `flutter analyze` ve `flutter test` geçti.
 - [ ] `--dry-run` başarılı.
 - [ ] Native/asset diff uyarısı yok.
@@ -524,3 +658,11 @@ Her release ve patch için aşağıdaki bilgiler kayıt altında tutulmalıdır:
 - Google Play rehberi:
   <https://docs.shorebird.dev/code-push/guides/stores/play-store/>
 - Sorun giderme: <https://docs.shorebird.dev/code-push/troubleshooting/>
+- Android uygulama imzalama:
+  <https://developer.android.com/studio/publish/app-signing>
+- Google Play App Signing:
+  <https://support.google.com/googleplay/android-developer/answer/9842756>
+- Google Maps Platform API key güvenliği:
+  <https://developers.google.com/maps/api-security-best-practices>
+- Maps Static API key ve URL signing:
+  <https://developers.google.com/maps/documentation/maps-static/get-api-key>
