@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../../core/constants/route_paths.dart';
 import '../../../../core/localization/l10n_extensions.dart';
@@ -338,13 +336,14 @@ class _NearbyMapSection extends StatelessWidget {
     final data = homeData.valueOrNull;
     final providers = data?.nearbyProviders ?? const <ProviderSearchResult>[];
     final route = _mapRoute(data);
+    final textTheme = Theme.of(context).textTheme;
 
     return Container(
       color: AppColors.primary,
       padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
         AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.xl,
       ),
       child: Column(
@@ -352,37 +351,76 @@ class _NearbyMapSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.map_outlined,
-                color: AppColors.secondary,
-                size: 28,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(
+                    color: AppColors.secondary.withValues(alpha: 0.18),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.map_outlined,
+                  color: AppColors.secondary,
+                  size: 25,
+                ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  'Yakınındakiler',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.surface,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.nearbyProviders,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: AppColors.surface,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      'Konumuna göre keşfet',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.surface.withValues(alpha: 0.68),
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              TextButton(
+              const SizedBox(width: AppSpacing.sm),
+              FilledButton.tonalIcon(
                 onPressed: () => context.push(route),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.secondary,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: const Text('Aç'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.secondary,
+                  foregroundColor: AppColors.surface,
+                  minimumSize: const Size(72, 40),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                  textStyle: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                 ),
-                child: const Text('Haritayı Aç'),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           _NearbyMapPreview(
             providers: providers,
             isLoading: homeData.isLoading,
@@ -411,26 +449,6 @@ class _NearbyMapPreview extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _fallbackCenter = LatLng(41.0215, 29.032);
-  static const _fallbackPoints = [
-    LatLng(41.031, 29.015),
-    LatLng(41.029, 29.025),
-    LatLng(41.033, 29.039),
-    LatLng(41.025, 29.047),
-    LatLng(41.018, 29.048),
-    LatLng(41.014, 29.039),
-    LatLng(41.012, 29.026),
-    LatLng(41.016, 29.017),
-    LatLng(41.022, 29.021),
-    LatLng(41.026, 29.032),
-    LatLng(41.018, 29.031),
-    LatLng(41.008, 29.051),
-    LatLng(41.036, 29.052),
-    LatLng(41.006, 29.014),
-    LatLng(41.039, 29.028),
-    LatLng(41.020, 29.057),
-  ];
-
   final List<ProviderSearchResult> providers;
   final bool isLoading;
   final VoidCallback onTap;
@@ -438,77 +456,66 @@ class _NearbyMapPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final points = _providerPoints();
-    final center = points.isEmpty ? _fallbackCenter : _centerOf(points);
-    final markerPoints = points.length < 6
-        ? [...points, ..._fallbackPoints].take(16)
-        : points.take(16);
+    final markerPoints = points.take(16);
 
     return Material(
       color: AppColors.primarySwatch.first,
-      elevation: 0,
-      borderRadius: BorderRadius.circular(24),
+      elevation: 14,
+      shadowColor: Colors.black.withValues(alpha: 0.22),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: AspectRatio(
-          aspectRatio: 2.28,
+          aspectRatio: 2.45,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              IgnorePointer(
-                child: FlutterMap(
-                  options: MapOptions(
-                    initialCenter: center,
-                    initialZoom: points.isEmpty ? 12 : 11.5,
-                    interactionOptions: const InteractionOptions(
-                      flags: InteractiveFlag.none,
-                    ),
-                  ),
-                  children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-                      subdomains: const ['a', 'b', 'c', 'd'],
-                      userAgentPackageName: 'com.servio.app',
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: center,
-                          width: 70,
-                          height: 70,
-                          child: const _PreviewLocationMarker(),
-                        ),
-                        ...markerPoints.map(
-                          (point) => Marker(
-                            point: point,
-                            width: 46,
-                            height: 46,
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: const _MapPreviewBackgroundPainter(),
+                ),
+              ),
+              Positioned.fill(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (markerPoints.isEmpty) return const SizedBox.shrink();
+                    final bounds = _PreviewBounds.from(markerPoints);
+                    return Stack(
+                      children: [
+                        for (final point in markerPoints)
+                          Positioned(
+                            left:
+                                bounds.x(point) * constraints.maxWidth -
+                                _PreviewPlaceMarker.dimension / 2,
+                            top:
+                                bounds.y(point) * constraints.maxHeight -
+                                _PreviewPlaceMarker.dimension / 2,
                             child: const _PreviewPlaceMarker(),
                           ),
-                        ),
                       ],
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: [
-                      AppColors.primary.withValues(alpha: 0.10),
-                      AppColors.primary.withValues(alpha: 0.24),
+                      AppColors.primary.withValues(alpha: 0.08),
+                      AppColors.primary.withValues(alpha: 0.20),
+                      AppColors.secondary.withValues(alpha: 0.10),
                     ],
                   ),
                 ),
               ),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                   border: Border.all(
-                    color: AppColors.surface.withValues(alpha: 0.08),
+                    color: AppColors.surface.withValues(alpha: 0.12),
                     width: 1.2,
                   ),
                 ),
@@ -517,7 +524,7 @@ class _NearbyMapPreview extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.primary.withValues(alpha: 0.45),
@@ -527,6 +534,15 @@ class _NearbyMapPreview extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
+              ),
+              Positioned(
+                left: AppSpacing.md,
+                right: AppSpacing.md,
+                bottom: AppSpacing.md,
+                child: _PreviewMapInfoBar(
+                  hasResults: points.isNotEmpty,
+                  isLoading: isLoading,
                 ),
               ),
               if (isLoading)
@@ -540,26 +556,221 @@ class _NearbyMapPreview extends StatelessWidget {
     );
   }
 
-  List<LatLng> _providerPoints() {
+  List<_PreviewPoint> _providerPoints() {
     return providers
         .where((p) => p.latitude != null && p.longitude != null)
-        .map((p) => LatLng(p.latitude!, p.longitude!))
+        .map(
+          (p) => _PreviewPoint(latitude: p.latitude!, longitude: p.longitude!),
+        )
         .toList();
   }
+}
 
-  LatLng _centerOf(List<LatLng> points) {
-    var latitude = 0.0;
-    var longitude = 0.0;
-    for (final point in points) {
-      latitude += point.latitude;
-      longitude += point.longitude;
-    }
-    return LatLng(latitude / points.length, longitude / points.length);
+class _PreviewMapInfoBar extends StatelessWidget {
+  const _PreviewMapInfoBar({required this.hasResults, required this.isLoading});
+
+  final bool hasResults;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = isLoading
+        ? 'Yakındakiler yükleniyor'
+        : hasResults
+        ? 'Yakındaki sonuçları görüntüle'
+        : 'Haritayı aç ve çevrendekileri keşfet';
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: AppColors.surface.withValues(alpha: 0.12)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: AppColors.secondary,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: const Icon(
+                Icons.near_me_rounded,
+                color: AppColors.surface,
+                size: 15,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppColors.surface,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.secondary,
+              size: 22,
+            ),
+          ],
+        ),
+      ),
+    );
   }
+}
+
+class _MapPreviewBackgroundPainter extends CustomPainter {
+  const _MapPreviewBackgroundPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final backgroundPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.primary, Color(0xFF132B4A)],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, backgroundPaint);
+
+    final roadPaint = Paint()
+      ..color = AppColors.surface.withValues(alpha: 0.10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+
+    final accentRoadPaint = Paint()
+      ..color = AppColors.secondary.withValues(alpha: 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+
+    for (var i = 0; i < 7; i++) {
+      final y = size.height * (0.12 + i * 0.13);
+      final path = Path()
+        ..moveTo(-12, y)
+        ..quadraticBezierTo(size.width * 0.28, y - 18, size.width * 0.58, y + 8)
+        ..quadraticBezierTo(size.width * 0.82, y + 28, size.width + 12, y - 6);
+      canvas.drawPath(path, i.isEven ? roadPaint : accentRoadPaint);
+    }
+
+    for (var i = 0; i < 5; i++) {
+      final x = size.width * (0.10 + i * 0.22);
+      final path = Path()
+        ..moveTo(x, -10)
+        ..quadraticBezierTo(
+          x + 20,
+          size.height * 0.32,
+          x - 8,
+          size.height * 0.62,
+        )
+        ..quadraticBezierTo(
+          x - 22,
+          size.height * 0.84,
+          x + 18,
+          size.height + 10,
+        );
+      canvas.drawPath(path, roadPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MapPreviewBackgroundPainter oldDelegate) =>
+      false;
+}
+
+class _PreviewPoint {
+  const _PreviewPoint({required this.latitude, required this.longitude});
+
+  final double latitude;
+  final double longitude;
+}
+
+class _PreviewBounds {
+  const _PreviewBounds({
+    required this.minLatitude,
+    required this.maxLatitude,
+    required this.minLongitude,
+    required this.maxLongitude,
+  });
+
+  final double minLatitude;
+  final double maxLatitude;
+  final double minLongitude;
+  final double maxLongitude;
+
+  factory _PreviewBounds.from(Iterable<_PreviewPoint> points) {
+    final iterator = points.iterator;
+    if (!iterator.moveNext()) {
+      return const _PreviewBounds(
+        minLatitude: 0,
+        maxLatitude: 1,
+        minLongitude: 0,
+        maxLongitude: 1,
+      );
+    }
+
+    var minLat = iterator.current.latitude;
+    var maxLat = iterator.current.latitude;
+    var minLon = iterator.current.longitude;
+    var maxLon = iterator.current.longitude;
+
+    while (iterator.moveNext()) {
+      final point = iterator.current;
+      minLat = point.latitude < minLat ? point.latitude : minLat;
+      maxLat = point.latitude > maxLat ? point.latitude : maxLat;
+      minLon = point.longitude < minLon ? point.longitude : minLon;
+      maxLon = point.longitude > maxLon ? point.longitude : maxLon;
+    }
+
+    return _PreviewBounds(
+      minLatitude: minLat,
+      maxLatitude: maxLat,
+      minLongitude: minLon,
+      maxLongitude: maxLon,
+    );
+  }
+
+  double x(_PreviewPoint point) {
+    final range = maxLongitude - minLongitude;
+    if (range.abs() < 0.000001) return 0.5;
+    return _withPadding((point.longitude - minLongitude) / range);
+  }
+
+  double y(_PreviewPoint point) {
+    final range = maxLatitude - minLatitude;
+    if (range.abs() < 0.000001) return 0.5;
+    return _withPadding(1 - ((point.latitude - minLatitude) / range));
+  }
+
+  double _withPadding(double value) =>
+      0.12 + value.clamp(0, 1).toDouble() * 0.76;
 }
 
 class _PreviewPlaceMarker extends StatelessWidget {
   const _PreviewPlaceMarker();
+
+  static const dimension = 38.0;
 
   @override
   Widget build(BuildContext context) {
@@ -567,7 +778,7 @@ class _PreviewPlaceMarker extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.secondary, width: 3.2),
+        border: Border.all(color: AppColors.secondary, width: 2.6),
         boxShadow: const [
           BoxShadow(
             color: Color(0x33000000),
@@ -579,64 +790,8 @@ class _PreviewPlaceMarker extends StatelessWidget {
       child: const Icon(
         Icons.local_cafe_rounded,
         color: AppColors.secondary,
-        size: 21,
+        size: 18,
       ),
-    );
-  }
-}
-
-class _PreviewLocationMarker extends StatelessWidget {
-  const _PreviewLocationMarker();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.secondary.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
-          ),
-          child: const SizedBox.expand(),
-        ),
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.secondary, width: 4),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x4D000000),
-                blurRadius: 16,
-                offset: Offset(0, 5),
-              ),
-            ],
-          ),
-          child: const Center(
-            child: Text(
-              'T',
-              style: TextStyle(
-                color: AppColors.surface,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-        Container(
-          width: 18,
-          height: 18,
-          margin: const EdgeInsets.only(top: 46),
-          decoration: BoxDecoration(
-            color: AppColors.secondary,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primary, width: 3),
-          ),
-        ),
-      ],
     );
   }
 }

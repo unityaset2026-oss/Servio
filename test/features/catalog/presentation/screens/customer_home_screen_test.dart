@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -68,12 +68,13 @@ void main() {
     );
 
     await tester.pumpAndSettle();
+    final mapButton = find.widgetWithText(FilledButton, 'Aç');
     await tester.scrollUntilVisible(
-      find.text('Haritayı Aç'),
+      mapButton,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Haritayı Aç'));
+    await tester.tap(mapButton);
     await tester.pumpAndSettle();
 
     expect(

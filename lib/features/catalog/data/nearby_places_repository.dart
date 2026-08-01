@@ -12,12 +12,12 @@ class NearbyPlacesRepository {
   NearbyPlacesRepository({http.Client? client}) : _client = client;
 
   static const _cacheTtl = Duration(minutes: 5);
-  static const _requestTimeout = Duration(seconds: 8);
+  static const _requestTimeout = Duration(seconds: 12);
   static final _cache = <String, _NearbyPlacesCacheEntry>{};
   static final _overpassUris = [
+    Uri.parse('https://maps.mail.ru/osm/tools/overpass/api/interpreter'),
     Uri.parse('https://overpass-api.de/api/interpreter'),
-    Uri.parse('https://overpass.kumi.systems/api/interpreter'),
-    Uri.parse('https://overpass.openstreetmap.ru/api/interpreter'),
+    Uri.parse('https://overpass.private.coffee/api/interpreter'),
   ];
 
   final http.Client? _client;
@@ -38,20 +38,20 @@ class NearbyPlacesRepository {
     }
 
     final criteria = _criteriaForCategory(category);
-    final tagQuery = _buildQuery(
-      latitude,
-      longitude,
-      radiusMeters,
-      criteria,
-      includeKeywords: false,
-    );
 
     try {
+      final tagQuery = _buildQuery(
+        latitude,
+        longitude,
+        radiusMeters,
+        criteria,
+        includeKeywords: false,
+      );
       List<NearbyPlace> tagPlaces;
       try {
         tagPlaces = await _searchWithClient(client: client, query: tagQuery);
       } on RepositoryException {
-        if (_client != null) rethrow;
+        if (_client != null || criteria.keywords.isEmpty) rethrow;
         final fallbackPlaces = await _searchNominatimFallback(
           client: client,
           latitude: latitude,
@@ -188,9 +188,7 @@ class NearbyPlacesRepository {
     required http.Client client,
     required String query,
   }) {
-    return _client == null
-        ? _searchFastestEndpoint(client: client, query: query)
-        : _searchSequentially(client: client, query: query);
+    return _searchSequentially(client: client, query: query);
   }
 
   Future<List<NearbyPlace>> _searchKeywordFallback({
@@ -228,52 +226,6 @@ class NearbyPlacesRepository {
         return await _fetchPlaces(client: client, uri: uri, query: query);
       } on RepositoryException catch (error) {
         lastFailure = error;
-      }
-    }
-
-    throw lastFailure ??
-        const RepositoryException(
-          RepositoryFailureType.network,
-          'Yakındaki yerler alınamadı. Lütfen tekrar deneyin.',
-          code: 'overpass_unavailable',
-        );
-  }
-
-  Future<List<NearbyPlace>> _searchFastestEndpoint({
-    required http.Client client,
-    required String query,
-  }) async {
-    final pending = <int, Future<List<NearbyPlace>>>{};
-    for (var i = 0; i < _overpassUris.length; i++) {
-      pending[i] = _fetchPlaces(
-        client: client,
-        uri: _overpassUris[i],
-        query: query,
-      );
-    }
-
-    RepositoryException? lastFailure;
-    while (pending.isNotEmpty) {
-      final completed = await Future.any(
-        pending.entries.map(
-          (entry) async => (
-            index: entry.key,
-            result: await entry.value.then<_EndpointResult>(
-              _EndpointSuccess.new,
-              onError: (Object error) {
-                return _EndpointFailure(_repositoryExceptionFor(error));
-              },
-            ),
-          ),
-        ),
-      );
-
-      pending.remove(completed.index);
-      switch (completed.result) {
-        case _EndpointSuccess(:final places):
-          return places;
-        case _EndpointFailure(:final failure):
-          lastFailure = failure;
       }
     }
 
@@ -344,15 +296,6 @@ class NearbyPlacesRepository {
     }
   }
 
-  static RepositoryException _repositoryExceptionFor(Object error) {
-    if (error is RepositoryException) return error;
-    return RepositoryException(
-      RepositoryFailureType.network,
-      'Yakındaki yerler alınamadı. Lütfen tekrar deneyin.',
-      code: error.toString(),
-    );
-  }
-
   String _buildQuery(
     double latitude,
     double longitude,
@@ -384,7 +327,7 @@ class NearbyPlacesRepository {
         .join('\n');
 
     return '''
-[out:json][timeout:8];
+[out:json][timeout:10];
 (
 $clauses
 );
@@ -569,6 +512,8 @@ out tags center qt 30;
           'locksmith',
           'glaziery',
           'builder',
+          'gardener',
+          'cleaner',
           'electronics_repair',
           'computer_repair',
           'mechanic',
@@ -576,17 +521,28 @@ out tags center qt 30;
         'shop': [
           'paint',
           'electrical',
+          'lighting',
           'heating',
+          'bathroom_furnishing',
           'hardware',
           'doityourself',
           'electronics',
+          'mobile_phone',
           'computer',
           'appliance',
+          'furniture',
+          'locksmith',
+          'windows',
+          'garden_centre',
+          'florist',
+          'laundry',
+          'dry_cleaning',
+          'truck',
           'car_repair',
           'tyres',
           'car_parts',
         ],
-        'amenity': ['vehicle_inspection', 'vehicle_rental'],
+        'amenity': ['vehicle_inspection', 'vehicle_rental', 'fuel'],
         'office': ['logistics', 'cleaning', 'electrician'],
       },
       keywords: [],
@@ -601,7 +557,7 @@ out tags center qt 30;
   ) {
     final roundedLat = latitude.toStringAsFixed(3);
     final roundedLon = longitude.toStringAsFixed(3);
-    return 'v4:$roundedLat:$roundedLon:$radiusMeters:${category?.slug ?? 'all'}';
+    return 'v9:$roundedLat:$roundedLon:$radiusMeters:${category?.slug ?? 'all'}';
   }
 
   String _regex(Iterable<String> values) {
@@ -793,22 +749,6 @@ out tags center qt 30;
         .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
         .join(' ');
   }
-}
-
-sealed class _EndpointResult {
-  const _EndpointResult();
-}
-
-class _EndpointSuccess extends _EndpointResult {
-  const _EndpointSuccess(this.places);
-
-  final List<NearbyPlace> places;
-}
-
-class _EndpointFailure extends _EndpointResult {
-  const _EndpointFailure(this.failure);
-
-  final RepositoryException failure;
 }
 
 class _Point {

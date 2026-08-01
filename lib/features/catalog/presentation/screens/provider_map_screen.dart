@@ -35,7 +35,8 @@ class ProviderMapScreen extends ConsumerStatefulWidget {
 
 class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
   static const _fallbackCenter = LatLng(41.0082, 28.9784);
-  static const _searchRadiusStepsMeters = [3000, 10000, 25000, 50000];
+  static const _categoryRadiusStepsMeters = [3000, 10000, 50000];
+  static const _allRadiusStepsMeters = [3000, 10000, 50000];
 
   final _mapController = MapController();
   LocationResult? _currentLocation;
@@ -48,8 +49,9 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
   String? _locationError;
   RepositoryException? _placesError;
   int _searchRequestId = 0;
-  int _effectiveSearchRadiusMeters = _searchRadiusStepsMeters.first;
+  int _effectiveSearchRadiusMeters = _allRadiusStepsMeters.first;
   bool _categorySheetOpen = false;
+  bool _mapControllerDisposed = false;
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
 
   @override
   void dispose() {
+    _mapControllerDisposed = true;
     _mapController.dispose();
     super.dispose();
   }
@@ -94,8 +97,8 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
 
     await _searchPlaces();
 
-    if (location != null) {
-      _mapController.move(LatLng(location.latitude, location.longitude), 13);
+    if (mounted && location != null) {
+      _moveMapSafely(LatLng(location.latitude, location.longitude), 13);
     }
   }
 
@@ -118,10 +121,11 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
     try {
       final repository = ref.read(nearbyPlacesRepositoryProvider);
       var places = const <NearbyPlace>[];
-      var radiusMeters = _searchRadiusStepsMeters.first;
+      final radiusSteps = _radiusSteps;
+      var radiusMeters = radiusSteps.first;
       RepositoryException? lastError;
 
-      for (final radius in _searchRadiusStepsMeters) {
+      for (final radius in radiusSteps) {
         radiusMeters = radius;
         try {
           places = await repository.searchNearbyPlaces(
@@ -190,7 +194,7 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
                 urlTemplate:
                     'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
                 subdomains: const ['a', 'b', 'c', 'd'],
-                userAgentPackageName: 'com.servio.app',
+                userAgentPackageName: 'com.servio.servio',
               ),
               if (_currentLocation != null)
                 CircleLayer(
@@ -296,7 +300,6 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
                 place: _selectedPlace!,
                 currentLocation: _currentLocation,
                 onDirections: () => _openDirections(_selectedPlace!),
-                onOpenOsm: () => _openOsm(_selectedPlace!),
               ),
             ),
         ],
@@ -311,10 +314,14 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
       _selectedPlace = null;
       _placesError = null;
       _categorySheetOpen = false;
-      _effectiveSearchRadiusMeters = _searchRadiusStepsMeters.first;
+      _effectiveSearchRadiusMeters = _radiusSteps.first;
     });
     await _searchPlaces();
   }
+
+  List<int> get _radiusSteps => _selectedCategory == null
+      ? _allRadiusStepsMeters
+      : _categoryRadiusStepsMeters;
 
   List<Marker> _buildMarkers(List<NearbyPlace> places) {
     final markers = <Marker>[];
@@ -340,13 +347,7 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
           width: 48,
           height: 48,
           child: GestureDetector(
-            onTap: () {
-              setState(() => _selectedPlace = place);
-              _mapController.move(
-                LatLng(place.latitude, place.longitude),
-                math.max(_mapController.camera.zoom, 14),
-              );
-            },
+            onTap: () => _selectPlace(place),
             child: _PlaceMarker(
               place: place,
               isSelected: place.id == _selectedPlace?.id,
@@ -357,6 +358,20 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
     }
 
     return markers;
+  }
+
+  void _selectPlace(NearbyPlace place) {
+    if (!mounted) return;
+    setState(() => _selectedPlace = place);
+  }
+
+  void _moveMapSafely(LatLng center, double zoom) {
+    if (!mounted || _mapControllerDisposed) return;
+    try {
+      _mapController.move(center, zoom);
+    } catch (_) {
+      return;
+    }
   }
 
   List<NearbyPlace> _sortByDistance(List<NearbyPlace> places) {
@@ -384,13 +399,6 @@ class _ProviderMapScreenState extends ConsumerState<ProviderMapScreen> {
     final uri = Uri.parse(
       'https://www.google.com/maps/dir/?api=1'
       '&destination=${place.latitude},${place.longitude}',
-    );
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
-  Future<void> _openOsm(NearbyPlace place) async {
-    final uri = Uri.parse(
-      'https://www.openstreetmap.org/${place.osmType}/${place.osmId}',
     );
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
@@ -1052,13 +1060,11 @@ class _PlaceMapCard extends StatelessWidget {
     required this.place,
     required this.currentLocation,
     required this.onDirections,
-    required this.onOpenOsm,
   });
 
   final NearbyPlace place;
   final LocationResult? currentLocation;
   final VoidCallback onDirections;
-  final VoidCallback onOpenOsm;
 
   @override
   Widget build(BuildContext context) {
@@ -1072,13 +1078,14 @@ class _PlaceMapCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 26,
+              radius: 24,
               backgroundColor: style.color.withValues(alpha: 0.14),
               child: Icon(style.icon, color: style.color),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1110,31 +1117,21 @@ class _PlaceMapCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            SizedBox(
-              width: 72,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton(
-                    onPressed: onDirections,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(72, 40),
-                      padding: EdgeInsets.zero,
-                    ),
-                    child: const Text('Yol'),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton.filled(
+                  onPressed: onDirections,
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: AppColors.surface,
+                    minimumSize: const Size(46, 46),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  const SizedBox(height: 4),
-                  TextButton(
-                    onPressed: onOpenOsm,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(72, 36),
-                      padding: EdgeInsets.zero,
-                    ),
-                    child: const Text('OSM'),
-                  ),
-                ],
-              ),
+                  tooltip: 'Yol tarifi',
+                  icon: const Icon(Icons.directions_rounded, size: 21),
+                ),
+              ],
             ),
           ],
         ),

@@ -112,6 +112,42 @@ void main() {
       expect(body['data'], contains('out tags center qt 30;'));
     });
 
+    test('uses one combined query for all categories', () async {
+      final requestedUris = <Uri>[];
+      final requestedBodies = <Map<String, String>>[];
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((invocation) async {
+        requestedUris.add(invocation.positionalArguments.first as Uri);
+        requestedBodies.add(
+          invocation.namedArguments[#body] as Map<String, String>,
+        );
+        return http.Response('{"elements":[]}', 200);
+      });
+
+      final result = await repository.searchNearbyPlaces(
+        latitude: 40.396,
+        longitude: 30.492,
+      );
+
+      expect(result, isEmpty);
+      expect(requestedUris, hasLength(1));
+      expect(requestedUris.single.host, 'maps.mail.ru');
+      expect(requestedBodies, hasLength(1));
+      final query = requestedBodies.single['data'];
+      expect(query, contains('electrician|plumber|hvac|painter'));
+      expect(query, contains('car_repair|tyres|car_parts'));
+      expect(query, contains('furniture|locksmith|windows'));
+      expect(query, contains('laundry|dry_cleaning|truck'));
+      expect(query, contains('vehicle_inspection|vehicle_rental'));
+      expect(query, contains('logistics|cleaning|electrician'));
+      expect(query, isNot(contains('[name~')));
+    });
+
     test('uses keyword fallback only when tag search is empty', () async {
       var callCount = 0;
       when(
